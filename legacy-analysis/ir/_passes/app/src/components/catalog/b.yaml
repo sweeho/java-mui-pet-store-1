@@ -1,0 +1,11 @@
+records: []
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/components/catalog/src/build.xml
+    reason: build-glue
+    note: >
+      Ant targets that compile the catalog component and package its EJB jar and client jar; no business rule or runtime behaviour.
+  - path: legacy-source/app/src/components/catalog/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Jar manifest holding only the Class-Path of tracer.jar and servicelocator.jar; no behaviour.
