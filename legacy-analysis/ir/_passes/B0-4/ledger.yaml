@@ -1,0 +1,1708 @@
+records:
+  - record_key: LDG-L0-37-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL render the Japanese-locale page layout as a title, then a banner row, then a row with a sidebar column (20%), a body column (60%) and a mylist column, then an advicebanner row and a footer row, each filled from the page's template parameters (`title`, `banner`, `sidebar`, `body`, `mylist`, `advicebanner`, `footer`). The system SHALL serve the page as HTML in UTF-8 (`text/html;charset=UTF-8`).
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Japanese page template lays out title, banner, sidebar/body/my-list columns, advice banner and footer, and is served as UTF-8 HTML.
+    technical_note: JSP template inserts template parameters; page directive sets content type text/html;charset=UTF-8.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/template.jsp
+        line_start: 39
+        line_end: 39
+        excerpt: <%@ page contentType="text/html;charset=UTF-8" %>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/template.jsp
+        line_start: 69
+        line_end: 89
+        excerpt: <template:insert parameter="advicebanner" />
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/ja/template.jsp
+      content_type: text/html;charset=UTF-8
+      column_widths: sidebar 20%, body 60%
+  - record_key: LDG-L0-37-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show a splash image with alt text `Pet Selection Map`, 350 wide by 355 high, using the image `images/splash.gif`. The system SHALL make the image a clickable map linking regions to the categories BIRDS (two regions), FISH, DOGS, REPTILES and CATS (region labels `Birds`, `Fish`, `Dogs`, `Reptiles`, `Cats`).
+    confidence: low
+    risk_class: presentational
+    plain_text: The main page shows a 350x355 clickable pet map; clicking a region opens the category for Birds (two regions), Fish, Dogs, Reptiles or Cats.
+    technical_note: Image map areas link to category.screen?category_id=<CATEGORY>, e.g. category.screen?category_id=BIRDS.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/main.jsp
+        line_start: 44
+        line_end: 70
+        excerpt: |-
+          <area href="category.screen?category_id=REPTILES"
+          <img src="images/splash.gif" 
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/main.jsp
+      image: images/splash.gif
+      link_example: category.screen?category_id=BIRDS
+  - record_key: LDG-L0-37-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL display the My List panel only WHEN the customer profile's My List preference equals `true`; otherwise the system SHALL render nothing. GIVEN the panel is shown, the system SHALL fetch products for the customer's favorite category starting at `0`, with a count of `10` and locale `en_US`. GIVEN a category has more than `10` products, the system SHALL truncate the list to `10`.
+    confidence: medium
+    risk_class: operational
+    plain_text: My List appears only for customers who enabled it, and lists at most 10 products of their favorite category (English locale).
+    technical_note: JSP checks profile myListPreference == 'true'; catalog bean set start=0, count=10, locale en_US, category=favorite category, then fetches products. Count is hard-coded.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/mylist.jsp
+        line_start: 59
+        line_end: 71
+        excerpt: |-
+          <c:if test="${customer.profile.myListPreference =='true'}">
+          This will need to be adjusted if the number of products in any category 
+            is greater than 10
+          <c:set value="10" target="${catalog}" property="count"/>
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/mylist.jsp
+      preference: myListPreference
+      locale: en_US
+  - record_key: LDG-L0-37-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show the My List panel with the heading `My List`. The system SHALL show, for each product returned, a link labelled with the product name that opens that product's screen by product id.
+    confidence: high
+    risk_class: presentational
+    plain_text: The My List panel has the heading 'My List' and one link per product, labelled with the product name, to the product page.
+    technical_note: Loop over results; link href product.screen?product_id=<id>.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/mylist.jsp
+        line_start: 79
+        line_end: 79
+        excerpt: <font color="#FFFFFF">My List</font>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/mylist.jsp
+        line_start: 90
+        line_end: 93
+        excerpt: <a href="product.screen?product_id=<c:out value="${item.id}" />">
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/mylist.jsp
+      link: product.screen?product_id=
+  - record_key: LDG-L0-37-005
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL show the order completion page with the heading `Your Order is Complete`, the text `Your order Id is` followed by the order id, the text `You should receive a confirmation e-mail soon at` followed by the order e-mail address, and the message `Thank you for shopping with the Java Pet Store Demo.`
+    confidence: high
+    risk_class: presentational
+    plain_text: After an order completes, the customer sees a completion heading, the order id, the e-mail where confirmation will be sent, and a thank-you message.
+    technical_note: order_completed.jsp renders order id and order email from the order data.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/order_completed.jsp
+        line_start: 45
+        line_end: 45
+        excerpt: <p class="petstore">Your Order is Complete</p>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/order_completed.jsp
+        line_start: 49
+        line_end: 55
+        excerpt: |-
+          Your order Id is <c:out value="${orderresponse.orderId}"/>
+          You should receive a confirmation e-mail soon at <c:out value="${orderresponse.email}"/>
+          Thank you for shopping with the Java Pet Store Demo.
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/order_completed.jsp
+  - record_key: LDG-L0-37-006
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, WHEN the populating page loads, refresh after `0` seconds to `Populate` with success_page `//supplier/populating.jsp%3fforcefully%3d` followed by the forcefully parameter, and forcefully set to the forcefully parameter. GIVEN the parameter is missing, the system SHALL render it as the text `null`. The meta tag is not closed with `>` and is malformed.
+    confidence: medium
+    risk_class: operational
+    plain_text: The populating page immediately redirects to the populate action, passing the 'forcefully' value; a missing value appears as 'null', and the redirect tag is malformed.
+    technical_note: Meta refresh content 0 with URL Populate?success_page=//supplier/populating.jsp%3fforcefully%3d<param>&forcefully=<param>; no closing '>'.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populating.jsp
+        line_start: 47
+        line_end: 47
+        excerpt: <META HTTP-EQUIV=REFRESH CONTENT="0; URL=Populate?success_page=//supplier/populating.jsp%3fforcefully%3d<%=request.getParameter("forcefully") %>&forcefully=<%=request.getParameter("forcefully") %>"
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/populating.jsp
+      param: forcefully
+  - record_key: LDG-L0-37-007
+    kind: screen
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL show the title and header `Java™ Pet Store Demo 1.3.2`. The system SHALL show a link labelled `Java BluePrints for the Enterprise` to `http://java.sun.com/j2ee/blueprints/`. The system SHALL show a red message `Please wait while the Java Pet Store Application is being populated...`
+    confidence: high
+    risk_class: presentational
+    plain_text: The populating page shows the product title and version, a BluePrints link and a red please-wait message.
+    technical_note: Title uses entity Java&#153; Pet Store Demo 1.3.2; message rendered in red.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populating.jsp
+        line_start: 46
+        line_end: 59
+        excerpt: |-
+          <title>Java&#153; Pet Store Demo 1.3.2</title>
+          href="http://java.sun.com/j2ee/blueprints/"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populating.jsp
+        line_start: 64
+        line_end: 64
+        excerpt: Please wait while the Java Pet Store Application is being populated...
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/populating.jsp
+      title_entity: Java&#153; Pet Store Demo 1.3.2
+  - record_key: LDG-L0-38-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on the product page, take the paging start and count from the request when a count parameter is present. GIVEN no count parameter (new product listing) WHEN the page is requested THEN the system SHALL reset start to `0` and count to `2`. The system SHALL always use locale `en_US`, take the product id from the product_id parameter, list the product's items, and cache the page output for `300000` ms under the name `product_en_US`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The product page pages through a product's items, starting at 0 with 2 per page for a new listing, always in US English, and its output is cached for five minutes.
+    technical_note: product.jsp sets start/count from request params when count is present, else start=0 count=2; sets catalog locale en_US and product_id; lists items; cache tag in application context scope, duration 300000 ms, name product_en_US.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/product.jsp
+        line_start: 48
+        line_end: 77
+        excerpt: |-
+          <waf:cache name="product_en_US" scope="context" duration="300000">
+          <c:when test="${param.count != null}">
+          <c:set value="2" target="${catalog}" property="count"/>
+    stack_metadata:
+      page: legacy-source/app/src/apps/petstore/src/docroot/product.jsp
+      cache_scope: context
+      cache_name: product_en_US
+      params: start, count, product_id
+  - record_key: LDG-L0-38-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL show the title `Items for this Product` on the product page. For each item in the page results the system SHALL show a link to the item page with the attribute and product name, the description, and the list cost formatted as currency, and an `Add to Cart` link with action `purchase` and the item id. The product page SHALL have no empty-result message: GIVEN no items WHEN the page is shown THEN it SHALL show the title and an empty table.'
+    confidence: low
+    risk_class: presentational
+    plain_text: The product page lists each item with a link, description, list price and an Add to Cart link. With no items it shows only the title and an empty table.
+    technical_note: Loop over page results; item link carries item_id; Add to Cart link uses action=purchase&itemId; list cost formatted as currency; no empty-result branch.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/product.jsp
+        line_start: 79
+        line_end: 79
+        excerpt: <p class="petstore_title">Items for this Product</p>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/product.jsp
+        line_start: 93
+        line_end: 115
+        excerpt: |-
+          <fmt:formatNumber value="${item.listCost}" type="currency" />
+          <c:forEach var="item" items="${pageResults.list}" >
+          <c:param name="action" value="purchase"/>
+    stack_metadata:
+      page: product.jsp
+      action: purchase
+      param: item_id
+  - record_key: LDG-L0-38-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN a previous page is available WHEN the product page is shown THEN the system SHALL show a `Previous` link with the start of the previous page and count `2`. GIVEN a next page is available THEN the system SHALL show a `Next` link with the start of the next page and count equal to the current page size. GIVEN the product page is requested within the cache duration of `300000` ms THEN the system SHALL reuse the cached output, ignoring the start, count and product_id of the later request, and show the same page until the cache expires; the cache name is fixed at `product_en_US` with no product or page in the key.
+    confidence: medium
+    risk_class: operational
+    plain_text: Previous and Next links page through items. Because the cache key is fixed, for five minutes every request shows the same cached page whatever product or page was requested.
+    technical_note: Cache key product_en_US is not parameterised, so later requests with other product_id/start/count get the cached output until 300000 ms expire.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/product.jsp
+        line_start: 48
+        line_end: 48
+        excerpt: <waf:cache name="product_en_US" scope="context" duration="300000">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/product.jsp
+        line_start: 130
+        line_end: 149
+        excerpt: |-
+          <c:if test="${pageResults.previousPageAvailable == true}">
+          <c:param name="count" value="${pageResults.size}"/>
+    stack_metadata:
+      page: product.jsp
+      cache_name: product_en_US
+      cache_duration_ms: '300000'
+  - record_key: LDG-L0-38-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on the search page, take the paging start and count from the request when a count parameter is present, otherwise use start `0` and count `2`. The system SHALL always use locale `en_US` (also as the format locale), take the search query from the keywords parameter and fetch the search items. GIVEN keywords is empty or the result size is 0 WHEN the page is shown THEN the system SHALL show `No results were found for your search.` and SHALL NOT show the item table or the Previous and Next links.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Search pages through results 2 at a time in US English. With no keywords or no results it shows only a no-results message.
+    technical_note: search.jsp sets start/count, locale en_US, query from keywords; table and paging links sit inside the otherwise branch.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/search.jsp
+        line_start: 63
+        line_end: 84
+        excerpt: |-
+          <fmt:setLocale value="en_US" />
+          <c:when test="${param.count != null}">
+          <c:set value="${param.keywords}" target="${catalog}" property="searchQuery"/>
+          <c:when test="${param.keywords == '' || pageResults.size == 0}">
+    stack_metadata:
+      page: legacy-source/app/src/apps/petstore/src/docroot/search.jsp
+      param: keywords
+  - record_key: LDG-L0-38-005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: GIVEN results exist WHEN the search page is shown THEN the system SHALL show `Search Results:` and `Items matching any of:` followed by the keywords in bold. For each item the system SHALL show an item link with the attribute and product name, the description, and the unit cost as currency (not the list cost), and an `Add to Cart` link with action `purchase`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Search results show the keywords, and each item with its unit price and an Add to Cart link.
+    technical_note: Price is item unit cost, unlike product.jsp which shows list cost; Add to Cart uses action=purchase.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/search.jsp
+        line_start: 84
+        line_end: 90
+        excerpt: 'Items matching any of: <b><c:out value="${param.keywords}" /></b>'
+      - path: legacy-source/app/src/apps/petstore/src/docroot/search.jsp
+        line_start: 102
+        line_end: 124
+        excerpt: |-
+          <fmt:formatNumber value="${item.unitCost}" type="currency" />
+          <c:param name="action" value="purchase"/>
+    stack_metadata:
+      page: search.jsp
+      action: purchase
+  - record_key: LDG-L0-38-006
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: GIVEN a previous page is available WHEN the search page is shown THEN the system SHALL show a `Previous` link with the keywords, the start of the previous page and count `2`. GIVEN a next page is available THEN the system SHALL show a `Next` link with the keywords, the start of the next page and count equal to the page size.
+    confidence: high
+    risk_class: presentational
+    plain_text: Search results can be paged with Previous and Next links that keep the keywords.
+    technical_note: Links carry keywords, start and count params.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/search.jsp
+        line_start: 137
+        line_end: 156
+        excerpt: |-
+          <c:if test="${pageResults.previousPageAvailable == true}">
+          <c:param name="count" value="${pageResults.size}"/>
+    stack_metadata:
+      page: search.jsp
+      params: keywords, start, count
+  - record_key: LDG-L0-39-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show a sidebar with the header `Pets` and, for each category in the catalog, one line holding a link to that category's page that shows the category name.
+    confidence: high
+    risk_class: presentational
+    plain_text: The sidebar is headed Pets and lists every category as a link, one per line.
+    technical_note: sidebar.jsp iterates the catalog categories list and renders a link to category.screen?category_id=<item id> with the item name.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/sidebar.jsp
+        line_start: 62
+        line_end: 64
+        excerpt: <font color="#FFFFFF">Pets</font>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/sidebar.jsp
+        line_start: 71
+        line_end: 76
+        excerpt: <c:forEach var="item" items="${catalog.categories.list}" >
+    stack_metadata:
+      page: sidebar.jsp
+      link: category.screen?category_id=
+  - record_key: LDG-L0-39-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL cache the sidebar for `300000` ms at application scope under the name `sidebar_en_US`, built with catalog locale `en_US`, count `5` and start `0`. GIVEN a cache entry exists and has not expired WHEN the sidebar is requested THEN the system SHALL reuse the cached sidebar, so category changes made within `300000` ms do not appear, and SHALL create the session catalog bean if it is absent.
+    confidence: medium
+    risk_class: operational
+    plain_text: The sidebar is cached for five minutes, so category changes made in that time do not show. The English (US) catalog is used, with 5 entries starting at 0.
+    technical_note: Cache is context scope, timeout 300000 ms; catalog bean locale en_US, count 5, start 0; session catalog bean is created if absent.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/sidebar.jsp
+        line_start: 48
+        line_end: 58
+        excerpt: <waf:cache name="sidebar_en_US" scope="context" duration="300000">
+    stack_metadata:
+      cache_name: sidebar_en_US
+      timeout_ms: '300000'
+      locale: en_US
+      count: '5'
+      start: '0'
+  - record_key: LDG-L0-39-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL display on the signed-out page `You are signed out.`, `Thank you for shopping.` and `You may sign in again.`, where `sign in` is a link to the sign-on welcome screen.
+    confidence: high
+    risk_class: presentational
+    plain_text: After sign-off the customer sees a goodbye message with a link to sign in again.
+    technical_note: 'signoff.jsp text pieces: `You are signed out.`, `Thank you for shopping.`, `You may`, `sign in`, `again.`; link targets the sign-on welcome screen.'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/signoff.jsp
+        line_start: 45
+        line_end: 50
+        excerpt: <p class="petstore_title">You are signed out.</p>
+    stack_metadata:
+      page: signoff.jsp
+  - record_key: LDG-L0-39-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a sign-on page titled `Sign In` that asks `Are you a returning customer?` and offers an existing-customer form, sent by POST, with `Yes.`, `User Name:`, `Password:` and a `Sign In` submit button.
+    confidence: high
+    risk_class: presentational
+    plain_text: The sign-in page has a form for returning customers.
+    technical_note: signon.jsp form posts to j_signon_check with fields j_username and j_password.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/signon.jsp
+        line_start: 47
+        line_end: 57
+        excerpt: <waf:form  name="existingcustomer" action="j_signon_check" method="POST">
+    stack_metadata:
+      page: signon.jsp
+      action: j_signon_check
+      method: POST
+  - record_key: LDG-L0-39-005
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: GIVEN the cookie `bp_signon` is present and not equal to an empty string WHEN the sign-on page is shown THEN the system SHALL prefill the user name field (size `15`) with the cookie value and leave the password field (size `15`) empty. GIVEN no such cookie WHEN the page is shown THEN the system SHALL prefill the user name with `j2ee` and the password field (size `15`) with a default value. The system SHALL show below the Sign In button a checkbox `Remember My User Name`, checked when the cookie is present and not equal to an empty string. The test compares the cookie object, not its value, to an empty string, so a present cookie with an empty value is still treated as set.
+    confidence: medium
+    plain_text: The user name is prefilled from a remembered cookie, otherwise with a default user name and password. A remember-me checkbox is checked when the cookie exists.
+    technical_note: Cookie test compares the cookie object to '' rather than its value. Fields j_username, j_password; checkbox j_remember_username. Default password is hard-coded and not quoted.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/signon.jsp
+        line_start: 66
+        line_end: 86
+        excerpt: <c:when  test="${cookie['bp_signon'] != null && cookie['bp_signon'] !=''}">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/signon.jsp
+        line_start: 90
+        line_end: 109
+        excerpt: value="j2ee"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/signon.jsp
+        line_start: 121
+        line_end: 124
+        excerpt: <waf:checked><c:out value="${cookie['bp_signon'] != null && cookie['bp_signon'] !=''}"/></waf:checked>
+    stack_metadata:
+      cookie: bp_signon
+      fields: j_username, j_password, j_remember_username
+      size: '15'
+  - record_key: LDG-L0-39-006
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a new-customer form posted to the account creation action with `No. I would like to sign up for an account.`, fields `User Name:`, `Password:` and `Password (Repeat):` (size `15`) and a `Create New Account` submit button. WHEN the form is submitted THEN the page SHALL perform no required-field or password-match check and SHALL send the form to the server.
+    confidence: low
+    plain_text: Visitors can sign up for an account. The page does no checks itself.
+    technical_note: Form posts to createuser.do; repeat password field is j_password_2; no client-side validation.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/signon.jsp
+        line_start: 131
+        line_end: 179
+        excerpt: |-
+          <waf:form name="newcustomer" action="createuser.do" method="POST">
+          name="j_password_2"/>
+    stack_metadata:
+      action: createuser.do
+      field: j_password_2
+      page: signon.jsp
+  - record_key: LDG-L0-39-007
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: GIVEN sign-in fails WHEN the error page is shown THEN the system SHALL show the title `Sign-in Error` and the message `There were errors signing you in. The user name and password you entered were not found in our records. Please try again.`
+    confidence: high
+    risk_class: presentational
+    plain_text: A failed sign-in shows an error telling the user to try again.
+    technical_note: signon_failed.jsp static title and message.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/signon_failed.jsp
+        line_start: 44
+        line_end: 48
+        excerpt: <p class="petstore_title">Sign-in Error</p>
+    stack_metadata:
+      page: signon_failed.jsp
+  - record_key: LDG-L0-40-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL lay out every storefront page with the title first, then the banner across the top, then the sidebar (20% width), the body (60% width) and the mylist in one row, then the advicebanner and the footer across the bottom, each inserted from template parameters. The system SHALL take the page title from the title parameter, render the page as UTF-8 (`text/html;charset=UTF-8`) and use a white background (`#FFFFFF`).
+    confidence: low
+    risk_class: presentational
+    plain_text: 'All pages share one layout: banner on top, sidebar, body and my-list in a row, then advice banner and footer. Title comes from the page, UTF-8, white background.'
+    technical_note: Template JSP inserts template parameters title, banner, sidebar, body, mylist, advicebanner, footer; sidebar 20%, body 60%.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/template.jsp
+        line_start: 69
+        line_end: 89
+        excerpt: |-
+          <td width="60%" valign="top"><template:insert parameter="body" /></td>
+          <body bgcolor="#FFFFFF">
+    stack_metadata:
+      file: template.jsp
+      content-type: text/html;charset=UTF-8
+      bgcolor: '#FFFFFF'
+  - record_key: LDG-L0-40-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show in the Chinese banner a search form with a keywords text field (size 8) submitted to the search screen with a submit button labelled `检索`. The system SHALL show links labelled `顾客情报` and `购物筐`. GIVEN the user is signed on, THEN the system SHALL show a sign-off link `登录出`. GIVEN the user is not signed on, THEN the system SHALL show a sign-on link `登录进入` to the sign-on welcome screen.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Chinese banner has a search box and button, customer and cart links, and a sign-off or sign-in link depending on sign-on state.
+    technical_note: Condition on j_signon == true; sign-off goes to signoff.do; sign-on to signon_welcome.screen; search to search.screen with field keywords.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/banner.jsp
+        line_start: 57
+        line_end: 68
+        excerpt: |-
+          <input class="petstore_listing" type="text" name="keywords" size="8">
+          <a href="customer.do">顾客情报</a> | <a href="cart.do">
+          <c:when test="${j_signon == true}"><a href="signoff.do">登录出</a></c:when>
+          <c:otherwise><a href="signon_welcome.screen">登录进入</a></c:otherwise>
+    stack_metadata:
+      file: zh/banner.jsp
+      search-target: search.screen
+      field: keywords
+      signoff: signoff.do
+      signon: signon_welcome.screen
+  - record_key: LDG-L0-40-003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show in the banner the logo image linking to the main screen with alt text `Java  样板宠物商店标志`. The system SHALL offer three language flag links for locales en_US, ja_JP and zh_CN, with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ ` and `中文版的Java 宠物商店样板 `. WHEN a flag is clicked, THEN the system SHALL change the locale by passing the locale parameter, encoding request parameters and attributes.
+    confidence: low
+    risk_class: presentational
+    plain_text: Banner shows the logo linking home and three flags to switch language between English, Japanese and Chinese.
+    technical_note: Flag links go to changelocale.do with locale param; images us_flag.gif, ja_flag.gif, zh_flag.gif; logo images/banner_logo.gif.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/banner.jsp
+        line_start: 52
+        line_end: 54
+        excerpt: <img src="images/banner_logo.gif" alt="Java  样板宠物商店标志" border="0">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/banner.jsp
+        line_start: 77
+        line_end: 106
+        excerpt: |-
+          <waf:param name="locale" value="zh_CN"/>
+          alt="中文版的Java 宠物商店样板 "
+          encodeRequestParameters="true"
+    stack_metadata:
+      action: changelocale.do
+      logo: images/banner_logo.gif
+      flags: images/us_flag.gif, images/ja_flag.gif, images/zh_flag.gif
+  - record_key: LDG-L0-40-004
+    kind: screen
+    capability_key: shopping-cart
+    requirement: GIVEN the cart count is 0, THEN the system SHALL show `购物筐是空的。`. GIVEN the cart is not empty, THEN the system SHALL show title `购物筐` and a form posting to the cart with hidden action `update`, formatting currency with locale zh_CN. The system SHALL show for each item a row with a link to the item screen with the item id whose text is the item attribute followed by the item name, a remove link `删除` with action `remove` and the item id, a quantity text input named itemQuantity_<itemId> (maxlength `10`, size 3), and `@` with the unit cost as currency.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Empty cart shows a message; otherwise each item shows its link, remove link, quantity box and unit price.
+    technical_note: Input name itemQuantity_<itemId>; item link param item_id; remove link action=remove.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/cart.jsp
+        line_start: 44
+        line_end: 51
+        excerpt: |-
+          <p class="petstore_title">购物筐是空的。</p>
+          <input type="hidden" name="action" value="update">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/cart.jsp
+        line_start: 60
+        line_end: 86
+        excerpt: |-
+          <waf:name>itemQuantity_<c:out value="${item.itemId}"/></waf:name>
+          <c:out value="${item.attribute}" /><c:out value="${item.name}" />
+          <c:param name="action" value="remove"/>
+    stack_metadata:
+      file: zh/cart.jsp
+      locale: zh_CN
+      item-param: item_id
+  - record_key: LDG-L0-40-005
+    kind: screen
+    capability_key: shopping-cart
+    requirement: The system SHALL show a footer row with an update button `更新购物筐`, the label `总计：` and the subtotal formatted as currency, and a checkout link `付款` to the order information screen. WHEN the cart form is submitted, THEN the system SHALL apply no client-side validation to the quantity inputs; the only limit is maxlength `10`.
+    confidence: low
+    risk_class: financial
+    plain_text: Cart footer has update button, total and checkout link. Quantity boxes are limited only to 10 characters.
+    technical_note: No JavaScript validation; maxlength=10 only.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/cart.jsp
+        line_start: 80
+        line_end: 82
+        excerpt: <waf:input type="text" maxlength="10" size="3">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/cart.jsp
+        line_start: 89
+        line_end: 99
+        excerpt: <b>总计：</b>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/cart.jsp
+        line_start: 107
+        line_end: 109
+        excerpt: <a href="enter_order_information.screen">
+    stack_metadata:
+      file: zh/cart.jsp
+  - record_key: LDG-L0-40-006
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL show the order error page with a red heading `订购错误！`, the text `您的货物筐是空的，无法完成订购。`, and an explanation beginning `产生这个错误的原因有可能是你重复发送了同一个订购信息，如果是这个原因你会很快收到` (the error may come from resubmitting the same order, in which case a confirmation arrives shortly). GIVEN the page is displayed, THEN the system SHALL show the heading and empty-cart message without testing for an empty cart or submitted order in the page; the trigger lives outside this page.
+    confidence: medium
+    risk_class: operational
+    plain_text: Error page tells the customer the cart is empty and the order could not be completed, possibly due to a duplicate submission.
+    technical_note: Static page; no logic in the file.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/cart_empty_order_error.jsp
+        line_start: 38
+        line_end: 38
+        excerpt: <font size="+3" color ="red">订购错误！</font>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/cart_empty_order_error.jsp
+        line_start: 42
+        line_end: 46
+        excerpt: |-
+          您的货物筐是空的，无法完成订购。
+          产生这个错误的原因有可能是你重复发送了同一个订购信息，如果是这个原因你会很快收到
+    stack_metadata:
+      file: zh/cart_empty_order_error.jsp
+  - record_key: LDG-L0-41-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on the Chinese category page, take paging start and count from the request when a count parameter is present, copying them without validation (GIVEN a missing start or non-numeric value, WHEN the count parameter is present, THEN the value is passed unchanged to the catalog component). The system SHALL, WHEN no count parameter is present (new listing), reset start to `0` and count to `2`. The system SHALL set the locale to `zh_CN` and take the category id from the request before products are fetched.
+    confidence: medium
+    risk_class: operational
+    plain_text: The Chinese category page reads paging from the request, or starts at 0 with 2 per page for a new listing. It sets the locale to zh_CN and reads the category before fetching products. Request values are not validated.
+    technical_note: category.jsp copies request params start and count into the catalog helper bean without validation; if no count param, start=0, count=2; sets locale zh_CN and category_id before fetching.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/category.jsp
+        line_start: 63
+        line_end: 75
+        excerpt: |-
+          <c:when test="${param.count != null}">
+          <c:set value="${param.start}" target="${catalog}" property="start"/>
+          <c:set value="2" target="${catalog}" property="count"/>
+          <c:set value="zh_CN" target="${catalog}" property="locale"/>
+    stack_metadata:
+      page: zh/category.jsp
+      param: category_id
+      locale: zh_CN
+  - record_key: LDG-L0-41-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show the page title `这个种类的商品`. The system SHALL list each product in the page results as a link to the product page (carrying the product id), labelled with the product name and followed by the description. The system SHALL HTML-escape product name and description on output.
+    confidence: low
+    risk_class: presentational
+    plain_text: The page shows the title and, for each product, a link with its name followed by its description, with text escaped.
+    technical_note: Loop over page results; link includes product_id; name and description output escaped.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/category.jsp
+        line_start: 77
+        line_end: 77
+        excerpt: <p class="petstore_title">这个种类的商品</p>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/category.jsp
+        line_start: 92
+        line_end: 103
+        excerpt: |-
+          <c:forEach var="item" items="${pageResults.list}" >
+          <c:out value="${item.description}"/>
+    stack_metadata:
+      param: product_id
+      title: 这个种类的商品
+  - record_key: LDG-L0-41-003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a previous page is available, show a link `前一个` carrying the category id, the start of the previous page and count `2`. The system SHALL, WHEN a next page is available, show a link `下一个` carrying the category id, the start of the next page and count equal to the current page size. GIVEN the previous link uses `2` while the next link uses the current page size, THEN the page size can change after navigating. The system SHALL keep paging state across requests in the user session.
+    confidence: low
+    risk_class: operational
+    plain_text: Previous and next links page through products; the previous link always uses a page size of 2 while next uses the current size, so size can change. Paging state persists in the session.
+    technical_note: Catalog helper bean stored in session scope; previous link count hard-coded 2; next link count = page size.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/category.jsp
+        line_start: 47
+        line_end: 51
+        excerpt: scope="session"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/category.jsp
+        line_start: 116
+        line_end: 136
+        excerpt: |-
+          <c:if test="${pageResults.previousPageAvailable == true}">
+          <c:param name="count" value="${pageResults.size}"/>
+          <c:if test="${pageResults.nextPageAvailable == true}">
+    stack_metadata:
+      scope: session
+      link_text: 下一个
+  - record_key: LDG-L0-41-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a form titled `顾客信息` that submits by POST to the create-customer action with hidden action `create`. The system SHALL show a contact section `联系信息` with family name (max 30, default `万`) and given name (max 30, default `长城`). The system SHALL show a province select `所在省份` with options including `北京市`, `上海市` and `江苏省`, default `江苏省`. The system SHALL show postal code `邮政编码` (max 12, default `123456`). The form SHALL have no client-side validation and no required fields.
+    confidence: low
+    risk_class: presentational
+    plain_text: The create-customer form has title, name fields, province select and postal code with defaults; nothing is validated or required in the browser.
+    technical_note: create_customer.jsp posts to createcustomer.do with hidden action=create; fields family_name_a, given_name_a.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 46
+        line_end: 49
+        excerpt: <form method="POST" action="createcustomer.do">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 53
+        line_end: 66
+        excerpt: name="family_name_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 70
+        line_end: 79
+        excerpt: |-
+          <option value="江苏省" selected>江苏省</option>
+          name="postal_code_a" size="12" maxlength="12" value="123456"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 99
+        line_end: 100
+        excerpt: name="address_2_a"
+    stack_metadata:
+      page: zh/create_customer.jsp
+      action: createcustomer.do
+      field: given_name_a
+  - record_key: LDG-L0-41-005
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show city (default `南京市`), address line 1 (default `秦怀小区 1234`) and address line 2 (empty, no label or default) as text inputs with maxlength `70`; city and address inputs are size `55`. The system SHALL show a country select `国家` with options `美国`, `加拿大`, `日本`, `中国`, default `中国`. The system SHALL show phone (default `025－4316910` with full-width dash) and email (default `someone@somecompany.com`) inputs with maxlength `70` and size `12`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Address, country, phone and email fields have the stated defaults and lengths.
+    technical_note: Text inputs maxlength 70; city/address size 55; phone/email size 12.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 85
+        line_end: 86
+        excerpt: size="55" maxlength="70" value="南京市"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 104
+        line_end: 112
+        excerpt: <option value="中国" selected>中国</option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 126
+        line_end: 126
+        excerpt: name="email_a" size="12" maxlength="70"
+    stack_metadata:
+      page: zh/create_customer.jsp
+  - record_key: LDG-L0-41-006
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and a third option whose value is `Blue Jay Club` but shows `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options `2001`, `2002`, `2003`, `2004` and month options `01` to `12`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Credit card type, number and expiry fields with fixed options and defaults.
+    technical_note: Third option value Blue Jay Club, label Meow Card.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 131
+        line_end: 141
+        excerpt: <option value="Blue Jay Club">Meow Card</option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 145
+        line_end: 173
+        excerpt: |-
+          name="credit_card_number"
+          <select size="1" name="credit_card_expiry_year">
+    stack_metadata:
+      page: zh/create_customer.jsp
+  - record_key: LDG-L0-41-007
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a summary section `概要信息` with a language select labelled `我喜欢的 PetStore 语言界面是` with values `en_US` (`英语`), `ja_JP` (`日文`), `zh_CN` (`中文`), default `zh_CN`. The system SHALL show a favorite category select labelled `我喜欢的宠物种类是` with `BIRDS` (default), `CATS`, `DOGS`, `FISH`, `REPTILES` (`爬虫类`).
+    confidence: high
+    risk_class: presentational
+    plain_text: Preferred language and favorite pet category selections with defaults.
+    technical_note: Select options en_US, ja_JP, zh_CN; categories BIRDS..REPTILES.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 178
+        line_end: 190
+        excerpt: <option value="zh_CN" selected>中文</option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 196
+        line_end: 203
+        excerpt: <option value="BIRDS" selected>鸟</option>
+    stack_metadata:
+      page: zh/create_customer.jsp
+  - record_key: LDG-L0-41-008
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a MyList checkbox, checked by default, with text `是的，我希望使用MyList功能。` and `MyList将在你 每次购物时更明显地提供给你喜欢的商品的信息`. The system SHALL show a banner checkbox, checked by default, with text `是的，我希望使用Pet Banner的提示功能。` and `它将在你每次购物时显示你喜欢的商品或种类 的提示信息`. The system SHALL show a submit button labelled `提交`.
+    confidence: high
+    risk_class: presentational
+    plain_text: MyList and banner opt-in checkboxes are checked by default, with explanations, and a submit button.
+    technical_note: Two checkboxes default checked; submit button.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 210
+        line_end: 214
+        excerpt: <input type=checkbox name="mylist_on" checked >
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/create_customer.jsp
+        line_start: 220
+        line_end: 230
+        excerpt: <input class="petstore_form" type="submit" value="提交">
+    stack_metadata:
+      page: zh/create_customer.jsp
+  - record_key: LDG-L0-42-001
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show the customer info page titled `顾客信息` with a section `联系信息`, showing labels `名` and `姓` (first and family name) and labels `所在省份`, `邮政编码`, `所在城市`, `详细街道地址`, `国家`, `电话号码`, `E-Mail 地址`, each with the value from the customer's contact info. GIVEN a second street address line exists, THEN the system SHALL show it beneath the first street line with no label.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Chinese customer page shows the customer's contact details with Chinese labels, and a second street line appears under the first without a label.
+    technical_note: JSP in zh docroot renders contact info fields; second street line rendered in a row without label.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+        line_start: 48
+        line_end: 121
+        excerpt: |-
+          <p class="petstore_title">联系信息</p>
+          <td class="petstore_form" align="right"><b>姓</b></td> 
+          <c:out value="${customer.account.contactInfo.address.streetName2}"/>
+    stack_metadata:
+      page: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+      locale: zh
+  - record_key: LDG-L0-42-002
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a credit card section `信用卡信息` with labels `信用卡种类`, `卡号` and `有效期限`, the expiry shown as year `年` and month `月`. The system SHALL display the credit card number in full, unmasked.
+    confidence: medium
+    risk_class: regulated
+    plain_text: The customer page shows the card type, full card number and expiry date; the number is not masked.
+    technical_note: Card number rendered as stored with no masking.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+        line_start: 124
+        line_end: 148
+        excerpt: |-
+          <p class="petstore_title">信用卡信息</p>
+          <c:out value="${customer.account.creditCard.cardNumber}"/>
+    stack_metadata:
+      page: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+  - record_key: LDG-L0-42-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a summary section `概要信息` with a read-only language selector labelled `我希望我的PetStore使用以下的语言：` preselected to the profile's preferred language, offering `英语` (`en_US`), `日文` (`ja_JP`) and `中文` (`zh_CN`). The system SHALL show a read-only favorite category selector labelled `我喜欢的宠物种类是：` preselected to the profile's favorite category, offering `鸟` (BIRDS), `猫` (CATS), `狗` (DOGS), `鱼` (FISH) and `爬虫类` (REPTILES). The system SHALL NOT allow editing either selector.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Language and favorite category are shown as non-editable selectors with the profile's values selected.
+    technical_note: Disabled select elements preselected from profile.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+        line_start: 151
+        line_end: 163
+        excerpt: <waf:select size="1" name="language" editable="false">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+        line_start: 170
+        line_end: 179
+        excerpt: <waf:select size="1" name="favorite_category" editable="false">
+    stack_metadata:
+      page: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+  - record_key: LDG-L0-42-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: GIVEN myListPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用MyList功能。` and `MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`. GIVEN bannerPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用Pet Banner的提示功能。` and `它将在你每次购物时显示你喜欢的商品或种类的提示信息`. The system SHALL offer a link `更改顾客信息` to the update customer screen.
+    confidence: high
+    risk_class: presentational
+    plain_text: MyList and Pet Banner preferences are shown as green yes or red no, and a link leads to updating the customer info.
+    technical_note: Link targets update_customer.screen.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+        line_start: 187
+        line_end: 199
+        excerpt: <c:when test="${customer.profile.myListPreference == true}">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+        line_start: 206
+        line_end: 221
+        excerpt: <c:when test="${customer.profile.bannerPreference == true}">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+        line_start: 225
+        line_end: 225
+        excerpt: <a href="update_customer.screen">更改顾客信息</a>
+    stack_metadata:
+      link: update_customer.screen
+      page: legacy-source/app/src/apps/petstore/src/docroot/zh/customer.jsp
+  - record_key: LDG-L0-42-005
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: |-
+      GIVEN account creation is rejected as duplicate, the system SHALL show a red heading `创建用户出错！` followed by the message `你选用的用户帐户已经被使用，请按浏览器上的后退按钮回到前一个画面，
+      重新输入另一个用户名。`. The system SHALL NOT offer a link or redirect; the user must use the browser back button.
+    confidence: medium
+    risk_class: operational
+    plain_text: When the chosen user name is already taken, an error page tells the user to go back and pick another name; no link is given.
+    technical_note: Static error JSP in zh docroot.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/duplicate_account.jsp
+        line_start: 49
+        line_end: 50
+        excerpt: <p>你选用的用户帐户已经被使用，请按浏览器上的后退按钮回到前一个画面，
+    stack_metadata:
+      page: legacy-source/app/src/apps/petstore/src/docroot/zh/duplicate_account.jsp
+  - record_key: LDG-L0-43-001
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL display the Chinese customer edit page titled `顾客信息` with a section `联系地址`, posting the form with the action `update` and a submit button labelled `更新`. The system SHALL prefill the name fields from the customer contact info, with family name and given name each limited to `30` characters, validating the given name and not validating the family name. The system SHALL offer a province select labelled `所在省份`, preselected from the stored state, with options `北京市`, `上海市`, `江苏省`, and a postal code field labelled `邮政编码` of size `12`, maximum `12` characters, with validation.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Chinese customer edit page shows the customer information title, contact address section and update button. It prefills names, with the given name validated and the family name not. It offers a province choice and a validated postal code.
+    technical_note: edit_customer.jsp (zh) posts to customer.do with hidden action=update. Fields family_name_a, given_name_a maxlength 30. Select state_or_province_a. Input postal_code_a size 12 maxlength 12.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 48
+        line_end: 51
+        excerpt: <input type="hidden" name="action" value="update"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 65
+        line_end: 86
+        excerpt: name="given_name_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 91
+        line_end: 112
+        excerpt: <waf:option value="江苏省" />
+    stack_metadata:
+      page: zh/edit_customer.jsp
+      method: POST customer.do
+      action: update
+      fields: family_name_a, given_name_a, state_or_province_a, postal_code_a
+      labels: 顾客信息 ; 联系地址 ; 更新 ; 所在省份 ; 邮政编码 ; 北京市 ; 上海市 ; 江苏省
+  - record_key: LDG-L0-43-002
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL offer a city field labelled `所在县市` and a street field labelled `详细街道地址`, each with a maximum of `70` characters and validation, and a second street line with a maximum of `70` characters and no validation. The system SHALL offer a country select labelled `国家`, preselected from the stored country, with options `美国`, `加拿大`, `日本`, `中国`. The system SHALL offer prefilled telephone (`电话号码`) and email (`E-Mail 地址`) inputs, each with a maximum of `70` characters and validation.
+    confidence: high
+    risk_class: presentational
+    plain_text: The edit page has validated city, street, telephone and email fields up to 70 characters, an unvalidated second street line, and a country choice preselected from the stored value.
+    technical_note: Inputs city_a, address_1_a, address_2_a (no validation), select country_a, telephone_number_a, email_a, all maxlength 70.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 118
+        line_end: 170
+        excerpt: |-
+          name="address_1_a"
+          <waf:option value="美国">美国</waf:option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 175
+        line_end: 200
+        excerpt: name="email_a"
+    stack_metadata:
+      fields: city_a, address_1_a, address_2_a, country_a, telephone_number_a, email_a
+      labels: 所在县市 ; 详细街道地址 ; 国家 ; 美国 ; 加拿大 ; 日本 ; 中国 ; 电话号码 ; E-Mail 地址
+  - record_key: LDG-L0-43-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a credit card section `信用卡信息` with a card type select labelled `信用卡种类`, preselected from the stored card type, with options `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL show a card number input labelled `信用卡卡号`, maximum `30` characters, with validation, prefilled with the stored card number in plain text. The system SHALL show expiry (`有效期限`) selects for year with options `2002` to `2005` (label `年`) and month `01` to `12` (label `月`), preselected from the stored values.
+    confidence: medium
+    risk_class: regulated
+    plain_text: The edit page shows the stored card type, number (in clear text) and expiry preselected, with a fixed list of card types and expiry years 2002–2005.
+    technical_note: Fields credit_card_type, credit_card_number (maxlength 30, validated, value rendered unmasked), credit_card_expiry_year, credit_card_expiry_month.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 205
+        line_end: 235
+        excerpt: |-
+          name="credit_card_number"
+          <waf:selected><c:out value="${customer.account.creditCard.cardType}"/></waf:selected>
+          <waf:value><c:out value="${customer.account.creditCard.cardNumber}"/></waf:value>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 240
+        line_end: 268
+        excerpt: |-
+          name="credit_card_expiry_year"
+          <waf:selected><c:out value="${customer.account.creditCard.expiryYear}"/></waf:selected>
+    stack_metadata:
+      fields: credit_card_type, credit_card_number, credit_card_expiry_year, credit_card_expiry_month
+      labels: 信用卡信息 ; 信用卡种类 ; 信用卡卡号 ; 有效期限 ; 年 ; 月
+  - record_key: LDG-L0-43-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL show a summary section `概要信息` with the language select, labelled `我希望我的PetStore使用以下的语言：`, preselected from the profile, with options `en_US` 英語, `ja_JP` 日文, `zh_CN` 中文. The system SHALL show a favorite category select preselected from the stored favorite category, with options BIRDS 鸟, CATS 猫, DOGS 狗, FISH 鱼, REPTILES 爬虫类. The system SHALL show checkboxes checked from the profile preferences: MyList `是的，我希望使用MyList功能。` (`MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`) and Pet Banner `是的，我希望使用Pet Banner的提示功能。` (`它将在你每次购物时显示你喜欢的商品或种类的提示信息`).'
+    confidence: medium
+    risk_class: presentational
+    plain_text: The summary section lets the customer choose language, favorite category and whether to use MyList and Pet Banner, all preselected from the profile.
+    technical_note: Selects language, favorite_category; checkboxes mylist_on, banners_on.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 273
+        line_end: 286
+        excerpt: |-
+          <waf:option value="zh_CN">中文</waf:option>
+          <waf:option value="en_US">英語</waf:option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 293
+        line_end: 301
+        excerpt: <waf:selected><c:out value="${customer.profile.favoriteCategory}"/></waf:selected>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/edit_customer.jsp
+        line_start: 306
+        line_end: 322
+        excerpt: <waf:checkbox name="banners_on">
+    stack_metadata:
+      fields: language, favorite_category, mylist_on, banners_on
+      labels: 概要信息 ; en_US ; ja_JP ; zh_CN ; 英語 ; 日文 ; 中文 ; BIRDS ; CATS ; DOGS ; FISH ; REPTILES ; 鸟 ; 猫 ; 狗 ; 鱼 ; 爬虫类
+  - record_key: LDG-L0-44-001
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL display on the Chinese order information page a billing section titled `账单发送信息` in a POST form with submit button `发送信息`. The system SHALL show billing telephone and email inputs with display width `12` accepting up to `70` characters. The system SHALL offer in the billing province/city dropdown the options `北京市`, `上海市`, `江苏省`, preselecting the customer's state. The system SHALL offer in the billing country dropdown the options `美国`, `加拿大`, `日本`, `中国`, preselecting the customer's country.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Chinese order information page shows a billing section with its title and a send button. Telephone and email boxes look narrow (12) but accept 70 characters. Province and country lists are preselected from the customer's profile.
+    technical_note: enter_order_information.jsp in zh docroot; form posts to order.do; telephone_number_a and email_a have size 12, maxlength 70. State and country are select elements preselected from customer data.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 49
+        line_end: 51
+        excerpt: <waf:form name="order_ino" method="POST" action="order.do">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 89
+        line_end: 95
+        excerpt: <waf:option value="江苏省">江苏省</waf:option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 156
+        line_end: 162
+        excerpt: <waf:option value="加拿大" />
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 170
+        line_end: 174
+        excerpt: |-
+          name="telephone_number_a"
+                                          size="12"
+                               maxlength="70"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 185
+        line_end: 190
+        excerpt: |-
+          name="email_a"
+                                         size="12"
+                              maxlength="70"
+    stack_metadata:
+      form_action: order.do
+      method: POST
+      fields: telephone_number_a, email_a
+      locale: zh
+  - record_key: LDG-L0-44-002
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL display a shipping section titled `商品配送信息` with name and address labels mostly the same as billing, the city label being `所在城市`, and telephone and email inputs of display width `12`; all shipping fields except street 2 are validated. The system SHALL offer in the shipping province dropdown `北京市`, `上海市`, `江苏省` and in the country dropdown `美国`, `加拿大`, `日本`, `中国`, preselecting the customer's values. GIVEN the page is displayed, THEN the system SHALL prefill shipping fields with the same customer contact info as billing, with no option to copy or toggle. The country options `加拿大`, `日本`, `中国` are declared with no body text, while `美国` has body text, so their display text may be missing.
+    confidence: low
+    risk_class: presentational
+    plain_text: The shipping section has the same fields as billing, prefilled with the same customer details, with no copy or toggle control. Some country options may show no text.
+    technical_note: Shipping fields prefilled from the same customer contact data as billing. Options for 加拿大, 日本, 中国 have empty option bodies; 美国 has body text. Validation on all shipping fields except street 2.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 159
+        line_end: 161
+        excerpt: '<waf:option value="加拿大" /> '
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 198
+        line_end: 198
+        excerpt: <p class="petstore_title">商品配送信息</p>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 212
+        line_end: 212
+        excerpt: <waf:value><c:out value="${customer.account.contactInfo.familyName}"/></waf:value>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/enter_order_information.jsp
+        line_start: 237
+        line_end: 311
+        excerpt: |-
+          <waf:select size="1" name="country_b">
+          <b>所在城市</b>
+    stack_metadata:
+      locale: zh
+      city_label: 所在城市
+  - record_key: LDG-L0-45-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show in the Chinese page footer the notice `Java Pet Store Demo是 Java BluePrints for the Enterprise 中的一个虚构样板程序。详细情况请访问 ` followed by a link whose text is `http://java.sun.com/j2ee/blueprints/`. The system SHALL also show links `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and the copyright line `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+    confidence: high
+    risk_class: presentational
+    plain_text: The Chinese footer shows the demo notice with the blueprints link, the related links and the copyright line.
+    technical_note: Static footer JSP for the zh locale.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/footer.jsp
+        line_start: 51
+        line_end: 54
+        excerpt: Java BluePrints for the Enterprise的Web地址 <a
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/footer.jsp
+        line_start: 61
+        line_end: 65
+        excerpt: <a href="http://java.sun.com">Java Software</a>
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/zh/footer.jsp
+      locale: zh
+  - record_key: LDG-L0-45-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL show on the Chinese error page the heading `服务器错误`, the exception message in red, the text `你的请求无法完成！服务器端发生以下错误！`, the full stack trace, and the text `请与管理员联系，谢谢！`. GIVEN the error page is rendered and the exception is null, WHEN the page is built, THEN the system SHALL create a substitute exception with message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL output the exception message unescaped and print the stack trace into the page.'
+    confidence: medium
+    risk_class: operational
+    plain_text: The Chinese error page shows a heading, the error message in red, an explanation, the stack trace and a contact-admin note. If no exception is available, a placeholder message is used. The message is not escaped.
+    technical_note: The JSP creates a new Exception when the exception object is null. The message is written raw and the stack trace is printed to the page writer.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/general_error.jsp
+        line_start: 53
+        line_end: 73
+        excerpt: |-
+          exception = new Exception("Exception UNAVAILABLE: Tracing Stack...");
+          exception.printStackTrace(new java.io.PrintWriter(out));
+          <%= exception.getMessage() %>
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/zh/general_error.jsp
+      locale: zh
+  - record_key: LDG-L0-45-003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on every render of the Chinese item page, set the catalog locale to `zh_CN`, take the item from the item_id request parameter, and show the title as the item attribute followed by the product name, the item image, the list price labelled `价格表价格：` and the unit price labelled `给您的价格：`, both formatted as currency with locale `zh_CN`. The system SHALL show a link `加入购物筐` that adds the item to the cart with action `purchase` and the item id. GIVEN the item page is rendered, WHEN item_id is missing or the item does not exist, THEN the system SHALL perform no check.
+    confidence: low
+    risk_class: presentational
+    plain_text: The Chinese item page shows the item's title, image, list price and our price in Chinese currency format, and a link to add it to the cart. It does not check that the item id is present or valid.
+    technical_note: Image is taken from images/imageLocation. Item is looked up using param.item_id. The add-to-cart link uses action=purchase and itemId.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/item.jsp
+        line_start: 55
+        line_end: 82
+        excerpt: |-
+          <c:out value="${item.attribute}"/><c:out value="${item.productName}"/>
+          <c:set value="${param.item_id}" target="${catalog}" property="itemId"/>
+          <c:param name="action" value="purchase"/>
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/zh/item.jsp
+      locale: zh_CN
+      link: action=purchase
+  - record_key: LDG-L0-45-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show the favorites list only WHEN the customer profile list preference equals `true`, and show nothing otherwise. The list header SHALL show the title `我喜欢的商品列表` and the subtitle `在这里您可以购买您喜欢的商品`. The system SHALL load the products of the favorite category with start `0`, count `10` and locale `zh_CN`, and list each product as a link to the product screen. GIVEN the list is displayed, THEN only the first `10` products are listed, with no paging.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Customers who chose to have a favorites list see up to 10 products of their favorite category, each linking to the product page. Others see nothing.
+    technical_note: Condition is the customer profile myListPreference equal to 'true'.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/mylist.jsp
+        line_start: 60
+        line_end: 95
+        excerpt: |-
+          <c:if test="${customer.profile.myListPreference =='true'}">
+          This will need to be adjusted if the number of products in any category
+          <c:set value="10" target="${catalog}" property="count"/>
+          <font color="#FFFFFF">我喜欢的商品列表</font>
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/zh/mylist.jsp
+      locale: zh_CN
+  - record_key: LDG-L0-45-005
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL show on the Chinese order-completed page `订购完成！`, `您订购的ID是 ` followed by the order id, `您将很快收到确认E-Mail`, and `谢谢您光临 Java Pet Store Demo!`.
+    confidence: high
+    risk_class: presentational
+    plain_text: After an order is placed, the Chinese page confirms it, shows the order ID, says a confirmation email will follow, and thanks the customer.
+    technical_note: Static zh order_completed JSP showing the order id.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/order_completed.jsp
+        line_start: 47
+        line_end: 57
+        excerpt: 您订购的ID是<c:out value="${orderresponse.orderId}"/>
+    stack_metadata:
+      source: legacy-source/app/src/apps/petstore/src/docroot/zh/order_completed.jsp
+      locale: zh
+  - record_key: LDG-L0-46-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on the Chinese product listing page, take the start and count from the request when a count parameter is present, applying them without validation. GIVEN no count parameter WHEN the page is requested THEN the system SHALL reset start to `0` and count to `2`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Chinese product page uses the paging values from the request if a count is given, without checking them. Otherwise it starts at `0` and shows `2` items per page.
+    technical_note: JSP reads param.start and param.count into the catalog bean when param.count exists; else sets start 0, count 2. No validation of the values.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/product.jsp
+        line_start: 66
+        line_end: 74
+        excerpt: |-
+          <c:when test="${param.count != null}">
+          <c:set value="${param.start}" target="${catalog}" property="start"/>
+          <c:set value="2" target="${catalog}" property="count"/>
+    stack_metadata:
+      page: zh/product.jsp
+      params: param.start; param.count
+  - record_key: LDG-L0-46-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on the Chinese product listing page, set the catalog locale to `zh_CN`, take the product id from the request product_id parameter, list the items, and show the page title `该商品对应的栏目`. The system SHALL cache the page output for `300000` ms under the single fixed name `product_zh`. GIVEN different product_id, start or count values WHEN requested within `300000` ms THEN the system SHALL serve the same cached output.
+    confidence: medium
+    risk_class: operational
+    plain_text: The Chinese product page is in the zh_CN locale, titled `该商品对应的栏目`. Its output is cached for 5 minutes under one name, so different products or pages can show the same cached output.
+    technical_note: Context-scope cache named product_zh with a 300000 ms timeout, not keyed by request parameters.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/product.jsp
+        line_start: 49
+        line_end: 80
+        excerpt: |-
+          <waf:cache name="product_zh" scope="context" duration="300000">
+          <p class="petstore_title">该商品对应的栏目</p>
+    stack_metadata:
+      cache_name: product_zh
+      cache_ms: '300000'
+      locale: zh_CN
+      param: product_id
+  - record_key: LDG-L0-46-003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show, for each item in the page list, a row with a link to the item (with the product name), its description, its list cost as currency in zh_CN, and an add-to-cart link `加入购物筐` (action purchase). WHEN a previous page is available THEN the system SHALL show a link `前一页` to the product listing with the request product_id, the previous page start and count `2`. WHEN a next page is available THEN the system SHALL show a link `后一页` with the next page start and count equal to the page size.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Each item row shows a link, description, list price and the add-to-cart link `加入购物筐`. Paging links `前一页` and `后一页` appear when those pages exist.
+    technical_note: Iterates the page list; previousPageAvailable controls the previous link; the next link uses the page size as count.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/product.jsp
+        line_start: 95
+        line_end: 118
+        excerpt: <fmt:formatNumber value="${item.listCost}" type="currency" />
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/product.jsp
+        line_start: 131
+        line_end: 150
+        excerpt: |-
+          <c:param name="count" value="2"/>
+          <c:if test="${pageResults.nextPageAvailable == true}">
+    stack_metadata:
+      labels: 加入购物筐; 前一页; 后一页
+      action: purchase
+  - record_key: LDG-L0-46-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on the Chinese search page, take start and count from the request when a count parameter is present, otherwise use start `0` and count `2`, with locale `zh_CN` and the search query from keywords. The system SHALL execute the search with the keywords before checking the result. WHEN keywords are empty or the result size is `0` THEN the system SHALL show `没有发现您所搜索的商品！`. GIVEN a missing keywords parameter THEN the system SHALL not treat it as empty.
+    confidence: low
+    risk_class: presentational
+    plain_text: The Chinese search runs first, then shows `没有发现您所搜索的商品！` if keywords are empty or nothing is found. A missing keywords parameter is not treated as empty.
+    technical_note: JSP sets the search from keywords, then tests keywords empty-string or result size 0.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/search.jsp
+        line_start: 64
+        line_end: 83
+        excerpt: |-
+          <c:when test="${param.count != null}">
+          <c:when test="${param.keywords == '' || pageResults.size == 0}">
+    stack_metadata:
+      page: zh/search.jsp
+      locale: zh_CN
+  - record_key: LDG-L0-46-005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN results exist, show the title `搜索的结果：` and the keywords in bold followed by `所有匹配的结果：`. The system SHALL show for each result a row with the item link, its description, the unit cost as currency (not the list cost) and an add-to-cart link `加入购物筐`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Search results show a title, the keywords, and for each item a link, description, unit price and the add-to-cart link `加入购物筐`.
+    technical_note: Search shows unitCost whereas the product page shows list cost.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/search.jsp
+        line_start: 84
+        line_end: 92
+        excerpt: <b><c:out value="${param.keywords}" /></b>所有匹配的结果：
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/search.jsp
+        line_start: 104
+        line_end: 127
+        excerpt: <fmt:formatNumber value="${item.unitCost}" type="currency" />
+    stack_metadata:
+      price_field: unitCost
+  - record_key: LDG-L0-46-006
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a previous page is available, show a link `前一页` with the keywords, the previous start and count `2`. WHEN a next page is available THEN the system SHALL show a link `后一页` with the next start and count equal to the page size.
+    confidence: high
+    risk_class: presentational
+    plain_text: Search paging links `前一页` and `后一页` appear when those pages exist.
+    technical_note: Links carry keywords, start and count parameters.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/search.jsp
+        line_start: 138
+        line_end: 158
+        excerpt: |-
+          <c:if test="${pageResults.previousPageAvailable == true}">
+          <c:if test="${pageResults.nextPageAvailable == true}">
+    stack_metadata:
+      labels: 前一页; 后一页
+  - record_key: LDG-L0-47-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show the Chinese storefront sidebar with the title `宠物` and, for each category in the catalog (locale `zh_CN`, count `5`, start `0`), a link showing the category name that leads to the category screen with the category id. The system SHALL cache the sidebar output for `300000` ms. GIVEN the sidebar is rendered uncached WHEN it renders THEN the locale, count and start settings overwrite the values held by the session-scoped catalog.
+    confidence: low
+    risk_class: presentational
+    plain_text: The Chinese sidebar is titled 宠物 and lists up to 5 category links starting at 0. It is cached for 5 minutes. Each uncached render overwrites the session catalog's locale, count and start settings.
+    technical_note: sidebar.jsp uses a session-scoped catalog bean with locale zh_CN, count 5, start 0. Links go to category.screen?category_id=. Output is cached in context scope for 300000 ms under the name sidebar_zh.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/sidebar.jsp
+        line_start: 48
+        line_end: 76
+        excerpt: |-
+          <waf:cache name="sidebar_zh" scope="context" duration="300000">
+          <jsp:useBean
+            id="catalog"
+            class="com.sun.j2ee.blueprints.catalog.client.CatalogHelper"
+            scope="session"
+          <c:forEach var="item" items="${catalog.categories.list}" >
+          <font color="#FFFFFF">宠物</font>
+    stack_metadata:
+      file: zh/sidebar.jsp
+      cache_name: sidebar_zh
+      cache_ms: '300000'
+      link: category.screen?category_id=
+      locale: zh_CN
+  - record_key: LDG-L0-47-002
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show on the Chinese sign-off page the texts `谢谢光临PetStore！` and `欢迎再次登录进入PetStore!`.
+    confidence: high
+    risk_class: presentational
+    plain_text: After sign-off, the Chinese page thanks the customer and invites them to sign in again.
+    technical_note: Static text in zh/signoff.jsp.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/signoff.jsp
+        line_start: 46
+        line_end: 49
+        excerpt: <p>欢迎再次登录进入PetStore!
+    stack_metadata:
+      file: zh/signoff.jsp
+  - record_key: LDG-L0-47-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show on the Chinese sign-on page the title `登录进入` and the question `您曾经光临过本店吗？`. The system SHALL show an existing-customer form, posted to the sign-on check, with heading `再次光临请从这里登录`, labels `用户 ID ：` and `密码：`, and submit button `登录进入`. GIVEN the `bp_signon` cookie is not null and not equal to empty string WHEN the form is shown THEN the system SHALL prefill the username field (size `15`) with the cookie value and leave the password field (size `15`) empty. The cookie test compares the cookie object, not its value, so the non-empty check has no effect. GIVEN the `bp_signon` cookie is absent WHEN the form is shown THEN the system SHALL prefill the username with `j2ee-zh` and the password with a non-empty default value, both size `15`, with label `密码：`. The system SHALL always show the checkbox `j_remember_username` labelled `保存我的用户名`, checked when the cookie expression is true. That check compares the cookie object with '' rather than its value.
+    confidence: medium
+    risk_class: regulated
+    plain_text: The Chinese sign-on page asks whether the customer has visited before and offers a sign-in form. The username is prefilled from the remembered cookie, or with a default username and default password when no cookie exists. A remember-username checkbox is shown. The cookie checks are ineffective because they compare the cookie object, not its value.
+    technical_note: zh/signon.jsp posts to j_signon_check (POST) with fields j_username and j_password. Cookie bp_signon is tested with != '' against the cookie object. The default password is redacted in the source. Checkbox is j_remember_username.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/signon.jsp
+        line_start: 48
+        line_end: 49
+        excerpt: <p class="petstore"><b> 您曾经光临过本店吗？</b></p>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/signon.jsp
+        line_start: 54
+        line_end: 117
+        excerpt: |-
+          <waf:form  name="existingcustomer" action="j_signon_check" method="POST">
+          <c:when  test="${cookie['bp_signon'] != null && cookie['bp_signon'] !=''}">
+          value="j2ee-zh"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/signon.jsp
+        line_start: 121
+        line_end: 125
+        excerpt: <waf:checked><c:out value="${cookie['bp_signon'] != null && cookie['bp_signon'] !=''}"/></waf:checked>
+    stack_metadata:
+      file: zh/signon.jsp
+      action: j_signon_check
+      cookie: bp_signon
+      fields: j_username, j_password, j_remember_username
+      default_username: j2ee-zh
+  - record_key: LDG-L0-47-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a new-customer form, posted to the create-user action, with heading `首次光临请从这里登录进入`, fields `用户 ID：`, `密码：` and `密码：（确认〕` (each size `15`), and submit button `新用户登录`. The system SHALL NOT check on the page that the password equals the confirmation password. GIVEN no `bp_signon` cookie WHEN the sign-on form is shown THEN the system SHALL prefill a default username and a default password, so default credentials are offered on the page.
+    confidence: low
+    risk_class: regulated
+    plain_text: New customers get a registration form with a password and a confirmation field. The page does not check that the two passwords match. With no cookie, default credentials are prefilled on the sign-on form.
+    technical_note: zh/signon.jsp posts to createuser.do with j_username, j_password and j_password_2. There is no client-side comparison. Defaults come from the no-cookie branch (username j2ee-zh).
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/signon.jsp
+        line_start: 92
+        line_end: 110
+        excerpt: value="j2ee-zh"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/signon.jsp
+        line_start: 132
+        line_end: 180
+        excerpt: <waf:form name="newcustomer" action="createuser.do" method="POST">
+    stack_metadata:
+      file: zh/signon.jsp
+      action: createuser.do
+      fields: j_username, j_password, j_password_2
+      default_username: j2ee-zh
+  - record_key: LDG-L0-47-005
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen.
+    confidence: high
+    risk_class: presentational
+    plain_text: When sign-on fails, the Chinese error page says the user name and password are wrong and links back to the sign-on page.
+    technical_note: zh/signon_failed.jsp links to signon.screen.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/signon_failed.jsp
+        line_start: 47
+        line_end: 52
+        excerpt: <p><a href="signon.screen">返回登录页</a></p>
+    stack_metadata:
+      file: zh/signon_failed.jsp
+      link: signon.screen
+  - record_key: LDG-L0-48-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL render the zh storefront page template as UTF-8 HTML (`text/html;charset=UTF-8`) laying out title, banner (top), sidebar (`20%` width), body (`60%` width), mylist (right column), advicebanner and footer. The system SHALL use a white background `#FFFFFF` and define styles petstore, petstore_title, petstore_footer, petstore_listing and petstore_form with font family `Helvetica, Arial, sans-serif` and sizes `small` and `x-small`. The layout table SHALL be `100%` width and height, with a banner row of height `100` spanning 3 columns, and advicebanner and footer spanning all 3 columns.
+    confidence: low
+    risk_class: presentational
+    plain_text: 'The Chinese storefront page has a fixed layout: banner on top, sidebar, body, right-hand list, advice banner and footer, with a white background and Helvetica/Arial fonts.'
+    technical_note: template.jsp in the zh docroot defines the layout table and CSS classes.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/zh/template.jsp
+        line_start: 43
+        line_end: 89
+        excerpt: |-
+          <body bgcolor="#FFFFFF">
+          <td width="60%" valign="top"><template:insert parameter="body" /></td>
+          <table width="100%" height="100%" border="0" cellpadding="5" cellspacing="0">
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/zh/template.jsp
+      content-type: text/html;charset=UTF-8
+  - record_key: LDG-L0-48-002
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: The system SHALL keep per-user conversational state in the shopping controller component, with all-or-nothing container-managed transactions and local access. The event class mappings configured for it cannot be stated because their values are redacted in the source.
+    confidence: low
+    plain_text: The shopping controller keeps per-user state and runs transactionally. Its event mappings are redacted in the source and unknown.
+    technical_note: ShoppingControllerEJB is a Stateful session bean, Container-managed transactions, with local interface. Event env-entry values are «REDACTED».
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 49
+        line_end: 56
+        excerpt: <session-type>Stateful</session-type>
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 60
+        line_end: 60
+        excerpt: <env-entry-value>«REDACTED»</env-entry-value>
+    stack_metadata:
+      bean: ShoppingControllerEJB
+      session-type: Stateful
+      transaction-type: Container
+      file: ejb-jar.xml
+  - record_key: LDG-L0-48-003
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL configure a string setting for the change-locale event handler of the controller; its value is redacted in the source.
+    confidence: medium
+    plain_text: A setting for the change-locale event exists; its value is redacted.
+    technical_note: env-entry param/event/ChangeLocaleEvent, type String.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 57
+        line_end: 61
+        excerpt: <env-entry-name>param/event/ChangeLocaleEvent</env-entry-name>
+    stack_metadata:
+      env-entry: param/event/ChangeLocaleEvent
+  - record_key: LDG-L0-48-004
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL configure a string setting for the sign-on event handler of the controller.
+    confidence: medium
+    plain_text: A setting for the sign-on event exists.
+    technical_note: env-entry param/event/SignOnEvent, type String.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 62
+        line_end: 66
+        excerpt: <env-entry-name>param/event/SignOnEvent</env-entry-name>
+    stack_metadata:
+      env-entry: param/event/SignOnEvent
+  - record_key: LDG-L0-48-005
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL configure a string setting for the customer event handler of the controller.
+    confidence: medium
+    plain_text: A setting for the customer event exists.
+    technical_note: env-entry param/event/CustomerEvent, type String.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 67
+        line_end: 71
+        excerpt: <env-entry-name>param/event/CustomerEvent</env-entry-name>
+    stack_metadata:
+      env-entry: param/event/CustomerEvent
+  - record_key: LDG-L0-48-006
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL configure a string setting for the order event handler of the controller.
+    confidence: medium
+    plain_text: A setting for the order event exists.
+    technical_note: env-entry param/event/OrderEvent, type String.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 72
+        line_end: 76
+        excerpt: <env-entry-name>param/event/OrderEvent</env-entry-name>
+    stack_metadata:
+      env-entry: param/event/OrderEvent
+  - record_key: LDG-L0-48-007
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: The system SHALL configure a string setting for the cart event handler of the controller.
+    confidence: medium
+    plain_text: A setting for the cart event exists.
+    technical_note: env-entry param/event/CartEvent, type String.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 77
+        line_end: 81
+        excerpt: <env-entry-name>param/event/CartEvent</env-entry-name>
+    stack_metadata:
+      env-entry: param/event/CartEvent
+  - record_key: LDG-L0-48-008
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL configure a string setting for the create-user event handler of the controller.
+    confidence: medium
+    plain_text: A setting for the create-user event exists.
+    technical_note: env-entry param/event/CreateUserEvent, type String.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 82
+        line_end: 86
+        excerpt: <env-entry-name>param/event/CreateUserEvent</env-entry-name>
+    stack_metadata:
+      env-entry: param/event/CreateUserEvent
+  - record_key: LDG-L0-48-009
+    kind: integration
+    capability_key: catalog-browsing
+    requirement: The system SHALL let the controller use the catalog component through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The controller uses the catalog component locally.
+    technical_note: ejb-local-ref ejb/Catalog to CatalogEJB.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 87
+        line_end: 93
+        excerpt: <ejb-link>CatalogEJB</ejb-link>
+    stack_metadata:
+      ejb-ref: ejb/Catalog
+      target: CatalogEJB
+  - record_key: LDG-L0-48-010
+    kind: integration
+    capability_key: shopping-cart
+    requirement: The system SHALL let the controller use the shopping cart component through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The controller uses the shopping cart component locally.
+    technical_note: ejb-local-ref ejb/ShoppingCart to ShoppingCartEJB.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 94
+        line_end: 100
+        excerpt: <ejb-link>ShoppingCartEJB</ejb-link>
+    stack_metadata:
+      ejb-ref: ejb/ShoppingCart
+      target: ShoppingCartEJB
+  - record_key: LDG-L0-48-011
+    kind: integration
+    capability_key: shopping-cart
+    requirement: The system SHALL let the controller use the shopping client facade through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The controller uses the client facade locally.
+    technical_note: ejb-local-ref ejb/ShoppingClientFacade.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 102
+        line_end: 108
+        excerpt: <ejb-link>ShoppingClientFacadeEJB</ejb-link>
+    stack_metadata:
+      ejb-ref: ejb/ShoppingClientFacade
+  - record_key: LDG-L0-48-012
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL let the controller use the unique id generator through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The controller uses the unique id generator locally.
+    technical_note: ejb-local-ref ejb/UniqueIdGenerator.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 111
+        line_end: 117
+        excerpt: <ejb-link>UniqueIdGeneratorEJB</ejb-link>
+    stack_metadata:
+      ejb-ref: ejb/UniqueIdGenerator
+  - record_key: LDG-L0-48-013
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL let the controller use the asynchronous sender through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The controller uses the async sender locally.
+    technical_note: ejb-local-ref ejb/AsyncSender.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 121
+        line_end: 127
+        excerpt: <ejb-link>AsyncSenderEJB</ejb-link>
+    stack_metadata:
+      ejb-ref: ejb/AsyncSender
+  - record_key: LDG-L0-48-014
+    kind: integration
+    capability_key: customer-account-signon
+    requirement: The system SHALL let the controller use the sign-on component through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The controller uses the sign-on component locally.
+    technical_note: ejb-local-ref ejb/SignOn.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 131
+        line_end: 137
+        excerpt: <ejb-link>SignOnEJB</ejb-link>
+    stack_metadata:
+      ejb-ref: ejb/SignOn
+  - record_key: LDG-L0-48-015
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: The system SHALL keep per-user state in the shopping client facade, with container-managed transactions, exposing local home and local interfaces and no configuration entries.
+    confidence: low
+    risk_class: operational
+    plain_text: The client facade keeps per-user state, runs transactionally and is used locally only.
+    technical_note: 'ShoppingClientFacadeEJB: Stateful, Container transactions, ShoppingClientFacadeLocalHome and ShoppingClientFacadeLocal, no env-entries.'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 142
+        line_end: 149
+        excerpt: |-
+          <session-type>Stateful</session-type>
+          <local>com.sun.j2ee.blueprints.petstore.controller.ejb.ShoppingClientFacadeLocal</local>
+    stack_metadata:
+      bean: ShoppingClientFacadeEJB
+      local-home: ShoppingClientFacadeLocalHome
+      local: ShoppingClientFacadeLocal
+  - record_key: LDG-L0-48-016
+    kind: integration
+    capability_key: customer-account-signon
+    requirement: The system SHALL let the facade use the customer entity through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The facade uses the customer record locally.
+    technical_note: ejb-local-ref ejb/Customer to CustomerEJB.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 151
+        line_end: 157
+        excerpt: <ejb-link>CustomerEJB</ejb-link>
+    stack_metadata:
+      ejb-ref: ejb/Customer
+      target: CustomerEJB
+  - record_key: LDG-L0-48-017
+    kind: integration
+    capability_key: shopping-cart
+    requirement: The system SHALL let the facade use the shopping cart component through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The facade uses the cart locally.
+    technical_note: ejb-local-ref ejb/ShoppingCart.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 159
+        line_end: 165
+        excerpt: <ejb-link>ShoppingCartEJB</ejb-link>
+    stack_metadata:
+      ejb-ref: ejb/ShoppingCart
+  - record_key: LDG-L0-48-018
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL allow every method of the shopping controller to be called without any role check.
+    confidence: high
+    risk_class: regulated
+    plain_text: No role is needed to call the controller.
+    technical_note: method-permission unchecked, method name * on ShoppingControllerEJB.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 171
+        line_end: 177
+        excerpt: <unchecked />
+    stack_metadata:
+      permission: unchecked
+      method: '*'
+  - record_key: LDG-L0-48-019
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL allow every method of the shopping client facade to be called without any role check.
+    confidence: high
+    risk_class: regulated
+    plain_text: No role is needed to call the facade.
+    technical_note: method-permission unchecked, method * on ShoppingClientFacadeEJB.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 178
+        line_end: 184
+        excerpt: <ejb-name>ShoppingClientFacadeEJB</ejb-name>
+    stack_metadata:
+      permission: unchecked
+      method: '*'
+  - record_key: LDG-L0-48-020
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL run retrieval of the shopping cart on the facade within a transaction, joining an existing one or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Getting the cart is transactional.
+    technical_note: getShoppingCart, transaction attribute Required.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 186
+        line_end: 193
+        excerpt: <method-name>getShoppingCart</method-name>
+    stack_metadata:
+      method: getShoppingCart
+      trans-attribute: Required
+  - record_key: LDG-L0-48-021
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL run retrieval of the user id on the facade within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Getting the user id is transactional.
+    technical_note: getUserId, Required.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 194
+        line_end: 201
+        excerpt: <method-name>getUserId</method-name>
+    stack_metadata:
+      method: getUserId
+      trans-attribute: Required
+  - record_key: LDG-L0-48-022
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL run customer creation from a string on the facade within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a customer is transactional.
+    technical_note: createCustomer(String), Required.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 202
+        line_end: 212
+        excerpt: <method-name>createCustomer</method-name>
+    stack_metadata:
+      method: createCustomer(String)
+      trans-attribute: Required
+  - record_key: LDG-L0-48-023
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL run setting the user id on the facade within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting the user id is transactional.
+    technical_note: setUserId(String), Required.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 213
+        line_end: 223
+        excerpt: <method-name>setUserId</method-name>
+    stack_metadata:
+      method: setUserId(String)
+      trans-attribute: Required
+  - record_key: LDG-L0-48-024
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL run retrieval of the customer on the facade within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Getting the customer is transactional.
+    technical_note: getCustomer(), Required.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 224
+        line_end: 232
+        excerpt: <method-name>getCustomer</method-name>
+    stack_metadata:
+      method: getCustomer()
+      trans-attribute: Required
+  - record_key: LDG-L0-48-025
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL process each event on the controller within a transaction so that its effects are all or nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Each event is handled all or nothing.
+    technical_note: processEvent(Event), Required.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 233
+        line_end: 243
+        excerpt: <method-name>processEvent</method-name>
+    stack_metadata:
+      method: processEvent(Event)
+      trans-attribute: Required
+  - record_key: LDG-L0-48-026
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL run retrieval of the shopping client facade on the controller within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Getting the facade from the controller is transactional.
+    technical_note: getShoppingClientFacade(), Required.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/ejb-jar.xml
+        line_start: 244
+        line_end: 252
+        excerpt: <method-name>getShoppingClientFacade</method-name>
+    stack_metadata:
+      method: getShoppingClientFacade()
+      trans-attribute: Required
