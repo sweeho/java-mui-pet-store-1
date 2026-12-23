@@ -1,0 +1,1651 @@
+records:
+  - record_key: LDG-L4-1-001
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the start or end date text of the bar chart cannot be parsed, show an error dialog with the localized message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and leave the chart dates unchanged. WHEN both dates parse, the system SHALL set the bar chart dates and retrieve the data from the server.
+    confidence: high
+    risk_class: operational
+    plain_text: Bad dates in the bar chart show an error dialog and nothing changes; valid dates update the chart and load data from the server.
+    technical_note: BarChartPanel.updateModelDates returns without setting dates on parse error; otherwise sets model dates which triggers server retrieval.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 108
+        line_end: 123
+        excerpt: |-
+          JOptionPane.showMessageDialog(this,
+          barChartModel.setDates(startDate, endDate);
+    stack_metadata:
+      class: BarChartPanel.updateModelDates
+      message_key: DateFormatErrorDialog.message
+      title_key: DateFormatErrorDialog.title
+  - record_key: LDG-L4-1-002
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL render the chart only WHEN the graphics context is a 2D graphics context; GIVEN it is not, THEN nothing is rendered.
+    confidence: high
+    risk_class: presentational
+    plain_text: The chart draws only with 2D graphics; otherwise nothing is drawn.
+    technical_note: Chart.paintComponent checks instanceof Graphics2D.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/Chart.java
+        line_start: 90
+        line_end: 95
+        excerpt: if (!(g instanceof Graphics2D)) {
+    stack_metadata:
+      class: Chart.paintComponent
+  - record_key: LDG-L4-1-003
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a refresh is requested, fetch orders, then pie chart sales, then bar chart sales from the server, in that order.
+    confidence: high
+    risk_class: operational
+    plain_text: Refresh loads orders, then pie chart sales, then bar chart sales.
+    technical_note: DataSource.RefreshAction.request performs the three fetches in sequence.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 254
+        line_end: 259
+        excerpt: newOrders = getServerOrderData();
+    stack_metadata:
+      class: DataSource.RefreshAction.request
+  - record_key: LDG-L4-1-004
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the pie chart model fetches data, use the pie chart server data.
+    confidence: high
+    risk_class: operational
+    plain_text: The pie chart uses pie chart data from the server.
+    technical_note: DataSource.PieChartModel.getServerChartData.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 656
+        line_end: 658
+        excerpt: return getServerPieChartData();
+    stack_metadata:
+      class: DataSource.PieChartModel.getServerChartData
+  - record_key: LDG-L4-1-005
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the bar chart model fetches data, use the bar chart server data.
+    confidence: high
+    risk_class: operational
+    plain_text: The bar chart uses bar chart data from the server.
+    technical_note: DataSource.BarChartModel.getServerChartData.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 677
+        line_end: 679
+        excerpt: return getServerBarChartData();
+    stack_metadata:
+      class: DataSource.BarChartModel.getServerChartData
+  - record_key: LDG-L4-1-006
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the order approval button panel is created, show Approve, Deny and Commit buttons in that order in a flow layout, with labels and mnemonics taken from localized resources. No error path is shown in this code.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The approval panel shows Approve, Deny and Commit buttons in that order.
+    technical_note: OrdersApprovePanel.createButtonPanel; StringIndexOutOfBounds error path is in getMnemonic, not shown here.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersApprovePanel.java
+        line_start: 98
+        line_end: 99
+        excerpt: |-
+          approveButton.setMnemonic(
+                      PetStoreAdminClient.getMnemonic("ApproveButton.mnemonic"));
+    stack_metadata:
+      keys: ApproveButton.label, ApproveButton.mnemonic, DenyButton.label, DenyButton.mnemonic, CommitButton.label, CommitButton.mnemonic
+      layout: FlowLayout
+  - record_key: LDG-L4-1-007
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN Approve is clicked, set the value in column index `4` to `APPROVED` for each selected table row and repaint the table after each row. GIVEN no selection, THEN nothing happens.
+    confidence: medium
+    risk_class: operational
+    plain_text: Approve marks each selected order as APPROVED.
+    technical_note: OrdersApprovePanel$1.actionPerformed sets value via sorter, repaint per row.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersApprovePanel.java
+        line_start: 104
+        line_end: 105
+        excerpt: |-
+          sorter.setValueAt(PetStoreProxy.Order.APPROVED,
+                                  rows[i], 4);
+    stack_metadata:
+      column_index: '4'
+      value: APPROVED
+  - record_key: LDG-L4-1-008
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN Deny is clicked, set the value in column index `4` to `DENIED` for each selected table row and repaint the table after each row. GIVEN no selection, THEN nothing happens.
+    confidence: medium
+    risk_class: operational
+    plain_text: Deny marks each selected order as DENIED.
+    technical_note: OrdersApprovePanel$2.actionPerformed sets value via sorter, repaint per row.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersApprovePanel.java
+        line_start: 120
+        line_end: 120
+        excerpt: sorter.setValueAt(PetStoreProxy.Order.DENIED, rows[i], 4);
+    stack_metadata:
+      column_index: '4'
+      value: DENIED
+  - record_key: LDG-L4-1-009
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN Commit is clicked, invoke the commit of the table model.
+    confidence: high
+    risk_class: operational
+    plain_text: Commit saves the approval changes.
+    technical_note: OrdersApprovePanel$3.actionPerformed calls table model commit.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersApprovePanel.java
+        line_start: 132
+        line_end: 134
+        excerpt: tableModel.commit();
+    stack_metadata:
+      class: OrdersApprovePanel$3
+  - record_key: LDG-L4-1-010
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the toolbar is created, show orders and sales toggle buttons in a mutually exclusive group, icon only with text cleared and tooltips from their short descriptions, followed by a separator, with the orders button initially selected. The system SHALL add refresh and about buttons after the separator, with tooltips from their short descriptions and a mouse listener.
+    confidence: low
+    risk_class: presentational
+    plain_text: The toolbar has Orders and Sales toggles (Orders selected first), a separator, then Refresh and About buttons.
+    technical_note: PetStoreAdminClient.createToolBar uses ButtonGroup and clears toggle text.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 214
+        line_end: 249
+        excerpt: |-
+          ordersToggleButton.setSelected(true);
+          button = toolBar.add(aboutAction);
+    stack_metadata:
+      class: PetStoreAdminClient.createToolBar
+  - record_key: LDG-L4-1-011
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the pie chart dates cannot be parsed, show an error dialog with message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and not update the model. WHEN the dates parse, the system SHALL set the pie chart dates and retrieve the server data.
+    confidence: high
+    risk_class: operational
+    plain_text: Bad dates in the pie chart show an error; valid dates reload the data.
+    technical_note: PieChartPanel.updateModelDates returns on error.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 122
+        line_end: 132
+        excerpt: |-
+          catch (ParseException e) {
+          pieChartModel.setDates(startDate, endDate);
+    stack_metadata:
+      class: PieChartPanel.updateModelDates
+      message_key: DateFormatErrorDialog.message
+      title_key: DateFormatErrorDialog.title
+  - record_key: LDG-L4-1-012
+    kind: business-rule
+    capability_key: notifications
+    requirement: 'The system SHALL use the mail subject prefix `Java Pet Store Order Shipped: ` followed by the order id.'
+    confidence: high
+    risk_class: presentational
+    plain_text: Invoice mail subject starts with the shipped prefix plus the order id.
+    technical_note: MailInvoiceMDB.MAIL_SUBJECT constant.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 79
+        line_end: 79
+        excerpt: 'MAIL_SUBJECT = "Java Pet Store Order Shipped: ";'
+    stack_metadata:
+      constant: MAIL_SUBJECT
+  - record_key: LDG-L4-1-013
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL format the invoice with the style sheet `/com/sun/j2ee/blueprints/opc/rsrc/xsl/PartialInvoice.xsl`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The invoice mail is formatted with the partial invoice style sheet.
+    technical_note: MailInvoiceMDB.INVOICE_STYLE_SHEET.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 80
+        line_end: 80
+        excerpt: INVOICE_STYLE_SHEET = "/com/sun/j2ee/blueprints/opc/rsrc/xsl/PartialInvoice.xsl";
+    stack_metadata:
+      constant: INVOICE_STYLE_SHEET
+  - record_key: LDG-L4-1-014
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL, WHEN the invoice mail bean is created, read the send-confirmation-mail flag, build an invoice document handler with the catalog URL, invoice validation and XSD validation flags, look up the purchase order home, set up the mail transition and create the mail content formatter. GIVEN a lookup, transition, formatter or XML document error during setup, THEN the system SHALL rethrow it as an EJBException wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Setup of the invoice mail bean reads its settings; any setup failure is raised as an EJB error.
+    technical_note: MailInvoiceMDB.ejbCreate; errors wrapped in EJBException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 96
+        line_end: 113
+        excerpt: |-
+          sendConfirmationMail = serviceLocator.getBoolean(JNDINames.SEND_CONFIRMATION_MAIL);
+          throw new EJBException(se);
+    stack_metadata:
+      exception: EJBException
+  - record_key: LDG-L4-1-015
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL, WHEN sendConfirmationMail is true, convert the invoice text to mail XML and send it via the transition; otherwise the message is ignored. GIVEN an XML, transition, JMS, formatter or finder failure, THEN the system SHALL rethrow it as an EJBException. GIVEN the incoming message is not a text message, THEN a ClassCastException SHALL propagate uncaught and not wrapped in an EJBException.
+    confidence: medium
+    risk_class: operational
+    plain_text: Invoice mail is sent only if enabled; failures become EJB errors, except non-text messages which raise a ClassCastException.
+    technical_note: MailInvoiceMDB.onMessage casts to TextMessage.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 125
+        line_end: 141
+        excerpt: |-
+          recdTM = (TextMessage)recvMsg;
+          if (sendConfirmationMail) {
+          throw new EJBException(fe);
+    stack_metadata:
+      exceptions: EJBException, ClassCastException
+  - record_key: LDG-L4-1-016
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL take the order id from the invoice document and use the purchase order's email and locale for the mail. GIVEN the purchase order lookup fails with a finder error, THEN the error SHALL propagate and be wrapped as an EJBException.
+    confidence: medium
+    risk_class: operational
+    plain_text: The mail uses the order's email and locale; a missing order raises an EJB error.
+    technical_note: MailInvoiceMDB.doWork; FinderException wrapped in onMessage.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 160
+        line_end: 160
+        excerpt: PurchaseOrderLocal po = poHome.findByPrimaryKey(invoiceXDE.getOrderId());
+    stack_metadata:
+      exception: FinderException
+  - record_key: LDG-L4-1-017
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL wrap the mail XML in transition info and pass it to the transition delegate.
+    confidence: high
+    risk_class: operational
+    plain_text: The mail XML is handed to the transition delegate.
+    technical_note: MailInvoiceMDB.doTransition.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 176
+        line_end: 177
+        excerpt: transitionDelegate.doTransition(info);
+    stack_metadata:
+      method: doTransition
+  - record_key: LDG-L4-1-018
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL do nothing in the invoice mail bean constructor; all setup happens at bean creation.
+    confidence: high
+    risk_class: operational
+    plain_text: Constructing the bean does nothing.
+    technical_note: MailInvoiceMDB() is empty; setup in ejbCreate.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 91
+        line_end: 92
+        excerpt: public MailInvoiceMDB() {
+    stack_metadata:
+      method: MailInvoiceMDB()
+  - record_key: LDG-L4-1-019
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL release or clean up nothing when the invoice mail bean is removed.
+    confidence: high
+    risk_class: operational
+    plain_text: Removing the bean cleans up nothing.
+    technical_note: ejbRemove is empty.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 148
+        line_end: 149
+        excerpt: public void ejbRemove() {
+    stack_metadata:
+      method: ejbRemove
+  - record_key: LDG-L4-1-020
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL default sendConfirmationMail to `false` on bean creation. GIVEN it is `false`, THEN invoice messages SHALL be silently dropped and no mail sent.
+    confidence: medium
+    risk_class: operational
+    plain_text: By default invoice mail is off and messages are dropped silently.
+    technical_note: MailInvoiceMDB field sendConfirmationMail default false.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailInvoiceMDB.java
+        line_start: 84
+        line_end: 84
+        excerpt: private boolean sendConfirmationMail = false;
+    stack_metadata:
+      field: sendConfirmationMail
+  - record_key: LDG-L4-2-001
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, when the invoice message bean is created, look up the purchase order home, create the process manager, read the XML entity catalog URL, the invoice validation flag and the XSD validation flag, build the invoice XML document handler, and set up the invoice transition delegate.
+    confidence: high
+    risk_class: operational
+    plain_text: 'When the invoice processor starts, it gets everything it needs: order access, process manager, XML settings, and the transition delegate.'
+    technical_note: InvoiceMDB.ejbCreate() performs lookups and setup.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 85
+        line_end: 96
+        excerpt: transitionDelegate = new InvoiceTD();
+    stack_metadata:
+      class: InvoiceMDB.ejbCreate
+  - record_key: LDG-L4-2-002
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN a transition, service locator, create or XML document failure WHEN the invoice message bean is created THEN the system SHALL fail creation with an `EJBException` wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: If setup fails for any of those reasons, creation fails with the cause wrapped in an error.
+    technical_note: EJBException wrapping cause.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 97
+        line_end: 105
+        excerpt: throw new EJBException(se);
+    stack_metadata:
+      exception: EJBException
+  - record_key: LDG-L4-2-003
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL process the text of a received invoice text message; WHEN that processing returns a non-null result (order completed) THEN the system SHALL perform the completed-order transition, otherwise nothing further.
+    confidence: high
+    risk_class: operational
+    plain_text: An invoice message is processed; only if the order is completed does the completed-order transition happen.
+    technical_note: onMessage calls doWork, then doTransition if result non-null.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 122
+        line_end: 129
+        excerpt: |-
+          String joinMessage = doWork(recdText);
+          if (joinMessage != null) {
+    stack_metadata:
+      method: InvoiceMDB.onMessage
+  - record_key: LDG-L4-2-004
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN a transition, XML document, JMS or finder failure WHEN an invoice message is handled THEN the system SHALL fail with an `EJBException` wrapping the cause, and the message is not acknowledged and is redelivered by the container. GIVEN an incoming message that is not a text message WHEN handled THEN the `ClassCastException` SHALL not be caught and SHALL propagate as a runtime exception.
+    confidence: medium
+    risk_class: operational
+    plain_text: Failures make the message fail and be redelivered; non-text messages cause an uncaught runtime error.
+    technical_note: EJBException wrapping; ClassCastException uncaught.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 122
+        line_end: 122
+        excerpt: recdTM = (TextMessage)recvMsg;
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 130
+        line_end: 138
+        excerpt: throw new EJBException(fe);
+    stack_metadata:
+      exception: EJBException, ClassCastException
+  - record_key: LDG-L4-2-005
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL parse the invoice, find the purchase order by order id and record the shipped line items, failing with a finder error if the order is not found. WHEN all order items are shipped THEN the system SHALL set the order status to `COMPLETED` and return the order id; otherwise it SHALL set the status to `SHIPPED_PART` and return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Invoices record shipped items; the order becomes COMPLETED when all items shipped, otherwise SHIPPED_PART.
+    technical_note: doWork uses processInvoice; orderDone decides status; FinderException if not found.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 160
+        line_end: 162
+        excerpt: poHome.findByPrimaryKey(invoiceXDE.getOrderId());
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 166
+        line_end: 172
+        excerpt: processManager.updateStatus(invoiceXDE.getOrderId(), OrderStatusNames.SHIPPED_PART);
+    stack_metadata:
+      method: InvoiceMDB.doWork
+      exception: FinderException
+  - record_key: LDG-L4-2-006
+    kind: workflow
+    capability_key: order-processing
+    requirement: WHEN a non-null completed order id is given THEN the system SHALL create transition info with the order id and pass it to the transition delegate; the mail is not sent in this code. GIVEN a transition failure THEN the error SHALL propagate and be wrapped in an `EJBException`.
+    confidence: medium
+    risk_class: operational
+    plain_text: A completed order triggers a transition; no mail is sent here; failures are wrapped.
+    technical_note: TransitionInfo to delegate; TransitionException wrapped by onMessage.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 181
+        line_end: 182
+        excerpt: |-
+          TransitionInfo info = new TransitionInfo(completedOrder);
+                transitionDelegate.doTransition(info);
+    stack_metadata:
+      method: InvoiceMDB.doTransition
+  - record_key: LDG-L4-2-007
+    kind: workflow
+    capability_key: data-model
+    requirement: WHEN there is no connection THEN the system SHALL print the category insert statement; otherwise it SHALL execute it. Update SHALL do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Category data load prints the insert without a database connection, otherwise runs it.
+    technical_note: CategoryPopulator$1.create; connection == null.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CategoryPopulator.java
+        line_start: 73
+        line_end: 81
+        excerpt: if (connection == null) {
+    stack_metadata:
+      table: category
+  - record_key: LDG-L4-2-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL report the category check as true only if both the category check and the category details check pass.
+    confidence: high
+    risk_class: operational
+    plain_text: Category data is OK only if both checks pass.
+    technical_note: CategoryPopulator.check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CategoryPopulator.java
+        line_start: 86
+        line_end: 86
+        excerpt: '&& categoryDetailsPopulator.check(connection)'
+    stack_metadata:
+      table: category
+  - record_key: LDG-L4-2-009
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL drop the category details tables first, ignoring failures, then drop the category table; a category table drop failure SHALL propagate. GIVEN a details drop failure THEN the exception SHALL be swallowed with no output.
+    confidence: medium
+    risk_class: operational
+    plain_text: Details tables are dropped silently first, then category; category drop errors surface.
+    technical_note: Print is commented out.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CategoryPopulator.java
+        line_start: 90
+        line_end: 96
+        excerpt: |-
+          } catch (PopulateException exception) {
+          // System.err.println(exception.getRootCause().getMessage());
+    stack_metadata:
+      table: category
+  - record_key: LDG-L4-2-010
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL create the category table, then the category details tables.
+    confidence: high
+    risk_class: operational
+    plain_text: Category table created before details tables.
+    technical_note: CategoryPopulator.createTables.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CategoryPopulator.java
+        line_start: 100
+        line_end: 101
+        excerpt: categoryDetailsPopulator.createTables(connection);
+    stack_metadata:
+      table: category
+  - record_key: LDG-L4-2-011
+    kind: workflow
+    capability_key: data-model
+    requirement: WHEN the customer populator is constructed without arguments THEN the system SHALL use the default customers XML source; construction may fail with a populate error.
+    confidence: medium
+    risk_class: operational
+    plain_text: Default customer loading uses the default customers XML.
+    technical_note: Delegates to this(XML_CUSTOMERS); value not shown; throws PopulateException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CustomerPopulator.java
+        line_start: 64
+        line_end: 64
+        excerpt: this(XML_CUSTOMERS);
+    stack_metadata:
+      constant: XML_CUSTOMERS
+      exception: PopulateException
+  - record_key: LDG-L4-2-012
+    kind: workflow
+    capability_key: data-model
+    requirement: WHEN there is no connection THEN the system SHALL print the item insert statement; otherwise it SHALL execute it. Update SHALL do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Item load prints or executes insert; no updates.
+    technical_note: ItemPopulator$1.create.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ItemPopulator.java
+        line_start: 74
+        line_end: 82
+        excerpt: if (connection == null) {
+    stack_metadata:
+      table: item
+  - record_key: LDG-L4-2-013
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL report the item check as true only if both the item and item details checks pass.
+    confidence: high
+    risk_class: operational
+    plain_text: Item data OK only if both checks pass.
+    technical_note: ItemPopulator.check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ItemPopulator.java
+        line_start: 87
+        line_end: 87
+        excerpt: '&& itemDetailsPopulator.check(connection)'
+    stack_metadata:
+      table: item
+  - record_key: LDG-L4-2-014
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL drop the item details tables first, silently ignoring failure, then the item table.
+    confidence: high
+    risk_class: operational
+    plain_text: Item details dropped first silently, then item.
+    technical_note: ItemPopulator.dropTables.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ItemPopulator.java
+        line_start: 91
+        line_end: 94
+        excerpt: '} catch (PopulateException exception) {}'
+    stack_metadata:
+      table: item
+  - record_key: LDG-L4-2-015
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL create the item table, then the item details tables.
+    confidence: high
+    risk_class: operational
+    plain_text: Item table created before details.
+    technical_note: ItemPopulator.createTables.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ItemPopulator.java
+        line_start: 99
+        line_end: 100
+        excerpt: itemDetailsPopulator.createTables(connection);
+    stack_metadata:
+      table: item
+  - record_key: LDG-L4-2-016
+    kind: workflow
+    capability_key: data-model
+    requirement: WHEN there is no connection THEN the system SHALL print the product insert statement; otherwise it SHALL execute it. Update SHALL do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Product load prints or executes insert; no updates.
+    technical_note: ProductPopulator$1.create.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProductPopulator.java
+        line_start: 74
+        line_end: 82
+        excerpt: if (connection == null) {
+    stack_metadata:
+      table: product
+  - record_key: LDG-L4-2-017
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL report the product check as true only if both the product and product details checks pass.
+    confidence: high
+    risk_class: operational
+    plain_text: Product data OK only if both checks pass.
+    technical_note: ProductPopulator.check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProductPopulator.java
+        line_start: 87
+        line_end: 87
+        excerpt: '&& productDetailsPopulator.check(connection)'
+    stack_metadata:
+      table: product
+  - record_key: LDG-L4-2-018
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL drop the product details tables first, ignoring failure, then the product table.
+    confidence: high
+    risk_class: operational
+    plain_text: Product details dropped first, failures swallowed.
+    technical_note: ProductPopulator.dropTables.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProductPopulator.java
+        line_start: 91
+        line_end: 94
+        excerpt: '} catch (PopulateException exception) {}'
+    stack_metadata:
+      table: product
+  - record_key: LDG-L4-2-019
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL create the product table, then the product details tables.
+    confidence: high
+    risk_class: operational
+    plain_text: Product table created before details.
+    technical_note: ProductPopulator.createTables.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProductPopulator.java
+        line_start: 99
+        line_end: 100
+        excerpt: productDetailsPopulator.createTables(connection);
+    stack_metadata:
+      table: product
+  - record_key: LDG-L4-2-020
+    kind: workflow
+    capability_key: data-model
+    requirement: 'WHEN at most one argument is given THEN the system SHALL parse the given file (default `User.xml`) with a validating parser (validation enabled on the parser factory) and exit with `0`. GIVEN any exception during parsing THEN the system SHALL print the message followed by `: ` and the exception to standard error and exit with `2`.'
+    confidence: low
+    risk_class: operational
+    plain_text: The user populator parses a user file with validation; success exits 0, errors exit 2.
+    technical_note: UserPopulator.main; stderr output.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/UserPopulator.java
+        line_start: 117
+        line_end: 127
+        excerpt: |-
+          String fileName = args.length > 0 ? args[0] : "User.xml";
+          parserFactory.setValidating(true);
+          System.err.println(exception.getMessage() + ": " + exception);
+                  System.exit(2);
+    stack_metadata:
+      default_file: User.xml
+  - record_key: LDG-L4-2-021
+    kind: workflow
+    capability_key: data-model
+    requirement: 'WHEN more than one argument is given THEN the system SHALL print `Usage: ` with `[file-name]` and exit with `1`; the same usage and exit `1` apply if the try block does not exit.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Too many arguments prints usage and exits 1.
+    technical_note: args.length > 1.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/UserPopulator.java
+        line_start: 130
+        line_end: 131
+        excerpt: |-
+          System.err.println("Usage: " + UserPopulator.class.getName() + " [file-name]");
+              System.exit(1);
+    stack_metadata:
+      exit_code: '1'
+  - record_key: LDG-L4-2-022
+    kind: workflow
+    capability_key: order-processing
+    requirement: WHEN the invoice message-driven bean is constructed THEN the system SHALL do nothing; all setup is deferred to creation.
+    confidence: high
+    risk_class: operational
+    plain_text: Construction does nothing; setup happens at creation.
+    technical_note: Empty constructor; setup in ejbCreate.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 82
+        line_end: 83
+        excerpt: public InvoiceMDB() {
+    stack_metadata:
+      class: InvoiceMDB
+  - record_key: LDG-L4-2-023
+    kind: workflow
+    capability_key: order-processing
+    requirement: WHEN the invoice bean is removed THEN the system SHALL perform no cleanup and release no resources.
+    confidence: high
+    risk_class: operational
+    plain_text: Removal does no cleanup.
+    technical_note: ejbRemove empty.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java
+        line_start: 145
+        line_end: 146
+        excerpt: public void ejbRemove() {
+    stack_metadata:
+      method: InvoiceMDB.ejbRemove
+  - record_key: LDG-L4-2-024
+    kind: business-rule
+    capability_key: data-model
+    requirement: WHEN update is called on the category handler THEN the system SHALL do nothing, so existing rows are never updated.
+    confidence: medium
+    risk_class: operational
+    plain_text: Existing category rows are never updated.
+    technical_note: CategoryPopulator$1.update is empty.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CategoryPopulator.java
+        line_start: 73
+        line_end: 73
+        excerpt: public void update() throws PopulateException {}
+    stack_metadata:
+      table: category
+  - record_key: LDG-L4-3-001
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the populate servlet initialises, use the value of init parameter `PopulateData` as the populate data path, and default to `/populate/Populate-UTF8.xml` WHEN that parameter is absent.
+    confidence: high
+    risk_class: operational
+    plain_text: The supplier data loader reads its data file from a configured path, defaulting to /populate/Populate-UTF8.xml.
+    technical_note: PopulateServlet.init reads init parameter PopulateData with default.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/PopulateServlet.java
+        line_start: 60
+        line_end: 65
+        excerpt: populateDataPath = DEFAULT_POPULATE_DATA_PATH;
+    stack_metadata:
+      init_param: PopulateData
+      default: /populate/Populate-UTF8.xml
+  - record_key: LDG-L4-3-002
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a populate request arrives, read request parameters `success_page`, `error_page`, `forcefully` and header `Referer`, and populate, using forced mode only WHEN `forcefully` parses as true.
+    confidence: high
+    risk_class: operational
+    plain_text: A populate request reads the success page, error page, forcefully flag and referer; forced populating happens only if the flag is true.
+    technical_note: doPost reads params and calls populate(boolean) with Boolean parse of forcefully.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/PopulateServlet.java
+        line_start: 75
+        line_end: 81
+        excerpt: |-
+          String refererURL = request.getHeader(REFERER_HEADER);
+          populate(forcefully != null && Boolean.valueOf(forcefully).booleanValue());
+    stack_metadata:
+      params: success_page, error_page, forcefully, Referer
+  - record_key: LDG-L4-3-003
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, GIVEN populate throws a populate exception and no `error_page` parameter is given, write the root cause message to stderr and throw a servlet exception with message `Populate exception occured :` followed by the exception message and the root cause, without reaching the success/referer redirect. GIVEN `error_page` is given, WHEN populate fails THEN the system SHALL redirect to it without returning. WHEN populate ends (including after an error page redirect), the system SHALL redirect to `success_page` if non-null, else to `Referer` if non-null, else issue no redirect; a second redirect after the error redirect may be attempted and may raise an illegal state exception.
+    confidence: medium
+    risk_class: operational
+    plain_text: On populate failure without an error page, an error is raised with the message. With an error page, it redirects there and then may still try the success or referer redirect, which can fail.
+    technical_note: doPost catches PopulateException; no return after error sendRedirect; then success_page/Referer redirect.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/PopulateServlet.java
+        line_start: 85
+        line_end: 94
+        excerpt: |-
+          throw new ServletException("Populate exception occured :" + exception.getMessage(), exception.getRootCause());
+          redirect(request, response, errorPageURL);
+          if (successPageURL != null) {
+                redirect(request, response, successPageURL);
+              } else if (refererURL != null) {
+    stack_metadata:
+      message: 'Populate exception occured :'
+      exception: ServletException with root cause
+  - record_key: LDG-L4-3-004
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL handle a GET request to populate identically to a POST request.
+    confidence: high
+    risk_class: operational
+    plain_text: GET and POST behave the same for populating.
+    technical_note: doGet delegates to doPost.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/PopulateServlet.java
+        line_start: 69
+        line_end: 72
+        excerpt: doPost(request, response);
+    stack_metadata: {}
+  - record_key: LDG-L4-3-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN populate is not forced, run the inventory check and ignore a populate exception from it (leaving already-populated false so populating proceeds), parse the data if forced or not already populated, and return forcefully OR not already-populated (the caller ignores the return value). GIVEN populate is not forced and inventory is already populated, the system SHALL NOT parse data and SHALL change nothing. WHEN any exception occurs during parse or setup, the system SHALL wrap it in a populate exception.
+    confidence: medium
+    risk_class: operational
+    plain_text: Data is loaded only if forced or not already loaded; any failure is reported as a populate exception.
+    technical_note: populate(boolean) calls check(), swallows PopulateException; wraps exceptions in PopulateException.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/PopulateServlet.java
+        line_start: 110
+        line_end: 122
+        excerpt: |-
+          } catch (PopulateException exception) {}
+          if (forcefully || !alreadyPopulated) {
+          throw new PopulateException(exception);
+    stack_metadata:
+      exception: PopulateException
+  - record_key: LDG-L4-3-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the path is not a valid URL, use the servlet context resource URL string for it, and the path itself if that is null; a valid URL is returned as its string form.
+    confidence: medium
+    risk_class: operational
+    plain_text: A resource path that is not a URL is resolved through the web application, falling back to the path itself.
+    technical_note: getResource catches MalformedURLException and uses ServletContext.getResource.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/PopulateServlet.java
+        line_start: 132
+        line_end: 132
+        excerpt: 'url = u != null ? u.toString() : path;'
+    stack_metadata: {}
+  - record_key: LDG-L4-3-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL redirect a path starting with `//` to the URL resolved against the request URL with the path minus its first character, and SHALL redirect other paths to the context path plus the path, adding `/` if missing. The system SHALL NOT validate the redirect path, so any caller-supplied `success_page` or `error_page` is followed, including a host via the `//` prefix.
+    confidence: medium
+    risk_class: operational
+    plain_text: Redirect targets are not validated, so callers can redirect to any location including other hosts.
+    technical_note: PopulateServlet.redirect builds the URL; no validation (open redirect).
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/PopulateServlet.java
+        line_start: 140
+        line_end: 146
+        excerpt: |-
+          url = new URL(new URL(HttpUtils.getRequestURL(request).toString()), path.substring(1)).toString();
+          url = request.getContextPath() + (path.startsWith("/") ? path : "/" + path);
+    stack_metadata:
+      prefix: //
+  - record_key: LDG-L4-3-008
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN state is READY and the element equals the item element tag, set state to PARSING, clear values, store attributes as `element/@attr`, and create immediately if lazy instantiation. WHEN create fails, the system SHALL throw a SAX exception with the same message and root cause. WHEN state is OFF and the root element is seen, the system SHALL set state READY and clear context. WHEN state is READY after the item check, the system SHALL store attributes in context; the superclass start handling applies when READY or OFF (including after the OFF to READY transition), and non-item start elements in PARSING are not passed on.
+    confidence: medium
+    risk_class: operational
+    plain_text: The data file parser tracks states and stores attributes, failing with a parse error if creation fails.
+    technical_note: XMLDBHandler.startElement state machine OFF/READY/PARSING.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/XMLDBHandler.java
+        line_start: 83
+        line_end: 103
+        excerpt: |-
+          state = PARSING;
+          throw new SAXException(exception.getMessage(), exception.getRootCause());
+          context.clear();
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/XMLDBHandler.java
+        line_start: 110
+        line_end: 111
+        excerpt: |-
+          if (state == READY || state == OFF) {
+                super.startElement(uri, localName, qualifiedName, attributes);
+    stack_metadata:
+      attr_key: element/@attr
+      exception: SAXException
+  - record_key: LDG-L4-3-009
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN an element ends in READY state, set state OFF if it is the root element (and pass the event to the superclass), otherwise store the text buffer in context under the element name and clear the buffer; non-root, non-item end elements in READY are also passed to the superclass. GIVEN a later element with the same name ends, THEN it overwrites the earlier context value.
+    confidence: low
+    risk_class: operational
+    plain_text: Element text is kept by element name; a later same-named element overwrites it; root end turns parsing off.
+    technical_note: XMLDBHandler.endElement.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/XMLDBHandler.java
+        line_start: 129
+        line_end: 135
+        excerpt: setValue(qualifiedName, buffer.toString(), context);
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/XMLDBHandler.java
+        line_start: 153
+        line_end: 154
+        excerpt: |-
+          } else {
+                super.endElement(uri, localName, qualifiedName);
+    stack_metadata: {}
+  - record_key: LDG-L4-3-010
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN create or update fails at an end element, throw a SAX exception with the same message and root cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Create or update failures surface as parse errors.
+    technical_note: endElement wraps in SAXException.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/XMLDBHandler.java
+        line_start: 145
+        line_end: 147
+        excerpt: throw new SAXException(exception.getMessage(), exception.getRootCause());
+    stack_metadata:
+      exception: SAXException
+  - record_key: LDG-L4-3-011
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL, WHEN an address is created with six strings, set street name 1, street name 2, city, state, zip code and country without validation.
+    confidence: high
+    plain_text: Addresses are stored as given without validation.
+    technical_note: AddressEJB.ejbCreate(six Strings).
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/AddressEJB.java
+        line_start: 73
+        line_end: 82
+        excerpt: setStreetName1(streetName1);
+    stack_metadata: {}
+  - record_key: LDG-L4-3-012
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL, WHEN an address is created from an Address object, copy all six fields from it.
+    confidence: high
+    plain_text: Creating from an address copies all fields.
+    technical_note: AddressEJB.ejbCreate(Address).
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/AddressEJB.java
+        line_start: 87
+        line_end: 95
+        excerpt: setStreetName1(address.getStreetName1());
+    stack_metadata: {}
+  - record_key: LDG-L4-3-013
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL, WHEN an address is created with no arguments, create it with all fields unset.
+    confidence: high
+    plain_text: An empty address can be created.
+    technical_note: AddressEJB.ejbCreate().
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/AddressEJB.java
+        line_start: 99
+        line_end: 103
+        excerpt: public Object ejbCreate() throws CreateException {
+    stack_metadata: {}
+  - record_key: LDG-L4-3-014
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL return an Address with street name 1, street name 2, city, state, zip code and country copied.
+    confidence: high
+    plain_text: Reading an address returns all six fields.
+    technical_note: AddressEJB.getData().
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/AddressEJB.java
+        line_start: 105
+        line_end: 114
+        excerpt: address.setCountry(getCountry());
+    stack_metadata: {}
+  - record_key: LDG-L4-3-015
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL clear the context when it is unset, and SHALL do nothing on remove, activate, passivate, store and load callbacks.
+    confidence: high
+    plain_text: Address lifecycle callbacks do nothing apart from clearing context.
+    technical_note: AddressEJB.unsetEntityContext and empty callbacks.
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/AddressEJB.java
+        line_start: 122
+        line_end: 130
+        excerpt: context = null;
+    stack_metadata: {}
+  - record_key: LDG-L4-4-001
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL obtain the catalog data access object from the factory when the catalog bean is created. GIVEN the factory fails with a data access system exception WHEN the bean is created THEN the system SHALL log `Exception getting dao ` followed by the exception and SHALL throw an EJB exception carrying the original exception message.
+    confidence: high
+    risk_class: operational
+    plain_text: When the catalog service starts it gets its data access component. If that fails, it logs the failure and raises an error with the original message.
+    technical_note: CatalogEJB.ejbCreate() calls the DAO factory; on DAOSystemException logs and throws EJBException(se.getMessage()).
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 65
+        line_end: 72
+        excerpt: |-
+          dao = CatalogDAOFactory.getDAO();
+          throw new EJBException(se.getMessage());
+    stack_metadata:
+      class: CatalogEJB
+      method: ejbCreate()
+      file: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+      log_text: 'Exception getting dao '
+  - record_key: LDG-L4-4-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL release the data access object reference (set to null) WHEN the catalog bean is destroyed.
+    confidence: high
+    risk_class: operational
+    plain_text: When the catalog service is removed it lets go of its data access component.
+    technical_note: CatalogEJB.destroy() sets the DAO field to null.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 83
+        line_end: 83
+        excerpt: public void destroy() { dao = null; }
+    stack_metadata:
+      class: CatalogEJB
+      method: destroy()
+  - record_key: LDG-L4-4-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL take no action WHEN session context is set, or on remove, activate or passivate of the catalog bean (stateless bean).
+    confidence: high
+    risk_class: presentational
+    plain_text: The catalog service does nothing on these lifecycle events because it holds no conversation state.
+    technical_note: 'Empty lifecycle callbacks in CatalogEJB: setSessionContext, ejbRemove, ejbActivate, ejbPassivate.'
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 75
+        line_end: 81
+        excerpt: public void ejbActivate() { }
+    stack_metadata:
+      class: CatalogEJB
+      method: ejbActivate()
+  - record_key: LDG-L4-4-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the category for a given id and locale as supplied by the data access object. GIVEN the data access object raises a system exception WHEN getting a category THEN the system SHALL raise an EJB exception with the same message.
+    confidence: high
+    risk_class: operational
+    plain_text: Looking up a category by id and locale returns the stored category; data access failures are re-raised with the same message.
+    technical_note: CatalogEJB.getCategory delegates to DAO; DAOSystemException rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 85
+        line_end: 92
+        excerpt: return dao.getCategory(categoryID, l);
+    stack_metadata:
+      method: getCategory(String, Locale)
+  - record_key: LDG-L4-4-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the page of categories for a given start, count and locale as supplied by the data access object. GIVEN the data access object raises a system exception WHEN listing categories THEN the system SHALL raise an EJB exception with the same message.
+    confidence: high
+    risk_class: operational
+    plain_text: Listing categories returns the requested page; data access failures are re-raised with the same message.
+    technical_note: CatalogEJB.getCategories delegates to DAO; DAOSystemException rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 94
+        line_end: 101
+        excerpt: return dao.getCategories(start, count, l);
+    stack_metadata:
+      method: getCategories(int, int, Locale)
+  - record_key: LDG-L4-4-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the page of products of a category as supplied by the data access object. GIVEN the data access object raises a system exception WHEN listing products THEN the system SHALL raise an EJB exception with the same message.
+    confidence: high
+    risk_class: operational
+    plain_text: Listing products of a category returns the requested page; data access failures are re-raised with the same message.
+    technical_note: CatalogEJB.getProducts delegates to DAO; DAOSystemException rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 103
+        line_end: 111
+        excerpt: return dao.getProducts(categoryID, start, count, l);
+    stack_metadata:
+      method: getProducts(String, int, int, Locale)
+  - record_key: LDG-L4-4-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the product for a given id as supplied by the data access object. GIVEN the data access object raises a system exception WHEN getting a product THEN the system SHALL raise an EJB exception with the same message.
+    confidence: high
+    risk_class: operational
+    plain_text: Looking up a product by id returns the stored product; data access failures are re-raised with the same message.
+    technical_note: CatalogEJB.getProduct delegates to DAO; DAOSystemException rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 113
+        line_end: 120
+        excerpt: return dao.getProduct(productID, l);
+    stack_metadata:
+      method: getProduct(String, Locale)
+  - record_key: LDG-L4-4-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the page of items of a product as supplied by the data access object. GIVEN the data access object raises a system exception WHEN listing items THEN the system SHALL raise an EJB exception with the same message.
+    confidence: high
+    risk_class: operational
+    plain_text: Listing items of a product returns the requested page; data access failures are re-raised with the same message.
+    technical_note: CatalogEJB.getItems delegates to DAO; DAOSystemException rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 122
+        line_end: 130
+        excerpt: return dao.getItems(productID, start, count, l);
+    stack_metadata:
+      method: getItems(String, int, int, Locale)
+  - record_key: LDG-L4-4-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the item for a given id as supplied by the data access object. GIVEN the data access object raises a system exception WHEN getting an item THEN the system SHALL raise an EJB exception with the same message.
+    confidence: high
+    risk_class: operational
+    plain_text: Looking up an item by id returns the stored item; data access failures are re-raised with the same message.
+    technical_note: CatalogEJB.getItem delegates to DAO; DAOSystemException rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 132
+        line_end: 139
+        excerpt: return dao.getItem(itemID, l);
+    stack_metadata:
+      method: getItem(String, Locale)
+  - record_key: LDG-L4-4-010
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the page of items matching a search query as supplied by the data access object. GIVEN the data access object raises a system exception WHEN searching items THEN the system SHALL raise an EJB exception with the same message.
+    confidence: high
+    risk_class: operational
+    plain_text: Searching items returns the matching page; data access failures are re-raised with the same message.
+    technical_note: CatalogEJB.searchItems delegates to DAO; DAOSystemException rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/ejb/CatalogEJB.java
+        line_start: 141
+        line_end: 149
+        excerpt: return dao.searchItems(searchQuery, start, count, l);
+    stack_metadata:
+      method: searchItems(String, int, int, Locale)
+  - record_key: LDG-L4-4-011
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: The system SHALL declare the contact info DTD public identifier `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD ContactInfo 1.1//EN` and system identifier `/com/sun/j2ee/blueprints/contactinfo/rsrc/schemas/ContactInfo.dtd`.
+    confidence: high
+    plain_text: Contact info XML is identified by a fixed DTD public and system identifier.
+    technical_note: Constants DTD_PUBLIC_ID and DTD_SYSTEM_ID in ContactInfo.
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/ejb/ContactInfo.java
+        line_start: 55
+        line_end: 56
+        excerpt: DTD_PUBLIC_ID = "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD ContactInfo 1.1//EN"
+    stack_metadata:
+      field: DTD_PUBLIC_ID
+  - record_key: LDG-L4-4-012
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: The system SHALL use the XML element names `ContactInfo`, `FamilyName`, `GivenName`, `Address`, `Email` and `Phone` for contact info.
+    confidence: high
+    plain_text: Contact info XML uses fixed element names.
+    technical_note: Constants such as XML_FAMILY_NAME in ContactInfo.
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/ejb/ContactInfo.java
+        line_start: 57
+        line_end: 62
+        excerpt: XML_FAMILY_NAME = "FamilyName";
+    stack_metadata:
+      field: XML_FAMILY_NAME
+  - record_key: LDG-L4-4-013
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: The system SHALL store family name, given name, address, email and phone WHEN a contact info is constructed with data. GIVEN the no-argument constructor is used THEN the system SHALL leave them unset.
+    confidence: high
+    plain_text: A contact record holds names, address, email and phone; an empty one has none set.
+    technical_note: ContactInfo(String,String,Address,String,String) assigns fields; no-arg constructor leaves defaults.
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/ejb/ContactInfo.java
+        line_start: 71
+        line_end: 80
+        excerpt: this.familyName = familyName;
+    stack_metadata:
+      method: ContactInfo(String, String, Address, String, String)
+  - record_key: LDG-L4-4-014
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: The system SHALL store the given value in the field WHEN a contact info setter is called.
+    confidence: high
+    plain_text: Setting a contact value (such as phone) stores it as given.
+    technical_note: ContactInfo.setPhone assigns the field.
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/ejb/ContactInfo.java
+        line_start: 106
+        line_end: 129
+        excerpt: this.phone = phone;
+    stack_metadata:
+      method: setPhone(String)
+  - record_key: LDG-L4-4-015
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL serialize a contact info to a `ContactInfo` element appending `FamilyName`, `GivenName`, the address element, `Email` and `Phone` through the XML utility. GIVEN the address is null WHEN serializing THEN a null pointer error occurs at the address serialization.
+    confidence: medium
+    plain_text: Contact info is written as XML with names, address, email and phone; a missing address causes an error.
+    technical_note: ContactInfo.toDOM(Document) uses XMLDocumentUtils; null text handling is in the utility (not shown); address.toDOM throws NullPointerException when null.
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/ejb/ContactInfo.java
+        line_start: 137
+        line_end: 137
+        excerpt: root.appendChild(address.toDOM(document));
+    stack_metadata:
+      method: toDOM(Document)
+  - record_key: LDG-L4-4-016
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL parse, WHEN the node is an element named `ContactInfo`, its children in order, with the `Address` child parsed as an address and located as the next sibling after `GivenName`. The system SHALL pass `false` as the second argument for all children to the child lookups and for all content reads except `Email`, which passes `true`. GIVEN the node is not an element named `ContactInfo` WHEN parsing THEN the system SHALL throw an XML document exception with `ContactInfo element expected.`.
+    confidence: medium
+    plain_text: Contact info is read from XML in a fixed order; anything else is rejected with a message.
+    technical_note: ContactInfo.fromDOM(Node) uses XMLDocumentUtils getFirstChild/getNextSibling/getContentAsString; meaning of true is in unshown code; missing children fail in utilities; XMLDocumentException on wrong node.
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/ejb/ContactInfo.java
+        line_start: 152
+        line_end: 155
+        excerpt: |-
+          contactInfo.address = Address.fromDOM(child);
+          contactInfo.email = XMLDocumentUtils.getContentAsString(child, true /*false*/);
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/ejb/ContactInfo.java
+        line_start: 160
+        line_end: 160
+        excerpt: throw new XMLDocumentException(XML_CONTACTINFO + " element expected.");
+    stack_metadata:
+      method: fromDOM(Node)
+      exception: XMLDocumentException
+  - record_key: LDG-L4-4-017
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL format the string form of a contact info as `ContactInfo[familyName=..., givenName=..., address=..., email=..., phone=...]`. GIVEN the address is null WHEN formatting THEN the system SHALL throw an error.
+    confidence: high
+    risk_class: presentational
+    plain_text: A contact's text form lists all its fields; a missing address causes an error.
+    technical_note: ContactInfo.toString concatenates fields with literals `ContactInfo[familyName=`, `, `, `givenName=`, `address=`, `email=`, `phone=`, `]`; null address throws.
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/ejb/ContactInfo.java
+        line_start: 163
+        line_end: 169
+        excerpt: return "ContactInfo[familyName=" + familyName + ", "
+    stack_metadata:
+      method: toString()
+  - record_key: LDG-L4-5-001
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN a credit card is created with a number, type and expiry date, store the card number, card type and expiry date as given, with no validation.
+    confidence: high
+    risk_class: financial
+    plain_text: A credit card is stored exactly as supplied; nothing is checked.
+    technical_note: CreditCardEJB.ejbCreate(String,String,String) assigns the fields; ejbPostCreate does nothing.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCardEJB.java
+        line_start: 62
+        line_end: 71
+        excerpt: setExpiryDate(expiryDate);
+    stack_metadata:
+      class: CreditCardEJB
+      method: ejbCreate(String,String,String)
+  - record_key: LDG-L4-5-002
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN a credit card is created from a credit card data object, copy the card number, type and expiry date from that object; nothing further happens after creation.
+    confidence: high
+    risk_class: financial
+    plain_text: A credit card can be created by copying the number, type and expiry date from a data object.
+    technical_note: CreditCardEJB.ejbCreate(CreditCard) copies fields; post-create does nothing.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCardEJB.java
+        line_start: 73
+        line_end: 80
+        excerpt: setExpiryDate(creditCard.getExpiryDate());
+    stack_metadata:
+      class: CreditCardEJB
+      method: ejbCreate(CreditCard)
+  - record_key: LDG-L4-5-003
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN a credit card is created with no arguments, set no fields; nothing further happens after creation.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a credit card without data leaves all fields unset.
+    technical_note: CreditCardEJB.ejbCreate() empty; post-create does nothing.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCardEJB.java
+        line_start: 82
+        line_end: 86
+        excerpt: public Object ejbCreate() throws CreateException {
+    stack_metadata:
+      class: CreditCardEJB
+      method: ejbCreate()
+  - record_key: LDG-L4-5-004
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, GIVEN an expiry date that is non-null and contains `/`, return the text before the slash as the expiry month. GIVEN an expiry date that is null or has no slash, THEN the system SHALL return `01` as the expiry month. The system SHALL NOT validate the month or year format; the text is returned as is (empty if the slash is first).
+    confidence: low
+    risk_class: financial
+    plain_text: The expiry month is the part before the slash, defaulting to 01 when the date is missing or has no slash. No format checking is done.
+    technical_note: CreditCardEJB.getExpiryMonth() splits on the slash with a default.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCardEJB.java
+        line_start: 88
+        line_end: 95
+        excerpt: |-
+          if (slashStart != -1) return dateString.substring(0,slashStart);
+          return "01";
+    stack_metadata:
+      class: CreditCardEJB
+      method: getExpiryMonth()
+      separator: /
+      default: '01'
+  - record_key: LDG-L4-5-005
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, GIVEN an expiry date that is non-null and contains `/`, return the text after the slash as the expiry year. GIVEN an expiry date that is null or has no slash, THEN the system SHALL return `2010` as the expiry year.
+    confidence: high
+    risk_class: financial
+    plain_text: The expiry year is the part after the slash, defaulting to 2010 when the date is missing or has no slash.
+    technical_note: CreditCardEJB.getExpiryYear() splits on the slash with a default.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCardEJB.java
+        line_start: 98
+        line_end: 106
+        excerpt: |-
+          return dateString.substring(slashStart +1, dateString.length());
+          return "2010";
+    stack_metadata:
+      class: CreditCardEJB
+      method: getExpiryYear()
+      separator: /
+      default: '2010'
+  - record_key: LDG-L4-5-006
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN credit card data is requested, return a credit card data object with the card number, type and expiry date.
+    confidence: high
+    risk_class: operational
+    plain_text: The card's data can be read back as number, type and expiry date.
+    technical_note: CreditCardEJB.getData() returns a CreditCard.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCardEJB.java
+        line_start: 109
+        line_end: 115
+        excerpt: creditCard.setExpiryDate(getExpiryDate());
+    stack_metadata:
+      class: CreditCardEJB
+      method: getData()
+  - record_key: LDG-L4-5-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the credit card entity context is unset, clear the context; remove, activate, passivate, store and load SHALL do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Credit card lifecycle callbacks do nothing, except that unsetting the context clears it.
+    technical_note: CreditCardEJB.unsetEntityContext sets the context to null; other callbacks have empty bodies.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCardEJB.java
+        line_start: 122
+        line_end: 129
+        excerpt: context = null;
+    stack_metadata:
+      class: CreditCardEJB
+      method: unsetEntityContext()
+  - record_key: LDG-L4-5-008
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a line item is created with explicit values, store the category, product, item id, line number, quantity, unit price and quantity shipped.
+    confidence: high
+    risk_class: financial
+    plain_text: A line item is stored with all the values given, including quantity shipped.
+    technical_note: LineItemEJB.ejbCreate(String,String,String,String,int,float,int).
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItemEJB.java
+        line_start: 141
+        line_end: 156
+        excerpt: setQuantityShipped(qtyShipped);
+    stack_metadata:
+      class: LineItemEJB
+      method: ejbCreate(String,String,String,String,int,float,int)
+  - record_key: LDG-L4-5-009
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a line item is created from a line item object and a quantity argument, copy the fields from the line item object, take the quantity from the line item object, and store the quantity argument as the quantity shipped.
+    confidence: high
+    risk_class: financial
+    plain_text: Creating a line item from an existing one copies its fields; the extra number given becomes the quantity shipped.
+    technical_note: LineItemEJB.ejbCreate(LineItem,int).
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItemEJB.java
+        line_start: 158
+        line_end: 169
+        excerpt: setQuantityShipped(qty);
+    stack_metadata:
+      class: LineItemEJB
+      method: ejbCreate(LineItem,int)
+  - record_key: LDG-L4-5-010
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN line item data is requested, return a line item object with the category, product, item, line number, quantity and unit price, and SHALL omit the quantity shipped. GIVEN a line item created with a quantity argument as quantity shipped, THEN the returned object SHALL NOT carry that value, so it does not round-trip.
+    confidence: medium
+    risk_class: financial
+    plain_text: Reading a line item back does not include quantity shipped.
+    technical_note: LineItemEJB.getData() builds LineItem without quantity shipped.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItemEJB.java
+        line_start: 171
+        line_end: 180
+        excerpt: |-
+          lineItem.setUnitPrice(getUnitPrice());
+          lineItem.setUnitPrice(getUnitPrice());
+              return lineItem;
+    stack_metadata:
+      class: LineItemEJB
+      method: getData()
+  - record_key: LDG-L4-5-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, for line item lifecycle callbacks, do nothing on remove, activate, passivate, store and load; setEntityContext SHALL store the context; unsetEntityContext SHALL NOT clear the context.
+    confidence: medium
+    risk_class: operational
+    plain_text: Line item lifecycle callbacks do nothing; the context is stored when set and not cleared when unset.
+    technical_note: LineItemEJB callbacks have empty bodies; unsetEntityContext body empty.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItemEJB.java
+        line_start: 186
+        line_end: 186
+        excerpt: public void unsetEntityContext(){}
+    stack_metadata:
+      class: LineItemEJB
+  - record_key: LDG-L4-5-012
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the line item entity context is set, store the context in a field, and SHALL NOT clear it when the context is unset.
+    confidence: medium
+    risk_class: operational
+    plain_text: The line item keeps its context once set, even after unset.
+    technical_note: LineItemEJB.setEntityContext stores it; unsetEntityContext does not clear it.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItemEJB.java
+        line_start: 185
+        line_end: 186
+        excerpt: |-
+          public void setEntityContext(EntityContext c){ context = c; }
+            public void unsetEntityContext(){}
+    stack_metadata:
+      class: LineItemEJB
+  - record_key: LDG-L4-5-013
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the credit card entity context is set, store the context.
+    confidence: medium
+    risk_class: operational
+    plain_text: The credit card keeps the context it is given.
+    technical_note: CreditCardEJB.setEntityContext stores the context in a field.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCardEJB.java
+        line_start: 119
+        line_end: 121
+        excerpt: |-
+          public void setEntityContext(EntityContext c) {
+              context = c;
+            }
+    stack_metadata:
+      class: CreditCardEJB
+      method: setEntityContext(EntityContext)
+  - record_key: LDG-L4-6-001
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL, WHEN a message arrives in the mailer queue, treat it as text, parse it as an XML mail and send the mail to the address with its subject and content using the default locale. GIVEN a mail-sending failure occurs WHEN sending the mail THEN the system SHALL ignore it without logging and complete message handling normally.
+    confidence: medium
+    risk_class: operational
+    plain_text: Queued mail messages are parsed and sent in the default locale. If sending fails (usually because no mail server is set up), the failure is silently ignored.
+    technical_note: 'MailerMDB.onMessage casts to TextMessage, parses XML mail, sends it. MailerAppException is caught and swallowed with no logging (comment: user probably forgot to set up mail server).'
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/MailerMDB.java
+        line_start: 74
+        line_end: 85
+        excerpt: |-
+          sendMail(recMail.getAddress(), recMail.getSubject(), recMail.getContent(),  Locale.getDefault());
+          //ignore since user probably forgot to set up mail server
+    stack_metadata:
+      class: MailerMDB
+      exception_ignored: MailerAppException
+  - record_key: LDG-L4-6-002
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL, GIVEN the message XML cannot be parsed, throw an EJB exception with text starting `MailerMDB.onMessage`. The system SHALL, GIVEN a JMS error occurs reading the message, throw an EJB exception with text starting `MailerMDB.onMessage`. GIVEN the message is not a text message WHEN it is processed THEN the system SHALL let the resulting cast error propagate uncaught.
+    confidence: medium
+    risk_class: operational
+    plain_text: Unparseable messages and JMS read errors raise an error beginning with `MailerMDB.onMessage`. Non-text messages cause an uncaught cast error.
+    technical_note: EJBException thrown on parse failure and on JMSException. ClassCastException for non-TextMessage is not caught and propagates out of onMessage.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/MailerMDB.java
+        line_start: 79
+        line_end: 79
+        excerpt: textMessage = (TextMessage)recvMsg;
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/MailerMDB.java
+        line_start: 86
+        line_end: 89
+        excerpt: |-
+          throw new EJBException("MailerMDB.onMessage" + xde);
+          throw new EJBException("MailerMDB.onMessage" + je);
+    stack_metadata:
+      exception: EJBException
+      exception_unchecked: ClassCastException
+      text_prefix: MailerMDB.onMessage
+  - record_key: LDG-L4-6-003
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL identify order approval documents with public DTD id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Order Approval 1.0//EN`, system id `OrderApproval.dtd`, validation on (`true`) and root element name `OrderApproval`.
+    confidence: high
+    risk_class: operational
+    plain_text: Order approval XML documents use a fixed DTD identity, are validated, and have the root element OrderApproval.
+    technical_note: Constants in OrderApproval for DTD public id, DTD_SYSTEM_ID, validation flag and root element name.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 67
+        line_end: 70
+        excerpt: DTD_SYSTEM_ID = "OrderApproval.dtd";
+    stack_metadata:
+      class: OrderApproval
+      field: DTD_SYSTEM_ID
+  - record_key: LDG-L4-6-004
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN an order is added to an order approval, append it to the order list.
+    confidence: high
+    risk_class: operational
+    plain_text: Added orders are appended to the end of the approval's order list.
+    technical_note: OrderApproval.addOrder(ChangedOrder) appends to list.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 78
+        line_end: 81
+        excerpt: orderList.add(order);
+    stack_metadata:
+      method: OrderApproval.addOrder(ChangedOrder)
+  - record_key: LDG-L4-6-005
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL serialize an order approval using the entity catalog when a catalog URL is non-null, and otherwise using the DTD system id `OrderApproval.dtd`, in default encoding.
+    confidence: high
+    risk_class: operational
+    plain_text: XML output uses the entity catalog if provided, otherwise the DTD `OrderApproval.dtd`, in default encoding.
+    technical_note: OrderApproval.toXML(Result, URL) branches on null catalog URL.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 98
+        line_end: 103
+        excerpt: if (entityCatalogURL != null) {
+    stack_metadata:
+      method: OrderApproval.toXML(Result, URL)
+  - record_key: LDG-L4-6-006
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN serializing an order approval to a string fails, wrap any exception in an XML document exception.
+    confidence: high
+    risk_class: operational
+    plain_text: Any failure serializing to string is reported as an XML document error.
+    technical_note: toXML(URL) catches all exceptions and throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 107
+        line_end: 115
+        excerpt: throw new XMLDocumentException(exception);
+    stack_metadata:
+      exception: XMLDocumentException
+  - record_key: LDG-L4-6-007
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN parsing an order approval from a string throws an XML document exception, print the root cause message to stderr and throw a new XML document exception wrapping it. The system SHALL handle only that exception type, and SHALL enable validation by default only in the one-argument string form.
+    confidence: medium
+    risk_class: operational
+    plain_text: Parse errors print the root cause to stderr and are rethrown wrapped. Validation is on by default only for the one-argument form.
+    technical_note: fromXML(String, URL, boolean) prints exception.getRootCause().getMessage() to System.err and throws new XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 134
+        line_end: 136
+        excerpt: System.err.println(exception.getRootCause().getMessage());
+    stack_metadata:
+      method: OrderApproval.fromXML(String, URL, boolean)
+      exception: XMLDocumentException
+  - record_key: LDG-L4-6-008
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL build an `OrderApproval` root element with one child per order, as the root of a new document.
+    confidence: high
+    risk_class: operational
+    plain_text: The DOM form has an OrderApproval root with one child per order.
+    technical_note: OrderApproval.toDOM(Document) creates root and appends order children.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 140
+        line_end: 154
+        excerpt: root.appendChild(changedOrder.toDOM(document));
+    stack_metadata:
+      method: OrderApproval.toDOM(Document)
+  - record_key: LDG-L4-6-009
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a node is not an element named OrderApproval, throw an error with text `OrderApproval element expected.`; otherwise it SHALL read each Order child into the list, reading the first child first and then siblings, preserving child order.
+    confidence: low
+    risk_class: operational
+    plain_text: Only OrderApproval elements are accepted; orders are read in document order.
+    technical_note: fromDOM(Node) throws XMLDocumentException; uses getFirstChild with false, then siblings with true.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 156
+        line_end: 169
+        excerpt: |-
+          throw new XMLDocumentException(XML_ORDERAPPROVAL + " element expected.");
+          child = XMLDocumentUtils.getNextSibling(child, ChangedOrder.XML_ORDER, true))
+    stack_metadata:
+      method: OrderApproval.fromDOM(Node)
+      exception: XMLDocumentException
+  - record_key: LDG-L4-6-010
+    kind: workflow
+    capability_key: order-processing
+    requirement: 'The system SHALL, WHEN run with at most one argument, read the file (default `OrderApproval.xml`), print it as XML to stdout and exit `0`. GIVEN an I/O error or XML document error WHEN running THEN it SHALL print the exception (the root cause for XML errors) and exit `2`. GIVEN more than one argument THEN it SHALL print `Usage: ` plus `com.sun.j2ee.blueprints.xmldocuments.OrderApproval` and ` [file-name]` to stderr and exit `1`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: The command-line tool prints the approval file as XML; exits 0 on success, 2 on read/parse errors, 1 with a usage message for too many arguments.
+    technical_note: OrderApproval.main; usage branch also reached if try block does not exit.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 172
+        line_end: 178
+        excerpt: 'String fileName = args.length > 0 ? args[0] : "OrderApproval.xml";'
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 182
+        line_end: 188
+        excerpt: |-
+          System.err.println(exception.getRootCause());
+          System.err.println("Usage: " + OrderApproval.class.getName() + " [file-name]");
+    stack_metadata:
+      method: OrderApproval.main(String[])
+  - record_key: LDG-L4-6-011
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN run as a program, build a sample order and print it, then exit `0`; the sample uses `007`, `James`, `Bond`, `Seventh Street`, `London`, `LD`, `Great Britain`, `77007`, `james.bond@mi6.uk.gov`, `700 777 7777`, `GUN`, `BERETTA`, `001`, `1000`. GIVEN an XML document error THEN it SHALL print the root cause and exit `2`.
+    confidence: high
+    risk_class: operational
+    plain_text: A demo program prints a sample supplier order; on XML errors prints the root cause and exits 2.
+    technical_note: TPASupplierOrderXDE.main.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 185
+        line_end: 199
+        excerpt: |-
+          builder.addLineItem("GUN", "BERETTA", "007", "001", 1, 1000);
+          System.err.println(exception.getRootCause());
+    stack_metadata:
+      method: TPASupplierOrderXDE.main(String[])
+  - record_key: LDG-L4-6-012
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN an order approval is created, create it empty with an empty order list.
+    confidence: medium
+    risk_class: operational
+    plain_text: A new order approval starts with no orders.
+    technical_note: OrderApproval() constructor initialises empty list.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 71
+        line_end: 76
+        excerpt: private ArrayList orderList = new ArrayList();
+    stack_metadata:
+      method: OrderApproval.OrderApproval()
+  - record_key: LDG-L4-6-013
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN parsing an order approval from a source or string without options, use no entity catalog URL and validation enabled (`true`).
+    confidence: medium
+    risk_class: operational
+    plain_text: Default parsing uses no catalog and validates.
+    technical_note: fromXML(Source) and fromXML(String) delegate with null URL and true.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java
+        line_start: 118
+        line_end: 124
+        excerpt: return fromXML(source, null, VALIDATING);
+    stack_metadata:
+      method: OrderApproval.fromXML(Source)
