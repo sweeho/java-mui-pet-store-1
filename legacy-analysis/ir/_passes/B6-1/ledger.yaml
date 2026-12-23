@@ -1,0 +1,747 @@
+records:
+  - record_key: LDG-L6-1-001
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, when the bar chart panel is constructed, keep the given bar chart model and then build its user interface.
+    confidence: high
+    risk_class: presentational
+    plain_text: The bar chart panel remembers its data and then builds its display.
+    technical_note: BarChartPanel(DataSource.BarChartModel) stores the model, then builds the UI.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 66
+        line_end: 69
+        excerpt: this.barChartModel = barChartModel;
+    stack_metadata:
+      class: BarChartPanel
+  - record_key: LDG-L6-1-002
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, when the orders approve panel is constructed, keep the given table model and then build its user interface.
+    confidence: high
+    risk_class: presentational
+    plain_text: The orders approval panel remembers its table data and then builds its display.
+    technical_note: OrdersApprovePanel(DataSource.OrdersApproveTableModel) stores the model, then builds the UI.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersApprovePanel.java
+        line_start: 73
+        line_end: 77
+        excerpt: this.tableModel = tableModel;
+    stack_metadata:
+      class: OrdersApprovePanel
+  - record_key: LDG-L6-1-003
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, when the pie chart panel is constructed, create a decimal format limited to `2` fraction digits, keep the given model and then build its user interface.
+    confidence: high
+    risk_class: presentational
+    plain_text: The pie chart panel formats numbers with at most 2 decimals, remembers its data and builds its display.
+    technical_note: PieChartPanel(DataSource.PieChartModel) creates a DecimalFormat with max fraction digits 2, stores the model, builds UI.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 69
+        line_end: 77
+        excerpt: df.setMaximumFractionDigits(2);
+    stack_metadata:
+      class: PieChartPanel
+      maxFractionDigits: '2'
+  - record_key: LDG-L6-1-004
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, on setup of the address populator, return an XML handler for the address tag; the update step SHALL do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Address seed data is read through a handler for the address tag; update does nothing.
+    technical_note: AddressPopulator.setup(XMLReader) returns an XML handler for the address tag; update is a no-op.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/AddressPopulator.java
+        line_start: 67
+        line_end: 70
+        excerpt: public void update() throws PopulateException {}
+    stack_metadata:
+      class: AddressPopulator
+  - record_key: LDG-L6-1-005
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, when an address element is created, create an address from its six values and assign it to the address field.
+    confidence: medium
+    risk_class: operational
+    plain_text: An address element in seed data produces an address built from six values.
+    technical_note: Anonymous handler AddressPopulator$1.create() builds the address from six values and assigns to the address field.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/AddressPopulator.java
+        line_start: 73
+        line_end: 78
+        excerpt: address = createAddress(getValue(XML_STREETNAME1),
+    stack_metadata:
+      class: AddressPopulator$1
+  - record_key: LDG-L6-1-006
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL look up the contact info home through JNDI when it is not yet held, then always create the contact info and return it. GIVEN any exception during lookup or create, THEN the system SHALL raise a populate error wrapping the cause with message prefixed `Could not create: `.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'Contact info is created for seed data; a failure produces an error starting with ''Could not create: ''.'
+    technical_note: 'createContactInfo: if contactInfoHome == null JNDI lookup; create always called. Any exception wrapped in PopulateException.'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ContactInfoPopulator.java
+        line_start: 90
+        line_end: 97
+        excerpt: |-
+          if (contactInfoHome == null) {
+          throw new PopulateException ("Could not create: " + exception.getMessage(), exception);
+    stack_metadata:
+      class: ContactInfoPopulator
+      error: PopulateException
+  - record_key: LDG-L6-1-007
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, on setup of the credit card populator, return an XML handler for the credit card tag; the update step SHALL do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Credit card seed data is read through a handler for the credit card tag; update does nothing.
+    technical_note: CreditCardPopulator.setup(XMLReader) returns handler; update no-op.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CreditCardPopulator.java
+        line_start: 64
+        line_end: 67
+        excerpt: public void update() throws PopulateException {}
+    stack_metadata:
+      class: CreditCardPopulator
+  - record_key: LDG-L6-1-008
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, when a credit card element is created, create the credit card and assign it to the credit card field.
+    confidence: medium
+    risk_class: operational
+    plain_text: A credit card element in seed data produces a credit card.
+    technical_note: CreditCardPopulator$1.create() creates card and assigns creditCard field.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CreditCardPopulator.java
+        line_start: 70
+        line_end: 72
+        excerpt: creditCard = createCreditCard(getValue(XML_CARDNUMBER),
+    stack_metadata:
+      class: CreditCardPopulator$1
+  - record_key: LDG-L6-1-009
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, on default construction of the supplier order XML document handler, use validating `true`, no entity catalog and the default schema URI `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-SupplierOrder 1.0//EN`.
+    confidence: high
+    risk_class: operational
+    plain_text: By default supplier order documents are validated against the standard TPA-SupplierOrder 1.0 definition.
+    technical_note: TPASupplierOrderXDE() delegates with validating=true, null catalog, default schema URI.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/TPASupplierOrderXDE.java
+        line_start: 56
+        line_end: 68
+        excerpt: this(null, true, DEFAULT_SCHEMA_URI);
+    stack_metadata:
+      class: TPASupplierOrderXDE
+  - record_key: LDG-L6-1-010
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: 'The system SHALL store the given URL, validating flag and schema URI for later transformation. GIVEN the style sheet catalog resource `/com/sun/j2ee/blueprints/supplier/rsrc/SupplierOrderStyleSheetCatalog.properties` is missing or unreadable, THEN it SHALL print `Can''t access resource: ` or `Can''t load from resource: ` to stderr and continue with an empty catalog. WHEN supportingXSD is non-null, it SHALL read a JVM system property named by the catalog value (suffix `.XSDSupport`), not parse the value as true/false. WHEN a style sheet path is configured and non-blank, it SHALL build the transformer from that style sheet; GIVEN the resource is not found, THEN it SHALL throw an error `Can''t access style sheet: `; GIVEN compile fails, THEN it SHALL throw a wrapped error. WHEN no style sheet path is configured, it SHALL use the default transformer, with failure wrapped in an XML document error.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Supplier order transformation uses a configured style sheet or a default; missing catalog only logs to stderr; XSD support comes from a system property.
+    technical_note: TPASupplierOrderXDE(URL, boolean, String); Boolean.getBoolean used on the catalog value; errors are XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/TPASupplierOrderXDE.java
+        line_start: 72
+        line_end: 85
+        excerpt: |-
+          setEntityCatalogURL(entityCatalogURL);
+          System.err.println("Can't access resource: " + STYLE_SHEET_CATALOG_PATH);
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/TPASupplierOrderXDE.java
+        line_start: 89
+        line_end: 107
+        excerpt: |-
+          setSupportingXSD(supportingXSD != null && Boolean.getBoolean(supportingXSD));
+          throw new XMLDocumentException("Can't access style sheet: " + styleSheetPath);
+          transformer = XMLDocumentUtils.createTransformer();
+    stack_metadata:
+      class: TPASupplierOrderXDE
+      error: XMLDocumentException
+      suffix: .XSDSupport
+  - record_key: LDG-L6-1-011
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, when a document is given as a string, parse it as a stream source.
+    confidence: high
+    risk_class: operational
+    plain_text: A string document is read as a stream.
+    technical_note: setDocument(String) wraps the string in a StreamSource and delegates to setDocument(Source).
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/TPASupplierOrderXDE.java
+        line_start: 111
+        line_end: 114
+        excerpt: setDocument(new StreamSource(new StringReader(buffer)));
+    stack_metadata:
+      class: TPASupplierOrderXDE
+  - record_key: LDG-L6-1-012
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, when a document is set, clear the previous order, then transform the source with the schema URI, catalog, validating and XSD flags and build the supplier order.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting a document replaces the previous supplier order with one built from the new document.
+    technical_note: setDocument(Source) clears previous order, transforms, builds supplier order.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/TPASupplierOrderXDE.java
+        line_start: 116
+        line_end: 122
+        excerpt: supplierOrder = null;
+    stack_metadata:
+      class: TPASupplierOrderXDE
+  - record_key: LDG-L6-1-013
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: GIVEN the command-line tool is run with 2 or more arguments, THEN the system SHALL print usage and exit with code `1`. GIVEN no arguments, THEN the system SHALL fail with an uncaught array index error, with no usage message and no exit code `1`.
+    confidence: medium
+    risk_class: operational
+    plain_text: Usage and exit 1 only occur with 2+ arguments; with none the tool crashes.
+    technical_note: main checks args.length > 1 after reading args[0]; zero args throws ArrayIndexOutOfBoundsException.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/TPASupplierOrderXDE.java
+        line_start: 129
+        line_end: 130
+        excerpt: |-
+          if (args.length <= 1) {
+                  String fileName = args[0];
+    stack_metadata:
+      class: TPASupplierOrderXDE.main
+      exit: '1'
+  - record_key: LDG-L6-1-014
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL return the last parsed supplier order, or null if none was set or parsing failed.
+    confidence: medium
+    risk_class: operational
+    plain_text: Returns the most recent parsed order, or nothing.
+    technical_note: getSupplierOrder() returns the stored field.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/TPASupplierOrderXDE.java
+        line_start: 124
+        line_end: 126
+        excerpt: return supplierOrder;
+    stack_metadata:
+      class: TPASupplierOrderXDE
+  - record_key: LDG-L6-2-001
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL start every newly constructed or created shopping cart with no items (an empty map of item id to quantity).
+    confidence: high
+    risk_class: operational
+    plain_text: A new cart is empty.
+    technical_note: ShoppingCartLocalEJB constructor initialises an empty HashMap of item id to quantity.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 68
+        line_end: 70
+        excerpt: cart = new HashMap();
+    stack_metadata:
+      class: ShoppingCartLocalEJB
+  - record_key: LDG-L6-2-002
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL use the US English locale (`Locale.US`) for a cart until a locale is set, and SHALL replace it with the locale set afterwards.
+    confidence: high
+    risk_class: operational
+    plain_text: Carts default to US English until a locale is set.
+    technical_note: Locale field defaults to Locale.US; setLocale replaces it.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 65
+        line_end: 78
+        excerpt: private Locale locale = Locale.US;
+    stack_metadata:
+      method: ShoppingCartLocalEJB.setLocale(Locale)
+      default: Locale.US
+  - record_key: LDG-L6-2-003
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: 'The system SHALL, for each item id in the cart, look up the item in the catalog using the cart locale and build a cart item with item id, product id, category, product name, attribute, cart quantity and list cost, and return the list of cart items. GIVEN the catalog lookup fails for an item WHEN the cart items are listed THEN the system SHALL skip that item silently (a message `ShoppingCartEJB caught: ` is printed to stdout), and SHALL still return the remaining items. The system SHALL return items in unspecified order.'
+    confidence: low
+    risk_class: operational
+    plain_text: Listing the cart looks up each item in the catalog in the cart's language. An item whose lookup fails is silently left out; the others are still returned, in no particular order.
+    technical_note: Uses local EJB access to catalog; CatalogException is caught, printed to stdout, and swallowed. Order is HashMap key iteration order.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 83
+        line_end: 109
+        excerpt: |-
+          item = catalog.getItem(key, locale);
+          Iterator it = map.keySet().iterator();
+          System.out.println("ShoppingCartEJB caught: " + cce);
+    stack_metadata:
+      method: ShoppingCartLocalEJB.getItems()
+      exception: CatalogException
+      stdout: 'ShoppingCartEJB caught: '
+  - record_key: LDG-L6-2-004
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL set the quantity of an item added without a quantity to `1`, replacing any existing quantity.
+    confidence: high
+    risk_class: operational
+    plain_text: Adding an item without a quantity sets it to 1, replacing any previous quantity.
+    technical_note: addItem(String) puts quantity 1 into the map.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 111
+        line_end: 113
+        excerpt: cart.put(itemID, new Integer(1));
+    stack_metadata:
+      method: ShoppingCartLocalEJB.addItem(String)
+  - record_key: LDG-L6-2-005
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL set the quantity of an item added with a quantity to that quantity, replacing (not adding to) any existing quantity, with no validation.
+    confidence: high
+    risk_class: operational
+    plain_text: Adding an item with a quantity replaces the existing quantity; it is not validated.
+    technical_note: addItem(String,int) puts qty into the map.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 115
+        line_end: 117
+        excerpt: cart.put(itemID, new Integer(qty));
+    stack_metadata:
+      method: ShoppingCartLocalEJB.addItem(String,int)
+  - record_key: LDG-L6-2-006
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL remove an item from the cart when it is deleted.
+    confidence: high
+    risk_class: operational
+    plain_text: Deleting an item removes it from the cart.
+    technical_note: deleteItem removes the key from the map.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 119
+        line_end: 121
+        excerpt: cart.remove(itemID);
+    stack_metadata:
+      method: ShoppingCartLocalEJB.deleteItem(String)
+  - record_key: LDG-L6-2-007
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL set the item quantity to the new quantity when it is greater than `0`. GIVEN the new quantity is `0` or less WHEN the quantity is updated THEN the system SHALL remove the item from the cart.
+    confidence: high
+    risk_class: operational
+    plain_text: Updating a quantity above 0 sets it; 0 or less removes the item.
+    technical_note: updateItemQuantity puts newQty if >0 else removes.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 123
+        line_end: 127
+        excerpt: if (newQty > 0) cart.put(itemID, new Integer(newQty));
+    stack_metadata:
+      method: ShoppingCartLocalEJB.updateItemQuantity(String,int)
+  - record_key: LDG-L6-2-008
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL report the cart count as the number of distinct items in the cart, not the total quantity.
+    confidence: high
+    risk_class: operational
+    plain_text: Cart count is the number of distinct items.
+    technical_note: getCount returns map size.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 129
+        line_end: 131
+        excerpt: return new Integer(cart.size());
+    stack_metadata:
+      method: ShoppingCartLocalEJB.getCount()
+  - record_key: LDG-L6-2-009
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL compute the cart subtotal as the sum of unit cost times quantity over the cart items, starting from `0.0`, with no rounding, returned as a Double. The subtotal SHALL exclude any item whose catalog lookup failed, so it understates the cart. The branch returning `null` when the item list is null is unreachable, because the item list is never null.
+    confidence: medium
+    risk_class: financial
+    plain_text: Subtotal sums cost times quantity with no rounding. Items whose catalog lookup fails are excluded, so the subtotal can be understated.
+    technical_note: getSubTotal iterates getItems(); null-check returns null but is unreachable.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 133
+        line_end: 144
+        excerpt: |-
+          ret += (i.getUnitCost() * i.getQuantity()) ;
+          Collection items = getItems();
+          if (items == null) return null;
+    stack_metadata:
+      method: ShoppingCartLocalEJB.getSubTotal()
+      start: 0.0d
+  - record_key: LDG-L6-2-010
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL remove all items from the cart when it is emptied.
+    confidence: high
+    risk_class: operational
+    plain_text: Emptying the cart removes all items.
+    technical_note: empty clears the map.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 146
+        line_end: 148
+        excerpt: cart.clear();
+    stack_metadata:
+      method: ShoppingCartLocalEJB.empty()
+  - record_key: LDG-L6-2-011
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL set the account status when an account is created with status, contact info and credit card, and return null. The supplied contact info and credit card SHALL be linked only in the post-create step, not in the create step.
+    confidence: low
+    risk_class: operational
+    plain_text: Account creation sets the status; contact info and credit card are linked afterwards.
+    technical_note: ejbCreate sets status only and returns null; linking occurs in ejbPostCreate.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/account/ejb/AccountEJB.java
+        line_start: 70
+        line_end: 78
+        excerpt: setStatus(status);
+    stack_metadata:
+      method: AccountEJB.ejbCreate(String,ContactInfoLocal,CreditCardLocal)
+  - record_key: LDG-L6-2-012
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL, on post-create with status only, set the status, create a contact info and a credit card and link them to the account. GIVEN the lookup of the contact info or credit card fails (naming exception) WHEN the account is created THEN the system SHALL fail the creation with a create error (`ContactInfoEJB error: naming exception looking up contact info or credit card`).'
+    confidence: medium
+    risk_class: operational
+    plain_text: Creating an account with status only also creates its contact info and credit card; if they cannot be located, creation fails.
+    technical_note: Looks up java:comp/env/ejb/ContactInfo and java:comp/env/ejb/CreditCard and calls home create(); NamingException becomes CreateException.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/account/ejb/AccountEJB.java
+        line_start: 85
+        line_end: 92
+        excerpt: |-
+          ContactInfoLocal contactInfo = cih.create();
+          throw new CreateException("ContactInfoEJB error: naming exception looking up contact info or credit card");
+    stack_metadata:
+      jndi: java:comp/env/ejb/CreditCard
+      exception: CreateException
+  - record_key: LDG-L6-2-013
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL link the supplied contact info and credit card to the account on post-create.
+    confidence: high
+    risk_class: operational
+    plain_text: Supplied contact info and credit card are linked to the new account.
+    technical_note: ejbPostCreate(String,ContactInfoLocal,CreditCardLocal) sets the relationships.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/account/ejb/AccountEJB.java
+        line_start: 96
+        line_end: 99
+        excerpt: setContactInfo(contactInfo);
+    stack_metadata:
+      method: AccountEJB.ejbPostCreate(String,ContactInfoLocal,CreditCardLocal)
+  - record_key: LDG-L6-2-014
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL clear the stored entity context (set to `null`) when the container removes it from the Account bean.
+    confidence: high
+    risk_class: operational
+    plain_text: The account bean drops its context reference when unset.
+    technical_note: unsetEntityContext sets the field to null.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/account/ejb/AccountEJB.java
+        line_start: 107
+        line_end: 109
+        excerpt: |-
+          public void unsetEntityContext() {
+                  context = null;
+    stack_metadata:
+      method: AccountEJB.unsetEntityContext()
+  - record_key: LDG-L6-2-015
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL perform no extra action when the container removes, activates, passivates, stores or loads an Account bean, and removal SHALL never raise a remove error.
+    confidence: high
+    risk_class: operational
+    plain_text: Account lifecycle callbacks do nothing extra.
+    technical_note: Empty callbacks; ejbRemove never throws RemoveException.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/account/ejb/AccountEJB.java
+        line_start: 110
+        line_end: 114
+        excerpt: public void ejbRemove() throws RemoveException { }
+    stack_metadata:
+      method: AccountEJB.ejbRemove()
+  - record_key: LDG-L6-2-016
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL perform no action when the container sets the session context or removes, activates or passivates a cart; the cart is held as a plain in-memory field.
+    confidence: medium
+    risk_class: operational
+    plain_text: Cart lifecycle callbacks do nothing; the cart is held in memory.
+    technical_note: Empty bodies for setSessionContext, ejbRemove, ejbActivate, ejbPassivate; code does not show contents being saved.
+    traces:
+      - path: legacy-source/app/src/components/cart/src/com/sun/j2ee/blueprints/cart/ejb/ShoppingCartLocalEJB.java
+        line_start: 160
+        line_end: 160
+        excerpt: public void ejbPassivate() {}
+    stack_metadata:
+      method: ShoppingCartLocalEJB.setSessionContext(SessionContext)
+  - record_key: LDG-L6-2-017
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL accept any account status value, including `null`, without validation.
+    confidence: low
+    risk_class: operational
+    plain_text: Account status is not validated.
+    technical_note: ejbCreate(String) stores status unchecked.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/account/ejb/AccountEJB.java
+        line_start: 75
+        line_end: 78
+        excerpt: public Object ejbCreate(String status) throws CreateException {
+    stack_metadata:
+      method: AccountEJB.ejbCreate(String)
+  - record_key: LDG-L6-3-001
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL add a line item to the purchase order's collection of line items when a line item is added.
+    confidence: high
+    risk_class: operational
+    plain_text: Adding a line item attaches it to the order's list of line items.
+    technical_note: PurchaseOrderEJB.addLineItem(LineItemLocal) adds the line item to the CMR line items collection.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java
+        line_start: 188
+        line_end: 190
+        excerpt: getLineItems().add(lItem);
+    stack_metadata:
+      class: PurchaseOrderEJB
+      method: addLineItem(LineItemLocal)
+      file: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java
+  - record_key: LDG-L6-3-002
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when creating a purchase order, store the order id taken from the supplied order, the user id, the email id, the order date as its time value, the locale as its text form, and the total price. GIVEN the order date or the locale is null WHEN the order is created THEN the system SHALL fail with a null pointer error. The key is not stated to be container-generated.
+    confidence: medium
+    risk_class: operational
+    plain_text: Creating a purchase order stores id (from the supplied order), user, email, date, locale and total. A missing date or locale makes creation fail.
+    technical_note: ejbCreate(PurchaseOrder) stores getOrderDate().getTime() and getLocale().toString(); returns null; NullPointerException if getOrderDate() or getLocale() is null.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java
+        line_start: 198
+        line_end: 204
+        excerpt: |-
+          setPoDate(purchaseOrder.getOrderDate().getTime());
+                  setPoLocale(purchaseOrder.getLocale().toString());
+                  setPoValue(purchaseOrder.getTotalPrice());
+                  return null;
+    stack_metadata:
+      class: PurchaseOrderEJB
+      method: ejbCreate(PurchaseOrder)
+      return: 'null'
+      error: NullPointerException
+  - record_key: LDG-L6-3-003
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, after a purchase order is created, create contact info from the shipping info and link it to the order, and create a credit card from the order's credit card and link it. The system SHALL persist only the shipping info as the contact info and SHALL NOT store the billing info.
+    confidence: medium
+    risk_class: financial
+    plain_text: After creating an order, shipping contact and credit card are saved and linked. Billing info is not saved.
+    technical_note: ejbPostCreate(PurchaseOrder) creates contact info local from shipping info and credit card local, sets CMR relationships.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java
+        line_start: 213
+        line_end: 224
+        excerpt: cinforef.create(purchaseOrder.getShippingInfo());
+    stack_metadata:
+      class: PurchaseOrderEJB
+      method: ejbPostCreate(PurchaseOrder)
+  - record_key: LDG-L6-3-004
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, for each line item in the order's line items, create a line item with quantity shipped `0` and add it to the order. GIVEN a service locator failure WHEN the order is post-created THEN the system SHALL fail creation with the message `ServiceLocator Ex while persisting PO CMR :` followed by the cause message; other creation exceptions SHALL NOT be caught.
+    confidence: medium
+    risk_class: operational
+    plain_text: Each order line is saved with shipped quantity 0. A service lookup failure aborts creation with a specific message.
+    technical_note: ejbPostCreate catches ServiceLocatorException and throws CreateException('ServiceLocator Ex while persisting PO CMR :' + cause message); other exceptions propagate.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java
+        line_start: 225
+        line_end: 237
+        excerpt: |-
+          lineItemref.create(li, 0);
+          throw new CreateException("ServiceLocator Ex while persisting PO CMR :" + ne.getMessage());
+    stack_metadata:
+      class: PurchaseOrderEJB
+      method: ejbPostCreate(PurchaseOrder)
+      error: CreateException
+      quantity_shipped: '0'
+  - record_key: LDG-L6-3-005
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL return null when the order's line item collection is null. Otherwise the system SHALL return a list of line item value objects, one per line item.
+    confidence: high
+    risk_class: operational
+    plain_text: Fetching all items returns nothing if there is no collection, otherwise one data object per line item.
+    technical_note: getAllItems() returns null if the CMR collection is null, else a list of line item data objects.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java
+        line_start: 247
+        line_end: 256
+        excerpt: |-
+          if(liColl == null)
+          retVal.add(loc.getData());
+    stack_metadata:
+      class: PurchaseOrderEJB
+      method: getAllItems()
+  - record_key: LDG-L6-3-006
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL return a purchase order with id, user, email, date, locale, total, billing info taken from the contact info, shipping info set equal to the billing info, the credit card, and all line items as data objects. The shipping info SHALL be the same object as the billing info, so the stored shipping info is returned as both. GIVEN the line items, contact info or credit card is null WHEN the data is requested THEN the system SHALL fail with a null pointer error.
+    confidence: medium
+    risk_class: operational
+    plain_text: Reading an order returns all its details; billing and shipping addresses are both the stored shipping contact.
+    technical_note: getData() builds PurchaseOrder; shipping info assigned same reference as billing; NullPointerException when line items, contact info or credit card is null.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java
+        line_start: 259
+        line_end: 276
+        excerpt: purchaseOrder.setShippingInfo(purchaseOrder.getBillingInfo()); // XXX
+    stack_metadata:
+      class: PurchaseOrderEJB
+      method: getData()
+      error: NullPointerException
+  - record_key: LDG-L6-3-007
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL perform no action in the entity removal, activation, passivation, store, load and context-unset callbacks, and SHALL store the entity context when it is set.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Lifecycle callbacks do nothing except keeping the context when set.
+    technical_note: ejbRemove, ejbActivate, ejbPassivate, ejbStore, ejbLoad, unsetEntityContext are empty; setEntityContext stores the context.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java
+        line_start: 281
+        line_end: 281
+        excerpt: public void setEntityContext(EntityContext c){ context = c; }
+    stack_metadata:
+      class: PurchaseOrderEJB
+      method: ejbRemove() and lifecycle callbacks
+  - record_key: LDG-L6-4-001
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL append a line item added to a supplier order to that order's line item collection.
+    confidence: high
+    risk_class: operational
+    plain_text: Adding a line item to a supplier order puts it at the end of the order's list of line items.
+    technical_note: SupplierOrderEJB.addLineItem(LineItemLocal) adds the local line item to the CMR line item collection.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/SupplierOrderEJB.java
+        line_start: 143
+        line_end: 145
+        excerpt: getLineItems().add(lItem);
+    stack_metadata:
+      class: SupplierOrderEJB
+      method: addLineItem(LineItemLocal)
+  - record_key: LDG-L6-4-002
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN a supplier order is created from a supplier order data object, copy the order id, copy the order date as time from epoch, and set the status to the pending status `PENDING`.
+    confidence: high
+    risk_class: operational
+    plain_text: A new supplier order takes its id and date from the supplied data and starts as pending.
+    technical_note: ejbCreate(SupplierOrder) sets orderId, orderDate = date.getTime(), and orderStatus = OrderStatusNames.PENDING.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/SupplierOrderEJB.java
+        line_start: 151
+        line_end: 156
+        excerpt: setPoStatus(OrderStatusNames.PENDING);
+    stack_metadata:
+      class: SupplierOrderEJB
+      method: ejbCreate(SupplierOrder)
+      constant: OrderStatusNames.PENDING
+  - record_key: LDG-L6-4-003
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: 'The system SHALL, WHEN a supplier order is post-created, create a contact info from the shipping info and link it to the order, then create a line item for each line item of the order data with quantity shipped `0` and add it to the order. GIVEN a ServiceLocator failure during post-create, THEN the system SHALL fail creation with a create error whose message is `ServiceLocator Ex while persisting PO CMR : ` followed by the cause message. GIVEN the order data has no line items (null collection), THEN post-create SHALL fail with an unchecked null-pointer error because iteration occurs before the null check. GIVEN a failure other than a ServiceLocator failure (e.g. contact info or line item creation fails with a create error), THEN the system SHALL propagate it unwrapped to the caller.'
+    confidence: low
+    risk_class: operational
+    plain_text: When a supplier order is finished being created, its contact info and line items (shipped quantity 0) are created and attached. Lookup failures give a create error with a specific message; missing line items cause an unchecked failure; other failures pass through unchanged.
+    technical_note: ejbPostCreate(SupplierOrder) catches ServiceLocatorException and throws CreateException(prefix + cause message). getLineItems() null causes NPE as iterator() is called before the null check. CreateException from contact/line item creation is not wrapped.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/SupplierOrderEJB.java
+        line_start: 164
+        line_end: 183
+        excerpt: |-
+          LineItemLocal lineItemloc = (LineItemLocal) lineItemref.create(li, 0);
+          cinforef.create(supplierOrder.getShippingInfo());
+          Iterator it = litems.iterator();
+          throw new CreateException("ServiceLocator Ex while persisting PO CMR :" +
+    stack_metadata:
+      class: SupplierOrderEJB
+      method: ejbPostCreate(SupplierOrder)
+      exception: NullPointerException
+  - record_key: LDG-L6-4-004
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN all items of a supplier order are requested, return null if the line item collection is null; otherwise return a new list containing the data object of each line item.
+    confidence: high
+    risk_class: operational
+    plain_text: Asking for all items returns nothing if there is no line item collection; otherwise a fresh list of each line item's data.
+    technical_note: getAllItems() null-checks the CMR collection, then builds a new list of getData() for each LineItemLocal.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/SupplierOrderEJB.java
+        line_start: 192
+        line_end: 203
+        excerpt: retVal.add(loc.getData());
+    stack_metadata:
+      class: SupplierOrderEJB
+      method: getAllItems()
+  - record_key: LDG-L6-4-005
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN supplier order data is requested, return a supplier order with the order id, order date and the data of every line item, excluding the status; shipping info SHALL be set from the new object's own (null) shipping info, so contact info is not copied. GIVEN the line item collection is null, THEN the request SHALL fail with an unchecked null-pointer error because no null check precedes iteration.
+    confidence: medium
+    risk_class: operational
+    plain_text: The order data returned has id, date and line items but no status and no shipping contact info. If there is no line item collection it fails.
+    technical_note: getData() builds new SupplierOrder, calls setShippingInfo(order.getShippingInfo()) on its own null value; iterates line items without null check, causing NPE.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/SupplierOrderEJB.java
+        line_start: 205
+        line_end: 216
+        excerpt: |-
+          supplierOrder.setShippingInfo(supplierOrder.getShippingInfo());
+          for (Iterator iterator = lineItems.iterator(); iterator.hasNext();) {
+    stack_metadata:
+      class: SupplierOrderEJB
+      method: getData()
+      exception: NullPointerException
+  - record_key: LDG-L6-4-006
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL perform no action in the supplier order lifecycle callbacks unsetEntityContext, ejbRemove, ejbActivate, ejbPassivate, ejbStore and ejbLoad; ejbRemove SHALL never raise a remove error.
+    confidence: medium
+    risk_class: operational
+    plain_text: The supplier order's container lifecycle hooks do nothing, and removal never fails.
+    technical_note: Six callbacks are empty; ejbRemove declares RemoveException but never throws it. setEntityContext stores the context in a field.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/SupplierOrderEJB.java
+        line_start: 219
+        line_end: 225
+        excerpt: public void setEntityContext(EntityContext c){ context = c; }
+    stack_metadata:
+      class: SupplierOrderEJB
+      method: ejbRemove()
+      exception: RemoveException
+  - record_key: LDG-L6-4-007
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL store the entity context supplied by the container in a private field of the supplier order.
+    confidence: medium
+    risk_class: operational
+    plain_text: The supplier order keeps the context given by the container.
+    technical_note: setEntityContext(EntityContext) assigns the private field context.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/SupplierOrderEJB.java
+        line_start: 219
+        line_end: 219
+        excerpt: public void setEntityContext(EntityContext c){ context = c; }
+    stack_metadata:
+      class: SupplierOrderEJB
+      method: setEntityContext(EntityContext)
