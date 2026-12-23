@@ -121,28 +121,6 @@ ID: SWHJ9-R-3018.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: give the invoice mail handler local references (LDG-L0-11-005)
-ID: SWHJ9-R-2130
-Recovered from: LDG-L0-11-005
-The system SHALL give the invoice mail handler local references to the purchase order, contact info, address, credit card and line item entities.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2130.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the invoice mail handler a container-authenticated (LDG-L0-11-006)
-ID: SWHJ9-R-0708
-Recovered from: LDG-L0-11-006
-The system SHALL give the invoice mail handler a container-authenticated, shareable queue connection factory, a container-authenticated entity catalog URL with no sharing scope, and a mail queue destination of queue type.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0708.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: process each order approval message arriving on (LDG-L0-11-007)
 ID: SWHJ9-R-0709
 Recovered from: LDG-L0-11-007
@@ -176,28 +154,6 @@ ID: SWHJ9-R-3020.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: give the approval mail handler local references (LDG-L0-11-010)
-ID: SWHJ9-R-2131
-Recovered from: LDG-L0-11-010
-The system SHALL give the approval mail handler local references to the purchase order, contact info, address, credit card and line item entities.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2131.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the approval mail handler a JMS (LDG-L0-11-011)
-ID: SWHJ9-R-2132
-Recovered from: LDG-L0-11-011
-The system SHALL give the approval mail handler a JMS queue connection factory, an entity catalog URL and a mail queue.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2132.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: process each completed order message arriving on (LDG-L0-11-012)
 ID: SWHJ9-R-3021
 Recovered from: LDG-L0-11-012
@@ -216,83 +172,6 @@ The system SHALL hold a Boolean setting `param/SendCompletedOrderMail` with a re
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-3022.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the completed order mail handler local (LDG-L0-11-014)
-ID: SWHJ9-R-2133
-Recovered from: LDG-L0-11-014
-The system SHALL give the completed order mail handler local references to the purchase order, contact info, address, credit card and line item entities.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2133.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the completed order mail handler a (LDG-L0-11-015)
-ID: SWHJ9-R-2134
-Recovered from: LDG-L0-11-015
-The system SHALL give the completed order mail handler a JMS queue connection factory and a mail queue, and no entity catalog URL.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2134.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the invoice mail handler local references (LDG-L0-11-019)
-ID: SWHJ9-R-0710
-Recovered from: LDG-L0-11-019
-The system SHALL give the invoice mail handler local references to the contact info, address, credit card and line item entities.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0710.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: let the invoice mail handler read the (LDG-L0-11-020)
-ID: SWHJ9-R-0711
-Recovered from: LDG-L0-11-020
-The system SHALL let the invoice mail handler read the entity catalog URL with container-managed authentication.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0711.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the approval mail handler local references (LDG-L0-11-021)
-ID: SWHJ9-R-0712
-Recovered from: LDG-L0-11-021
-The system SHALL give the approval mail handler local references to the purchase order, contact info, address and credit card entities.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0712.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the approval mail handler a container-authenticated (LDG-L0-11-022)
-ID: SWHJ9-R-0713
-Recovered from: LDG-L0-11-022
-The system SHALL give the approval mail handler a container-authenticated, shareable JMS queue connection factory.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0713.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the completed order mail handler local (LDG-L0-11-023)
-ID: SWHJ9-R-0714
-Recovered from: LDG-L0-11-023
-The system SHALL give the completed order mail handler local references to the purchase order, contact info, address and line item entities.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0714.01
 - **GIVEN** the notifications capability is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -352,72 +231,6 @@ ID: SWHJ9-R-2139.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: WHEN the mailer message-driven component is deployed (LDG-L0-14-036)
-ID: SWHJ9-R-3023
-Recovered from: LDG-L0-14-036
-WHEN the mailer message-driven component is deployed, THEN the system SHALL use the connection factory `jms/QueueConnectionFactory`. WHEN the purchase order, address and contact info components are deployed, THEN the system SHALL create their tables at deploy and drop them at undeploy (`create-table-deploy` `true`, `delete-table-undeploy` `true`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3023.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: include the EJB module asyncsender-ejb.jar (LDG-L0-15-031)
-ID: SWHJ9-R-2140
-Recovered from: LDG-L0-15-031
-The system SHALL include the EJB module `asyncsender-ejb.jar`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2140.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve reference ejb/AsyncSender to ejb/petstore/asyncsender/AsyncSender (LDG-L0-51-005)
-ID: SWHJ9-R-2141
-Recovered from: LDG-L0-51-005
-The system SHALL resolve reference `ejb/AsyncSender` to `ejb/petstore/asyncsender/AsyncSender`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2141.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve the AsyncSender local component home under (LDG-L0-59-001)
-ID: SWHJ9-R-2142
-Recovered from: LDG-L0-59-001
-The system SHALL resolve the AsyncSender local component home under the name `java:comp/env/ejb/AsyncSender`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2142.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve the queue connection factory under java:comp/env/jms/QueueConnectionFactory (LDG-L0-59-002)
-ID: SWHJ9-R-2143
-Recovered from: LDG-L0-59-002
-The system SHALL resolve the queue connection factory under `java:comp/env/jms/QueueConnectionFactory`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2143.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve the async sender queue under java:comp/env/jms/AsyncSenderQueue (LDG-L0-59-003)
-ID: SWHJ9-R-2144
-Recovered from: LDG-L0-59-003
-The system SHALL resolve the async sender queue under `java:comp/env/jms/AsyncSenderQueue`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2144.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: provide the async sender as a stateless (LDG-L0-59-004)
 ID: SWHJ9-R-0715
 Recovered from: LDG-L0-59-004
@@ -425,17 +238,6 @@ The system SHALL provide the async sender as a stateless, local-only component w
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0715.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: use the connection factory jms/QueueConnectionFactory of type (LDG-L0-59-005)
-ID: SWHJ9-R-2145
-Recovered from: LDG-L0-59-005
-The system SHALL use the connection factory `jms/QueueConnectionFactory` of type `javax.jms.QueueConnectionFactory`, with container authentication and shareable scope.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2145.01
 - **GIVEN** the mailer integration is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -462,17 +264,6 @@ ID: SWHJ9-R-3025.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: The OPC enterprise application SHALL include the (LDG-L0-7-016)
-ID: SWHJ9-R-2146
-Recovered from: LDG-L0-7-016
-The OPC enterprise application SHALL include the mailer EJB module `mailer-ejb.jar`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2146.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: The system SHALL, WHEN a mail data (LDG-L0-73-001)
 ID: SWHJ9-R-0716
 Recovered from: LDG-L0-73-001
@@ -495,72 +286,6 @@ ID: SWHJ9-R-2147.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: 'The system SHALL NOT support an output (LDG-L0-73-003)
-ID: SWHJ9-R-2148
-Recovered from: LDG-L0-73-003
-'The system SHALL NOT support an output stream on the mail data source: WHEN one is requested THEN it SHALL fail with an I/O error `cannot do this`.'
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2148.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the mail data source dummy (LDG-L0-73-004)
-ID: SWHJ9-R-2149
-Recovered from: LDG-L0-73-004
-The system SHALL name the mail data source `dummy`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2149.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: allow a mailer failure exception to be (LDG-L0-73-005)
-ID: SWHJ9-R-2150
-Recovered from: LDG-L0-73-005
-The system SHALL allow a mailer failure exception to be created with no message.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2150.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: allow a mailer failure exception to carry (LDG-L0-73-006)
-ID: SWHJ9-R-2151
-Recovered from: LDG-L0-73-006
-The system SHALL allow a mailer failure exception to carry an explanatory message.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2151.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: allow the mailer constants holder to be (LDG-L0-73-007)
-ID: SWHJ9-R-2152
-Recovered from: LDG-L0-73-007
-The system SHALL NOT allow the mailer constants holder to be instantiated.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2152.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: look up the mail session at java:comp/env/mail/MailSession (LDG-L0-73-008)
-ID: SWHJ9-R-2153
-Recovered from: LDG-L0-73-008
-The system SHALL look up the mail session at `java:comp/env/mail/MailSession`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2153.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: process purchase orders through a queue-driven message (LDG-L0-73-009)
 ID: SWHJ9-R-3026
 Recovered from: LDG-L0-73-009
@@ -568,17 +293,6 @@ The system SHALL process purchase orders through a queue-driven message bean wit
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-3026.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the mailer bean a container-authenticated, shareable (LDG-L0-73-010)
-ID: SWHJ9-R-2154
-Recovered from: LDG-L0-73-010
-The system SHALL give the mailer bean a container-authenticated, shareable mail session resource of type `javax.mail.Session`, named `mail/MailSession`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2154.01
 - **GIVEN** the mailer integration is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -613,72 +327,6 @@ The system SHALL read the switches for sending confirmation, approval and comple
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2156.01
 - **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the customer relations queue that notifies (LDG-L0-9-003)
-ID: SWHJ9-R-2157
-Recovered from: LDG-L0-9-003
-The system SHALL name the customer relations queue that notifies customers of order status by email `java:comp/env/jms/OrderApprovalMailQueue`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2157.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the queue that notifies customers of (LDG-L0-9-004)
-ID: SWHJ9-R-2158
-Recovered from: LDG-L0-9-004
-The system SHALL name the queue that notifies customers of completed orders by email `java:comp/env/jms/CompletedOrderMailQueue`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2158.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the mail sender queue java:comp/env/jms/MailQueue (LDG-L0-9-006)
-ID: SWHJ9-R-2159
-Recovered from: LDG-L0-9-006
-The system SHALL name the mail sender queue `java:comp/env/jms/MailQueue`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2159.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, WHEN a formatter exception (LDG-L1-5-001)
-ID: SWHJ9-R-2160
-Recovered from: LDG-L1-5-001
-The system SHALL, WHEN a formatter exception is created with a message and/or a wrapped exception, keep the detail message and the wrapped exception. GIVEN a message-only form, THEN the wrapped exception is `null`. GIVEN an exception-only form, THEN the message is `null`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2160.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, WHEN the root cause (LDG-L1-5-002)
-ID: SWHJ9-R-2161
-Recovered from: LDG-L1-5-002
-The system SHALL, WHEN the root cause of a formatter exception is requested, recurse into the wrapped exception if it is a formatter exception. Otherwise it SHALL return the wrapped exception, or the formatter exception itself when none is wrapped.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2161.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, WHEN the string form (LDG-L1-5-003)
-ID: SWHJ9-R-2162
-Recovered from: LDG-L1-5-003
-The system SHALL, WHEN the string form of a formatter exception is requested, delegate to the nested formatter exception's string form if the wrapped exception is one. Otherwise it SHALL use the wrapped exception's string form, or the default string form when nothing is wrapped.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2162.01
-- **GIVEN** the notifications capability is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
@@ -722,17 +370,6 @@ The system SHALL, WHEN the locale is set, store the locale without clearing the 
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2164.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, WHEN a document is (LDG-L1-5-008)
-ID: SWHJ9-R-2165
-Recovered from: LDG-L1-5-008
-The system SHALL, WHEN a document is set as a source or as text, store the source and clear the cached result; text SHALL be wrapped as a stream source.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2165.01
 - **GIVEN** the notifications capability is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -788,17 +425,6 @@ Recovered from: LDG-L1-8-002
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0721.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, WHEN setting up the (LDG-L2-2-016)
-ID: SWHJ9-R-2168
-Recovered from: LDG-L2-2-016
-The system SHALL, WHEN setting up the mail transition, look up the queue connection factory and the mail sender queue and build a helper. GIVEN the lookup fails, THEN the system SHALL raise a transition failure.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2168.01
 - **GIVEN** the notifications capability is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -869,28 +495,6 @@ ID: SWHJ9-R-0723.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: acquire no resources when the invoice mail (LDG-L2-3-010)
-ID: SWHJ9-R-2173
-Recovered from: LDG-L2-3-010
-The system SHALL acquire no resources when the invoice mail transition is constructed; the queue connection factory, mail sender queue and queue helper SHALL stay unset until setup is called.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2173.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: acquire no resources when the order approval (LDG-L2-3-011)
-ID: SWHJ9-R-2174
-Recovered from: LDG-L2-3-011
-The system SHALL acquire no resources when the order approval mail transition is constructed; the queue connection factory, mail sender queue and queue helper SHALL stay unset until setup is called.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2174.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: The system SHALL, when the asynchronous sender (LDG-L2-5-001)
 ID: SWHJ9-R-2175
 Recovered from: LDG-L2-5-001
@@ -909,17 +513,6 @@ Recovered from: LDG-L2-5-002
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-3028.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: do nothing when the container calls construction (LDG-L2-5-003)
-ID: SWHJ9-R-0724
-Recovered from: LDG-L2-5-003
-The system SHALL do nothing when the container calls construction, setting the session context, removal, activation or passivation on the stateless sender component, and SHALL NOT store the session context.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0724.01
 - **GIVEN** the notifications capability is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1067,17 +660,6 @@ ID: SWHJ9-R-2185.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: 'WHEN args.length <= 1 THEN the system (LDG-L3-7-014)
-ID: SWHJ9-R-0727
-Recovered from: LDG-L3-7-014
-'WHEN args.length <= 1 THEN the system SHALL read the file (`Mail.xml`), print the content of the round-tripped mail and exit `0`. WHEN an IOException or XML document exception occurs THEN it SHALL print the error to stderr (root cause for XML exceptions) and exit `2`. WHEN more than one argument is given THEN it SHALL print `Usage: ` and exit `1`.'
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0727.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: 'The system SHALL use the mail subject (LDG-L4-1-012)
 ID: SWHJ9-R-2186
 Recovered from: LDG-L4-1-012
@@ -1140,28 +722,6 @@ The system SHALL wrap the mail XML in transition info and pass it to the transit
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2189.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: do nothing in the invoice mail bean (LDG-L4-1-018)
-ID: SWHJ9-R-2190
-Recovered from: LDG-L4-1-018
-The system SHALL do nothing in the invoice mail bean constructor; all setup happens at bean creation.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2190.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: release or clean up nothing when the (LDG-L4-1-019)
-ID: SWHJ9-R-2191
-Recovered from: LDG-L4-1-019
-The system SHALL release or clean up nothing when the invoice mail bean is removed.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2191.01
 - **GIVEN** the notifications capability is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1265,28 +825,6 @@ ID: SWHJ9-R-2195.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: The system SHALL, when the message-driven bean (LDG-L5-1-013)
-ID: SWHJ9-R-2196
-Recovered from: LDG-L5-1-013
-The system SHALL, when the message-driven bean is constructed, perform no work; all resources are acquired later at bean creation.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2196.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, when the bean is (LDG-L5-1-014)
-ID: SWHJ9-R-2197
-Recovered from: LDG-L5-1-014
-The system SHALL, when the bean is removed, release or clean up nothing.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2197.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: 'The system SHALL set the subject of (LDG-L7-2-001)
 ID: SWHJ9-R-2198
 Recovered from: LDG-L7-2-001
@@ -1350,17 +888,6 @@ The system SHALL wrap the mail XML in transition info and send it via the transi
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0738.01
 - **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: perform no action when the completed order (LDG-L7-2-007)
-ID: SWHJ9-R-0739
-Recovered from: LDG-L7-2-007
-The system SHALL perform no action when the completed order mail handler is removed.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0739.01
-- **GIVEN** the notifications capability is in operation
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 

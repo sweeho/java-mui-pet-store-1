@@ -154,28 +154,6 @@ ID: SWHJ9-R-2480.01
 - **WHEN** the transition runs
 - **THEN** the system SHALL raise a transition failure wrapping the cause.
 
-### Requirement: Acquire no resources when the order approval transition is [LDG-L2-3-012]
-ID: SWHJ9-R-2481
-Recovered from: LDG-L2-3-012
-The system SHALL acquire no resources when the order approval transition is constructed; the mail queue, supplier purchase order queue and their helpers SHALL stay unset until setup is called.
-
-#### Scenario: LDG-L2-3-012 holds
-ID: SWHJ9-R-2481.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL acquire no resources when the order approval transition is constructed; the mail queue, supplier purchase order queue and their helpers SHALL stay unset until setup is called.
-
-### Requirement: Acquire no resources when the purchase order transition is [LDG-L2-3-013]
-ID: SWHJ9-R-2482
-Recovered from: LDG-L2-3-013
-The system SHALL acquire no resources when the purchase order transition is constructed; the order approval queue and helper SHALL stay unset until setup is called.
-
-#### Scenario: LDG-L2-3-013 holds
-ID: SWHJ9-R-2482.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL acquire no resources when the purchase order transition is constructed; the order approval queue and helper SHALL stay unset until setup is called.
-
 ### Requirement: Deliver orders by listening on the queue jms/opc/OrderQueue [LDG-L0-13-003]
 ID: SWHJ9-R-0849
 Recovered from: LDG-L0-13-003
@@ -285,17 +263,6 @@ ID: SWHJ9-R-0850.01
 - **GIVEN** the order-processing capability is in operation
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL publish the process manager component under `ejb/opc/processmanager/ProcessManager`, map its `ejb/Manager` reference to `ejb/opc/processmanager/ProcessManager`, and apply the same security configuration as the manager component.
-
-### Requirement: Publish the purchase order component as ejb/opc/po/PurchaseOrder [LDG-L0-14-028]
-ID: SWHJ9-R-2404
-Recovered from: LDG-L0-14-028
-The system SHALL publish the purchase order component as `ejb/opc/po/PurchaseOrder`, and map its references to contact info, credit card and line item to `ejb/opc/po/ContactInfo`, `ejb/opc/po/CreditCard` and `ejb/opc/po/LineItem`.
-
-#### Scenario: LDG-L0-14-028 holds
-ID: SWHJ9-R-2404.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL publish the purchase order component as `ejb/opc/po/PurchaseOrder`, and map its references to contact info, credit card and line item to `ejb/opc/po/ContactInfo`, `ejb/opc/po/CreditCard` and `ejb/opc/po/LineItem`.
 
 ### Requirement: SHALL [LDG-L0-14-029]
 ID: SWHJ9-R-0150
@@ -429,28 +396,6 @@ ID: SWHJ9-R-0871.01
 - **WHEN** a non-null completed order id is given
 - **THEN** the system SHALL create transition info with the order id and pass it to the transition delegate; the mail is not sent in this code. GIVEN a transition failure THEN the error SHALL propagate and be wrapped in an `EJBException`.
 
-### Requirement: Do nothing [LDG-L4-2-022]
-ID: SWHJ9-R-2500
-Recovered from: LDG-L4-2-022
-WHEN the invoice message-driven bean is constructed THEN the system SHALL do nothing; all setup is deferred to creation.
-
-#### Scenario: LDG-L4-2-022 holds
-ID: SWHJ9-R-2500.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the invoice message-driven bean is constructed
-- **THEN** the system SHALL do nothing; all setup is deferred to creation.
-
-### Requirement: Perform no cleanup and release no resources [LDG-L4-2-023]
-ID: SWHJ9-R-2501
-Recovered from: LDG-L4-2-023
-WHEN the invoice bean is removed THEN the system SHALL perform no cleanup and release no resources.
-
-#### Scenario: LDG-L4-2-023 holds
-ID: SWHJ9-R-2501.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the invoice bean is removed
-- **THEN** the system SHALL perform no cleanup and release no resources.
-
 ### Requirement: SHALL [LDG-L4-5-008]
 ID: SWHJ9-R-0152
 Recovered from: LDG-L4-5-008
@@ -561,17 +506,6 @@ ID: SWHJ9-R-3065.01
 - **WHEN** a node is not an element named OrderApproval, throw an error with text `OrderApproval element expected.`; otherwise it SHALL read each Order child into the list, reading the first child first and then siblings, preserving child order
 - **THEN** The system SHALL, WHEN a node is not an element named OrderApproval, throw an error with text `OrderApproval element expected.`; otherwise it SHALL read each Order child into the list, reading the first child first and then siblings, preserving child order.
 
-### Requirement: SHALL [LDG-L4-6-010]
-ID: SWHJ9-R-0873
-Recovered from: LDG-L4-6-010
-The system SHALL, WHEN run with at most one argument, read the file (default `OrderApproval.xml`), print it as XML to stdout and exit `0`. GIVEN an I/O error or XML document error WHEN running THEN it SHALL print the exception (the root cause for XML errors) and exit `2`. GIVEN more than one argument THEN it SHALL print `Usage: ` plus `com.sun.j2ee.blueprints.xmldocuments.OrderApproval` and ` [file-name]` to stderr and exit `1`.
-
-#### Scenario: LDG-L4-6-010 holds
-ID: SWHJ9-R-0873.01
-- **GIVEN** an I/O error or XML document error
-- **WHEN** run with at most one argument, read the file (default `OrderApproval.xml`), print it as XML to stdout and exit `0`
-- **THEN** it SHALL print the exception (the root cause for XML errors) and exit `2`. GIVEN more than one argument THEN it SHALL print `Usage: ` plus `com.sun.j2ee.blueprints.xmldocuments.OrderApproval` and ` [file-name]` to stderr and exit `1`.
-
 ### Requirement: SHALL [LDG-L4-6-012]
 ID: SWHJ9-R-0874
 Recovered from: LDG-L4-6-012
@@ -593,17 +527,6 @@ ID: SWHJ9-R-0875.01
 - **GIVEN** the order-processing capability is in operation
 - **WHEN** parsing an order approval from a source or string without options, use no entity catalog URL and validation enabled (`true`)
 - **THEN** The system SHALL, WHEN parsing an order approval from a source or string without options, use no entity catalog URL and validation enabled (`true`).
-
-### Requirement: Keep XML trace printing to stderr disabled (false) when [LDG-L5-6-001]
-ID: SWHJ9-R-0876
-Recovered from: LDG-L5-6-001
-The system SHALL keep XML trace printing to stderr disabled (`false`) when producing or reading purchase order XML.
-
-#### Scenario: LDG-L5-6-001 holds
-ID: SWHJ9-R-0876.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL keep XML trace printing to stderr disabled (`false`) when producing or reading purchase order XML.
 
 ### Requirement: Use -//Sun Microsystems [LDG-L5-6-002]
 ID: SWHJ9-R-2507
@@ -814,28 +737,6 @@ ID: SWHJ9-R-0879.01
 - **WHEN** read
 - **THEN** the system SHALL read the `locale` attribute, then in order `OrderId`, `UserId`, `EmailId`, `OrderDate`, `ShippingInfo`, `BillingInfo`, `TotalPrice`, `CreditCard`, then zero or more `LineItem` children. GIVEN any exception locating or parsing `OrderDate` THEN the system SHALL set the order date to the current date, print `OrderDate: <message> reset to current date.` to stderr and continue parsing. GIVEN the node is not a `PurchaseOrder` element THEN the system SHALL throw an XML document exception with `PurchaseOrder element expected.`. GIVEN the locale attribute is absent THEN the system SHALL set the locale from an empty string instead of keeping `Locale.US`. GIVEN LineItem children THEN the first is required and later ones optional, so at least one is required and parsing ends at the first absent one.
 
-### Requirement: Read the file named by the argument or PurchaseOrder [LDG-L5-6-021]
-ID: SWHJ9-R-0880
-Recovered from: LDG-L5-6-021
-GIVEN at most one argument WHEN the command line tool runs THEN the system SHALL read the file named by the argument or `PurchaseOrder.xml`, parse it, write XML to stdout, reparse via validating SAX, write again and exit `0`. WHEN the SAX filter starts the document during reparse THEN the system SHALL print `StartDocument` to stderr before forwarding. GIVEN an IOException, XML document exception or other exception THEN the system SHALL print the stack trace and exit `2`. GIVEN more than one argument (or the try block falls through) THEN the system SHALL print `Usage: com.sun.j2ee.blueprints.purchaseorder.ejb.PurchaseOrder [file-name]` to stderr and exit `1`.
-
-#### Scenario: LDG-L5-6-021 holds
-ID: SWHJ9-R-0880.01
-- **GIVEN** at most one argument
-- **WHEN** the command line tool runs
-- **THEN** the system SHALL read the file named by the argument or `PurchaseOrder.xml`, parse it, write XML to stdout, reparse via validating SAX, write again and exit `0`. WHEN the SAX filter starts the document during reparse THEN the system SHALL print `StartDocument` to stderr before forwarding. GIVEN an IOException, XML document exception or other exception THEN the system SHALL print the stack trace and exit `2`. GIVEN more than one argument (or the try block falls through) THEN the system SHALL print `Usage: com.sun.j2ee.blueprints.purchaseorder.ejb.PurchaseOrder [file-name]` to stderr and exit `1`.
-
-### Requirement: Forward the start of document to the content handler [LDG-L5-6-022]
-ID: SWHJ9-R-2521
-Recovered from: LDG-L5-6-022
-WHEN a SAX document starts THEN the system SHALL forward the start of document to the content handler.
-
-#### Scenario: LDG-L5-6-022 holds
-ID: SWHJ9-R-2521.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a SAX document starts
-- **THEN** the system SHALL forward the start of document to the content handler.
-
 ### Requirement: Return null rather than an empty collection [LDG-L5-6-023]
 ID: SWHJ9-R-0881
 Recovered from: LDG-L5-6-023
@@ -880,39 +781,6 @@ ID: SWHJ9-R-0859.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL, when the controller bean is removed, clear its reference to the state machine so that no further events can be processed by it.
 
-### Requirement: Perform no action when the controller bean is constructed [LDG-L12-1-006]
-ID: SWHJ9-R-0860
-Recovered from: LDG-L12-1-006
-The system SHALL perform no action when the controller bean is constructed, activated or passivated. GIVEN the bean has been constructed and not yet created WHEN it is examined THEN the state machine reference is null, because the state machine is created only on bean creation.
-
-#### Scenario: LDG-L12-1-006 holds
-ID: SWHJ9-R-0860.01
-- **GIVEN** the bean has been constructed and not yet created
-- **WHEN** it is examined
-- **THEN** the state machine reference is null, because the state machine is created only on bean creation.
-
-### Requirement: SHALL [LDG-L12-1-007]
-ID: SWHJ9-R-0861
-Recovered from: LDG-L12-1-007
-The system SHALL, when the container supplies the session context, store it in the controller bean so that bean creation later passes it to the state machine.
-
-#### Scenario: LDG-L12-1-007 holds
-ID: SWHJ9-R-0861.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the container supplies the session context, store it in the controller bean so that bean creation later passes it to the state machine.
-
-### Requirement: Include four EJB modules [LDG-L0-7-009]
-ID: SWHJ9-R-2412
-Recovered from: LDG-L0-7-009
-The OPC enterprise application SHALL include four EJB modules: `opc-ejb.jar`, `po-ejb.jar`, `mailer-ejb.jar` and `processmanager-ejb.jar`. These SHALL include the process manager module `processmanager-ejb.jar`.
-
-#### Scenario: LDG-L0-7-009 holds
-ID: SWHJ9-R-2412.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The OPC enterprise application SHALL include four EJB modules: `opc-ejb.jar`, `po-ejb.jar`, `mailer-ejb.jar` and `processmanager-ejb.jar`. These SHALL include the process manager module `processmanager-ejb.jar`.
-
 ### Requirement: Deploy the OPC web module opc [LDG-L0-7-010]
 ID: SWHJ9-R-2413
 Recovered from: LDG-L0-7-010
@@ -923,17 +791,6 @@ ID: SWHJ9-R-2413.01
 - **GIVEN** the order-processing capability is in operation
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL deploy the OPC web module `opc.war` at the context root `opc`.
-
-### Requirement: Include the OPC EJB module opc-ejb [LDG-L0-7-014]
-ID: SWHJ9-R-2414
-Recovered from: LDG-L0-7-014
-The OPC enterprise application SHALL include the OPC EJB module `opc-ejb.jar`.
-
-#### Scenario: LDG-L0-7-014 holds
-ID: SWHJ9-R-2414.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The OPC enterprise application SHALL include the OPC EJB module `opc-ejb.jar`.
 
 ### Requirement: Resolve a locale string as follows [LDG-L0-8-002]
 ID: SWHJ9-R-2459
@@ -957,17 +814,6 @@ ID: SWHJ9-R-3055.01
 - **WHEN** parsed
 - **THEN** the system SHALL fail with a NullPointerException propagated to the caller, because country is never set (stays null), variant is never parsed, and the locale is built with a null country; it SHALL NOT return a locale. GIVEN a locale string has a single underscore WHEN parsed, for example `en_` or `_US` THEN the system SHALL take the text before it as language and the text after it as country, either possibly empty, with no validation of content.
 
-### Requirement: Look up the purchase order component under the name [LDG-L0-8-004]
-ID: SWHJ9-R-2460
-Recovered from: LDG-L0-8-004
-The system SHALL look up the purchase order component under the name `java:comp/env/ejb/PurchaseOrder` in the customer relations module.
-
-#### Scenario: LDG-L0-8-004 holds
-ID: SWHJ9-R-2460.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL look up the purchase order component under the name `java:comp/env/ejb/PurchaseOrder` in the customer relations module.
-
 ### Requirement: Read XML validation and entity catalog settings from java [LDG-L0-8-006]
 ID: SWHJ9-R-2461
 Recovered from: LDG-L0-8-006
@@ -978,61 +824,6 @@ ID: SWHJ9-R-2461.01
 - **GIVEN** the order-processing capability is in operation
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL read XML validation and entity catalog settings from `java:comp/env/param/xml/validation/Invoice`, `java:comp/env/param/xml/validation/OrderApproval`, `java:comp/env/param/xml/XSDValidation` and `java:comp/env/url/EntityCatalogURL`.
-
-### Requirement: Resolve the order processing names java [LDG-L0-8-007]
-ID: SWHJ9-R-2462
-Recovered from: LDG-L0-8-007
-The system SHALL resolve the order processing names `java:comp/env/ejb/ProcessManager`, `java:comp/env/ejb/PurchaseOrder`, `java:comp/env/param/xml/validation/PurchaseOrder`, `java:comp/env/param/xml/validation/Invoice`, `java:comp/env/param/xml/validation/OrderApproval`, `java:comp/env/param/xml/XSDValidation`, `java:comp/env/url/EntityCatalogURL` and `java:comp/env/param/transitiondelegate/OrderApprovalTD`.
-
-#### Scenario: LDG-L0-8-007 holds
-ID: SWHJ9-R-2462.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL resolve the order processing names `java:comp/env/ejb/ProcessManager`, `java:comp/env/ejb/PurchaseOrder`, `java:comp/env/param/xml/validation/PurchaseOrder`, `java:comp/env/param/xml/validation/Invoice`, `java:comp/env/param/xml/validation/OrderApproval`, `java:comp/env/param/xml/XSDValidation`, `java:comp/env/url/EntityCatalogURL` and `java:comp/env/param/transitiondelegate/OrderApprovalTD`.
-
-### Requirement: NOT allow the customer relations constants holder to be [LDG-L0-8-009]
-ID: SWHJ9-R-2463
-Recovered from: LDG-L0-8-009
-The system SHALL NOT allow the customer relations constants holder to be instantiated.
-
-#### Scenario: LDG-L0-8-009 holds
-ID: SWHJ9-R-2463.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL NOT allow the customer relations constants holder to be instantiated.
-
-### Requirement: NOT allow the order processing constants holder to be [LDG-L0-8-010]
-ID: SWHJ9-R-2464
-Recovered from: LDG-L0-8-010
-The system SHALL NOT allow the order processing constants holder to be instantiated.
-
-#### Scenario: LDG-L0-8-010 holds
-ID: SWHJ9-R-2464.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL NOT allow the order processing constants holder to be instantiated.
-
-### Requirement: Look up the queue connection factory under the name [LDG-L0-9-001]
-ID: SWHJ9-R-2465
-Recovered from: LDG-L0-9-001
-The system SHALL look up the queue connection factory under the name `java:comp/env/jms/QueueConnectionFactory`.
-
-#### Scenario: LDG-L0-9-001 holds
-ID: SWHJ9-R-2465.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL look up the queue connection factory under the name `java:comp/env/jms/QueueConnectionFactory`.
-
-### Requirement: Name the order approval queue java [LDG-L0-9-002]
-ID: SWHJ9-R-2466
-Recovered from: LDG-L0-9-002
-The system SHALL name the order approval queue `java:comp/env/jms/OrderApprovalQueue`.
-
-#### Scenario: LDG-L0-9-002 holds
-ID: SWHJ9-R-2466.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL name the order approval queue `java:comp/env/jms/OrderApprovalQueue`.
 
 ### Requirement: Store the given connection factory and queue in the [LDG-L0-9-007]
 ID: SWHJ9-R-2467
@@ -1056,17 +847,6 @@ ID: SWHJ9-R-0858.01
 - **WHEN** sending
 - **THEN** the system SHALL propagate it to the caller. WHEN a connection was opened (not null) THEN the system SHALL close it in a finally step. GIVEN closing fails THEN the system SHALL write `OPC.QueueHelper GOT EXCEPTION closing connection` plus the exception to stderr and SHALL NOT rethrow. WHEN a message is sent through the transacted session THEN, because commit is never called, the message may never be delivered.
 
-### Requirement: Expose the JNDI names holder only as static name [LDG-L0-9-011]
-ID: SWHJ9-R-2468
-Recovered from: LDG-L0-9-011
-The system SHALL expose the JNDI names holder only as static name constants and SHALL NOT allow it to be instantiated.
-
-#### Scenario: LDG-L0-9-011 holds
-ID: SWHJ9-R-2468.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL expose the JNDI names holder only as static name constants and SHALL NOT allow it to be instantiated.
-
 ### Requirement: Run the purchase order message processor with container-managed transactions [LDG-L0-10-003]
 ID: SWHJ9-R-3057
 Recovered from: LDG-L0-10-003
@@ -1088,28 +868,6 @@ ID: SWHJ9-R-0835.01
 - **GIVEN** the order-processing capability is in operation
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL control XML validation of purchase orders by a Boolean setting.
-
-### Requirement: Give the purchase order processor local references to the [LDG-L0-10-005]
-ID: SWHJ9-R-2382
-Recovered from: LDG-L0-10-005
-The system SHALL give the purchase order processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
-
-#### Scenario: LDG-L0-10-005 holds
-ID: SWHJ9-R-2382.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL give the purchase order processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
-
-### Requirement: Declare the queue connection factory and the catalog URL [LDG-L0-10-006]
-ID: SWHJ9-R-0836
-Recovered from: LDG-L0-10-006
-The system SHALL declare the queue connection factory and the catalog URL resource both as container-authenticated, with only the queue connection factory shareable.
-
-#### Scenario: LDG-L0-10-006 holds
-ID: SWHJ9-R-0836.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL declare the queue connection factory and the catalog URL resource both as container-authenticated, with only the queue connection factory shareable.
 
 ### Requirement: Run the invoice message processor with container-managed transactions [LDG-L0-10-007]
 ID: SWHJ9-R-0837
@@ -1144,28 +902,6 @@ ID: SWHJ9-R-0839.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL control XSD validation for invoices by a Boolean setting.
 
-### Requirement: Give the invoice processor local references to the process [LDG-L0-10-010]
-ID: SWHJ9-R-2383
-Recovered from: LDG-L0-10-010
-The system SHALL give the invoice processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
-
-#### Scenario: LDG-L0-10-010 holds
-ID: SWHJ9-R-2383.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL give the invoice processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
-
-### Requirement: Give the invoice processor a container-authenticated shareable queue connection [LDG-L0-10-011]
-ID: SWHJ9-R-2384
-Recovered from: LDG-L0-10-011
-The system SHALL give the invoice processor a container-authenticated shareable queue connection factory and a catalog URL.
-
-#### Scenario: LDG-L0-10-011 holds
-ID: SWHJ9-R-2384.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL give the invoice processor a container-authenticated shareable queue connection factory and a catalog URL.
-
 ### Requirement: Run the order approval message processor with container-managed transactions [LDG-L0-10-012]
 ID: SWHJ9-R-3058
 Recovered from: LDG-L0-10-012
@@ -1198,39 +934,6 @@ ID: SWHJ9-R-0841.01
 - **GIVEN** the order-processing capability is in operation
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL control XSD validation for order approvals by a Boolean setting.
-
-### Requirement: Name the transition delegate for order approvals by a [LDG-L0-10-015]
-ID: SWHJ9-R-0842
-Recovered from: LDG-L0-10-015
-The system SHALL name the transition delegate for order approvals by a String setting.
-
-#### Scenario: LDG-L0-10-015 holds
-ID: SWHJ9-R-0842.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL name the transition delegate for order approvals by a String setting.
-
-### Requirement: Give the order approval processor local references to the [LDG-L0-10-016]
-ID: SWHJ9-R-2385
-Recovered from: LDG-L0-10-016
-The system SHALL give the order approval processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
-
-#### Scenario: LDG-L0-10-016 holds
-ID: SWHJ9-R-2385.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL give the order approval processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
-
-### Requirement: Give the order approval processor a container-authenticated shareable queue [LDG-L0-10-017]
-ID: SWHJ9-R-2386
-Recovered from: LDG-L0-10-017
-The system SHALL give the order approval processor a container-authenticated shareable queue connection factory and a catalog URL.
-
-#### Scenario: LDG-L0-10-017 holds
-ID: SWHJ9-R-2386.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL give the order approval processor a container-authenticated shareable queue connection factory and a catalog URL.
 
 ### Requirement: Execute it all or nothing within a transaction [LDG-L0-11-017]
 ID: SWHJ9-R-2395
@@ -1341,28 +1044,6 @@ ID: SWHJ9-R-0865.01
 - **GIVEN** multiple `LineItem` elements share an `itemId`
 - **WHEN** the root has local name `Invoice` in the invoice namespace, read `OrderId` and look up `LineItem` elements in the line item namespace under the `LineItems` sibling in the invoice namespace; helper exceptions propagate
 - **THEN** the later quantity overwrites the earlier. GIVEN the root is not `Invoice` in the invoice namespace THEN it SHALL fail with `Invoice element expected.`; a root with no namespace causes a null pointer error instead.
-
-### Requirement: SHALL [LDG-L3-2-008]
-ID: SWHJ9-R-2487
-Recovered from: LDG-L3-2-008
-The system SHALL, WHEN run with at most one argument, parse the file named by the argument (default `Invoice.xml`), print file name, order id and line item ids to stderr and exit with `0`. GIVEN an I/O or document exception while parsing THEN it SHALL print the error (root cause for document exceptions) to stderr and exit with `2`.
-
-#### Scenario: LDG-L3-2-008 holds
-ID: SWHJ9-R-2487.01
-- **GIVEN** an I/O or document exception while parsing
-- **WHEN** run with at most one argument, parse the file named by the argument (default `Invoice.xml`), print file name, order id and line item ids to stderr and exit with `0`
-- **THEN** it SHALL print the error (root cause for document exceptions) to stderr and exit with `2`.
-
-### Requirement: SHALL [LDG-L3-2-009]
-ID: SWHJ9-R-3063
-Recovered from: LDG-L3-2-009
-The system SHALL, GIVEN more than one argument, print `Usage: com.sun.j2ee.blueprints.opc.ejb.TPAInvoiceXDE [file-name]` to stderr and exit with `1`. WHEN main parses a file THEN it SHALL use DTD validation with no entity catalog.
-
-#### Scenario: LDG-L3-2-009 holds
-ID: SWHJ9-R-3063.01
-- **GIVEN** more than one argument, print `Usage: com.sun.j2ee.blueprints.opc.ejb.TPAInvoiceXDE [file-name]` to stderr and exit with `1`
-- **WHEN** main parses a file
-- **THEN** it SHALL use DTD validation with no entity catalog.
 
 ### Requirement: Use the fixed LineItem XML public DTD identifier -//Sun [LDG-L3-6-001]
 ID: SWHJ9-R-2488
@@ -1507,61 +1188,6 @@ ID: SWHJ9-R-3060.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL configure a string setting for the order event handler of the controller.
 
-### Requirement: Let the controller use the unique id generator through [LDG-L0-48-012]
-ID: SWHJ9-R-2410
-Recovered from: LDG-L0-48-012
-The system SHALL let the controller use the unique id generator through a local reference.
-
-#### Scenario: LDG-L0-48-012 holds
-ID: SWHJ9-R-2410.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL let the controller use the unique id generator through a local reference.
-
-### Requirement: Let the controller use the asynchronous sender through a [LDG-L0-48-013]
-ID: SWHJ9-R-2411
-Recovered from: LDG-L0-48-013
-The system SHALL let the controller use the asynchronous sender through a local reference.
-
-#### Scenario: LDG-L0-48-013 holds
-ID: SWHJ9-R-2411.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL let the controller use the asynchronous sender through a local reference.
-
-### Requirement: Bind the async sender bean at ejb/petstore/asyncsender/AsyncSender with authentication [LDG-L0-50-031]
-ID: SWHJ9-R-0851
-Recovered from: LDG-L0-50-031
-The system SHALL bind the async sender bean at `ejb/petstore/asyncsender/AsyncSender` with authentication `none`, not required, and caller propagation `none`.
-
-#### Scenario: LDG-L0-50-031 holds
-ID: SWHJ9-R-0851.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL bind the async sender bean at `ejb/petstore/asyncsender/AsyncSender` with authentication `none`, not required, and caller propagation `none`.
-
-### Requirement: Map jms/QueueConnectionFactory to jms/petstore/QueueConnectionFactory with default principal j2ee [LDG-L0-50-032]
-ID: SWHJ9-R-0852
-Recovered from: LDG-L0-50-032
-The system SHALL map `jms/QueueConnectionFactory` to `jms/petstore/QueueConnectionFactory` with default principal `j2ee`.
-
-#### Scenario: LDG-L0-50-032 holds
-ID: SWHJ9-R-0852.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL map `jms/QueueConnectionFactory` to `jms/petstore/QueueConnectionFactory` with default principal `j2ee`.
-
-### Requirement: Map jms/AsyncSenderQueue to jms/opc/OrderQueue [LDG-L0-50-033]
-ID: SWHJ9-R-0853
-Recovered from: LDG-L0-50-033
-The system SHALL map `jms/AsyncSenderQueue` to `jms/opc/OrderQueue`.
-
-#### Scenario: LDG-L0-50-033 holds
-ID: SWHJ9-R-0853.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL map `jms/AsyncSenderQueue` to `jms/opc/OrderQueue`.
-
 ### Requirement: Auto-approve orders up to a limit of 500 for [CONF-ORDER-PROCESSING-REQ-0001]
 ID: SWHJ9-R-3056
 Recovered from: CONF-ORDER-PROCESSING-REQ-0001
@@ -1661,17 +1287,6 @@ ID: SWHJ9-R-2420.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL run reading the line item quantity inside a transaction.
 
-### Requirement: Run reading the line item unit price inside a [LDG-L0-72-021]
-ID: SWHJ9-R-0151
-Recovered from: LDG-L0-72-021
-The system SHALL run reading the line item unit price inside a transaction.
-
-#### Scenario: LDG-L0-72-021 holds
-ID: SWHJ9-R-0151.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run reading the line item unit price inside a transaction.
-
 ### Requirement: Run reading the line item quantity shipped inside a [LDG-L0-72-022]
 ID: SWHJ9-R-2421
 Recovered from: LDG-L0-72-022
@@ -1760,17 +1375,6 @@ ID: SWHJ9-R-2469.01
 - **WHEN** a process Manager is created, store the order id and status and return no primary key (null)
 - **THEN** The system SHALL, WHEN a process Manager is created, store the order id and status and return no primary key (null).
 
-### Requirement: SHALL [LDG-L1-8-004]
-ID: SWHJ9-R-2470
-Recovered from: LDG-L1-8-004
-The system SHALL, WHEN the Manager entity context is unset, clear the stored context.
-
-#### Scenario: LDG-L1-8-004 holds
-ID: SWHJ9-R-2470.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the Manager entity context is unset, clear the stored context
-- **THEN** The system SHALL, WHEN the Manager entity context is unset, clear the stored context.
-
 ### Requirement: Instantiate a transition delegate from a given class name [LDG-L1-8-005]
 ID: SWHJ9-R-2471
 Recovered from: LDG-L1-8-005
@@ -1781,39 +1385,6 @@ ID: SWHJ9-R-2471.01
 - **GIVEN** any exception occurs (class not found, wrong type, instantiation failure)
 - **WHEN** the delegate is created
 - **THEN** the system SHALL fail with a transition error wrapping the original exception, with no detail message.
-
-### Requirement: Perform no additional initialisation after a Manager entity is [LDG-L1-8-008]
-ID: SWHJ9-R-2472
-Recovered from: LDG-L1-8-008
-The system SHALL perform no additional initialisation after a Manager entity is created.
-
-#### Scenario: LDG-L1-8-008 holds
-ID: SWHJ9-R-2472.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL perform no additional initialisation after a Manager entity is created.
-
-### Requirement: Perform no extra action WHEN a Manager entity is [LDG-L1-8-009]
-ID: SWHJ9-R-2473
-Recovered from: LDG-L1-8-009
-The system SHALL perform no extra action WHEN a Manager entity is removed, and the removal is never rejected by the bean.
-
-#### Scenario: LDG-L1-8-009 holds
-ID: SWHJ9-R-2473.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a Manager entity is removed, and the removal is never rejected by the bean
-- **THEN** The system SHALL perform no extra action WHEN a Manager entity is removed, and the removal is never rejected by the bean.
-
-### Requirement: Initialise no state WHEN the transition delegate factory is [LDG-L1-8-010]
-ID: SWHJ9-R-2474
-Recovered from: LDG-L1-8-010
-The system SHALL initialise no state WHEN the transition delegate factory is constructed.
-
-#### Scenario: LDG-L1-8-010 holds
-ID: SWHJ9-R-2474.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the transition delegate factory is constructed
-- **THEN** The system SHALL initialise no state WHEN the transition delegate factory is constructed.
 
 ### Requirement: Use status PENDING for orders placed but not yet [LDG-L0-73-012]
 ID: SWHJ9-R-2426
@@ -1958,39 +1529,6 @@ ID: SWHJ9-R-2438.01
 - **WHEN** transition info is created with a message and a batch, store both
 - **THEN** The system SHALL, WHEN transition info is created with a message and a batch, store both.
 
-### Requirement: SHALL [LDG-L0-74-009]
-ID: SWHJ9-R-0854
-Recovered from: LDG-L0-74-009
-The system SHALL, WHEN the wrapped exception is requested, return the directly wrapped exception, or `null` if none.
-
-#### Scenario: LDG-L0-74-009 holds
-ID: SWHJ9-R-0854.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the wrapped exception is requested, return the directly wrapped exception, or `null` if none
-- **THEN** The system SHALL, WHEN the wrapped exception is requested, return the directly wrapped exception, or `null` if none.
-
-### Requirement: SHALL [LDG-L0-74-010]
-ID: SWHJ9-R-0855
-Recovered from: LDG-L0-74-010
-The system SHALL, WHEN the XML message is requested, return the stored XML message, or `null` if the transition info was created with only a batch.
-
-#### Scenario: LDG-L0-74-010 holds
-ID: SWHJ9-R-0855.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the XML message is requested, return the stored XML message, or `null` if the transition info was created with only a batch
-- **THEN** The system SHALL, WHEN the XML message is requested, return the stored XML message, or `null` if the transition info was created with only a batch.
-
-### Requirement: SHALL [LDG-L0-74-011]
-ID: SWHJ9-R-0856
-Recovered from: LDG-L0-74-011
-The system SHALL, WHEN the message batch is requested, return the stored batch, or `null` if the transition info was created with only a message.
-
-#### Scenario: LDG-L0-74-011 holds
-ID: SWHJ9-R-0856.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the message batch is requested, return the stored batch, or `null` if the transition info was created with only a message
-- **THEN** The system SHALL, WHEN the message batch is requested, return the stored batch, or `null` if the transition info was created with only a message.
-
 ### Requirement: Persist each process-manager record as a Manager entity with [LDG-L0-75-001]
 ID: SWHJ9-R-2439
 Recovered from: LDG-L0-75-001
@@ -2034,17 +1572,6 @@ ID: SWHJ9-R-2442.01
 - **GIVEN** the order-processing capability is in operation
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL run the process manager as a stateless service with all-or-nothing transactions managed by the container, using the caller's identity.
-
-### Requirement: Let the process manager access Manager records through a [LDG-L0-75-005]
-ID: SWHJ9-R-2443
-Recovered from: LDG-L0-75-005
-The system SHALL let the process manager access Manager records through a local reference.
-
-#### Scenario: LDG-L0-75-005 holds
-ID: SWHJ9-R-2443.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL let the process manager access Manager records through a local reference.
 
 ### Requirement: Allow any caller [LDG-L0-75-006]
 ID: SWHJ9-R-3061
@@ -2200,17 +1727,6 @@ ID: SWHJ9-R-2455.01
 - **WHEN** called
 - **THEN** the system SHALL run it in a transaction.
 
-### Requirement: Resolve the line item component under the name java [LDG-L0-76-003]
-ID: SWHJ9-R-2456
-Recovered from: LDG-L0-76-003
-The system SHALL resolve the line item component under the name `java:comp/env/ejb/LineItem`.
-
-#### Scenario: LDG-L0-76-003 holds
-ID: SWHJ9-R-2456.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL resolve the line item component under the name `java:comp/env/ejb/LineItem`.
-
 ### Requirement: Run each of these purchase order operations inside a [LDG-L0-78-003]
 ID: SWHJ9-R-2457
 Recovered from: LDG-L0-78-003
@@ -2233,28 +1749,6 @@ ID: SWHJ9-R-2458.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL run purchase order create, find by primary key, and find orders between two dates (two long values) each inside a transaction (`Required`).
 
-### Requirement: SHALL [LDG-L0-101-001]
-ID: SWHJ9-R-2387
-Recovered from: LDG-L0-101-001
-The system SHALL, when a state machine is constructed, store the given EJB controller and session context, and create an empty attribute map and an empty action map.
-
-#### Scenario: LDG-L0-101-001 holds
-ID: SWHJ9-R-2387.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when a state machine is constructed, store the given EJB controller and session context, and create an empty attribute map and an empty action map.
-
-### Requirement: SHALL [LDG-L0-101-002]
-ID: SWHJ9-R-2388
-Recovered from: LDG-L0-101-002
-The system SHALL, when an attribute is set, store the value under the key in the attribute map, replacing any existing value.
-
-#### Scenario: LDG-L0-101-002 holds
-ID: SWHJ9-R-2388.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when an attribute is set, store the value under the key in the attribute map, replacing any existing value.
-
 ### Requirement: SHALL [LDG-L0-101-003]
 ID: SWHJ9-R-2389
 Recovered from: LDG-L0-101-003
@@ -2266,50 +1760,6 @@ ID: SWHJ9-R-2389.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL, when an attribute is requested, return the value stored under the key, or null if none exists.
 
-### Requirement: SHALL [LDG-L0-101-004]
-ID: SWHJ9-R-2390
-Recovered from: LDG-L0-101-004
-The system SHALL, when the action start hook is called, do nothing.
-
-#### Scenario: LDG-L0-101-004 holds
-ID: SWHJ9-R-2390.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the action start hook is called, do nothing.
-
-### Requirement: SHALL [LDG-L0-101-005]
-ID: SWHJ9-R-2391
-Recovered from: LDG-L0-101-005
-The system SHALL, when the action end hook is called, do nothing.
-
-#### Scenario: LDG-L0-101-005 holds
-ID: SWHJ9-R-2391.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the action end hook is called, do nothing.
-
-### Requirement: SHALL [LDG-L0-101-006]
-ID: SWHJ9-R-2392
-Recovered from: LDG-L0-101-006
-The system SHALL, on construction of the default web controller, perform no initialisation.
-
-#### Scenario: LDG-L0-101-006 holds
-ID: SWHJ9-R-2392.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, on construction of the default web controller, perform no initialisation.
-
-### Requirement: SHALL [LDG-L0-101-007]
-ID: SWHJ9-R-2393
-Recovered from: LDG-L0-101-007
-The system SHALL, when init is called with an HTTP session, do nothing.
-
-#### Scenario: LDG-L0-101-007 holds
-ID: SWHJ9-R-2393.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when init is called with an HTTP session, do nothing.
-
 ### Requirement: SHALL [LDG-L0-101-008]
 ID: SWHJ9-R-2394
 Recovered from: LDG-L0-101-008
@@ -2320,72 +1770,6 @@ ID: SWHJ9-R-2394.01
 - **GIVEN** the order-processing capability is in operation
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL, when an event mapping is created, store the event class name and the EJB action class name.
-
-### Requirement: SHALL [LDG-L0-101-009]
-ID: SWHJ9-R-0843
-Recovered from: LDG-L0-101-009
-The system SHALL, when text is requested for an event mapping, return `[EventMapping: eventClass=<eventClass>, ejbActionClass=<ejbActionClass>]` with the stored values, showing a null value as `null`.
-
-#### Scenario: LDG-L0-101-009 holds
-ID: SWHJ9-R-0843.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when text is requested for an event mapping, return `[EventMapping: eventClass=<eventClass>, ejbActionClass=<ejbActionClass>]` with the stored values, showing a null value as `null`.
-
-### Requirement: SHALL [LDG-L0-101-010]
-ID: SWHJ9-R-0844
-Recovered from: LDG-L0-101-010
-The system SHALL, when an action is initialised with a state machine, store the given state machine for use by the action, with no null check.
-
-#### Scenario: LDG-L0-101-010 holds
-ID: SWHJ9-R-0844.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when an action is initialised with a state machine, store the given state machine for use by the action, with no null check.
-
-### Requirement: SHALL [LDG-L0-101-011]
-ID: SWHJ9-R-0845
-Recovered from: LDG-L0-101-011
-The system SHALL, when the EJB controller is requested, return the stored EJB controller.
-
-#### Scenario: LDG-L0-101-011 holds
-ID: SWHJ9-R-0845.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the EJB controller is requested, return the stored EJB controller.
-
-### Requirement: SHALL [LDG-L0-101-012]
-ID: SWHJ9-R-0846
-Recovered from: LDG-L0-101-012
-The system SHALL, when the session context is requested, return the stored session context.
-
-#### Scenario: LDG-L0-101-012 holds
-ID: SWHJ9-R-0846.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the session context is requested, return the stored session context.
-
-### Requirement: SHALL [LDG-L0-101-013]
-ID: SWHJ9-R-0847
-Recovered from: LDG-L0-101-013
-The system SHALL, when the action class name is requested, return the stored EJB action class name.
-
-#### Scenario: LDG-L0-101-013 holds
-ID: SWHJ9-R-0847.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the action class name is requested, return the stored EJB action class name.
-
-### Requirement: SHALL [LDG-L0-101-014]
-ID: SWHJ9-R-0848
-Recovered from: LDG-L0-101-014
-The system SHALL, when the event class name is requested, return the stored event class name.
-
-#### Scenario: LDG-L0-101-014 holds
-ID: SWHJ9-R-0848.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the event class name is requested, return the stored event class name.
 
 ### Requirement: Track one processing status per order in order_manager [DDL2-DM-ENT-0004]
 ID: SWHJ9-R-0018
@@ -2442,17 +1826,6 @@ ID: SWHJ9-R-0886.01
 - **WHEN** no orders were processed
 - **THEN** the system SHALL still perform the transition with an empty supplier list and empty mail XML. GIVEN a transition, XML document, JMS or finder failure, WHEN it occurs, THEN the system SHALL fail with the cause wrapped.
 
-### Requirement: Perform no action in the handler constructor and on [LDG-L7-3-004]
-ID: SWHJ9-R-0887
-Recovered from: LDG-L7-3-004
-The system SHALL perform no action in the handler constructor and on handler removal; setting the context only stores it.
-
-#### Scenario: LDG-L7-3-004 holds
-ID: SWHJ9-R-0887.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL perform no action in the handler constructor and on handler removal; setting the context only stores it.
-
 ### Requirement: Parse the order approval XML with validation per the [LDG-L7-3-005]
 ID: SWHJ9-R-3068
 Recovered from: LDG-L7-3-005
@@ -2507,17 +1880,6 @@ ID: SWHJ9-R-0889.01
 - **GIVEN** the result is null,
 - **WHEN** a text message is received and order processing returns a non-null approval, send the approval XML onward via the transition
 - **THEN** the system SHALL send nothing and the order waits for admin approval or denial. GIVEN an XML document, create, transition or JMS failure while handling the message, THEN the system SHALL rethrow it as an EJBException wrapping the cause. GIVEN the received message is not a text message, THEN the resulting ClassCastException SHALL propagate and not be wrapped in an EJBException.
-
-### Requirement: Do nothing when the purchase order message handler is [LDG-L7-4-003]
-ID: SWHJ9-R-0890
-Recovered from: LDG-L7-4-003
-The system SHALL do nothing when the purchase order message handler is removed.
-
-#### Scenario: LDG-L7-4-003 holds
-ID: SWHJ9-R-0890.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL do nothing when the purchase order message handler is removed.
 
 ### Requirement: SHALL [LDG-L7-4-004]
 ID: SWHJ9-R-3069
@@ -2617,15 +1979,3 @@ ID: SWHJ9-R-0884.01
 - **GIVEN** the line items, contact info or credit card is null
 - **WHEN** the data is requested
 - **THEN** the system SHALL fail with a null pointer error.
-
-### Requirement: Perform no action in the entity removal [LDG-L6-3-007]
-ID: SWHJ9-R-0885
-Recovered from: LDG-L6-3-007
-The system SHALL perform no action in the entity removal, activation, passivation, store, load and context-unset callbacks, and SHALL store the entity context when it is set.
-
-#### Scenario: LDG-L6-3-007 holds
-ID: SWHJ9-R-0885.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL perform no action in the entity removal, activation, passivation, store, load and context-unset callbacks, and SHALL store the entity context when it is set.
-

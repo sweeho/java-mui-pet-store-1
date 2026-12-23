@@ -121,28 +121,6 @@ ID: SWHJ9-R-2911.01
 - **WHEN** the integration point is exercised
 - **THEN** the system SHALL give each message-driven bean with a resource reference for `jms/QueueConnectionFactory`, including the completed order mail bean, a default resource principal named `j2ee`.
 
-### Requirement: Include the EJB module customer-ejb.jar (LDG-L0-15-030)
-ID: SWHJ9-R-1391
-Recovered from: LDG-L0-15-030
-The system SHALL include the EJB module `customer-ejb.jar`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1391.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-15-030 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL include the EJB module `customer-ejb.jar`.
-
-### Requirement: Include the EJB module signon-ejb.jar (LDG-L0-15-033)
-ID: SWHJ9-R-1392
-Recovered from: LDG-L0-15-033
-The system SHALL include the EJB module `signon-ejb.jar`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1392.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-15-033 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL include the EJB module `signon-ejb.jar`.
-
 ### Requirement: Store the user name and password in a (LDG-L0-16-012)
 ID: SWHJ9-R-0073
 Recovered from: LDG-L0-16-012
@@ -165,39 +143,6 @@ ID: SWHJ9-R-0074.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL render a create-user event as text including the user name and the password in clear text, using the pieces `CreateUserEvent[ userName=`, `, password=` and `]`.
 
-### Requirement: Name the create-user event CreateUserEvent (LDG-L0-16-014)
-ID: SWHJ9-R-1393
-Recovered from: LDG-L0-16-014
-The system SHALL name the create-user event `CreateUserEvent`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1393.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-014 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL name the create-user event `CreateUserEvent`.
-
-### Requirement: Identify the customer action UPDATE with the value (LDG-L0-16-015)
-ID: SWHJ9-R-1394
-Recovered from: LDG-L0-16-015
-The system SHALL identify the customer action UPDATE with the value `1`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1394.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-015 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL identify the customer action UPDATE with the value `1`.
-
-### Requirement: Identify the customer action CREATE with the value (LDG-L0-16-016)
-ID: SWHJ9-R-1395
-Recovered from: LDG-L0-16-016
-The system SHALL identify the customer action CREATE with the value `2`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1395.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-016 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL identify the customer action CREATE with the value `2`.
-
 ### Requirement: Store the contact info, profile info, credit card (LDG-L0-16-017)
 ID: SWHJ9-R-0075
 Recovered from: LDG-L0-16-017
@@ -208,28 +153,6 @@ ID: SWHJ9-R-0075.01
 - **GIVEN** the legacy behaviour recorded as LDG-L0-16-017 applies
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL store the contact info, profile info, credit card and action type in a customer event when it is created.
-
-### Requirement: Render a customer event as text using the (LDG-L0-16-018)
-ID: SWHJ9-R-1396
-Recovered from: LDG-L0-16-018
-The system SHALL render a customer event as text using the pieces `CustomerEvent[ info=`, `, actionType=` and `]`, omitting the profile and the credit card.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1396.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-018 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL render a customer event as text using the pieces `CustomerEvent[ info=`, `, actionType=` and `]`, omitting the profile and the credit card.
-
-### Requirement: Name the customer event CustomerEvent (LDG-L0-16-019)
-ID: SWHJ9-R-1397
-Recovered from: LDG-L0-16-019
-The system SHALL name the customer event `CustomerEvent`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1397.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-019 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL name the customer event `CustomerEvent`.
 
 ### Requirement: Default a customer event's action type to -1 (LDG-L0-16-021)
 ID: SWHJ9-R-2912
@@ -253,39 +176,6 @@ ID: SWHJ9-R-2903.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL return the password of a create-user event exactly as stored, unmodified, with no validation of user name or password.
 
-### Requirement: Store the user name supplied when a sign-on (LDG-L0-17-007)
-ID: SWHJ9-R-1398
-Recovered from: LDG-L0-17-007
-The system SHALL store the user name supplied when a sign-on event is created.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1398.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-17-007 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL store the user name supplied when a sign-on event is created.
-
-### Requirement: Render the sign-on event text form as SignOnEvent[ (LDG-L0-17-008)
-ID: SWHJ9-R-1399
-Recovered from: LDG-L0-17-008
-The system SHALL render the sign-on event text form as `SignOnEvent[ userName=` + user name + `]`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1399.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-17-008 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL render the sign-on event text form as `SignOnEvent[ userName=` + user name + `]`.
-
-### Requirement: Name the sign-on event SignOnEvent (LDG-L0-17-009)
-ID: SWHJ9-R-1400
-Recovered from: LDG-L0-17-009
-The system SHALL name the sign-on event `SignOnEvent`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1400.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-17-009 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL name the sign-on event `SignOnEvent`.
-
 ### Requirement: Store the message given when a duplicate-account failure (LDG-L0-17-010)
 ID: SWHJ9-R-0396
 Recovered from: LDG-L0-17-010
@@ -308,17 +198,6 @@ ID: SWHJ9-R-0397.01
 - **WHEN** the message of a duplicate-account failure is requested
 - **THEN** the system SHALL return the stored message, with no default text
 
-### Requirement: Return the stored user name (LDG-L0-17-016)
-ID: SWHJ9-R-0398
-Recovered from: LDG-L0-17-016
-WHEN the user name of a sign-on event is requested THEN the system SHALL return the stored user name.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0398.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-17-016 applies
-- **WHEN** the user name of a sign-on event is requested
-- **THEN** the system SHALL return the stored user name
-
 ### Requirement: Forward to MAIN_SCREEN WHEN the original URL stored (LDG-L0-18-005)
 ID: SWHJ9-R-1401
 Recovered from: LDG-L0-18-005
@@ -329,39 +208,6 @@ ID: SWHJ9-R-1401.01
 - **GIVEN** no original URL attribute is set
 - **WHEN** the original URL stored in the session equals `customer.do`
 - **THEN** the system SHALL forward to the original URL stored in the session
-
-### Requirement: Do nothing WHEN the create-user flow starts (LDG-L0-18-011)
-ID: SWHJ9-R-0399
-Recovered from: LDG-L0-18-011
-The system SHALL do nothing WHEN the create-user flow starts.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0399.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-18-011 applies
-- **WHEN** the create-user flow starts
-- **THEN** the system SHALL do nothing WHEN the create-user flow starts.
-
-### Requirement: Do nothing WHEN the create-user flow ends (LDG-L0-18-012)
-ID: SWHJ9-R-0400
-Recovered from: LDG-L0-18-012
-The system SHALL do nothing WHEN the create-user flow ends.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0400.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-18-012 applies
-- **WHEN** the create-user flow ends
-- **THEN** the system SHALL do nothing WHEN the create-user flow ends.
-
-### Requirement: Use customer as the customer key (LDG-L0-22-004)
-ID: SWHJ9-R-1402
-Recovered from: LDG-L0-22-004
-The system SHALL use `customer` as the customer key.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1402.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-004 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL use `customer` as the customer key.
 
 ### Requirement: Declare a sign-on filter (LDG-L0-22-009)
 ID: SWHJ9-R-1403
@@ -406,61 +252,6 @@ ID: SWHJ9-R-0076.01
 - **GIVEN** the legacy behaviour recorded as LDG-L0-22-020 applies
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL expire sessions after `15` minutes.
-
-### Requirement: Expose a local session bean reference to the (LDG-L0-22-030)
-ID: SWHJ9-R-1405
-Recovered from: LDG-L0-22-030
-The system SHALL expose a local session bean reference to the sign-on component.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1405.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-030 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL expose a local session bean reference to the sign-on component.
-
-### Requirement: Expose a local entity bean reference to the (LDG-L0-22-031)
-ID: SWHJ9-R-1406
-Recovered from: LDG-L0-22-031
-The system SHALL expose a local entity bean reference to the customer entity.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1406.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-031 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL expose a local entity bean reference to the customer entity.
-
-### Requirement: Expose a local entity bean reference to the (LDG-L0-22-032)
-ID: SWHJ9-R-1407
-Recovered from: LDG-L0-22-032
-The system SHALL expose a local entity bean reference to the account entity.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1407.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-032 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL expose a local entity bean reference to the account entity.
-
-### Requirement: Expose a local entity bean reference to the (LDG-L0-22-033)
-ID: SWHJ9-R-1408
-Recovered from: LDG-L0-22-033
-The system SHALL expose a local entity bean reference to the profile entity.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1408.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-033 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL expose a local entity bean reference to the profile entity.
-
-### Requirement: Expose a local entity bean reference to the (LDG-L0-22-037)
-ID: SWHJ9-R-1409
-Recovered from: LDG-L0-22-037
-The system SHALL expose a local entity bean reference to the user entity.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1409.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-037 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL expose a local entity bean reference to the user entity.
 
 ### Requirement: Screen: Show a form titled Your Account Information that (LDG-L0-24-004)
 ID: SWHJ9-R-1410
@@ -1034,17 +825,6 @@ ID: SWHJ9-R-1433.01
 - **WHEN** sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen
 - **THEN** The system SHALL, WHEN sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen.
 
-### Requirement: Configure a string setting for the sign-on event (LDG-L0-48-004)
-ID: SWHJ9-R-2925
-Recovered from: LDG-L0-48-004
-The system SHALL configure a string setting for the sign-on event handler of the controller.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2925.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-004 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL configure a string setting for the sign-on event handler of the controller.
-
 ### Requirement: Configure a string setting for the customer event (LDG-L0-48-005)
 ID: SWHJ9-R-2926
 Recovered from: LDG-L0-48-005
@@ -1066,50 +846,6 @@ ID: SWHJ9-R-2927.01
 - **GIVEN** the legacy behaviour recorded as LDG-L0-48-008 applies
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL configure a string setting for the create-user event handler of the controller.
-
-### Requirement: Let the controller use the sign-on component through (LDG-L0-48-014)
-ID: SWHJ9-R-1434
-Recovered from: LDG-L0-48-014
-The system SHALL let the controller use the sign-on component through a local reference.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1434.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-014 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL let the controller use the sign-on component through a local reference.
-
-### Requirement: Let the facade use the customer entity through (LDG-L0-48-016)
-ID: SWHJ9-R-1435
-Recovered from: LDG-L0-48-016
-The system SHALL let the facade use the customer entity through a local reference.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1435.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-016 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL let the facade use the customer entity through a local reference.
-
-### Requirement: Allow every method of the shopping controller to (LDG-L0-48-018)
-ID: SWHJ9-R-0077
-Recovered from: LDG-L0-48-018
-The system SHALL allow every method of the shopping controller to be called without any role check.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0077.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-018 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL allow every method of the shopping controller to be called without any role check.
-
-### Requirement: Allow every method of the shopping client facade (LDG-L0-48-019)
-ID: SWHJ9-R-0078
-Recovered from: LDG-L0-48-019
-The system SHALL allow every method of the shopping client facade to be called without any role check.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0078.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-019 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL allow every method of the shopping client facade to be called without any role check.
 
 ### Requirement: Run retrieval of the user id on the (LDG-L0-48-021)
 ID: SWHJ9-R-1436
@@ -1165,138 +901,6 @@ ID: SWHJ9-R-2928.01
 - **GIVEN** the legacy behaviour recorded as LDG-L0-49-013 applies
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL publish the account bean under `ejb/petstore/customer/Account` with no IOR security configuration, unlike the other three beans.
-
-### Requirement: Resolve the account bean's reference to the credit (LDG-L0-49-014)
-ID: SWHJ9-R-1440
-Recovered from: LDG-L0-49-014
-The system SHALL resolve the account bean's reference to the credit card bean to `ejb/petstore/customer/CreditCard`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1440.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-49-014 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL resolve the account bean's reference to the credit card bean to `ejb/petstore/customer/CreditCard`.
-
-### Requirement: Resolve the account bean's reference to the contact (LDG-L0-49-015)
-ID: SWHJ9-R-1441
-Recovered from: LDG-L0-49-015
-The system SHALL resolve the account bean's reference to the contact info bean to `ejb/petstore/customer/ContactInfo`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1441.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-49-015 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL resolve the account bean's reference to the contact info bean to `ejb/petstore/customer/ContactInfo`.
-
-### Requirement: Deploy the web module petstore.war with context root (LDG-L0-49-017)
-ID: SWHJ9-R-0414
-Recovered from: LDG-L0-49-017
-The system SHALL deploy the web module `petstore.war` with context root `petstore` and the EJB module `customer-ejb.jar` with unique-id `0`; the contact info and address beans SHALL use the same IOR security as the credit card bean: `username_password`, realm `default`, required `true`, all transport options supported.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0414.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-49-017 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL deploy the web module `petstore.war` with context root `petstore` and the EJB module `customer-ejb.jar` with unique-id `0`; the contact info and address beans SHALL use the same IOR security as the credit card bean: `username_password`, realm `default`, required `true`, all transport options supported.
-
-### Requirement: Bind the customer bean at ejb/petstore/customer/Customer (LDG-L0-50-002)
-ID: SWHJ9-R-1442
-Recovered from: LDG-L0-50-002
-The system SHALL bind the customer bean at `ejb/petstore/customer/Customer`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1442.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-50-002 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL bind the customer bean at `ejb/petstore/customer/Customer`.
-
-### Requirement: Resolve the customer bean reference ejb/Account to ejb/petstore/customer/Account (LDG-L0-50-003)
-ID: SWHJ9-R-1443
-Recovered from: LDG-L0-50-003
-The system SHALL resolve the customer bean reference `ejb/Account` to `ejb/petstore/customer/Account`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1443.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-50-003 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL resolve the customer bean reference `ejb/Account` to `ejb/petstore/customer/Account`.
-
-### Requirement: Bind the profile bean at ejb/petstore/customer/Profile (LDG-L0-50-012)
-ID: SWHJ9-R-1444
-Recovered from: LDG-L0-50-012
-The system SHALL bind the profile bean at `ejb/petstore/customer/Profile`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1444.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-50-012 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL bind the profile bean at `ejb/petstore/customer/Profile`.
-
-### Requirement: Bind the user bean at ejb/petstore/signon/User with as-context (LDG-L0-50-020)
-ID: SWHJ9-R-2929
-Recovered from: LDG-L0-50-020
-The system SHALL bind the user bean at `ejb/petstore/signon/User` with as-context authentication method `username_password`, realm `default`, required `true`; transport integrity, confidentiality, establish-trust-in-target and establish-trust-in-client all `supported`; and sas-context caller-propagation `supported`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2929.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-50-020 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL bind the user bean at `ejb/petstore/signon/User` with as-context authentication method `username_password`, realm `default`, required `true`; transport integrity, confidentiality, establish-trust-in-target and establish-trust-in-client all `supported`; and sas-context caller-propagation `supported`.
-
-### Requirement: Bind the sign-on bean at ejb/petstore/signon/SignOn and require (LDG-L0-50-029)
-ID: SWHJ9-R-2930
-Recovered from: LDG-L0-50-029
-The system SHALL bind the sign-on bean at `ejb/petstore/signon/SignOn` and require `username_password` authentication in realm `default`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2930.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-50-029 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL bind the sign-on bean at `ejb/petstore/signon/SignOn` and require `username_password` authentication in realm `default`.
-
-### Requirement: Resolve the sign-on bean reference ejb/User to ejb/petstore/signon/User (LDG-L0-50-030)
-ID: SWHJ9-R-0415
-Recovered from: LDG-L0-50-030
-The system SHALL resolve the sign-on bean reference `ejb/User` to `ejb/petstore/signon/User`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0415.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-50-030 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL resolve the sign-on bean reference `ejb/User` to `ejb/petstore/signon/User`.
-
-### Requirement: Set for the async sender bean transport integrity (LDG-L0-50-039)
-ID: SWHJ9-R-2931
-Recovered from: LDG-L0-50-039
-The system SHALL set for the async sender bean transport integrity, confidentiality, trust in target and trust in client to `supported`, with as-context realm `default` and required `false`. The system SHALL set for the sign-on bean as-context required `true` and transport features and caller-propagation `supported`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2931.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-50-039 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL set for the async sender bean transport integrity, confidentiality, trust in target and trust in client to `supported`, with as-context realm `default` and required `false`. The system SHALL set for the sign-on bean as-context required `true` and transport features and caller-propagation `supported`.
-
-### Requirement: Resolve reference ejb/SignOn to ejb/petstore/signon/SignOn (LDG-L0-51-004)
-ID: SWHJ9-R-1445
-Recovered from: LDG-L0-51-004
-The system SHALL resolve reference `ejb/SignOn` to `ejb/petstore/signon/SignOn`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1445.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-51-004 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL resolve reference `ejb/SignOn` to `ejb/petstore/signon/SignOn`.
-
-### Requirement: Resolve the ShoppingClientFacadeEJB reference ejb/Customer to ejb/petstore/customer/Customer (LDG-L0-51-007)
-ID: SWHJ9-R-1446
-Recovered from: LDG-L0-51-007
-The system SHALL resolve the ShoppingClientFacadeEJB reference `ejb/Customer` to `ejb/petstore/customer/Customer`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1446.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-51-007 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL resolve the ShoppingClientFacadeEJB reference `ejb/Customer` to `ejb/petstore/customer/Customer`.
 
 ### Requirement: Declare security role administrator in application SupplierEAR (LDG-L0-51-025)
 ID: SWHJ9-R-0079
@@ -1452,28 +1056,6 @@ ID: SWHJ9-R-1452.01
 - **WHEN** a profile information object is constructed, the system SHALL store the preferred language, favorite category, my-list preference and banner preference as given
 - **THEN** WHEN a profile information object is constructed, the system SHALL store the preferred language, favorite category, my-list preference and banner preference as given.
 
-### Requirement: Render profile information as text in the form (LDG-L0-66-024)
-ID: SWHJ9-R-1453
-Recovered from: LDG-L0-66-024
-The system SHALL render profile information as text in the form `ProfileInfo[defaultPreferredLanguage=..., defaultFavoriteCategory=..., defaultMyListPreference=..., defaultBannerPreference=...]`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1453.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-66-024 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL render profile information as text in the form `ProfileInfo[defaultPreferredLanguage=..., defaultFavoriteCategory=..., defaultMyListPreference=..., defaultBannerPreference=...]`.
-
-### Requirement: Default preferred language and default favorite category SHALL (LDG-L0-66-025)
-ID: SWHJ9-R-0418
-Recovered from: LDG-L0-66-025
-GIVEN a profile information object before construction THEN default preferred language and default favorite category SHALL be `null`, and my-list and banner preferences SHALL be `false`. The system SHALL perform no validation in the constructor.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0418.01
-- **GIVEN** a profile information object before construction
-- **WHEN** a record of this entity is stored
-- **THEN** default preferred language and default favorite category SHALL be `null`, and my-list and banner preferences SHALL be `false`. The system SHALL perform no validation in the constructor
-
 ### Requirement: Use en_US as the default preferred language for (LDG-L0-67-001)
 ID: SWHJ9-R-1454
 Recovered from: LDG-L0-67-001
@@ -1507,17 +1089,6 @@ ID: SWHJ9-R-1456.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL use `true` as the default banner preference for a profile.
 
-### Requirement: Declare the default favorite category as null, without (LDG-L0-67-004)
-ID: SWHJ9-R-0419
-Recovered from: LDG-L0-67-004
-The system SHALL declare the default favorite category as `null`, without this file applying it. The system SHALL create a profile from a preferred language, favorite category, my-list preference and banner preference, GIVEN creation fails THEN it signals a create failure. The defaults are only declared as constants and are not applied by this file. The system SHALL find a profile by primary key, GIVEN the lookup fails THEN it signals a finder failure.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0419.01
-- **GIVEN** creation fails
-- **WHEN** the described situation occurs
-- **THEN** it signals a create failure. The defaults are only declared as constants and are not applied by this file. The system SHALL find a profile by primary key
-
 ### Requirement: Allow any caller to invoke all methods () (LDG-L0-68-014)
 ID: SWHJ9-R-2938
 Recovered from: LDG-L0-68-014
@@ -1528,28 +1099,6 @@ ID: SWHJ9-R-2938.01
 - **GIVEN** the legacy behaviour recorded as LDG-L0-68-014 applies
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL allow any caller to invoke all methods (`*`) of Profile, Address, ContactInfo and CreditCard (unchecked). No permission entry is visible for Customer or Account in the lines examined.
-
-### Requirement: Allow any caller to invoke every customer-record method (LDG-L0-69-001)
-ID: SWHJ9-R-0084
-Recovered from: LDG-L0-69-001
-The system SHALL allow any caller to invoke every customer-record method without any role check: home remove(Object), findByPrimaryKey(String), findAllCustomers(), create(String); local getEJBLocalHome, getUserId, getProfile, getAccount, getPrimaryKey, remove(), isIdentical.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0084.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-001 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL allow any caller to invoke every customer-record method without any role check: home remove(Object), findByPrimaryKey(String), findAllCustomers(), create(String); local getEJBLocalHome, getUserId, getProfile, getAccount, getPrimaryKey, remove(), isIdentical.
-
-### Requirement: Allow any caller to invoke every account record (LDG-L0-69-003)
-ID: SWHJ9-R-0085
-Recovered from: LDG-L0-69-003
-The system SHALL allow any caller to invoke every account record method without any role check: remove, getContactInfo, getStatus, findByPrimaryKey, both create overloads, setCreditCard, getCreditCard, setContactInfo, setStatus, getPrimaryKey, isIdentical, getEJBLocalHome.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0085.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-003 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL allow any caller to invoke every account record method without any role check: remove, getContactInfo, getStatus, findByPrimaryKey, both create overloads, setCreditCard, getCreditCard, setContactInfo, setStatus, getPrimaryKey, isIdentical, getEJBLocalHome.
 
 ### Requirement: Run retrieval of a customer's account within a (LDG-L0-69-004)
 ID: SWHJ9-R-1457
@@ -1892,17 +1441,6 @@ ID: SWHJ9-R-1487.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL run the customer account status update (String) inside a transaction, joining an existing one or starting one.
 
-### Requirement: Let any caller, without any role, call every (LDG-L0-78-002)
-ID: SWHJ9-R-0086
-Recovered from: LDG-L0-78-002
-The system SHALL let any caller, without any role, call every method on the purchase order, contact info, address, credit card and line item components (`unchecked`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0086.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-78-002 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL let any caller, without any role, call every method on the purchase order, contact info, address, credit card and line item components (`unchecked`).
-
 ### Requirement: Limit a user id to a maximum length (LDG-L0-80-022)
 ID: SWHJ9-R-1488
 Recovered from: LDG-L0-80-022
@@ -1936,83 +1474,6 @@ ID: SWHJ9-R-1490.01
 - **WHEN** a protected resource is created from a name, a URL pattern and a roles list, store those three values as given, without validation and without copying the roles list
 - **THEN** The system SHALL, WHEN a protected resource is created from a name, a URL pattern and a roles list, store those three values as given, without validation and without copying the roles list.
 
-### Requirement: Return text in the form ProtectedResource [ name= (LDG-L0-81-002)
-ID: SWHJ9-R-1491
-Recovered from: LDG-L0-81-002
-The system SHALL, WHEN a protected resource is converted to text, return text in the form `ProtectedResource [ name=` followed by the name, `, urlPattern=` followed by the URL pattern, `, roles=` followed by the roles, and ending with `]`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1491.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-81-002 applies
-- **WHEN** a protected resource is converted to text, return text in the form `ProtectedResource [ name=` followed by the name, `, urlPattern=` followed by the URL pattern, `, roles=` followed by the roles, and ending with `]`
-- **THEN** The system SHALL, WHEN a protected resource is converted to text, return text in the form `ProtectedResource [ name=` followed by the name, `, urlPattern=` followed by the URL pattern, `, roles=` followed by the roles, and ending with `]`.
-
-### Requirement: Return the stored name unchanged. GIVEN the resource (LDG-L0-81-003)
-ID: SWHJ9-R-0421
-Recovered from: LDG-L0-81-003
-The system SHALL, WHEN the name of a protected resource is requested, return the stored name unchanged. GIVEN the resource was created with a null name WHEN the name is requested THEN the system SHALL return null.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0421.01
-- **GIVEN** the resource was created with a null name
-- **WHEN** the name of a protected resource is requested, return the stored name unchanged
-- **THEN** the system SHALL return null
-
-### Requirement: Return the stored URL pattern unchanged (LDG-L0-81-004)
-ID: SWHJ9-R-0422
-Recovered from: LDG-L0-81-004
-The system SHALL, WHEN the URL pattern of a protected resource is requested, return the stored URL pattern unchanged.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0422.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-81-004 applies
-- **WHEN** the URL pattern of a protected resource is requested, return the stored URL pattern unchanged
-- **THEN** The system SHALL, WHEN the URL pattern of a protected resource is requested, return the stored URL pattern unchanged.
-
-### Requirement: Return the same stored roles list instance and (LDG-L0-81-005)
-ID: SWHJ9-R-0423
-Recovered from: LDG-L0-81-005
-The system SHALL, WHEN the roles of a protected resource are requested, return the same stored roles list instance and not a copy, so that callers can modify it.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0423.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-81-005 applies
-- **WHEN** the roles of a protected resource are requested, return the same stored roles list instance and not a copy, so that callers can modify it
-- **THEN** The system SHALL, WHEN the roles of a protected resource are requested, return the same stored roles list instance and not a copy, so that callers can modify it.
-
-### Requirement: Persist user accounts as a container-managed persistent entity (LDG-L0-82-001)
-ID: SWHJ9-R-0087
-Recovered from: LDG-L0-82-001
-The system SHALL persist user accounts as a container-managed persistent entity with abstract schema `User`, primary key type `java.lang.String`, non-reentrant, whose primary key is the persistent field `userName`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0087.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-001 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL persist user accounts as a container-managed persistent entity with abstract schema `User`, primary key type `java.lang.String`, non-reentrant, whose primary key is the persistent field `userName`.
-
-### Requirement: Store a persistent field password on each User (LDG-L0-82-002)
-ID: SWHJ9-R-0088
-Recovered from: LDG-L0-82-002
-The system SHALL store a persistent field `password` on each User.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0088.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-002 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL store a persistent field `password` on each User.
-
-### Requirement: Return all User entities using the query Select (LDG-L0-82-003)
-ID: SWHJ9-R-0089
-Recovered from: LDG-L0-82-003
-GIVEN a request for all users WHEN the all-users finder is called THEN the system SHALL return all User entities using the query `Select OBJECT(a) From User a`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0089.01
-- **GIVEN** a request for all users
-- **WHEN** the all-users finder is called
-- **THEN** the system SHALL return all User entities using the query `Select OBJECT(a) From User a`
-
 ### Requirement: Provide the sign-on service as a stateless session (LDG-L0-82-004)
 ID: SWHJ9-R-1492
 Recovered from: LDG-L0-82-004
@@ -2024,17 +1485,6 @@ ID: SWHJ9-R-1492.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL provide the sign-on service as a stateless session component with container-managed transactions that uses the caller identity.
 
-### Requirement: Let the sign-on service reference the User entity (LDG-L0-82-005)
-ID: SWHJ9-R-0090
-Recovered from: LDG-L0-82-005
-The system SHALL let the sign-on service reference the User entity through a local reference named `ejb/User`, linked to the User entity.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0090.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-005 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL let the sign-on service reference the User entity through a local reference named `ejb/User`, linked to the User entity.
-
 ### Requirement: Allow any caller, with no role check, to (LDG-L0-82-006)
 ID: SWHJ9-R-2941
 Recovered from: LDG-L0-82-006
@@ -2045,17 +1495,6 @@ ID: SWHJ9-R-2941.01
 - **GIVEN** any caller
 - **WHEN** reading or changing a User password through getPassword, setPassword, matchPassword, create or remove
 - **THEN** no role SHALL be required, so any user's password can be read or set
-
-### Requirement: Allow any caller, with no role check, to (LDG-L0-82-007)
-ID: SWHJ9-R-0091
-Recovered from: LDG-L0-82-007
-The system SHALL allow any caller, with no role check, to invoke the sign-on methods createUser, getPrimaryKey, getEJBLocalHome, remove, isIdentical, authenticate and create.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0091.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-007 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL allow any caller, with no role check, to invoke the sign-on methods createUser, getPrimaryKey, getEJBLocalHome, remove, isIdentical, authenticate and create.
 
 ### Requirement: Run it within a transaction. GIVEN calls to (LDG-L0-82-008)
 ID: SWHJ9-R-2942
@@ -2211,28 +1650,6 @@ ID: SWHJ9-R-1508.01
 - **WHEN** a profile is created, set the preferred language, favorite category, my list preference and banner preference, and return null
 - **THEN** The system SHALL, WHEN a profile is created, set the preferred language, favorite category, my list preference and banner preference, and return null.
 
-### Requirement: Perform no action on the profile post-create, remove (LDG-L1-7-022)
-ID: SWHJ9-R-1509
-Recovered from: LDG-L1-7-022
-The system SHALL perform no action on the profile post-create, remove, activate, passivate, store and load callbacks.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1509.01
-- **GIVEN** the legacy behaviour recorded as LDG-L1-7-022 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL perform no action on the profile post-create, remove, activate, passivate, store and load callbacks.
-
-### Requirement: Clear the entity context WHEN the entity context (LDG-L1-7-023)
-ID: SWHJ9-R-1510
-Recovered from: LDG-L1-7-023
-The system SHALL clear the entity context WHEN the entity context is unset.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1510.01
-- **GIVEN** the legacy behaviour recorded as LDG-L1-7-023 applies
-- **WHEN** the entity context is unset
-- **THEN** the system SHALL clear the entity context WHEN the entity context is unset.
-
 ### Requirement: Reject creation of a user whose user ID (LDG-L1-11-001)
 ID: SWHJ9-R-2943
 Recovered from: LDG-L1-11-001
@@ -2254,17 +1671,6 @@ ID: SWHJ9-R-2944.01
 - **GIVEN** a null password argument
 - **WHEN** matching
 - **THEN** the system SHALL fail with a null-pointer error
-
-### Requirement: Perform no action in the user entity's post-create (LDG-L1-11-003)
-ID: SWHJ9-R-0424
-Recovered from: LDG-L1-11-003
-The system SHALL perform no action in the user entity's post-create, unset-context, remove, activate, passivate, store and load lifecycle callbacks.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0424.01
-- **GIVEN** the legacy behaviour recorded as LDG-L1-11-003 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL perform no action in the user entity's post-create, unset-context, remove, activate, passivate, store and load lifecycle callbacks.
 
 ### Requirement: Read from the web configuration the tags signon-form-login-page (LDG-L1-11-004)
 ID: SWHJ9-R-1503
@@ -2387,17 +1793,6 @@ ID: SWHJ9-R-0427.01
 - **WHEN** signing off
 - **THEN** the system SHALL store a null locale in the new session and return a locale-change event with a null locale, without validation
 
-### Requirement: When the session holds no web controller, create (LDG-L13-1-003)
-ID: SWHJ9-R-0428
-Recovered from: LDG-L13-1-003
-The system SHALL, when the session holds no web controller, create one from the configured class name, initialise it and store it in the session; otherwise it SHALL return the existing one. GIVEN a service locator failure while reading the class name or creating the web controller WHEN creating THEN the system SHALL fail with a runtime error with message `Cannot create bean of class WebController: ` followed by the exception text and SHALL NOT store the controller in the session. GIVEN any other exception during instantiation or initialisation of the web controller WHEN creating THEN the system SHALL fail with a runtime error with message `Cannot create bean of class WebController: ` followed by the exception text and SHALL NOT store the controller in the session.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0428.01
-- **GIVEN** a service locator failure while reading the class name or creating the web controller
-- **WHEN** creating
-- **THEN** the system SHALL fail with a runtime error with message `Cannot create bean of class WebController: ` followed by the exception text and SHALL NOT store the controller in the session
-
 ### Requirement: When the session holds no EJB controller, create (LDG-L13-1-004)
 ID: SWHJ9-R-0429
 Recovered from: LDG-L13-1-004
@@ -2519,17 +1914,6 @@ ID: SWHJ9-R-0432.01
 - **WHEN** no URL mapping is found for the screen name, or the mapping is not an action
 - **THEN** the whole URI SHALL be the screen name
 
-### Requirement: The event SHALL NOT be handled and doEnd (LDG-L15-1-009)
-ID: SWHJ9-R-0433
-Recovered from: LDG-L15-1-009
-WHEN an action exists for the URL, the system SHALL give the action the servlet context, call doStart, call perform, have the web controller handle the resulting event, and call doEnd with the response. HTMLActionException, EventException and ServletException from the action or controller SHALL propagate to the caller; a missing component manager SHALL cause a NullPointerException. GIVEN the action returns no event, THEN the event SHALL NOT be handled and doEnd SHALL be called with a null response.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0433.01
-- **GIVEN** the action returns no event
-- **WHEN** an action exists for the URL, the system SHALL give the action the servlet context, call doStart, call perform, have the web controller handle the resulting event, and call doEnd with the response. HTMLActionException, EventException and ServletException from the action or controller SHALL propagate to the caller; a missing component manager SHALL cause a NullPointerException
-- **THEN** the event SHALL NOT be handled and doEnd SHALL be called with a null response
-
 ### Requirement: Load and instantiate the web action class WHEN (LDG-L15-1-010)
 ID: SWHJ9-R-0434
 Recovered from: LDG-L15-1-010
@@ -2540,17 +1924,6 @@ ID: SWHJ9-R-0434.01
 - **GIVEN** any exception (including a failed cast)
 - **WHEN** a URL mapping exists and is an action; otherwise it SHALL return null
 - **THEN** the system SHALL print `RequestProcessor caught loading action: ` followed by the exception text to stderr and return null
-
-### Requirement: Do nothing WHEN any attribute is removed from (LDG-L15-1-011)
-ID: SWHJ9-R-1518
-Recovered from: LDG-L15-1-011
-The system SHALL do nothing WHEN any attribute is removed from a session; removal of the signed-on attribute SHALL trigger no sign-on processing.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1518.01
-- **GIVEN** the legacy behaviour recorded as LDG-L15-1-011 applies
-- **WHEN** any attribute is removed from a session; removal of the signed-on attribute SHALL trigger no sign-on processing
-- **THEN** the system SHALL do nothing WHEN any attribute is removed from a session; removal of the signed-on attribute SHALL trigger no sign-on processing.
 
 ### Requirement: Look up the User local home at java:comp/env/ejb/User (LDG-L2-7-007)
 ID: SWHJ9-R-1519
@@ -2584,39 +1957,6 @@ ID: SWHJ9-R-2949.01
 - **GIVEN** creation fails
 - **WHEN** creating a user, create a User with the given user name and password. The system SHALL NOT validate user name or password, SHALL pass the password as-is without hashing, and SHALL leave duplicate or invalid input to the entity creation;
 - **THEN** the creation error propagates
-
-### Requirement: Perform no action when the container sets the (LDG-L2-7-014)
-ID: SWHJ9-R-1520
-Recovered from: LDG-L2-7-014
-The system SHALL perform no action when the container sets the session context, removes, activates or passivates the sign-on session bean.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1520.01
-- **GIVEN** the legacy behaviour recorded as LDG-L2-7-014 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL perform no action when the container sets the session context, removes, activates or passivates the sign-on session bean.
-
-### Requirement: Obtain the shared service locator when the component (LDG-L2-8-033)
-ID: SWHJ9-R-0435
-Recovered from: LDG-L2-8-033
-The system SHALL obtain the shared service locator when the component manager is constructed, and SHALL hold null if its initialization failed.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0435.01
-- **GIVEN** the legacy behaviour recorded as LDG-L2-8-033 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL obtain the shared service locator when the component manager is constructed, and SHALL hold null if its initialization failed.
-
-### Requirement: Refresh the service locator and store the component (LDG-L2-8-034)
-ID: SWHJ9-R-0436
-Recovered from: LDG-L2-8-034
-WHEN an HTTP session is created THEN the system SHALL refresh the service locator and store the component manager in the session.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0436.01
-- **GIVEN** the legacy behaviour recorded as LDG-L2-8-034 applies
-- **WHEN** an HTTP session is created
-- **THEN** the system SHALL refresh the service locator and store the component manager in the session
 
 ### Requirement: Set the signed-on session attribute to true after (LDG-L3-7-015)
 ID: SWHJ9-R-2950
@@ -2673,17 +2013,6 @@ ID: SWHJ9-R-0437.01
 - **WHEN** the configuration resource `/WEB-INF/signon-config.xml` is present at filter initialisation, load the error page, the sign-on page and the protected resources from it
 - **THEN** all three SHALL remain unset
 
-### Requirement: Release the filter configuration WHEN the filter is (LDG-L3-8-004)
-ID: SWHJ9-R-1524
-Recovered from: LDG-L3-8-004
-The system SHALL release the filter configuration WHEN the filter is destroyed.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1524.01
-- **GIVEN** the legacy behaviour recorded as LDG-L3-8-004 applies
-- **WHEN** the filter is destroyed
-- **THEN** the system SHALL release the filter configuration WHEN the filter is destroyed.
-
 ### Requirement: Handle a request whose path after the context (LDG-L3-8-005)
 ID: SWHJ9-R-0438
 Recovered from: LDG-L3-8-005
@@ -2727,17 +2056,6 @@ ID: SWHJ9-R-1525.01
 - **GIVEN** the service cannot be created or looked up
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL fail with a servlet exception with message `Failed to Create SignOn EJB: caught ` followed by the cause
-
-### Requirement: Produce no customer event and return nothing GIVEN (LDG-L5-2-001)
-ID: SWHJ9-R-0441
-Recovered from: LDG-L5-2-001
-The system SHALL produce no customer event and return nothing GIVEN the `action` request parameter is absent, WHEN the `action` value is neither `create` nor `update`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0441.01
-- **GIVEN** the `action` request parameter is absent
-- **WHEN** the `action` value is neither `create` nor `update`
-- **THEN** the system SHALL produce no customer event and return nothing GIVEN the `action` request parameter is absent, WHEN the `action` value is neither `create` nor `update`.
 
 ### Requirement: Build a CREATE customer event from the contact (LDG-L5-2-002)
 ID: SWHJ9-R-1526
@@ -2816,28 +2134,6 @@ ID: SWHJ9-R-1528.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL link the supplied contact info and credit card to the account on post-create.
 
-### Requirement: Clear the stored entity context (set to null) (LDG-L6-2-014)
-ID: SWHJ9-R-1529
-Recovered from: LDG-L6-2-014
-The system SHALL clear the stored entity context (set to `null`) when the container removes it from the Account bean.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1529.01
-- **GIVEN** the legacy behaviour recorded as LDG-L6-2-014 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL clear the stored entity context (set to `null`) when the container removes it from the Account bean.
-
-### Requirement: Perform no extra action when the container removes (LDG-L6-2-015)
-ID: SWHJ9-R-1530
-Recovered from: LDG-L6-2-015
-The system SHALL perform no extra action when the container removes, activates, passivates, stores or loads an Account bean, and removal SHALL never raise a remove error.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1530.01
-- **GIVEN** the legacy behaviour recorded as LDG-L6-2-015 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL perform no extra action when the container removes, activates, passivates, stores or loads an Account bean, and removal SHALL never raise a remove error.
-
 ### Requirement: Accept any account status value, including null, without (LDG-L6-2-017)
 ID: SWHJ9-R-2953
 Recovered from: LDG-L6-2-017
@@ -2848,17 +2144,6 @@ ID: SWHJ9-R-2953.01
 - **GIVEN** the legacy behaviour recorded as LDG-L6-2-017 applies
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL accept any account status value, including `null`, without validation.
-
-### Requirement: Set the user id and return null (LDG-L7-5-008)
-ID: SWHJ9-R-0093
-Recovered from: LDG-L7-5-008
-The system SHALL, WHEN a customer is created, set the user id and return null.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0093.01
-- **GIVEN** the legacy behaviour recorded as LDG-L7-5-008 applies
-- **WHEN** a customer is created, set the user id and return null
-- **THEN** The system SHALL, WHEN a customer is created, set the user id and return null.
 
 ### Requirement: After a customer is created, create an Account (LDG-L7-5-009)
 ID: SWHJ9-R-0094
@@ -2871,17 +2156,6 @@ ID: SWHJ9-R-0094.01
 - **WHEN** the flow is requested
 - **THEN** the system SHALL fail creation with a create error with message `could not lookup ejb. Exception is ` followed by the exception
 
-### Requirement: Do nothing when the customer entity context is (LDG-L7-5-015)
-ID: SWHJ9-R-1531
-Recovered from: LDG-L7-5-015
-The system SHALL do nothing when the customer entity context is unset; the stored context reference is not cleared.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1531.01
-- **GIVEN** the legacy behaviour recorded as LDG-L7-5-015 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL do nothing when the customer entity context is unset; the stored context reference is not cleared.
-
 ### Requirement: Do nothing extra when a Customer is removed (LDG-L7-5-016)
 ID: SWHJ9-R-0095
 Recovered from: LDG-L7-5-016
@@ -2892,50 +2166,6 @@ ID: SWHJ9-R-0095.01
 - **GIVEN** the legacy behaviour recorded as LDG-L7-5-016 applies
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL do nothing extra when a Customer is removed, SHALL NOT reject removal, and SHALL NOT remove the linked account and profile.
-
-### Requirement: Do nothing when a Customer is activated (LDG-L7-5-017)
-ID: SWHJ9-R-1532
-Recovered from: LDG-L7-5-017
-The system SHALL do nothing when a Customer is activated.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1532.01
-- **GIVEN** the legacy behaviour recorded as LDG-L7-5-017 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL do nothing when a Customer is activated.
-
-### Requirement: Do nothing when a Customer is passivated (LDG-L7-5-018)
-ID: SWHJ9-R-1533
-Recovered from: LDG-L7-5-018
-The system SHALL do nothing when a Customer is passivated.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1533.01
-- **GIVEN** the legacy behaviour recorded as LDG-L7-5-018 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL do nothing when a Customer is passivated.
-
-### Requirement: Do nothing extra when a Customer is stored (LDG-L7-5-019)
-ID: SWHJ9-R-1534
-Recovered from: LDG-L7-5-019
-The system SHALL do nothing extra when a Customer is stored; the container handles persistence.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1534.01
-- **GIVEN** the legacy behaviour recorded as LDG-L7-5-019 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL do nothing extra when a Customer is stored; the container handles persistence.
-
-### Requirement: Do nothing extra when a Customer is loaded (LDG-L7-5-020)
-ID: SWHJ9-R-1535
-Recovered from: LDG-L7-5-020
-The system SHALL do nothing extra when a Customer is loaded; the container handles persistence.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1535.01
-- **GIVEN** the legacy behaviour recorded as LDG-L7-5-020 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL do nothing extra when a Customer is loaded; the container handles persistence.
 
 ### Requirement: Fail with ShoppingClientFacade: failed to look up name (LDG-L8-1-007)
 ID: SWHJ9-R-0444
@@ -3453,4 +2683,3 @@ ID: SWHJ9-R-0013.01
 - **GIVEN** the legacy behaviour recorded as DDL3-PROFILE-0001 applies
 - **WHEN** a record of this entity is stored
 - **THEN** the system SHALL store each user profile with a unique mandatory `profile_id` (at most 40 characters), a mandatory `preferred_language` (at most 10 characters), an optional `favorite_category` (at most 10 characters), and mandatory numeric `my_list_preference` and `banner_preference` flags.
-

@@ -780,18 +780,6 @@ ID: SWHJ9-R-2125.01
 - **WHEN** event mappings are read
 - **THEN** they are returned
 
-### Requirement: Sub-tag attribute lookup
-ID: SWHJ9-R-0697
-Recovered from: LDG-L1-15-008
-
-The system SHALL, WHEN the first tagName element has a direct child element named subTagName, return the given attribute of that child, or an empty string if the attribute is absent; otherwise it SHALL return an empty string.
-
-#### Scenario: Sub-tag attribute lookup
-ID: SWHJ9-R-0697.01
-- **GIVEN** the first tagName element has no child named subTagName
-- **WHEN** the attribute is looked up
-- **THEN** an empty string is returned
-
 ### Requirement: Exception mapping reading
 ID: SWHJ9-R-2126
 Recovered from: LDG-L1-15-009
@@ -876,18 +864,6 @@ ID: SWHJ9-R-0688.01
 - **WHEN** a screen is requested for a key
 - **THEN** `null` is returned
 
-### Requirement: URL mapping text form
-ID: SWHJ9-R-2116
-Recovered from: LDG-L0-102-004
-
-The system SHALL render a URL mapping as text beginning `[URLMapping: url=`, followed by `, isAction=`, `, useFlowHandler=`, `, webActionClass=`, `, ejbActionClass=`, `, flowHandler=`, `, resultMappings=`, and ending with `]`.
-
-#### Scenario: URL mapping text form
-ID: SWHJ9-R-2116.01
-- **GIVEN** a URL mapping
-- **WHEN** it is rendered as text
-- **THEN** the text begins `[URLMapping: url=`, lists the fields in that order and ends with `]`
-
 ### Requirement: Sub-tag value from a node
 ID: SWHJ9-R-2117
 Recovered from: LDG-L0-102-005
@@ -935,18 +911,6 @@ ID: SWHJ9-R-0689.01
 - **GIVEN** an action fails
 - **WHEN** the exception is raised
 - **THEN** it may carry no message or a message
-
-### Requirement: HTML action default processing
-ID: SWHJ9-R-2120
-Recovered from: LDG-L0-102-009
-
-The system SHALL do nothing in the default start and end processing of an HTML action.
-
-#### Scenario: HTML action default processing
-ID: SWHJ9-R-2120.01
-- **GIVEN** an HTML action with no override
-- **WHEN** start and end processing run
-- **THEN** nothing happens
 
 ### Requirement: Flow handler exception
 ID: SWHJ9-R-0690

@@ -204,18 +204,6 @@ ID: SWHJ9-R-3053.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL convert an order approval update to XML and send it asynchronously as a message.
 
-### Requirement: Behaviour LDG-L0-1-008: include an EJB module in the application and
-ID: SWHJ9-R-0148
-Recovered from: LDG-L0-1-008
-
-The system SHALL include an EJB module in the application and SHALL declare the role `administrator`.
-
-#### Scenario: LDG-L0-1-008 behaviour observed
-ID: SWHJ9-R-0148.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL include an EJB module in the application and SHALL declare the role `administrator`.
-
 ### Requirement: Behaviour LDG-L0-11-016: allow all methods (*) of the OPC admin
 ID: SWHJ9-R-3035
 Recovered from: LDG-L0-11-016
@@ -287,30 +275,6 @@ ID: SWHJ9-R-3054.01
 - **GIVEN** any request value other than `REVENUE`
 - **WHEN** the request equals `REVENUE`, emit one element per map entry with a `name="…">` attribute and a float amount, sum the amounts starting at `0f`, then emit `<TotalSales>` with the float total `</TotalSales>\n`
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the request equals `REVENUE`, emit one element per map entry with a `name="…">` attribute and a float amount, sum the amounts starting at `0f`, then emit `<TotalSales>` with the float total `</TotalSales>\n`.
-
-### Requirement: Behaviour ADM-ORD-REQ-0008: package the admin application as the enterprise archive
-ID: SWHJ9-R-0746
-Recovered from: ADM-ORD-REQ-0008
-
-The system SHALL package the admin application as the enterprise archive named `AdminEAR` (file `petstoreadmin.ear`) containing the web archive `petstoreadmin.war`, the order processing and async sender EJB jars and their client jars, the XML documents and service locator jars, and the client jar `AdminApp.jar`, with the target `core` running components, banner, compile, war and ear in order.
-
-#### Scenario: ADM-ORD-REQ-0008 behaviour observed
-ID: SWHJ9-R-0746.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL package the admin application as the enterprise archive named `AdminEAR` (file `petstoreadmin.ear`) containing the web archive `petstoreadmin.war`, the order processing and async sender EJB jars and their client jars, the XML documents and service locator jars, and the client jar `AdminApp.jar`, with the target `core` running components, banner, compile, war and ear in order.
-
-### Requirement: Behaviour ADM-ORD-RULE-0010: GIVEN the environment variable J2EE_HOME is not set
-ID: SWHJ9-R-0747
-Recovered from: ADM-ORD-RULE-0010
-
-GIVEN the environment variable J2EE_HOME is not set WHEN the build script runs THEN the system SHALL print `Please set J2EE_HOME.` and exit with code 1; GIVEN JAVA_HOME is not set and no java is on the path THEN it SHALL print `Cannot find JAVA. Please set your PATH.` and exit with code 1.
-
-#### Scenario: ADM-ORD-RULE-0010 behaviour observed
-ID: SWHJ9-R-0747.01
-- **GIVEN** the environment variable J2EE_HOME is not set
-- **WHEN** the build script runs
-- **THEN** the outcome stated in the requirement holds: GIVEN the environment variable J2EE_HOME is not set WHEN the build script runs THEN the system SHALL print `Please set J2EE_HOME.` and exit with code 1; GIVEN JAVA_HOME is not set and no java is on the path THEN it SHALL print `Cannot find JAVA. Please set your PATH.` and exit with code 1.
 
 ### Requirement: Behaviour ADM-ORDADM-BR-0005: GIVEN a date entered in the sales tab
 ID: SWHJ9-R-0748
@@ -396,30 +360,6 @@ ID: SWHJ9-R-0754.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL show a sales tab offering `Pie Chart` and `Bar Chart` representations (`Showing total % of sales per category` and `Showing total # of sales per category`), with inputs `Start Date` and `End Date`, a `Get Data` button and `from`/`to` labels; the pie chart uses indent `40`, the bar chart `5` tics, tic length `3` and empty space `3`.
 
-### Requirement: Behaviour ADM-ORDADM-WF-0008: build the admin application by compiling the OPC
-ID: SWHJ9-R-0755
-Recovered from: ADM-ORDADM-WF-0008
-
-The system SHALL build the admin application by compiling the OPC, async sender, service locator and XML documents components first (`components`), then compiling, packaging the web archive `petstoreadmin.war` and the enterprise archive `petstoreadmin.ear` (`core`, also `all`); it SHALL support `verify` (verifier on the ear), `deploy` (generate SQL, then deploy the ear to the configured server), `undeploy` of application `AdminEAR`, and `clean`.
-
-#### Scenario: ADM-ORDADM-WF-0008 behaviour observed
-ID: SWHJ9-R-0755.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL build the admin application by compiling the OPC, async sender, service locator and XML documents components first (`components`), then compiling, packaging the web archive `petstoreadmin.war` and the enterprise archive `petstoreadmin.ear` (`core`, also `all`); it SHALL support `verify` (verifier on the ear), `deploy` (generate SQL, then deploy the ear to the configured server), `undeploy` of application `AdminEAR`, and `clean`.
-
-### Requirement: Behaviour LDG-L0-1-009: name the application AdminEAR on deployment
-ID: SWHJ9-R-0756
-Recovered from: LDG-L0-1-009
-
-The system SHALL name the application `AdminEAR` on deployment.
-
-#### Scenario: LDG-L0-1-009 behaviour observed
-ID: SWHJ9-R-0756.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL name the application `AdminEAR` on deployment.
-
 ### Requirement: Behaviour LDG-L0-11-018: run the order-by-status query of the OPC admin
 ID: SWHJ9-R-0757
 Recovered from: LDG-L0-11-018
@@ -431,30 +371,6 @@ ID: SWHJ9-R-0757.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL run the order-by-status query of the OPC admin facade in a transaction.
-
-### Requirement: Behaviour LDG-L0-2-003: load 10 Duke images from /resources/duke + i
-ID: SWHJ9-R-0758
-Recovered from: LDG-L0-2-003
-
-The system SHALL load `10` Duke images from `/resources/duke` + i + `.gif` at class load. GIVEN an image resource is missing WHEN the class loads THEN the system SHALL have no handling and class initialization fails with an exception.
-
-#### Scenario: LDG-L0-2-003 behaviour observed
-ID: SWHJ9-R-0758.01
-- **GIVEN** an image resource is missing
-- **WHEN** the class loads
-- **THEN** the outcome stated in the requirement holds: The system SHALL load `10` Duke images from `/resources/duke` + i + `.gif` at class load.
-
-### Requirement: Screen LDG-L0-2-009: recreate the gradient background WHEN the size changed
-ID: SWHJ9-R-0759
-Recovered from: LDG-L0-2-009
-
-The system SHALL recreate the gradient background WHEN the size changed or no paint is cached. The system SHALL select icon 0 WHEN the icon index is >= the icon count, otherwise the icon at the index, and draw it at the left inset with its bottom `6` px above the bottom inset. WHEN fading THEN the system SHALL draw the name with an alpha composite using the fade. WHEN not fading and the name y >= height - bottom inset - `22` THEN the system SHALL start fading and reset the icon index to 0. The system SHALL draw the name `5` px right of the icon with a red-to-blue gradient.
-
-#### Scenario: LDG-L0-2-009 behaviour observed
-ID: SWHJ9-R-0759.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the size changed or no paint is cached
-- **THEN** the outcome stated in the requirement holds: The system SHALL recreate the gradient background WHEN the size changed or no paint is cached.
 
 ### Requirement: Behaviour LDG-L0-2-010: GIVEN the names array is empty or null
 ID: SWHJ9-R-0760
@@ -479,30 +395,6 @@ ID: SWHJ9-R-0761.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** fading or the icon index <= the icon count
 - **THEN** the outcome stated in the requirement holds: WHEN fading or the icon index <= the icon count THEN the system SHALL increment the icon index.
-
-### Requirement: Behaviour LDG-L0-2-018: GIVEN the initial state has the icon index
-ID: SWHJ9-R-0762
-Recovered from: LDG-L0-2-018
-
-GIVEN the initial state has the icon index equal to the icon count of `10` WHEN the animation runs THEN the system SHALL show icon 0 at rest until fading begins, which resets the index to 0, and then the index increments.
-
-#### Scenario: LDG-L0-2-018 behaviour observed
-ID: SWHJ9-R-0762.01
-- **GIVEN** the initial state has the icon index equal to the icon count of `10`
-- **WHEN** the animation runs
-- **THEN** the outcome stated in the requirement holds: GIVEN the initial state has the icon index equal to the icon count of `10` WHEN the animation runs THEN the system SHALL show icon 0 at rest until fading begins, which resets the index to 0, and then the index increments.
-
-### Requirement: Behaviour LDG-L0-3-002: start the bar chart maximum value, bar width
-ID: SWHJ9-R-0763
-Recovered from: LDG-L0-3-002
-
-The system SHALL start the bar chart maximum value, bar width and value interval each at `0f`.
-
-#### Scenario: LDG-L0-3-002 behaviour observed
-ID: SWHJ9-R-0763.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL start the bar chart maximum value, bar width and value interval each at `0f`.
 
 ### Requirement: Behaviour LDG-L0-3-003: , WHEN drawing the bar chart axes, draw
 ID: SWHJ9-R-0764
@@ -540,18 +432,6 @@ ID: SWHJ9-R-0766.01
 - **WHEN** a chart model is created, start with start date `1/1/2001`, end date `12/31/2002` and view mode `null` (top level view); the constructor does nothing itself.
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a chart model is created, start with start date `1/1/2001`, end date `12/31/2002` and view mode `null` (top level view); the constructor does nothing itself.
 
-### Requirement: Behaviour LDG-L0-4-001: hold the developer names Joshua Outwater, Hans Muller
-ID: SWHJ9-R-0767
-Recovered from: LDG-L0-4-001
-
-The system SHALL hold the developer names `Joshua Outwater`, `Hans Muller`, `Vijay Ramachandran`, `Shannon Hickey`, `Jeff Dinkins`, `Mark Davidson`, `Rene Schmidt` and `Norbert Lindenberg` in a static list; no About dialog use is shown.
-
-#### Scenario: LDG-L0-4-001 behaviour observed
-ID: SWHJ9-R-0767.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL hold the developer names `Joshua Outwater`, `Hans Muller`, `Vijay Ramachandran`, `Shannon Hickey`, `Jeff Dinkins`, `Mark Davidson`, `Rene Schmidt` and `Norbert Lindenberg` in a static list; no About dialog use is shown.
-
 ### Requirement: Behaviour LDG-L0-4-009: , GIVEN a status that is not one
 ID: SWHJ9-R-0768
 Recovered from: LDG-L0-4-009
@@ -575,30 +455,6 @@ ID: SWHJ9-R-0769.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** the orders value is not `-1`, append ` orders=` with the orders value as a float (e.g
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the orders value is not `-1`, append ` orders=` with the orders value as a float (e.g. 5.0), and otherwise append ` revenue=` with the revenue.
-
-### Requirement: Behaviour LDG-L0-4-015: declare a date format MM/dd/yyyy in the pie
-ID: SWHJ9-R-0770
-Recovered from: LDG-L0-4-015
-
-The system SHALL declare a date format `MM/dd/yyyy` in the pie chart panel; its use is not shown.
-
-#### Scenario: LDG-L0-4-015 behaviour observed
-ID: SWHJ9-R-0770.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL declare a date format `MM/dd/yyyy` in the pie chart panel; its use is not shown.
-
-### Requirement: Behaviour LDG-L0-4-016: provide the mouse handler with an empty constructor
-ID: SWHJ9-R-0771
-Recovered from: LDG-L0-4-016
-
-The system SHALL provide the mouse handler with an empty constructor that does nothing.
-
-#### Scenario: LDG-L0-4-016 behaviour observed
-ID: SWHJ9-R-0771.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL provide the mouse handler with an empty constructor that does nothing.
 
 ### Requirement: Behaviour LDG-L0-4-017: , WHEN the sales order count is read
 ID: SWHJ9-R-0772
@@ -647,30 +503,6 @@ ID: SWHJ9-R-0775.01
 - **GIVEN** the column is not the sorting column
 - **WHEN** the table and its header are non-null, give the header cell the header's foreground, background and font
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the table and its header are non-null, give the header cell the header's foreground, background and font.
-
-### Requirement: Behaviour LDG-L0-5-022: , WHEN a property change named selected occurs
-ID: SWHJ9-R-0776
-Recovered from: LDG-L0-5-022
-
-The system SHALL, WHEN a property change named `selected` occurs, set the button's selected state to the new value and ignore other properties. GIVEN a selected event with a null new value, or a null property name, THEN the system SHALL throw a NullPointerException.
-
-#### Scenario: LDG-L0-5-022 behaviour observed
-ID: SWHJ9-R-0776.01
-- **GIVEN** a selected event with a null new value, or a null property name
-- **WHEN** a property change named `selected` occurs, set the button's selected state to the new value and ignore other properties
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a property change named `selected` occurs, set the button's selected state to the new value and ignore other properties.
-
-### Requirement: Behaviour LDG-L0-5-023: , WHEN the status bar instance is requested
-ID: SWHJ9-R-0777
-Recovered from: LDG-L0-5-023
-
-The system SHALL, WHEN the status bar instance is requested or deserialized, always return the same single shared instance.
-
-#### Scenario: LDG-L0-5-023 behaviour observed
-ID: SWHJ9-R-0777.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the status bar instance is requested or deserialized, always return the same single shared instance.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the status bar instance is requested or deserialized, always return the same single shared instance.
 
 ### Requirement: Behaviour LDG-L0-6-005: make the worker wait while the queue is
 ID: SWHJ9-R-0778
@@ -779,30 +611,6 @@ ID: SWHJ9-R-0786.01
 - **GIVEN** the value is not a sales array
 - **WHEN** a refresh-chart response arrives
 - **THEN** the outcome stated in the requirement holds: WHEN a refresh-chart response arrives THEN the system SHALL cast the returned value to a sales array and store it only for a pie or bar chart model (neither otherwise), then update the model, set the status bar message to null and fire `ENABLE_ACTIONS`.
-
-### Requirement: Behaviour LDG-L1-1-011: create a pie chart model with default construction
-ID: SWHJ9-R-0787
-Recovered from: LDG-L1-1-011
-
-The system SHALL create a pie chart model with default construction through the base chart model.
-
-#### Scenario: LDG-L1-1-011 behaviour observed
-ID: SWHJ9-R-0787.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create a pie chart model with default construction through the base chart model.
-
-### Requirement: Behaviour LDG-L1-1-012: create a bar chart model with default construction
-ID: SWHJ9-R-0788
-Recovered from: LDG-L1-1-012
-
-The system SHALL create a bar chart model with default construction through the base chart model.
-
-#### Scenario: LDG-L1-1-012 behaviour observed
-ID: SWHJ9-R-0788.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create a bar chart model with default construction through the base chart model.
 
 ### Requirement: Behaviour LDG-L1-2-002: format request dates and parse order dates using
 ID: SWHJ9-R-0789
@@ -924,18 +732,6 @@ ID: SWHJ9-R-0798.01
 - **WHEN** there are no arcs
 - **THEN** the outcome stated in the requirement holds: The system SHALL return `false` for a point-containment test WHEN there are no arcs.
 
-### Requirement: Behaviour LDG-L1-4-001: , WHEN a table sorter is created without
-ID: SWHJ9-R-0799
-Recovered from: LDG-L1-4-001
-
-The system SHALL, WHEN a table sorter is created without a model, start with an empty row index mapping (`new int[0]`), no model set and no sorting columns.
-
-#### Scenario: LDG-L1-4-001 behaviour observed
-ID: SWHJ9-R-0799.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a table sorter is created without a model, start with an empty row index mapping (`new int[0]`), no model set and no sorting columns.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a table sorter is created without a model, start with an empty row index mapping (`new int[0]`), no model set and no sorting columns.
-
 ### Requirement: Behaviour LDG-L1-4-005: compare String columns by compareTo result normalised to
 ID: SWHJ9-R-0800
 Recovered from: LDG-L1-4-005
@@ -959,18 +755,6 @@ ID: SWHJ9-R-0801.01
 - **GIVEN** none chosen, order SHALL stay identity.
 - **WHEN** the model changes, reallocate indexes, resort, then forward the event to listeners
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the model changes, reallocate indexes, resort, then forward the event to listeners. The re-sort SHALL use the previously chosen sorting columns and direction; GIVEN none chosen, order SHALL stay identity.
-
-### Requirement: Behaviour LDG-L1-4-011: , WHEN the alternative quadratic sort is called
-ID: SWHJ9-R-0802
-Recovered from: LDG-L1-4-011
-
-The system SHALL, WHEN the alternative quadratic sort is called (not used by the normal sort), swap a pair when compare returns `-1`.
-
-#### Scenario: LDG-L1-4-011 behaviour observed
-ID: SWHJ9-R-0802.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the alternative quadratic sort is called (not used by the normal sort), swap a pair when compare returns `-1`.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the alternative quadratic sort is called (not used by the normal sort), swap a pair when compare returns `-1`.
 
 ### Requirement: Behaviour LDG-L1-4-015: , WHEN a value is written, check the
 ID: SWHJ9-R-0803
@@ -1200,18 +984,6 @@ ID: SWHJ9-R-0821.01
 - **WHEN** drawing slices
 - **THEN** the outcome stated in the requirement holds: GIVEN keys are null THEN the system SHALL draw nothing.
 
-### Requirement: Screen LDG-L3-1-019: WHEN the About action is performed THEN the
-ID: SWHJ9-R-0822
-Recovered from: LDG-L3-1-019
-
-WHEN the About action is performed THEN the system SHALL open the About dialog, created on first use with title `About.title` and message `About.message`, then reused.
-
-#### Scenario: LDG-L3-1-019 behaviour observed
-ID: SWHJ9-R-0822.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the About action is performed
-- **THEN** the outcome stated in the requirement holds: WHEN the About action is performed THEN the system SHALL open the About dialog, created on first use with title `About.title` and message `About.message`, then reused.
-
 ### Requirement: Screen LDG-L4-1-006: , WHEN the order approval button panel is
 ID: SWHJ9-R-0823
 Recovered from: LDG-L4-1-006
@@ -1296,18 +1068,6 @@ ID: SWHJ9-R-0829.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN a purchase order or orders cannot be found, throw a facade exception with message `Unable to find PurchaseOrders of given status : ` followed by the finder message, and also write the finder message to standard error as `finder Ex while getOrdByStat :` followed by the message (getChartInfo writes `finder Ex while getChart :`).
 
-### Requirement: Behaviour LDG-L7-1-010: perform no action in the facade bean default
-ID: SWHJ9-R-0830
-Recovered from: LDG-L7-1-010
-
-The system SHALL perform no action in the facade bean default constructor.
-
-#### Scenario: LDG-L7-1-010 behaviour observed
-ID: SWHJ9-R-0830.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL perform no action in the facade bean default constructor.
-
 ### Requirement: Behaviour LDG-L8-1-005: return the chart map from the OPC admin
 ID: SWHJ9-R-0831
 Recovered from: LDG-L8-1-005
@@ -1331,30 +1091,6 @@ ID: SWHJ9-R-0832.01
 - **GIVEN** category is null
 - **WHEN** chart info is requested, read the `Start`, `End` and `ReqCategory` element values from the request and fetch chart data for the request type, start date, end date and category
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN chart info is requested, read the `Start`, `End` and `ReqCategory` element values from the request and fetch chart data for the request type, start date, end date and category. The reply SHALL start with the reply header, then echo `<Type>`…`</Type>\n`, `<Start>`…`</Start>\n` and `<End>`…`</End>\n`.
-
-### Requirement: Behaviour LDG-L0-1-001: allow an admin exception to be created with
-ID: SWHJ9-R-2200
-Recovered from: LDG-L0-1-001
-
-The system SHALL allow an admin exception to be created with no message.
-
-#### Scenario: LDG-L0-1-001 behaviour observed
-ID: SWHJ9-R-2200.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL allow an admin exception to be created with no message.
-
-### Requirement: Behaviour LDG-L0-1-002: allow an admin exception to be created with
-ID: SWHJ9-R-2201
-Recovered from: LDG-L0-1-002
-
-The system SHALL allow an admin exception to be created with a detail message.
-
-#### Scenario: LDG-L0-1-002 behaviour observed
-ID: SWHJ9-R-2201.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL allow an admin exception to be created with a detail message.
 
 ### Requirement: Behaviour LDG-L0-1-003: generate a JNLP document that starts with <?xml
 ID: SWHJ9-R-2202
@@ -1404,18 +1140,6 @@ ID: SWHJ9-R-2205.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL include a web module with context root `admin` in the application.
 
-### Requirement: Behaviour LDG-L0-10-002: give the admin facade local references to the
-ID: SWHJ9-R-2206
-Recovered from: LDG-L0-10-002
-
-The system SHALL give the admin facade local references to the process manager, contact info, address, purchase order, credit card and line item components.
-
-#### Scenario: LDG-L0-10-002 behaviour observed
-ID: SWHJ9-R-2206.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL give the admin facade local references to the process manager, contact info, address, purchase order, credit card and line item components.
-
 ### Requirement: Behaviour LDG-L0-12-001: run the remote admin chart information operation, called
 ID: SWHJ9-R-2207
 Recovered from: LDG-L0-12-001
@@ -1439,18 +1163,6 @@ ID: SWHJ9-R-2208.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL expose the order-processing administration facade remote interface under the lookup name `ejb/opc/opc/OPCAdminFacadeEJBRemote`.
-
-### Requirement: Behaviour LDG-L0-13-002: resolve the admin facade references as follows ejb/PurchaseOrder
-ID: SWHJ9-R-2209
-Recovered from: LDG-L0-13-002
-
-The system SHALL resolve the admin facade references as follows: `ejb/PurchaseOrder` to `ejb/opc/po/PurchaseOrder`, `ejb/Address` to `ejb/opc/po/Address`, `ejb/CreditCard` to `ejb/opc/po/CreditCard`, `ejb/LineItem` to `ejb/opc/po/LineItem`, and `ejb/ProcessManager` to `ejb/opc/processmanager/ProcessManager`.
-
-#### Scenario: LDG-L0-13-002 behaviour observed
-ID: SWHJ9-R-2209.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL resolve the admin facade references as follows: `ejb/PurchaseOrder` to `ejb/opc/po/PurchaseOrder`, `ejb/Address` to `ejb/opc/po/Address`, `ejb/CreditCard` to `ejb/opc/po/CreditCard`, `ejb/LineItem` to `ejb/opc/po/LineItem`, and `ejb/ProcessManager` to `ejb/opc/processmanager/ProcessManager`.
 
 ### Requirement: Screen LDG-L0-2-001: show the About dialog at a fixed size
 ID: SWHJ9-R-2210
@@ -1512,42 +1224,6 @@ ID: SWHJ9-R-2214.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL tick the animation every `80` ms.
 
-### Requirement: Behaviour LDG-L0-2-007: start a name at y -10 with fade
-ID: SWHJ9-R-2215
-Recovered from: LDG-L0-2-007
-
-The system SHALL start a name at y `-10` with fade opacity `1.0f`.
-
-#### Scenario: LDG-L0-2-007 behaviour observed
-ID: SWHJ9-R-2215.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL start a name at y `-10` with fade opacity `1.0f`.
-
-### Requirement: Screen LDG-L0-2-008: store the names list in the panel, make
-ID: SWHJ9-R-2216
-Recovered from: LDG-L0-2-008
-
-The system SHALL store the names list in the panel, make the panel opaque, and give it a lowered bevel border.
-
-#### Scenario: LDG-L0-2-008 behaviour observed
-ID: SWHJ9-R-2216.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL store the names list in the panel, make the panel opaque, and give it a lowered bevel border.
-
-### Requirement: Behaviour LDG-L0-2-011: start the timer on start and stop the
-ID: SWHJ9-R-2217
-Recovered from: LDG-L0-2-011
-
-The system SHALL start the timer on start and stop the timer on stop.
-
-#### Scenario: LDG-L0-2-011 behaviour observed
-ID: SWHJ9-R-2217.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL start the timer on start and stop the timer on stop.
-
 ### Requirement: Screen LDG-L0-2-013: paint the label with a white background at
 ID: SWHJ9-R-2218
 Recovered from: LDG-L0-2-013
@@ -1571,30 +1247,6 @@ ID: SWHJ9-R-2219.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL center the label and wrap its text as black Dialog HTML.
-
-### Requirement: Behaviour LDG-L0-2-015: create the action with the given name
-ID: SWHJ9-R-2220
-Recovered from: LDG-L0-2-015
-
-The system SHALL create the action with the given name.
-
-#### Scenario: LDG-L0-2-015 behaviour observed
-ID: SWHJ9-R-2220.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create the action with the given name.
-
-### Requirement: Behaviour LDG-L0-2-016: WHEN the new selected value differs from the
-ID: SWHJ9-R-2221
-Recovered from: LDG-L0-2-016
-
-WHEN the new selected value differs from the old THEN the system SHALL update the selection and fire a `selected` property change.
-
-#### Scenario: LDG-L0-2-016 behaviour observed
-ID: SWHJ9-R-2221.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the new selected value differs from the old
-- **THEN** the outcome stated in the requirement holds: WHEN the new selected value differs from the old THEN the system SHALL update the selection and fire a `selected` property change.
 
 ### Requirement: Behaviour LDG-L0-2-017: format dates as MM/dd/yyyy
 ID: SWHJ9-R-2222
@@ -1632,18 +1284,6 @@ ID: SWHJ9-R-2224.01
 - **WHEN** creating the bar chart tooltip, bind the shared tooltip to the chart and return it.
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN creating the bar chart tooltip, bind the shared tooltip to the chart and return it.
 
-### Requirement: Behaviour LDG-L0-3-005: , WHEN tooltip text is set, set the
-ID: SWHJ9-R-2225
-Recovered from: LDG-L0-3-005
-
-The system SHALL, WHEN tooltip text is set, set the text on both the tooltip and the component.
-
-#### Scenario: LDG-L0-3-005 behaviour observed
-ID: SWHJ9-R-2225.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** tooltip text is set, set the text on both the tooltip and the component.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN tooltip text is set, set the text on both the tooltip and the component.
-
 ### Requirement: Behaviour LDG-L0-3-006: , WHEN the tooltip is shown, position it
 ID: SWHJ9-R-2226
 Recovered from: LDG-L0-3-006
@@ -1655,18 +1295,6 @@ ID: SWHJ9-R-2226.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** the tooltip is shown, position it at the mouse x and at the mouse y minus the tooltip height (above the cursor).
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the tooltip is shown, position it at the mouse x and at the mouse y minus the tooltip height (above the cursor).
-
-### Requirement: Behaviour LDG-L0-3-007: give the bar chart the string form Bar
-ID: SWHJ9-R-2227
-Recovered from: LDG-L0-3-007
-
-The system SHALL give the bar chart the string form `Bar Chart`.
-
-#### Scenario: LDG-L0-3-007 behaviour observed
-ID: SWHJ9-R-2227.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL give the bar chart the string form `Bar Chart`.
 
 ### Requirement: Behaviour LDG-L0-3-008: use a chart palette of five RGB colors
 ID: SWHJ9-R-2228
@@ -1680,18 +1308,6 @@ ID: SWHJ9-R-2228.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL use a chart palette of five RGB colors: `(170,170,178)`, `(170,139,232)`, `(229,223,129)`, `(136,184,224)`, `(142,232,158)`.
 
-### Requirement: Behaviour LDG-L0-3-009: start total revenue at 0f
-ID: SWHJ9-R-2229
-Recovered from: LDG-L0-3-009
-
-The system SHALL start total revenue at `0f`.
-
-#### Scenario: LDG-L0-3-009 behaviour observed
-ID: SWHJ9-R-2229.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL start total revenue at `0f`.
-
 ### Requirement: Behaviour LDG-L0-3-010: , WHEN a chart is created, set its
 ID: SWHJ9-R-2230
 Recovered from: LDG-L0-3-010
@@ -1703,18 +1319,6 @@ ID: SWHJ9-R-2230.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** a chart is created, set its background color to RGB (`196`,`194`,`195`) and store the model.
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a chart is created, set its background color to RGB (`196`,`194`,`195`) and store the model.
-
-### Requirement: Behaviour LDG-L0-3-011: use the property names ORDER_DATA_CHANGED, PIE_CHART_DATA_CHANGED, BAR_CHART_DATA_CHANGED, ENABLE_ACTIONS
-ID: SWHJ9-R-2231
-Recovered from: LDG-L0-3-011
-
-The system SHALL use the property names `ORDER_DATA_CHANGED`, `PIE_CHART_DATA_CHANGED`, `BAR_CHART_DATA_CHANGED`, `ENABLE_ACTIONS`, `DISABLE_ACTIONS` for admin data events.
-
-#### Scenario: LDG-L0-3-011 behaviour observed
-ID: SWHJ9-R-2231.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL use the property names `ORDER_DATA_CHANGED`, `PIE_CHART_DATA_CHANGED`, `BAR_CHART_DATA_CHANGED`, `ENABLE_ACTIONS`, `DISABLE_ACTIONS` for admin data events.
 
 ### Requirement: Behaviour LDG-L0-3-012: , WHEN a listener is added with or
 ID: SWHJ9-R-2232
@@ -1920,30 +1524,6 @@ ID: SWHJ9-R-2248.01
 - **WHEN** an order is constructed, check the status and then store id, userId, date, amount and status.
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN an order is constructed, check the status and then store id, userId, date, amount and status.
 
-### Requirement: Behaviour LDG-L0-4-010: , GIVEN a non-null value, append a space
-ID: SWHJ9-R-2249
-Recovered from: LDG-L0-4-010
-
-The system SHALL, GIVEN a non-null value, append a space, the name, `=` and the value, wrapping String values in `"` quotes, and SHALL omit null values.
-
-#### Scenario: LDG-L0-4-010 behaviour observed
-ID: SWHJ9-R-2249.01
-- **GIVEN** a non-null value, append a space, the name, `=` and the value, wrapping String values in `"` quotes, and SHALL omit null values.
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN a non-null value, append a space, the name, `=` and the value, wrapping String values in `"` quotes, and SHALL omit null values.
-
-### Requirement: Behaviour LDG-L0-4-011: render an order as , the class name
-ID: SWHJ9-R-2250
-Recovered from: LDG-L0-4-011
-
-The system SHALL render an order as `[`, the class name, the properties `id`, `userId`, `date`, `status`, `amount` in that order, then `]`.
-
-#### Scenario: LDG-L0-4-011 behaviour observed
-ID: SWHJ9-R-2250.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL render an order as `[`, the class name, the properties `id`, `userId`, `date`, `status`, `amount` in that order, then `]`.
-
 ### Requirement: Behaviour LDG-L0-4-012: set orders to -1 WHEN Sales is built
 ID: SWHJ9-R-2251
 Recovered from: LDG-L0-4-012
@@ -2016,18 +1596,6 @@ ID: SWHJ9-R-2256.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL locate the pie chart tooltip at the mouse x and at the mouse y minus the tooltip height, above the cursor.
 
-### Requirement: Behaviour LDG-L0-5-006: give the pie chart the string form Pie
-ID: SWHJ9-R-2257
-Recovered from: LDG-L0-5-006
-
-The system SHALL give the pie chart the string form `Pie Chart`.
-
-#### Scenario: LDG-L0-5-006 behaviour observed
-ID: SWHJ9-R-2257.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL give the pie chart the string form `Pie Chart`.
-
 ### Requirement: Behaviour LDG-L0-5-007: , WHEN the status bar is created, set
 ID: SWHJ9-R-2258
 Recovered from: LDG-L0-5-007
@@ -2052,18 +1620,6 @@ ID: SWHJ9-R-2259.01
 - **WHEN** a status bar message is set, show a single space ` ` if the message is null and otherwise show the message, and then repaint.
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a status bar message is set, show a single space ` ` if the message is null and otherwise show the message, and then repaint.
 
-### Requirement: Behaviour LDG-L0-5-009: , WHEN a model is set on the
-ID: SWHJ9-R-2260
-Recovered from: LDG-L0-5-009
-
-The system SHALL, WHEN a model is set on the table map, store the model and register the table map as a listener on it.
-
-#### Scenario: LDG-L0-5-009 behaviour observed
-ID: SWHJ9-R-2260.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a model is set on the table map, store the model and register the table map as a listener on it.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a model is set on the table map, store the model and register the table map as a listener on it.
-
 ### Requirement: Behaviour LDG-L0-5-011: forward value writes to the underlying model
 ID: SWHJ9-R-2261
 Recovered from: LDG-L0-5-011
@@ -2076,78 +1632,6 @@ ID: SWHJ9-R-2261.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL forward value writes to the underlying model.
 
-### Requirement: Behaviour LDG-L0-5-012: report a row count of 0 WHEN the
-ID: SWHJ9-R-2262
-Recovered from: LDG-L0-5-012
-
-The system SHALL report a row count of `0` WHEN the model is null, and otherwise the model's row count.
-
-#### Scenario: LDG-L0-5-012 behaviour observed
-ID: SWHJ9-R-2262.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the model is null, and otherwise the model's row count.
-- **THEN** the outcome stated in the requirement holds: The system SHALL report a row count of `0` WHEN the model is null, and otherwise the model's row count.
-
-### Requirement: Behaviour LDG-L0-5-013: report a column count of 0 WHEN the
-ID: SWHJ9-R-2263
-Recovered from: LDG-L0-5-013
-
-The system SHALL report a column count of `0` WHEN the model is null, and otherwise the model's column count.
-
-#### Scenario: LDG-L0-5-013 behaviour observed
-ID: SWHJ9-R-2263.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the model is null, and otherwise the model's column count.
-- **THEN** the outcome stated in the requirement holds: The system SHALL report a column count of `0` WHEN the model is null, and otherwise the model's column count.
-
-### Requirement: Behaviour LDG-L0-5-014: forward column name requests to the underlying model
-ID: SWHJ9-R-2264
-Recovered from: LDG-L0-5-014
-
-The system SHALL forward column name requests to the underlying model.
-
-#### Scenario: LDG-L0-5-014 behaviour observed
-ID: SWHJ9-R-2264.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL forward column name requests to the underlying model.
-
-### Requirement: Behaviour LDG-L0-5-015: forward column class requests to the underlying model
-ID: SWHJ9-R-2265
-Recovered from: LDG-L0-5-015
-
-The system SHALL forward column class requests to the underlying model.
-
-#### Scenario: LDG-L0-5-015 behaviour observed
-ID: SWHJ9-R-2265.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL forward column class requests to the underlying model.
-
-### Requirement: Behaviour LDG-L0-5-016: forward cell editability requests to the underlying model
-ID: SWHJ9-R-2266
-Recovered from: LDG-L0-5-016
-
-The system SHALL forward cell editability requests to the underlying model.
-
-#### Scenario: LDG-L0-5-016 behaviour observed
-ID: SWHJ9-R-2266.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL forward cell editability requests to the underlying model.
-
-### Requirement: Behaviour LDG-L0-5-017: , WHEN the model signals a change event
-ID: SWHJ9-R-2267
-Recovered from: LDG-L0-5-017
-
-The system SHALL, WHEN the model signals a change event, forward the event to all listeners.
-
-#### Scenario: LDG-L0-5-017 behaviour observed
-ID: SWHJ9-R-2267.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the model signals a change event, forward the event to all listeners.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the model signals a change event, forward the event to all listeners.
-
 ### Requirement: Behaviour LDG-L0-5-018: , WHEN the default header renderer is created
 ID: SWHJ9-R-2268
 Recovered from: LDG-L0-5-018
@@ -2159,18 +1643,6 @@ ID: SWHJ9-R-2268.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** the default header renderer is created, center the label horizontally and position its text to the left of the icon.
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the default header renderer is created, center the label horizontally and position its text to the left of the icon.
-
-### Requirement: Behaviour LDG-L0-5-021: , WHEN the toggle action listener is created
-ID: SWHJ9-R-2269
-Recovered from: LDG-L0-5-021
-
-The system SHALL, WHEN the toggle action listener is created, store the button to keep in sync.
-
-#### Scenario: LDG-L0-5-021 behaviour observed
-ID: SWHJ9-R-2269.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the toggle action listener is created, store the button to keep in sync.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the toggle action listener is created, store the button to keep in sync.
 
 ### Requirement: Behaviour LDG-L0-6-001: start a worker thread carrying the queue's name
 ID: SWHJ9-R-2270
@@ -2208,18 +1680,6 @@ ID: SWHJ9-R-2272.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL, when stop is called, set the stopped flag to `true` and wake the worker thread so it can exit.
 
-### Requirement: Behaviour LDG-L0-6-004: name the worker thread with the given name
-ID: SWHJ9-R-2273
-Recovered from: LDG-L0-6-004
-
-The system SHALL name the worker thread with the given name and set it to minimum priority (`Thread.MIN_PRIORITY`).
-
-#### Scenario: LDG-L0-6-004 behaviour observed
-ID: SWHJ9-R-2273.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL name the worker thread with the given name and set it to minimum priority (`Thread.MIN_PRIORITY`).
-
 ### Requirement: Behaviour LDG-L0-6-007: serve the Appl request processor at /ApplRequestProcessor with
 ID: SWHJ9-R-2274
 Recovered from: LDG-L0-6-007
@@ -2232,30 +1692,6 @@ ID: SWHJ9-R-2274.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL serve the Appl request processor at `/ApplRequestProcessor` with no security constraint.
 
-### Requirement: Behaviour LDG-L0-6-012: reference the remote session bean ejb/OPCAdminFacadeRemote from the
-ID: SWHJ9-R-2275
-Recovered from: LDG-L0-6-012
-
-The system SHALL reference the remote session bean `ejb/OPCAdminFacadeRemote` from the admin web application.
-
-#### Scenario: LDG-L0-6-012 behaviour observed
-ID: SWHJ9-R-2275.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL reference the remote session bean `ejb/OPCAdminFacadeRemote` from the admin web application.
-
-### Requirement: Behaviour LDG-L0-6-013: reference the local session bean ejb/AsyncSender linked to
-ID: SWHJ9-R-2276
-Recovered from: LDG-L0-6-013
-
-The system SHALL reference the local session bean `ejb/AsyncSender` linked to `AsyncSenderEJB`.
-
-#### Scenario: LDG-L0-6-013 behaviour observed
-ID: SWHJ9-R-2276.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL reference the local session bean `ejb/AsyncSender` linked to `AsyncSenderEJB`.
-
 ### Requirement: Screen LDG-L0-6-016: , on submit of the Launch button (Launch
 ID: SWHJ9-R-2277
 Recovered from: LDG-L0-6-016
@@ -2267,30 +1703,6 @@ ID: SWHJ9-R-2277.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL, on submit of the Launch button (`Launch Rich Client`, text `To launch the JAVA Web Start based Rich Client click here :`), post to the admin request processor with currentScreen `manageorders`.
-
-### Requirement: Behaviour LDG-L0-7-004: resolve the admin web module's reference to the
-ID: SWHJ9-R-2278
-Recovered from: LDG-L0-7-004
-
-The system SHALL resolve the admin web module's reference to the OPC admin facade remote component to the name `ejb/opc/opc/OPCAdminFacadeEJBRemote`.
-
-#### Scenario: LDG-L0-7-004 behaviour observed
-ID: SWHJ9-R-2278.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL resolve the admin web module's reference to the OPC admin facade remote component to the name `ejb/opc/opc/OPCAdminFacadeEJBRemote`.
-
-### Requirement: Behaviour LDG-L0-7-005: bind the AsyncSender component to the name ejb/admin/asyncsender/AsyncSender
-ID: SWHJ9-R-2279
-Recovered from: LDG-L0-7-005
-
-The system SHALL bind the AsyncSender component to the name `ejb/admin/asyncsender/AsyncSender`.
-
-#### Scenario: LDG-L0-7-005 behaviour observed
-ID: SWHJ9-R-2279.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL bind the AsyncSender component to the name `ejb/admin/asyncsender/AsyncSender`.
 
 ### Requirement: Behaviour LDG-L0-7-007: map the AsyncSender queue reference to the queue
 ID: SWHJ9-R-2280
@@ -2327,18 +1739,6 @@ ID: SWHJ9-R-2282.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** the admin facade exception is constructed without arguments
 - **THEN** the outcome stated in the requirement holds: WHEN the admin facade exception is constructed without arguments THEN the system SHALL create a checked exception with no message.
-
-### Requirement: Behaviour LDG-L0-7-013: resolve the AsyncSender component's queue connection factory reference
-ID: SWHJ9-R-2283
-Recovered from: LDG-L0-7-013
-
-The system SHALL resolve the AsyncSender component's queue connection factory reference to the admin queue connection factory `jms/admin/QueueConnectionFactory`.
-
-#### Scenario: LDG-L0-7-013 behaviour observed
-ID: SWHJ9-R-2283.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL resolve the AsyncSender component's queue connection factory reference to the admin queue connection factory `jms/admin/QueueConnectionFactory`.
 
 ### Requirement: Behaviour LDG-L1-1-001: build each bar chart on the bar chart
 ID: SWHJ9-R-2284
@@ -2508,18 +1908,6 @@ ID: SWHJ9-R-2297.01
 - **WHEN** appending an element
 - **THEN** the outcome stated in the requirement holds: GIVEN a non-null value WHEN appending an element THEN the system SHALL emit `<tag>value</tag>` followed by a newline.
 
-### Requirement: Behaviour LDG-L1-2-017: GIVEN the proxy is constructed THEN the system
-ID: SWHJ9-R-2298
-Recovered from: LDG-L1-2-017
-
-GIVEN the proxy is constructed THEN the system SHALL do nothing, leaving the target URL and XML document builder `null` until setup is called with host, port and session id.
-
-#### Scenario: LDG-L1-2-017 behaviour observed
-ID: SWHJ9-R-2298.01
-- **GIVEN** the proxy is constructed
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: GIVEN the proxy is constructed THEN the system SHALL do nothing, leaving the target URL and XML document builder `null` until setup is called with host, port and session id.
-
 ### Requirement: Behaviour LDG-L1-3-001: return the localized string for a given key
 ID: SWHJ9-R-2299
 Recovered from: LDG-L1-3-001
@@ -2568,18 +1956,6 @@ ID: SWHJ9-R-2302.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL create a pie chart from a given model by passing the model to the base chart.
 
-### Requirement: Behaviour LDG-L1-3-008: create a server action with no arguments, a
-ID: SWHJ9-R-2303
-Recovered from: LDG-L1-3-008
-
-The system SHALL create a server action with no arguments, a name, or a name and icon by delegating to the base action constructor.
-
-#### Scenario: LDG-L1-3-008 behaviour observed
-ID: SWHJ9-R-2303.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create a server action with no arguments, a name, or a name and icon by delegating to the base action constructor.
-
 ### Requirement: Behaviour LDG-L1-3-009: , WHEN an action is performed, enqueue the
 ID: SWHJ9-R-2304
 Recovered from: LDG-L1-3-009
@@ -2627,42 +2003,6 @@ ID: SWHJ9-R-2307.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** no work queue exists, create one shared work queue named `ServerAction` and reuse it.
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN no work queue exists, create one shared work queue named `ServerAction` and reuse it.
-
-### Requirement: Behaviour LDG-L1-3-013: , GIVEN the default is not overridden, return
-ID: SWHJ9-R-2308
-Recovered from: LDG-L1-3-013
-
-The system SHALL, GIVEN the default is not overridden, return `null` from the request, and the response and exception handling SHALL do nothing.
-
-#### Scenario: LDG-L1-3-013 behaviour observed
-ID: SWHJ9-R-2308.01
-- **GIVEN** the default is not overridden, return `null` from the request, and the response and exception handling SHALL do nothing.
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN the default is not overridden, return `null` from the request, and the response and exception handling SHALL do nothing.
-
-### Requirement: Behaviour LDG-L1-4-002: , WHEN a table sorter is created with
-ID: SWHJ9-R-2309
-Recovered from: LDG-L1-4-002
-
-The system SHALL, WHEN a table sorter is created with a model, set that model on the sorter.
-
-#### Scenario: LDG-L1-4-002 behaviour observed
-ID: SWHJ9-R-2309.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a table sorter is created with a model, set that model on the sorter.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a table sorter is created with a model, set that model on the sorter.
-
-### Requirement: Behaviour LDG-L1-4-003: , WHEN a model is set, store the
-ID: SWHJ9-R-2310
-Recovered from: LDG-L1-4-003
-
-The system SHALL, WHEN a model is set, store the model, register the sorter as its listener via the parent, then reallocate the index mapping to identity.
-
-#### Scenario: LDG-L1-4-003 behaviour observed
-ID: SWHJ9-R-2310.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a model is set, store the model, register the sorter as its listener via the parent, then reallocate the index mapping to identity.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a model is set, store the model, register the sorter as its listener via the parent, then reallocate the index mapping to identity.
 
 ### Requirement: Behaviour LDG-L1-4-004: compare two cells so that both null gives
 ID: SWHJ9-R-2311
@@ -2831,18 +2171,6 @@ ID: SWHJ9-R-2324.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** the Type is any other value, reply `<Error>Unable to process request : Unknown request type - ` followed by the type and `</Error>` then `</Response>`
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the Type is any other value, reply `<Error>Unable to process request : Unknown request type - ` followed by the type and `</Error>` then `</Response>`.
-
-### Requirement: Behaviour LDG-L10-1-011: perform no initialisation when the rich-client request servlet
-ID: SWHJ9-R-2325
-Recovered from: LDG-L10-1-011
-
-The system SHALL perform no initialisation when the rich-client request servlet is initialised.
-
-#### Scenario: LDG-L10-1-011 behaviour observed
-ID: SWHJ9-R-2325.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL perform no initialisation when the rich-client request servlet is initialised.
 
 ### Requirement: Screen LDG-L2-1-005: show orders table headers id, user id, date
 ID: SWHJ9-R-2326
@@ -3192,18 +2520,6 @@ ID: SWHJ9-R-2354.01
 - **WHEN** dates are set on a chart model
 - **THEN** the outcome stated in the requirement holds: WHEN dates are set on a chart model THEN the system SHALL store the start and end dates and then refresh the chart data from the server.
 
-### Requirement: Behaviour LDG-L3-1-017: read the pie chart indent from the setting
-ID: SWHJ9-R-2355
-Recovered from: LDG-L3-1-017
-
-The system SHALL read the pie chart indent from the setting `PieChart.indent` as an integer.
-
-#### Scenario: LDG-L3-1-017 behaviour observed
-ID: SWHJ9-R-2355.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL read the pie chart indent from the setting `PieChart.indent` as an integer.
-
 ### Requirement: Behaviour LDG-L4-1-001: , WHEN the start or end date text
 ID: SWHJ9-R-2356
 Recovered from: LDG-L4-1-001
@@ -3215,18 +2531,6 @@ ID: SWHJ9-R-2356.01
 - **GIVEN** the legacy order administration function described by this requirement
 - **WHEN** the start or end date text of the bar chart cannot be parsed, show an error dialog with the localized message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and leave the chart dates unchanged
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the start or end date text of the bar chart cannot be parsed, show an error dialog with the localized message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and leave the chart dates unchanged.
-
-### Requirement: Behaviour LDG-L4-1-002: render the chart only WHEN the graphics context
-ID: SWHJ9-R-2357
-Recovered from: LDG-L4-1-002
-
-The system SHALL render the chart only WHEN the graphics context is a 2D graphics context; GIVEN it is not, THEN nothing is rendered.
-
-#### Scenario: LDG-L4-1-002 behaviour observed
-ID: SWHJ9-R-2357.01
-- **GIVEN** it is not
-- **WHEN** the graphics context is a 2D graphics context; GIVEN it is not
-- **THEN** the outcome stated in the requirement holds: The system SHALL render the chart only WHEN the graphics context is a 2D graphics context; GIVEN it is not, THEN nothing is rendered.
 
 ### Requirement: Behaviour LDG-L4-1-003: , WHEN a refresh is requested, fetch orders
 ID: SWHJ9-R-2358
@@ -3348,30 +2652,6 @@ ID: SWHJ9-R-2367.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL, when the pie chart submit button is clicked, update the model dates from the text fields.
 
-### Requirement: Screen LDG-L6-1-001: , when the bar chart panel is constructed
-ID: SWHJ9-R-2368
-Recovered from: LDG-L6-1-001
-
-The system SHALL, when the bar chart panel is constructed, keep the given bar chart model and then build its user interface.
-
-#### Scenario: LDG-L6-1-001 behaviour observed
-ID: SWHJ9-R-2368.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the bar chart panel is constructed, keep the given bar chart model and then build its user interface.
-
-### Requirement: Screen LDG-L6-1-002: , when the orders approve panel is constructed
-ID: SWHJ9-R-2369
-Recovered from: LDG-L6-1-002
-
-The system SHALL, when the orders approve panel is constructed, keep the given table model and then build its user interface.
-
-#### Scenario: LDG-L6-1-002 behaviour observed
-ID: SWHJ9-R-2369.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the orders approve panel is constructed, keep the given table model and then build its user interface.
-
 ### Requirement: Screen LDG-L6-1-003: , when the pie chart panel is constructed
 ID: SWHJ9-R-2370
 Recovered from: LDG-L6-1-003
@@ -3396,30 +2676,6 @@ ID: SWHJ9-R-2371.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL, when the admin client UI is created, show an Orders tabbed pane with two tabs titled by the texts for `OrdersViewPanel.title` and `OrdersApprovePanel.title`, and a Sales tabbed pane with two tabs titled by the texts for `PieChart.title` and `BarChart.title`.
 
-### Requirement: Behaviour LDG-L7-1-003: obtain the purchase order local home from javacomp/env/ejb/PurchaseOrder
-ID: SWHJ9-R-2372
-Recovered from: LDG-L7-1-003
-
-The system SHALL obtain the purchase order local home from `java:comp/env/ejb/PurchaseOrder`.
-
-#### Scenario: LDG-L7-1-003 behaviour observed
-ID: SWHJ9-R-2372.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL obtain the purchase order local home from `java:comp/env/ejb/PurchaseOrder`.
-
-### Requirement: Behaviour LDG-L7-1-004: obtain the process manager home from javacomp/env/ejb/ProcessManager
-ID: SWHJ9-R-2373
-Recovered from: LDG-L7-1-004
-
-The system SHALL obtain the process manager home from `java:comp/env/ejb/ProcessManager`.
-
-#### Scenario: LDG-L7-1-004 behaviour observed
-ID: SWHJ9-R-2373.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL obtain the process manager home from `java:comp/env/ejb/ProcessManager`.
-
 ### Requirement: Behaviour LDG-L7-1-005: , when the facade bean is created, look
 ID: SWHJ9-R-2374
 Recovered from: LDG-L7-1-005
@@ -3431,18 +2687,6 @@ ID: SWHJ9-R-2374.01
 - **GIVEN** the lookup fails or process manager creation fails
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL, when the facade bean is created, look up the purchase order home and process manager home, create a process manager instance and cache them.
-
-### Requirement: Behaviour LDG-L8-1-001: have the admin business delegate locate the remote
-ID: SWHJ9-R-2375
-Recovered from: LDG-L8-1-001
-
-The system SHALL have the admin business delegate locate the remote OPC admin facade under the name `java:comp/env/ejb/OPCAdminFacadeRemote`.
-
-#### Scenario: LDG-L8-1-001 behaviour observed
-ID: SWHJ9-R-2375.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL have the admin business delegate locate the remote OPC admin facade under the name `java:comp/env/ejb/OPCAdminFacadeRemote`.
 
 ### Requirement: Behaviour LDG-L8-1-002: , on construction of the admin business delegate
 ID: SWHJ9-R-2376
@@ -3480,18 +2724,6 @@ ID: SWHJ9-R-2378.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL, on constructing the admin client, show a window titled by the `PetStore.title` text, sized `640` x `480`, exiting the application on close, creating the data source, building the UI, showing it and triggering an initial refresh.
 
-### Requirement: Behaviour LDG-L9-1-003: return null WHEN a node has no first
-ID: SWHJ9-R-2379
-Recovered from: LDG-L9-1-003
-
-The system SHALL return `null` WHEN a node has no first child, otherwise the child node value.
-
-#### Scenario: LDG-L9-1-003 behaviour observed
-ID: SWHJ9-R-2379.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a node has no first child, otherwise the child node value.
-- **THEN** the outcome stated in the requirement holds: The system SHALL return `null` WHEN a node has no first child, otherwise the child node value.
-
 ### Requirement: Behaviour LDG-L9-1-004: parse a date as month/day/year split on /
 ID: SWHJ9-R-2380
 Recovered from: LDG-L9-1-004
@@ -3503,15 +2735,3 @@ ID: SWHJ9-R-2380.01
 - **GIVEN** missing tokens or null input
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL parse a date as month/day/year split on `/` and build the date with year minus `1900` and month minus `1`.
-
-### Requirement: Behaviour LDG-L9-1-005: , WHEN the admin client is started with
-ID: SWHJ9-R-2381
-Recovered from: LDG-L9-1-005
-
-The system SHALL, WHEN the admin client is started with a number of arguments other than four, print `Usage: java PetStoreAdminClient <class name for petstore proxy> <hostname> <port> <session id>` and exit with code `1`. WHEN four arguments are given the system SHALL create the client with the proxy class name, hostname, port and session id.
-
-#### Scenario: LDG-L9-1-005 behaviour observed
-ID: SWHJ9-R-2381.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the admin client is started with a number of arguments other than four, print `Usage: java PetStoreAdminClient <class name for petstore proxy> <hostname> <port> <session id>` and exit with code `1`
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the admin client is started with a number of arguments other than four, print `Usage: java PetStoreAdminClient <class name for petstore proxy> <hostname> <port> <session id>` and exit with code `1`.

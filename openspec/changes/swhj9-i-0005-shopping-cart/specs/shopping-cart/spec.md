@@ -11,28 +11,6 @@ ID: SWHJ9-R-2589.01
 - **WHEN** the behaviour described by LDG-L8-1-009 is exercised
 - **THEN** the system satisfies: 'GIVEN no cart exists WHEN the shopping cart is requested THEN the system SHALL create it once, cache it and return the same cart on later calls. GIVEN cart creation fails THEN the system SHALL fail with `ShoppingClientFacade: failed to create cart: caught ` plus the cause. GIVEN cart home lookup fails THEN the system SHALL fail with `ShoppingClientFacade: failed to look up name of cart: caught ` plus the cause.'
 
-### Requirement: Perform no action in the constructor, create, remove,
-ID: SWHJ9-R-0921
-Recovered from: LDG-L8-1-013
-The system SHALL perform no action in the constructor, create, remove, activate and passivate callbacks of the shopping client facade, and SHALL store the session context when it is set.
-
-#### Scenario: LDG-L8-1-013 holds
-ID: SWHJ9-R-0921.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L8-1-013 is exercised
-- **THEN** the system satisfies: The system SHALL perform no action in the constructor, create, remove, activate and passivate callbacks of the shopping client facade, and SHALL store the session context when it is set.
-
-### Requirement: Include the EJB module cart-ejbjar
-ID: SWHJ9-R-2532
-Recovered from: LDG-L0-15-032
-The system SHALL include the EJB module `cart-ejb.jar`.
-
-#### Scenario: LDG-L0-15-032 holds
-ID: SWHJ9-R-2532.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-15-032 is exercised
-- **THEN** the system satisfies: The system SHALL include the EJB module `cart-ejb.jar`.
-
 ### Requirement: Identify the cart action type ADD_ITEM with the
 ID: SWHJ9-R-2533
 Recovered from: LDG-L0-16-001
@@ -132,28 +110,6 @@ ID: SWHJ9-R-2540.01
 - **WHEN** the behaviour described by LDG-L0-16-009 is exercised
 - **THEN** the system satisfies: The system SHALL, WHEN an update-items event is created, produce an UPDATE_ITEMS cart event holding a defensive copy of the supplied map.
 
-### Requirement: Render a cart event as text using the
-ID: SWHJ9-R-2541
-Recovered from: LDG-L0-16-010
-The system SHALL render a cart event as text using the pieces `CartEvent[actionType=`, `, itemId=`, `, quantity=`, `, items=` and `]`.
-
-#### Scenario: LDG-L0-16-010 holds
-ID: SWHJ9-R-2541.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-010 is exercised
-- **THEN** the system satisfies: The system SHALL render a cart event as text using the pieces `CartEvent[actionType=`, `, itemId=`, `, quantity=`, `, items=` and `]`.
-
-### Requirement: Name the cart event CartEvent
-ID: SWHJ9-R-2542
-Recovered from: LDG-L0-16-011
-The system SHALL name the cart event `CartEvent`.
-
-#### Scenario: LDG-L0-16-011 holds
-ID: SWHJ9-R-2542.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-011 is exercised
-- **THEN** the system satisfies: The system SHALL name the cart event `CartEvent`.
-
 ### Requirement: Default a cart event's action type to -1
 ID: SWHJ9-R-0900
 Recovered from: LDG-L0-16-020
@@ -187,39 +143,6 @@ ID: SWHJ9-R-0902.01
 - **WHEN** the behaviour described by LDG-L0-17-013 is exercised
 - **THEN** the system satisfies: WHEN the message of an empty-cart order failure is requested THEN the system SHALL return the stored message, with no default text.
 
-### Requirement: Initialise nothing WHEN a shopping web controller is
-ID: SWHJ9-R-0903
-Recovered from: LDG-L0-18-009
-The system SHALL initialise nothing WHEN a shopping web controller is constructed.
-
-#### Scenario: LDG-L0-18-009 holds
-ID: SWHJ9-R-0903.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-18-009 is exercised
-- **THEN** the system satisfies: The system SHALL initialise nothing WHEN a shopping web controller is constructed.
-
-### Requirement: Do nothing and ignore the session WHEN init
-ID: SWHJ9-R-0904
-Recovered from: LDG-L0-18-010
-The system SHALL do nothing and ignore the session WHEN init is called with an HTTP session.
-
-#### Scenario: LDG-L0-18-010 holds
-ID: SWHJ9-R-0904.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-18-010 is exercised
-- **THEN** the system satisfies: The system SHALL do nothing and ignore the session WHEN init is called with an HTTP session.
-
-### Requirement: NOT allow the key constants class to be
-ID: SWHJ9-R-2543
-Recovered from: LDG-L0-22-001
-The system SHALL NOT allow the key constants class to be instantiated from outside the class.
-
-#### Scenario: LDG-L0-22-001 holds
-ID: SWHJ9-R-2543.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-001 is exercised
-- **THEN** the system satisfies: The system SHALL NOT allow the key constants class to be instantiated from outside the class.
-
 ### Requirement: Use the key name cart as the cart
 ID: SWHJ9-R-0905
 Recovered from: LDG-L0-22-002
@@ -230,94 +153,6 @@ ID: SWHJ9-R-0905.01
 - **GIVEN** the shopping-cart capability is in operation
 - **WHEN** the behaviour described by LDG-L0-22-002 is exercised
 - **THEN** the system satisfies: The system SHALL use the key name `cart` as the cart scope key; it is a key name, not a storage action.
-
-### Requirement: Use carthelper as the cart helper key
-ID: SWHJ9-R-2544
-Recovered from: LDG-L0-22-003
-The system SHALL use `carthelper` as the cart helper key.
-
-#### Scenario: LDG-L0-22-003 holds
-ID: SWHJ9-R-2544.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-003 is exercised
-- **THEN** the system satisfies: The system SHALL use `carthelper` as the cart helper key.
-
-### Requirement: Use shoppingClientFacade as the shopping client facade key
-ID: SWHJ9-R-2545
-Recovered from: LDG-L0-22-007
-The system SHALL use `shoppingClientFacade` as the shopping client facade key.
-
-#### Scenario: LDG-L0-22-007 holds
-ID: SWHJ9-R-2545.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-007 is exercised
-- **THEN** the system satisfies: The system SHALL use `shoppingClientFacade` as the shopping client facade key.
-
-### Requirement: Register a component manager listener for the web
-ID: SWHJ9-R-2546
-Recovered from: LDG-L0-22-012
-The system SHALL register a component manager listener for the web application.
-
-#### Scenario: LDG-L0-22-012 holds
-ID: SWHJ9-R-2546.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-012 is exercised
-- **THEN** the system satisfies: The system SHALL register a component manager listener for the web application.
-
-### Requirement: Define the component manager implementation class through the
-ID: SWHJ9-R-0906
-Recovered from: LDG-L0-22-025
-The system SHALL define the component manager implementation class through the string env entry `param/ComponentManager`.
-
-#### Scenario: LDG-L0-22-025 holds
-ID: SWHJ9-R-0906.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-025 is exercised
-- **THEN** the system satisfies: The system SHALL define the component manager implementation class through the string env entry `param/ComponentManager`.
-
-### Requirement: Define the web client controller class through the
-ID: SWHJ9-R-0907
-Recovered from: LDG-L0-22-026
-The system SHALL define the web client controller class through the string env entry `param/WebController`.
-
-#### Scenario: LDG-L0-22-026 holds
-ID: SWHJ9-R-0907.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-026 is exercised
-- **THEN** the system satisfies: The system SHALL define the web client controller class through the string env entry `param/WebController`.
-
-### Requirement: Expose a local session bean reference to the
-ID: SWHJ9-R-2547
-Recovered from: LDG-L0-22-027
-The system SHALL expose a local session bean reference to the shopping controller component.
-
-#### Scenario: LDG-L0-22-027 holds
-ID: SWHJ9-R-2547.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-027 is exercised
-- **THEN** the system satisfies: The system SHALL expose a local session bean reference to the shopping controller component.
-
-### Requirement: Expose a local session bean reference to the (LDG-L0-22-028)
-ID: SWHJ9-R-2548
-Recovered from: LDG-L0-22-028
-The system SHALL expose a local session bean reference to the shopping client facade component.
-
-#### Scenario: LDG-L0-22-028 holds
-ID: SWHJ9-R-2548.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-028 is exercised
-- **THEN** the system satisfies: The system SHALL expose a local session bean reference to the shopping client facade component.
-
-### Requirement: Expose a local session bean reference to the (LDG-L0-22-029)
-ID: SWHJ9-R-2549
-Recovered from: LDG-L0-22-029
-The system SHALL expose a local session bean reference to the shopping cart component.
-
-#### Scenario: LDG-L0-22-029 holds
-ID: SWHJ9-R-2549.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-029 is exercised
-- **THEN** the system satisfies: The system SHALL expose a local session bean reference to the shopping cart component.
 
 ### Requirement: Cart screen: English cart page empty and list states
 ID: SWHJ9-R-3074
@@ -396,83 +231,6 @@ ID: SWHJ9-R-3072.01
 - **WHEN** the screen is requested and displayed
 - **THEN** the screen satisfies: The system SHALL show a footer row with an update button `更新购物筐`, the label `总计：` and the subtotal formatted as currency, and a checkout link `付款` to the order information screen. WHEN the cart form is submitted, THEN the system SHALL apply no client-side validation to the quantity inputs; the only limit is maxlength `10`.
 
-### Requirement: Keep per-user conversational state in the shopping controller
-ID: SWHJ9-R-3073
-Recovered from: LDG-L0-48-002
-The system SHALL keep per-user conversational state in the shopping controller component, with all-or-nothing container-managed transactions and local access. The event class mappings configured for it cannot be stated because their values are redacted in the source.
-
-#### Scenario: LDG-L0-48-002 holds
-ID: SWHJ9-R-3073.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-002 is exercised
-- **THEN** the system satisfies: The system SHALL keep per-user conversational state in the shopping controller component, with all-or-nothing container-managed transactions and local access. The event class mappings configured for it cannot be stated because their values are redacted in the source.
-
-### Requirement: Configure a string setting for the cart event
-ID: SWHJ9-R-3075
-Recovered from: LDG-L0-48-007
-The system SHALL configure a string setting for the cart event handler of the controller.
-
-#### Scenario: LDG-L0-48-007 holds
-ID: SWHJ9-R-3075.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-007 is exercised
-- **THEN** the system satisfies: The system SHALL configure a string setting for the cart event handler of the controller.
-
-### Requirement: Let the controller use the shopping cart component
-ID: SWHJ9-R-2553
-Recovered from: LDG-L0-48-010
-The system SHALL let the controller use the shopping cart component through a local reference.
-
-#### Scenario: LDG-L0-48-010 holds
-ID: SWHJ9-R-2553.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-010 is exercised
-- **THEN** the system satisfies: The system SHALL let the controller use the shopping cart component through a local reference.
-
-### Requirement: Let the controller use the shopping client facade
-ID: SWHJ9-R-2554
-Recovered from: LDG-L0-48-011
-The system SHALL let the controller use the shopping client facade through a local reference.
-
-#### Scenario: LDG-L0-48-011 holds
-ID: SWHJ9-R-2554.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-011 is exercised
-- **THEN** the system satisfies: The system SHALL let the controller use the shopping client facade through a local reference.
-
-### Requirement: Keep per-user state in the shopping client facade,
-ID: SWHJ9-R-3076
-Recovered from: LDG-L0-48-015
-The system SHALL keep per-user state in the shopping client facade, with container-managed transactions, exposing local home and local interfaces and no configuration entries.
-
-#### Scenario: LDG-L0-48-015 holds
-ID: SWHJ9-R-3076.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-015 is exercised
-- **THEN** the system satisfies: The system SHALL keep per-user state in the shopping client facade, with container-managed transactions, exposing local home and local interfaces and no configuration entries.
-
-### Requirement: Let the facade use the shopping cart component
-ID: SWHJ9-R-2555
-Recovered from: LDG-L0-48-017
-The system SHALL let the facade use the shopping cart component through a local reference.
-
-#### Scenario: LDG-L0-48-017 holds
-ID: SWHJ9-R-2555.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-017 is exercised
-- **THEN** the system satisfies: The system SHALL let the facade use the shopping cart component through a local reference.
-
-### Requirement: Run retrieval of the shopping cart on the
-ID: SWHJ9-R-2556
-Recovered from: LDG-L0-48-020
-The system SHALL run retrieval of the shopping cart on the facade within a transaction, joining an existing one or starting one.
-
-#### Scenario: LDG-L0-48-020 holds
-ID: SWHJ9-R-2556.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-020 is exercised
-- **THEN** the system satisfies: The system SHALL run retrieval of the shopping cart on the facade within a transaction, joining an existing one or starting one.
-
 ### Requirement: Process each event on the controller within a
 ID: SWHJ9-R-2557
 Recovered from: LDG-L0-48-025
@@ -483,17 +241,6 @@ ID: SWHJ9-R-2557.01
 - **GIVEN** the shopping-cart capability is in operation
 - **WHEN** the behaviour described by LDG-L0-48-025 is exercised
 - **THEN** the system satisfies: The system SHALL process each event on the controller within a transaction so that its effects are all or nothing.
-
-### Requirement: Run retrieval of the shopping client facade on
-ID: SWHJ9-R-2558
-Recovered from: LDG-L0-48-026
-The system SHALL run retrieval of the shopping client facade on the controller within a transaction.
-
-#### Scenario: LDG-L0-48-026 holds
-ID: SWHJ9-R-2558.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-026 is exercised
-- **THEN** the system satisfies: The system SHALL run retrieval of the shopping client facade on the controller within a transaction.
 
 ### Requirement: Cart screen: Japanese cart page empty and title
 ID: SWHJ9-R-2551
@@ -527,83 +274,6 @@ ID: SWHJ9-R-2552.01
 - **GIVEN** the shopping cart screen
 - **WHEN** the screen is requested and displayed
 - **THEN** the screen satisfies: WHEN the cart is not empty THEN the system SHALL show an update button `カートを更新`, the label `総合計:` with the subtotal as currency, and a checkout link labelled `チェクアウトへ` leading to the order information screen.
-
-### Requirement: Bind the shopping controller bean at ejb/petstore/petstore/ShoppingController
-ID: SWHJ9-R-0910
-Recovered from: LDG-L0-50-037
-The system SHALL bind the shopping controller bean at `ejb/petstore/petstore/ShoppingController`.
-
-#### Scenario: LDG-L0-50-037 holds
-ID: SWHJ9-R-0910.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-50-037 is exercised
-- **THEN** the system satisfies: The system SHALL bind the shopping controller bean at `ejb/petstore/petstore/ShoppingController`.
-
-### Requirement: Resolve reference ejb/ShoppingCart to ejb/petstore/petstore/ShoppingCart
-ID: SWHJ9-R-2559
-Recovered from: LDG-L0-51-002
-The system SHALL resolve reference `ejb/ShoppingCart` to `ejb/petstore/petstore/ShoppingCart`.
-
-#### Scenario: LDG-L0-51-002 holds
-ID: SWHJ9-R-2559.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-51-002 is exercised
-- **THEN** the system satisfies: The system SHALL resolve reference `ejb/ShoppingCart` to `ejb/petstore/petstore/ShoppingCart`.
-
-### Requirement: Resolve reference ejb/ShoppingClientFacade to ejb/petstore/petstore/ShoppingClientFacade
-ID: SWHJ9-R-2560
-Recovered from: LDG-L0-51-003
-The system SHALL resolve reference `ejb/ShoppingClientFacade` to `ejb/petstore/petstore/ShoppingClientFacade`.
-
-#### Scenario: LDG-L0-51-003 holds
-ID: SWHJ9-R-2560.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-51-003 is exercised
-- **THEN** the system satisfies: The system SHALL resolve reference `ejb/ShoppingClientFacade` to `ejb/petstore/petstore/ShoppingClientFacade`.
-
-### Requirement: Publish ShoppingClientFacadeEJB at ejb/petstore/petstore/ShoppingClientFacade
-ID: SWHJ9-R-2561
-Recovered from: LDG-L0-51-006
-The system SHALL publish ShoppingClientFacadeEJB at `ejb/petstore/petstore/ShoppingClientFacade`.
-
-#### Scenario: LDG-L0-51-006 holds
-ID: SWHJ9-R-2561.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-51-006 is exercised
-- **THEN** the system satisfies: The system SHALL publish ShoppingClientFacadeEJB at `ejb/petstore/petstore/ShoppingClientFacade`.
-
-### Requirement: Resolve the ShoppingClientFacadeEJB reference ejb/ShoppingCart to ejb/petstore/petstore/ShoppingCart
-ID: SWHJ9-R-2562
-Recovered from: LDG-L0-51-008
-The system SHALL resolve the ShoppingClientFacadeEJB reference `ejb/ShoppingCart` to `ejb/petstore/petstore/ShoppingCart`.
-
-#### Scenario: LDG-L0-51-008 holds
-ID: SWHJ9-R-2562.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-51-008 is exercised
-- **THEN** the system satisfies: The system SHALL resolve the ShoppingClientFacadeEJB reference `ejb/ShoppingCart` to `ejb/petstore/petstore/ShoppingCart`.
-
-### Requirement: Publish ShoppingCartEJB (module cart-ejbjar) at ejb/petstore/petstore/ShoppingCart
-ID: SWHJ9-R-2563
-Recovered from: LDG-L0-51-009
-The system SHALL publish ShoppingCartEJB (module cart-ejb.jar) at `ejb/petstore/petstore/ShoppingCart`.
-
-#### Scenario: LDG-L0-51-009 holds
-ID: SWHJ9-R-2563.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-51-009 is exercised
-- **THEN** the system satisfies: The system SHALL publish ShoppingCartEJB (module cart-ejb.jar) at `ejb/petstore/petstore/ShoppingCart`.
-
-### Requirement: Resolve the ShoppingCartEJB reference ejb/Catalog to ejb/petstore/catalog/Catalog
-ID: SWHJ9-R-2564
-Recovered from: LDG-L0-51-010
-The system SHALL resolve the ShoppingCartEJB reference `ejb/Catalog` to `ejb/petstore/catalog/Catalog`.
-
-#### Scenario: LDG-L0-51-010 holds
-ID: SWHJ9-R-2564.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-51-010 is exercised
-- **THEN** the system satisfies: The system SHALL resolve the ShoppingCartEJB reference `ejb/Catalog` to `ejb/petstore/catalog/Catalog`.
 
 ### Requirement: Create a cart item holding category, item id,
 ID: SWHJ9-R-0156
@@ -648,17 +318,6 @@ ID: SWHJ9-R-2565.01
 - **GIVEN** the shopping-cart capability is in operation
 - **WHEN** the behaviour described by LDG-L0-60-001 is exercised
 - **THEN** the system satisfies: The system SHALL keep the shopping cart as a stateful component per customer, with all transactions managed by the container and the caller identity propagated to the components it calls.
-
-### Requirement: Let the shopping cart use the catalog component
-ID: SWHJ9-R-2566
-Recovered from: LDG-L0-60-002
-The system SHALL let the shopping cart use the catalog component through a local reference.
-
-#### Scenario: LDG-L0-60-002 holds
-ID: SWHJ9-R-2566.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-002 is exercised
-- **THEN** the system satisfies: The system SHALL let the shopping cart use the catalog component through a local reference.
 
 ### Requirement: Allow any caller to invoke all methods of
 ID: SWHJ9-R-0158
@@ -715,28 +374,6 @@ ID: SWHJ9-R-2570.01
 - **WHEN** the behaviour described by LDG-L0-60-007 is exercised
 - **THEN** the system satisfies: The system SHALL run setting the cart locale in a transaction.
 
-### Requirement: Run retrieving the cart items in a transaction
-ID: SWHJ9-R-2571
-Recovered from: LDG-L0-60-008
-The system SHALL run retrieving the cart items in a transaction.
-
-#### Scenario: LDG-L0-60-008 holds
-ID: SWHJ9-R-2571.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-008 is exercised
-- **THEN** the system satisfies: The system SHALL run retrieving the cart items in a transaction.
-
-### Requirement: Run retrieving the cart item count in a
-ID: SWHJ9-R-2572
-Recovered from: LDG-L0-60-009
-The system SHALL run retrieving the cart item count in a transaction.
-
-#### Scenario: LDG-L0-60-009 holds
-ID: SWHJ9-R-2572.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-009 is exercised
-- **THEN** the system satisfies: The system SHALL run retrieving the cart item count in a transaction.
-
 ### Requirement: Run retrieving the cart subtotal in a transaction
 ID: SWHJ9-R-0159
 Recovered from: LDG-L0-60-010
@@ -758,17 +395,6 @@ ID: SWHJ9-R-2573.01
 - **GIVEN** the shopping-cart capability is in operation
 - **WHEN** the behaviour described by LDG-L0-60-011 is exercised
 - **THEN** the system satisfies: The system SHALL run emptying the cart in a transaction.
-
-### Requirement: Package the cart component with the client jar
-ID: SWHJ9-R-0911
-Recovered from: LDG-L0-60-018
-The system SHALL package the cart component with the client jar `cart-ejb-client.jar`.
-
-#### Scenario: LDG-L0-60-018 holds
-ID: SWHJ9-R-0911.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-018 is exercised
-- **THEN** the system satisfies: The system SHALL package the cart component with the client jar `cart-ejb-client.jar`.
 
 ### Requirement: SHALL, for each event handled for a session,
 ID: SWHJ9-R-0919
@@ -802,17 +428,6 @@ ID: SWHJ9-R-0913.01
 - **GIVEN** the shopping-cart capability is in operation
 - **WHEN** the behaviour described by LDG-L1-5-013 is exercised
 - **THEN** the system satisfies: The system SHALL, GIVEN `action` is `purchase` or `remove` with `itemId` absent, create the event with a null item id and no validation. GIVEN `action` is `update`, THEN for each request parameter whose name starts with `itemQuantity_`, the system SHALL use the remainder as the item id and the value as the quantity, and build an update-items event from the map. Only the first value of each such parameter SHALL be used, negative quantities are not validated, and a quantity that is empty or not a valid integer SHALL be treated as `0`.
-
-### Requirement: Perform no action at the end of cart
-ID: SWHJ9-R-2574
-Recovered from: LDG-L1-5-014
-The system SHALL perform no action at the end of cart request handling.
-
-#### Scenario: LDG-L1-5-014 holds
-ID: SWHJ9-R-2574.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-5-014 is exercised
-- **THEN** the system satisfies: The system SHALL perform no action at the end of cart request handling.
 
 ### Requirement: Return the number of cart items WHEN items
 ID: SWHJ9-R-2575
@@ -935,39 +550,6 @@ ID: SWHJ9-R-0898.01
 - **WHEN** the behaviour described by LDG-L0-103-004 is exercised
 - **THEN** the system satisfies: 'The system SHALL, WHEN deserialization throws an optional-data, class-not-found or I/O exception, print the message to the error stream with prefix `ClientCacheLinkFlowHandler caught: `, skip that attribute and continue the loop; other runtime exceptions such as class-cast SHALL NOT be caught. GIVEN the cache identifier parameter is absent while the parameter map is non-empty THEN the prefix SHALL be `null_attribute_` and no null-pointer error SHALL occur. WHEN a decoded stream deserializes successfully THEN the system SHALL deserialize any serializable object from client-supplied data without class filtering and set it as a request attribute, and a later parameter with the same attribute name SHALL overwrite an earlier one. WHEN processing ends THEN the system SHALL return the screen from `referring_screen`, even if some attributes failed.'
 
-### Requirement: Perform no action in the start and end
-ID: SWHJ9-R-2531
-Recovered from: LDG-L0-103-005
-The system SHALL perform no action in the start and end hooks of the client state flow handler.
-
-#### Scenario: LDG-L0-103-005 holds
-ID: SWHJ9-R-2531.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-103-005 is exercised
-- **THEN** the system satisfies: The system SHALL perform no action in the start and end hooks of the client state flow handler.
-
-### Requirement: SHALL, WHEN the shopping controller is created, create
-ID: SWHJ9-R-2590
-Recovered from: LDG-L9-1-006
-The system SHALL, WHEN the shopping controller is created, create the state machine and store the shopping client facade as an attribute.
-
-#### Scenario: LDG-L9-1-006 holds
-ID: SWHJ9-R-2590.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L9-1-006 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN the shopping controller is created, create the state machine and store the shopping client facade as an attribute.
-
-### Requirement: 'The system SHALL, WHEN the shopping client facade
-ID: SWHJ9-R-2591
-Recovered from: LDG-L9-1-007
-'The system SHALL, WHEN the shopping client facade is not yet created, look up the home and create the facade once, caching it. WHEN a create failure occurs, or a service lookup failure occurs, the system SHALL fail with a general failure carrying the message `ShoppingControllerEJB: Failed to Create ShoppingClientFacade: caught ` followed by the cause.'
-
-#### Scenario: LDG-L9-1-007 holds
-ID: SWHJ9-R-2591.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L9-1-007 is exercised
-- **THEN** the system satisfies: 'The system SHALL, WHEN the shopping client facade is not yet created, look up the home and create the facade once, caching it. WHEN a create failure occurs, or a service lookup failure occurs, the system SHALL fail with a general failure carrying the message `ShoppingControllerEJB: Failed to Create ShoppingClientFacade: caught ` followed by the cause.'
-
 ### Requirement: SHALL, for a cart action of type add
 ID: SWHJ9-R-0922
 Recovered from: LDG-L9-1-008
@@ -1088,17 +670,6 @@ ID: SWHJ9-R-2588.01
 - **GIVEN** the shopping-cart capability is in operation
 - **WHEN** the behaviour described by LDG-L6-2-010 is exercised
 - **THEN** the system satisfies: The system SHALL remove all items from the cart when it is emptied.
-
-### Requirement: Perform no action when the container sets the
-ID: SWHJ9-R-0920
-Recovered from: LDG-L6-2-016
-The system SHALL perform no action when the container sets the session context or removes, activates or passivates a cart; the cart is held as a plain in-memory field.
-
-#### Scenario: LDG-L6-2-016 holds
-ID: SWHJ9-R-0920.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L6-2-016 is exercised
-- **THEN** the system satisfies: The system SHALL perform no action when the container sets the session context or removes, activates or passivates a cart; the cart is held as a plain in-memory field.
 
 ### Requirement: Cart screen: Cart page titles and regions per locale
 ID: SWHJ9-R-0923

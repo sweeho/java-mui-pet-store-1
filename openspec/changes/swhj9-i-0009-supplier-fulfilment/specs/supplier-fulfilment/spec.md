@@ -1,16 +1,5 @@
 ## ADDED Requirements
 
-### Requirement: The OPC enterprise application SHALL include the purchase order (LDG-L0-7-015)
-ID: SWHJ9-R-2675
-Recovered from: LDG-L0-7-015
-The OPC enterprise application SHALL include the purchase order EJB module `po-ejb.jar`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2675.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: name the supplier purchase order queue java:comp/env/jms/PurchaseOrderQueue (LDG-L0-9-005)
 ID: SWHJ9-R-2747
 Recovered from: LDG-L0-9-005
@@ -33,17 +22,6 @@ ID: SWHJ9-R-2592.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: include the EJB module supplierpo-ejb.jar in the supplier application (LDG-L0-51-022)
-ID: SWHJ9-R-2593
-Recovered from: LDG-L0-51-022
-The system SHALL include the EJB module `supplierpo-ejb.jar` in the supplier application.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2593.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: serve web module supplier.war at context root supplier (LDG-L0-51-023)
 ID: SWHJ9-R-2594
 Recovered from: LDG-L0-51-023
@@ -51,182 +29,6 @@ The system SHALL serve web module `supplier.war` at context root `supplier`.
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2594.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: include the EJB module supplier-ejb.jar in the supplier application (LDG-L0-51-024)
-ID: SWHJ9-R-2595
-Recovered from: LDG-L0-51-024
-The system SHALL include the EJB module `supplier-ejb.jar` in the supplier application.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2595.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the inventory EJB lookup java:comp/env/ejb/Inventory in the supplier (LDG-L0-51-026)
-ID: SWHJ9-R-2596
-Recovered from: LDG-L0-51-026
-The system SHALL name the inventory EJB lookup `java:comp/env/ejb/Inventory` in the supplier inventory web module.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2596.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the order fulfillment facade lookup java:comp/env/ejb/OrderFulfillmentFacade (LDG-L0-51-027)
-ID: SWHJ9-R-2597
-Recovered from: LDG-L0-51-027
-The system SHALL name the order fulfillment facade lookup `java:comp/env/ejb/OrderFulfillmentFacade`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2597.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the user transaction lookup java:comp/UserTransaction (LDG-L0-51-028)
-ID: SWHJ9-R-2598
-Recovered from: LDG-L0-51-028
-The system SHALL name the user transaction lookup `java:comp/UserTransaction`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2598.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the supplier order transition delegate lookup java:comp/env/param/transitiondelegate/SupplierOrderTD (LDG-L0-51-029)
-ID: SWHJ9-R-2599
-Recovered from: LDG-L0-51-029
-The system SHALL name the supplier order transition delegate lookup `java:comp/env/param/transitiondelegate/SupplierOrderTD`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2599.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: prevent instantiation of the inventory web name constants holder (LDG-L0-51-030)
-ID: SWHJ9-R-2600
-Recovered from: LDG-L0-51-030
-The system SHALL prevent instantiation of the inventory web name constants holder.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2600.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: prevent instantiation of the order fulfillment name constants holder (LDG-L0-51-031)
-ID: SWHJ9-R-2601
-Recovered from: LDG-L0-51-031
-The system SHALL prevent instantiation of the order fulfillment name constants holder.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2601.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the supplier order EJB lookup java:comp/env/ejb/SupplierOrder (LDG-L0-51-032)
-ID: SWHJ9-R-2602
-Recovered from: LDG-L0-51-032
-The system SHALL name the supplier order EJB lookup `java:comp/env/ejb/SupplierOrder`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2602.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the line item EJB lookup java:comp/env/ejb/LineItem (LDG-L0-51-033)
-ID: SWHJ9-R-2603
-Recovered from: LDG-L0-51-033
-The system SHALL name the line item EJB lookup `java:comp/env/ejb/LineItem`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2603.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the inventory EJB lookup java:comp/env/ejb/Inventory in order fulfillment (LDG-L0-51-034)
-ID: SWHJ9-R-2604
-Recovered from: LDG-L0-51-034
-The system SHALL name the inventory EJB lookup `java:comp/env/ejb/Inventory` in order fulfillment.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2604.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the XML validation parameter for supplier order java:comp/env/param/xml/validation/SupplierOrder (LDG-L0-51-035)
-ID: SWHJ9-R-2605
-Recovered from: LDG-L0-51-035
-The system SHALL name the XML validation parameter for supplier order `java:comp/env/param/xml/validation/SupplierOrder`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2605.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the XSD validation parameter for supplier order java:comp/env/param/xml/xsdvalidation/SupplierOrder (LDG-L0-51-036)
-ID: SWHJ9-R-2606
-Recovered from: LDG-L0-51-036
-The system SHALL name the XSD validation parameter for supplier order `java:comp/env/param/xml/xsdvalidation/SupplierOrder`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2606.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the XSD validation parameter for invoice java:comp/env/param/xml/xsdvalidation/Invoice (LDG-L0-51-037)
-ID: SWHJ9-R-2607
-Recovered from: LDG-L0-51-037
-The system SHALL name the XSD validation parameter for invoice `java:comp/env/param/xml/xsdvalidation/Invoice`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2607.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the supplier order schema parameter java:comp/env/param/xml/SupplierOrderSchema (LDG-L0-51-038)
-ID: SWHJ9-R-2608
-Recovered from: LDG-L0-51-038
-The system SHALL name the supplier order schema parameter `java:comp/env/param/xml/SupplierOrderSchema`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2608.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: name the entity catalog URL lookup java:comp/env/url/EntityCatalogURL (LDG-L0-51-039)
-ID: SWHJ9-R-2609
-Recovered from: LDG-L0-51-039
-The system SHALL name the entity catalog URL lookup `java:comp/env/url/EntityCatalogURL`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2609.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: obtain the topic connection factory used to send invoices (LDG-L0-52-001)
-ID: SWHJ9-R-2610
-Recovered from: LDG-L0-52-001
-The system SHALL obtain the topic connection factory used to send invoices from the location `java:comp/env/jms/TopicConnectionFactory`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2610.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -242,50 +44,6 @@ ID: SWHJ9-R-2611.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: look up the order fulfillment facade at java:comp/env/ejb/OrderFulfillmentFacade (LDG-L0-52-003)
-ID: SWHJ9-R-2612
-Recovered from: LDG-L0-52-003
-The system SHALL look up the order fulfillment facade at `java:comp/env/ejb/OrderFulfillmentFacade`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2612.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: look up the supplier order transition delegate parameter at (LDG-L0-52-004)
-ID: SWHJ9-R-2613
-Recovered from: LDG-L0-52-004
-The system SHALL look up the supplier order transition delegate parameter at `java:comp/env/param/transitiondelegate/SupplierOrderTD`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2613.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: prevent the supplier process-PO constants class from being instantiated (LDG-L0-52-005)
-ID: SWHJ9-R-2614
-Recovered from: LDG-L0-52-005
-The system SHALL prevent the supplier process-PO constants class from being instantiated.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2614.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: look up the inventory home at java:comp/env/ejb/Inventory (LDG-L0-52-006)
-ID: SWHJ9-R-2615
-Recovered from: LDG-L0-52-006
-The system SHALL look up the inventory home at `java:comp/env/ejb/Inventory`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2615.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: read inventory populate XML using root InventoryList, element Inventory (LDG-L0-52-007)
 ID: SWHJ9-R-0928
 Recovered from: LDG-L0-52-007
@@ -293,61 +51,6 @@ The system SHALL read inventory populate XML using root `InventoryList`, element
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0928.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: store the root tag given when an inventory populator (LDG-L0-52-008)
-ID: SWHJ9-R-2616
-Recovered from: LDG-L0-52-008
-The system SHALL store the root tag given when an inventory populator is created.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2616.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: let a populate exception carry a message and an (LDG-L0-52-009)
-ID: SWHJ9-R-2617
-Recovered from: LDG-L0-52-009
-The system SHALL let a populate exception carry a message and an optional wrapped exception, where the message-only and exception-only forms use null for the missing part.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2617.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: return the root cause of a populate exception: GIVEN (LDG-L0-52-010)
-ID: SWHJ9-R-2618
-Recovered from: LDG-L0-52-010
-The system SHALL return the root cause of a populate exception: GIVEN the wrapped exception is a populate exception WHEN the root cause is requested THEN recurse to its root cause; otherwise return the wrapped exception, or the exception itself if none is wrapped.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2618.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: prevent instantiation of the supplier JNDI names holder (LDG-L0-53-001)
-ID: SWHJ9-R-2619
-Recovered from: LDG-L0-53-001
-The system SHALL prevent instantiation of the supplier JNDI names holder.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2619.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: look up the topic connection factory at java:comp/env/jms/TopicConnectionFactory (LDG-L0-53-002)
-ID: SWHJ9-R-2620
-Recovered from: LDG-L0-53-002
-The system SHALL look up the topic connection factory at `java:comp/env/jms/TopicConnectionFactory`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2620.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -363,17 +66,6 @@ ID: SWHJ9-R-2621.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: keep the given topic connection factory and topic in (LDG-L0-53-004)
-ID: SWHJ9-R-2622
-Recovered from: LDG-L0-53-004
-The system SHALL keep the given topic connection factory and topic in the sender for later publishing.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2622.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: on sending a message, create a connection, a non-transacted (LDG-L0-53-005)
 ID: SWHJ9-R-0929
 Recovered from: LDG-L0-53-005
@@ -381,28 +73,6 @@ The system SHALL, on sending a message, create a connection, a non-transacted se
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0929.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: map the receiver request processor to /RcvrRequestProcessor (LDG-L0-53-006)
-ID: SWHJ9-R-2623
-Recovered from: LDG-L0-53-006
-The system SHALL map the receiver request processor to `/RcvrRequestProcessor`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2623.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: use topic connection factory resource jms/TopicConnectionFactory of type javax.jms.TopicConnectionFactory (LDG-L0-53-009)
-ID: SWHJ9-R-2624
-Recovered from: LDG-L0-53-009
-The system SHALL use topic connection factory resource `jms/TopicConnectionFactory` of type `javax.jms.TopicConnectionFactory`, authenticated by `Container` and `Shareable`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2624.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -418,28 +88,6 @@ ID: SWHJ9-R-0930.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: reference the order fulfilment facade session bean through local (LDG-L0-53-014)
-ID: SWHJ9-R-2625
-Recovered from: LDG-L0-53-014
-The system SHALL reference the order fulfilment facade session bean through local reference `ejb/OrderFulfillmentFacade`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2625.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: reference the inventory entity bean through local reference ejb/Inventory (LDG-L0-53-015)
-ID: SWHJ9-R-2626
-Recovered from: LDG-L0-53-015
-The system SHALL reference the inventory entity bean through local reference `ejb/Inventory`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2626.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: show a page titled >Java Pet Store - Supplier (LDG-L0-53-016)
 ID: SWHJ9-R-2627
 Recovered from: LDG-L0-53-016
@@ -450,17 +98,6 @@ ID: SWHJ9-R-2627.01
 - **GIVEN** the user opens this page
 - **WHEN** the page is displayed and its controls are used
 - **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
-
-### Requirement: use index.html as the welcome file. The system SHALL (LDG-L0-53-017)
-ID: SWHJ9-R-0931
-Recovered from: LDG-L0-53-017
-The system SHALL use `index.html` as the welcome file. The system SHALL declare resource environment reference `jms/opc/InvoiceTopic` of type `javax.jms.Topic`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0931.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
 ### Requirement: display the supplier home page titled and headed Java (LDG-L0-54-002)
 ID: SWHJ9-R-2628
@@ -484,17 +121,6 @@ ID: SWHJ9-R-2629.01
 - **WHEN** the page is displayed and its controls are used
 - **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
 
-### Requirement: keep Inventory as a persistent, non-reentrant entity keyed by (LDG-L0-55-001)
-ID: SWHJ9-R-0932
-Recovered from: LDG-L0-55-001
-The system SHALL keep Inventory as a persistent, non-reentrant entity keyed by a String item identifier (`itemId`), persisting `itemId` as the primary key. GIVEN an Inventory call WHEN the security identity is determined THEN the system SHALL use the caller's identity (`use-caller-identity`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0932.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: persist a quantity field for each Inventory item (LDG-L0-55-002)
 ID: SWHJ9-R-2630
 Recovered from: LDG-L0-55-002
@@ -517,17 +143,6 @@ ID: SWHJ9-R-2631.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: declare the supplier order message consumer with destination type (LDG-L0-55-004)
-ID: SWHJ9-R-0933
-Recovered from: LDG-L0-55-004
-The system SHALL declare the supplier order message consumer with destination type `javax.jms.Queue`, transaction type `Container`, and a resource environment reference `jms/opc/InvoiceTopic` of type `javax.jms.Topic`. The descriptor does not state that it publishes or what it processes.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0933.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: provide the supplier order consumer a String setting param/transitiondelegate/SupplierOrderTD (LDG-L0-55-005)
 ID: SWHJ9-R-0934
 Recovered from: LDG-L0-55-005
@@ -535,17 +150,6 @@ The system SHALL provide the supplier order consumer a String setting `param/tra
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0934.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give the supplier order consumer a local reference ejb/OrderFulfillmentFacade (LDG-L0-55-006)
-ID: SWHJ9-R-0935
-Recovered from: LDG-L0-55-006
-The system SHALL give the supplier order consumer a local reference `ejb/OrderFulfillmentFacade` of type Session, linked to `OrderFulfillmentFacadeEJB`. Delegation is not shown by the descriptor.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0935.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -627,61 +231,6 @@ ID: SWHJ9-R-0939.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: let order fulfilment reference the SupplierOrder entity locally (LDG-L0-55-014)
-ID: SWHJ9-R-2635
-Recovered from: LDG-L0-55-014
-The system SHALL let order fulfilment reference the SupplierOrder entity locally.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2635.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: let order fulfilment reference the Address entity locally (LDG-L0-55-015)
-ID: SWHJ9-R-2636
-Recovered from: LDG-L0-55-015
-The system SHALL let order fulfilment reference the Address entity locally.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2636.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: let order fulfilment reference the ContactInfo entity locally (LDG-L0-55-016)
-ID: SWHJ9-R-2637
-Recovered from: LDG-L0-55-016
-The system SHALL let order fulfilment reference the ContactInfo entity locally.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2637.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: let order fulfilment reference the LineItem entity locally (LDG-L0-55-017)
-ID: SWHJ9-R-2638
-Recovered from: LDG-L0-55-017
-The system SHALL let order fulfilment reference the LineItem entity locally.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2638.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: let order fulfilment reference the Inventory entity locally (LDG-L0-55-018)
-ID: SWHJ9-R-2639
-Recovered from: LDG-L0-55-018
-The system SHALL let order fulfilment reference the Inventory entity locally.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2639.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: give order fulfilment the entity catalog URL as a (LDG-L0-55-019)
 ID: SWHJ9-R-0940
 Recovered from: LDG-L0-55-019
@@ -726,28 +275,6 @@ ID: SWHJ9-R-0164.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: WHEN the item identifier of an inventory item is (LDG-L0-55-023)
-ID: SWHJ9-R-2640
-Recovered from: LDG-L0-55-023
-WHEN the item identifier of an inventory item is read THEN the system SHALL run it in a transaction, joining the caller's or starting one (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2640.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN the quantity of an inventory item is read (LDG-L0-55-024)
-ID: SWHJ9-R-2641
-Recovered from: LDG-L0-55-024
-WHEN the quantity of an inventory item is read THEN the system SHALL run it in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2641.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: WHEN an inventory quantity is set THEN the system (LDG-L0-55-025)
 ID: SWHJ9-R-2642
 Recovered from: LDG-L0-55-025
@@ -777,28 +304,6 @@ WHEN an inventory item is created with an item identifier and quantity THEN the 
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2644.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN an inventory item is looked up by primary (LDG-L0-55-028)
-ID: SWHJ9-R-2645
-Recovered from: LDG-L0-55-028
-WHEN an inventory item is looked up by primary key THEN the system SHALL run it in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2645.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN all inventory items are listed THEN the system (LDG-L0-55-029)
-ID: SWHJ9-R-2646
-Recovered from: LDG-L0-55-029
-WHEN all inventory items are listed THEN the system SHALL run it in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2646.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -836,61 +341,6 @@ ID: SWHJ9-R-3082.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: bind the topic connection factory reference jms/TopicConnectionFactory of the (LDG-L0-56-001)
-ID: SWHJ9-R-2649
-Recovered from: LDG-L0-56-001
-The system SHALL bind the topic connection factory reference `jms/TopicConnectionFactory` of the supplier web module to the JNDI name `jms/supplier/TopicConnectionFactory`, with default resource principal `j2ee`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2649.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: map the resource environment reference jms/opc/InvoiceTopic to the JNDI (LDG-L0-56-002)
-ID: SWHJ9-R-2650
-Recovered from: LDG-L0-56-002
-The system SHALL map the resource environment reference `jms/opc/InvoiceTopic` to the JNDI name `jms/opc/InvoiceTopic`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2650.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: bind LineItemEJB to ejb/supplier/supplierpo/LineItemEJB (LDG-L0-56-003)
-ID: SWHJ9-R-2651
-Recovered from: LDG-L0-56-003
-The system SHALL bind LineItemEJB to `ejb/supplier/supplierpo/LineItemEJB`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2651.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: bind AddressEJB to ejb/supplier/supplierpo/AddressEJB (LDG-L0-56-006)
-ID: SWHJ9-R-2652
-Recovered from: LDG-L0-56-006
-The system SHALL bind AddressEJB to `ejb/supplier/supplierpo/AddressEJB`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2652.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: bind SupplierOrderEJB to ejb/supplier/supplierpo/SupplierOrder, map its ejb/ContactInfo reference to (LDG-L0-56-009)
-ID: SWHJ9-R-0941
-Recovered from: LDG-L0-56-009
-The system SHALL bind SupplierOrderEJB to `ejb/supplier/supplierpo/SupplierOrder`, map its `ejb/ContactInfo` reference to `ejb/supplier/supplierpo/ContactInfo` and its `ejb/LineItem` reference to `ejb/supplier/supplierpo/LineItem`, and bind ContactInfoEJB to `ejb/supplier/supplierpo/ContactInfo` with its `ejb/Address` reference mapped to `ejb/supplier/supplierpo/Address`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0941.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: when orders are found by status with a String (LDG-L0-56-012)
 ID: SWHJ9-R-2653
 Recovered from: LDG-L0-56-012
@@ -898,83 +348,6 @@ The system SHALL, when orders are found by status with a String status, return t
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2653.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: when storing the order-to-line-item relationship row, update the order (LDG-L0-57-002)
-ID: SWHJ9-R-2654
-Recovered from: LDG-L0-57-002
-The system SHALL, when storing the order-to-line-item relationship row, update the order id of the join row for a given line item.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2654.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: when finding line items by order, select the line (LDG-L0-57-003)
-ID: SWHJ9-R-2655
-Recovered from: LDG-L0-57-003
-The system SHALL, when finding line items by order, select the line item keys whose order id matches.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2655.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: when deleting a relationship row, delete the join row (LDG-L0-57-004)
-ID: SWHJ9-R-2656
-Recovered from: LDG-L0-57-004
-The system SHALL, when deleting a relationship row, delete the join row by line item key.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2656.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: when loading a relationship row, select the order id (LDG-L0-57-005)
-ID: SWHJ9-R-2657
-Recovered from: LDG-L0-57-005
-The system SHALL, when loading a relationship row, select the order id for a line item key.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2657.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: on find by primary key on the join table (LDG-L0-57-006)
-ID: SWHJ9-R-2658
-Recovered from: LDG-L0-57-006
-The system SHALL, on find by primary key on the join table, select the line item key where it equals the given key.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2658.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: when creating a relationship row, insert the line item (LDG-L0-57-007)
-ID: SWHJ9-R-2659
-Recovered from: LDG-L0-57-007
-The system SHALL, when creating a relationship row, insert the line item key and the order id.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2659.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: on find by sink key, select the order id (LDG-L0-57-010)
-ID: SWHJ9-R-2660
-Recovered from: LDG-L0-57-010
-The system SHALL, on find by sink key, select the order id for a line item key.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2660.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -990,50 +363,6 @@ ID: SWHJ9-R-2661.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: resolve the order bean's resource env ref jms/opc/InvoiceTopic to (LDG-L0-57-012)
-ID: SWHJ9-R-2662
-Recovered from: LDG-L0-57-012
-The system SHALL resolve the order bean's resource env ref `jms/opc/InvoiceTopic` to `jms/opc/InvoiceTopic`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2662.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: map jms/QueueConnectionFactory to jms/supplier/QueueConnectionFactory with default principal j2ee (LDG-L0-57-013)
-ID: SWHJ9-R-2663
-Recovered from: LDG-L0-57-013
-The system SHALL map `jms/QueueConnectionFactory` to `jms/supplier/QueueConnectionFactory` with default principal `j2ee`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2663.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: map jms/TopicConnectionFactory to jms/supplier/TopicConnectionFactory with default principal j2ee (LDG-L0-57-014)
-ID: SWHJ9-R-2664
-Recovered from: LDG-L0-57-014
-The system SHALL map `jms/TopicConnectionFactory` to `jms/supplier/TopicConnectionFactory` with default principal `j2ee`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2664.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve the message-driven bean's ejb/OrderFulfillmentFacade ref and the facade (LDG-L0-57-015)
-ID: SWHJ9-R-2665
-Recovered from: LDG-L0-57-015
-The system SHALL resolve the message-driven bean's `ejb/OrderFulfillmentFacade` ref and the facade bean to `ejb/supplier/OrderFulfillment/OrderFulfillmentFacade`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2665.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: resolve the facade's url/EntityCatalogURL to http://localhost:8000/opc/EntityCatalog.jsp (LDG-L0-57-016)
 ID: SWHJ9-R-2666
 Recovered from: LDG-L0-57-016
@@ -1041,28 +370,6 @@ The system SHALL resolve the facade's `url/EntityCatalogURL` to `http://localhos
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2666.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve the facade refs: SupplierOrder to ejb/supplier/supplierpo/SupplierOrder, Address to (LDG-L0-57-017)
-ID: SWHJ9-R-2667
-Recovered from: LDG-L0-57-017
-The system SHALL resolve the facade refs: SupplierOrder to `ejb/supplier/supplierpo/SupplierOrder`, Address to `ejb/supplier/supplierpo/Address`, LineItem to `ejb/supplier/supplierpo/LineItem`, and Inventory to `ejb/supplier/supplier/Inventory`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2667.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: bind the inventory bean to ejb/supplier/supplier/Inventory (LDG-L0-57-018)
-ID: SWHJ9-R-2668
-Recovered from: LDG-L0-57-018
-The system SHALL bind the inventory bean to `ejb/supplier/supplier/Inventory`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2668.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1133,50 +440,6 @@ ID: SWHJ9-R-2674.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: resolve the contact info component under the name java:comp/env/ejb/ContactInfo (LDG-L0-83-001)
-ID: SWHJ9-R-2676
-Recovered from: LDG-L0-83-001
-The system SHALL resolve the contact info component under the name `java:comp/env/ejb/ContactInfo`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2676.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve the address component under the name java:comp/env/ejb/Address (LDG-L0-83-002)
-ID: SWHJ9-R-2677
-Recovered from: LDG-L0-83-002
-The system SHALL resolve the address component under the name `java:comp/env/ejb/Address`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2677.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve the line item component under the name java:comp/env/ejb/LineItem (LDG-L0-83-003)
-ID: SWHJ9-R-2678
-Recovered from: LDG-L0-83-003
-The system SHALL resolve the line item component under the name `java:comp/env/ejb/LineItem`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2678.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: resolve the supplier order component under the name java:comp/env/ejb/SupplierOrder (LDG-L0-83-004)
-ID: SWHJ9-R-2679
-Recovered from: LDG-L0-83-004
-The system SHALL resolve the supplier order component under the name `java:comp/env/ejb/SupplierOrder`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2679.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: give an order that is placed but not yet (LDG-L0-83-005)
 ID: SWHJ9-R-2680
 Recovered from: LDG-L0-83-005
@@ -1221,17 +484,6 @@ ID: SWHJ9-R-2683.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: NOT allow the lookup-name holder to be instantiated from (LDG-L0-83-009)
-ID: SWHJ9-R-2684
-Recovered from: LDG-L0-83-009
-The system SHALL NOT allow the lookup-name holder to be instantiated from outside its own class.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2684.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: persist a supplier order as a container-managed entity keyed (LDG-L0-84-001)
 ID: SWHJ9-R-0942
 Recovered from: LDG-L0-84-001
@@ -1239,17 +491,6 @@ The system SHALL persist a supplier order as a container-managed entity keyed by
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0942.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: let a supplier order hold local references to contact (LDG-L0-84-002)
-ID: SWHJ9-R-2685
-Recovered from: LDG-L0-84-002
-The system SHALL let a supplier order hold local references to contact info, address and line item entities.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2685.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1364,17 +605,6 @@ ID: SWHJ9-R-2690.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: run retrieval of the line items of a supplier (LDG-L0-85-002)
-ID: SWHJ9-R-2691
-Recovered from: LDG-L0-85-002
-The system SHALL run retrieval of the line items of a supplier order inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2691.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: run adding a line item to a supplier order (LDG-L0-85-003)
 ID: SWHJ9-R-2692
 Recovered from: LDG-L0-85-003
@@ -1382,17 +612,6 @@ The system SHALL run adding a line item to a supplier order inside a transaction
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2692.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run retrieval of all items of a supplier order (LDG-L0-85-004)
-ID: SWHJ9-R-2693
-Recovered from: LDG-L0-85-004
-The system SHALL run retrieval of all items of a supplier order inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2693.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1419,28 +638,6 @@ ID: SWHJ9-R-2694.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: run lookup of a supplier order by primary key (LDG-L0-85-007)
-ID: SWHJ9-R-2695
-Recovered from: LDG-L0-85-007
-The system SHALL run lookup of a supplier order by primary key inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2695.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run lookup of supplier orders by status inside a (LDG-L0-85-008)
-ID: SWHJ9-R-2696
-Recovered from: LDG-L0-85-008
-The system SHALL run lookup of supplier orders by status inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2696.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: run removal of a contact info by key inside (LDG-L0-85-009)
 ID: SWHJ9-R-2697
 Recovered from: LDG-L0-85-009
@@ -1448,17 +645,6 @@ The system SHALL run removal of a contact info by key inside a transaction.
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2697.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run reading the telephone of a contact info inside (LDG-L0-85-010)
-ID: SWHJ9-R-2698
-Recovered from: LDG-L0-85-010
-The system SHALL run reading the telephone of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2698.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1474,17 +660,6 @@ ID: SWHJ9-R-2699.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: run reading the family name of a contact info (LDG-L0-85-012)
-ID: SWHJ9-R-2700
-Recovered from: LDG-L0-85-012
-The system SHALL run reading the family name of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2700.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: run setting the email of a contact info inside (LDG-L0-85-013)
 ID: SWHJ9-R-2701
 Recovered from: LDG-L0-85-013
@@ -1496,17 +671,6 @@ ID: SWHJ9-R-2701.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: run lookup of a contact info by primary key (LDG-L0-85-014)
-ID: SWHJ9-R-2702
-Recovered from: LDG-L0-85-014
-The system SHALL run lookup of a contact info by primary key inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2702.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: run setting the telephone of a contact info inside (LDG-L0-85-015)
 ID: SWHJ9-R-2703
 Recovered from: LDG-L0-85-015
@@ -1514,28 +678,6 @@ The system SHALL run setting the telephone of a contact info inside a transactio
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2703.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run reading the given name of a contact info (LDG-L0-85-016)
-ID: SWHJ9-R-2704
-Recovered from: LDG-L0-85-016
-The system SHALL run reading the given name of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2704.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run reading the email of a contact info inside (LDG-L0-85-017)
-ID: SWHJ9-R-2705
-Recovered from: LDG-L0-85-017
-The system SHALL run reading the email of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2705.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1558,17 +700,6 @@ The system SHALL run removal of a contact info through its own interface inside 
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2707.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run reading the address of a contact info inside (LDG-L0-85-020)
-ID: SWHJ9-R-2708
-Recovered from: LDG-L0-85-020
-The system SHALL run reading the address of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2708.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1892,17 +1023,6 @@ ID: SWHJ9-R-2736.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: run the line item unit price read in a (LDG-L0-86-017)
-ID: SWHJ9-R-0166
-Recovered from: LDG-L0-86-017
-The system SHALL run the line item unit price read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0166.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: run the line item quantity shipped read in a (LDG-L0-86-018)
 ID: SWHJ9-R-2737
 Recovered from: LDG-L0-86-018
@@ -1921,17 +1041,6 @@ The system SHALL run the line item quantity shipped update in a transaction (`Re
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2738.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run line item creation from four String values, an (LDG-L0-86-020)
-ID: SWHJ9-R-0948
-Recovered from: LDG-L0-86-020
-The system SHALL run line item creation from four String values, an int, a float and an int in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0948.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -2024,17 +1133,6 @@ ID: SWHJ9-R-3080.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: NOT allow the line item utility to be instantiated (LDG-L0-89-011)
-ID: SWHJ9-R-2746
-Recovered from: LDG-L0-89-011
-The system SHALL NOT allow the line item utility to be instantiated.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2746.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: on reducing inventory, set the quantity to the current (LDG-L1-6-019)
 ID: SWHJ9-R-2748
 Recovered from: LDG-L1-6-019
@@ -2042,28 +1140,6 @@ The system SHALL, on reducing inventory, set the quantity to the current quantit
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2748.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: on creating an inventory entry, set the item id (LDG-L1-6-020)
-ID: SWHJ9-R-2749
-Recovered from: LDG-L1-6-020
-The system SHALL, on creating an inventory entry, set the item id and quantity and return `null`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2749.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: perform no action in the post-create, remove, activate, passivate (LDG-L1-6-021)
-ID: SWHJ9-R-0949
-Recovered from: LDG-L1-6-021
-The system SHALL perform no action in the post-create, remove, activate, passivate, store, load and unset-context callbacks of an inventory entry, and SHALL store the entity context when it is set.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0949.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -2156,28 +1232,6 @@ ID: SWHJ9-R-0951.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: initialise no state WHEN the purchase order helper is (LDG-L1-8-011)
-ID: SWHJ9-R-2756
-Recovered from: LDG-L1-8-011
-The system SHALL initialise no state WHEN the purchase order helper is constructed.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2756.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: perform no action when the inventory display bean is (LDG-L2-4-010)
-ID: SWHJ9-R-2757
-Recovered from: LDG-L2-4-010
-The system SHALL perform no action when the inventory display bean is constructed.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2757.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: when retrieving inventory, look up the home only when (LDG-L2-4-011)
 ID: SWHJ9-R-0952
 Recovered from: LDG-L2-4-011
@@ -2196,17 +1250,6 @@ The system SHALL, on every inventory creation call, remove any existing inventor
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0953.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: perform no action when the supplier order transition delegate (LDG-L2-4-013)
-ID: SWHJ9-R-2758
-Recovered from: LDG-L2-4-013
-The system SHALL perform no action when the supplier order transition delegate is constructed.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2758.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -2284,17 +1327,6 @@ The system SHALL, WHEN the status of an order is requested, return the status of
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2764.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: perform no action when the container sets the session (LDG-L2-7-013)
-ID: SWHJ9-R-2765
-Recovered from: LDG-L2-7-013
-The system SHALL perform no action when the container sets the session context, activates, passivates or removes the process manager session bean.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2765.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -2493,17 +1525,6 @@ The system SHALL create the line item container on the first call only and add a
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-0962.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: build a sample invoice using 007, Bond... James Bond (LDG-L3-9-016)
-ID: SWHJ9-R-0963
-Recovered from: LDG-L3-9-016
-The system SHALL build a sample invoice using `007`, `Bond... James Bond`, `GUN`, `BERETTA`, `001` and `1000`, print it and exit with code `0` WHEN main runs. The sample invoice SHALL use quantity `1`, unit price `1000` and the current date for both shipping date and order date. GIVEN an XMLDocumentException, THEN the system SHALL print the root cause to stderr and exit with code `2`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0963.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -2717,28 +1738,6 @@ ID: SWHJ9-R-3086.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: WHEN run as a program, build a sample order (LDG-L4-6-011)
-ID: SWHJ9-R-2791
-Recovered from: LDG-L4-6-011
-The system SHALL, WHEN run as a program, build a sample order and print it, then exit `0`; the sample uses `007`, `James`, `Bond`, `Seventh Street`, `London`, `LD`, `Great Britain`, `77007`, `james.bond@mi6.uk.gov`, `700 777 7777`, `GUN`, `BERETTA`, `001`, `1000`. GIVEN an XML document error THEN it SHALL print the root cause and exit `2`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2791.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN the trace switch is true, print SupplierOrder.toXML: followed (LDG-L5-7-001)
-ID: SWHJ9-R-0964
-Recovered from: LDG-L5-7-001
-The system SHALL, WHEN the trace switch is true, print `SupplierOrder.toXML: ` followed by the XML to the error stream when serialising a supplier order to XML, and SHALL print the input buffer to the error stream when reading from an XML string regardless of the trace switch.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0964.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: use the fixed DTD public id -//Sun Microsystems, Inc (LDG-L5-7-002)
 ID: SWHJ9-R-2792
 Recovered from: LDG-L5-7-002
@@ -2926,28 +1925,6 @@ ID: SWHJ9-R-0970.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: WHEN at most one argument is given, exit 0 (LDG-L5-7-019)
-ID: SWHJ9-R-0971
-Recovered from: LDG-L5-7-019
-The system SHALL, WHEN at most one argument is given, exit `0` after the second write, with the file name `SupplierOrder.xml` also used as system id. GIVEN an IO, XML document or other exception THEN the system SHALL print the stack trace to the error stream and exit `2`. GIVEN more than one argument THEN the system SHALL print `Usage: <class name> [file-name]` to the error stream and exit `1`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0971.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN a start-document event occurs in the main SAX (LDG-L5-7-020)
-ID: SWHJ9-R-0972
-Recovered from: LDG-L5-7-020
-The system SHALL, WHEN a start-document event occurs in the main SAX filter, print `StartDocument` to the error stream and then forward it to the content handler.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0972.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: GIVEN no line items were added, return null rather (LDG-L5-7-021)
 ID: SWHJ9-R-0973
 Recovered from: LDG-L5-7-021
@@ -3080,28 +2057,6 @@ ID: SWHJ9-R-0977.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: perform no action in the supplier order lifecycle callbacks (LDG-L6-4-006)
-ID: SWHJ9-R-0978
-Recovered from: LDG-L6-4-006
-The system SHALL perform no action in the supplier order lifecycle callbacks unsetEntityContext, ejbRemove, ejbActivate, ejbPassivate, ejbStore and ejbLoad; ejbRemove SHALL never raise a remove error.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0978.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: store the entity context supplied by the container in (LDG-L6-4-007)
-ID: SWHJ9-R-0979
-Recovered from: LDG-L6-4-007
-The system SHALL store the entity context supplied by the container in a private field of the supplier order.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0979.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: build the supplier PO with the order id, the (LDG-L7-3-008)
 ID: SWHJ9-R-0980
 Recovered from: LDG-L7-3-008
@@ -3190,61 +2145,6 @@ ID: SWHJ9-R-3081.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: do nothing when the order fulfillment facade is constructed (LDG-L7-5-010)
-ID: SWHJ9-R-2812
-Recovered from: LDG-L7-5-010
-The system SHALL do nothing when the order fulfillment facade is constructed; all setup happens in the create step.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2812.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: do nothing in the post-create step of the order (LDG-L7-5-011)
-ID: SWHJ9-R-2813
-Recovered from: LDG-L7-5-011
-The system SHALL do nothing in the post-create step of the order fulfillment facade.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2813.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: do nothing when the order fulfillment facade is removed (LDG-L7-5-012)
-ID: SWHJ9-R-2814
-Recovered from: LDG-L7-5-012
-The system SHALL do nothing when the order fulfillment facade is removed and SHALL NOT release resources.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2814.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: do nothing when the order fulfillment facade is activated (LDG-L7-5-013)
-ID: SWHJ9-R-2815
-Recovered from: LDG-L7-5-013
-The system SHALL do nothing when the order fulfillment facade is activated.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2815.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: do nothing when the order fulfillment facade is passivated (LDG-L7-5-014)
-ID: SWHJ9-R-2816
-Recovered from: LDG-L7-5-014
-The system SHALL do nothing when the order fulfillment facade is passivated.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2816.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: WHEN the supplier inventory request servlet is initialised, look (LDG-L8-2-001)
 ID: SWHJ9-R-2817
 Recovered from: LDG-L8-2-001
@@ -3329,28 +2229,6 @@ The system SHALL, WHEN a text message is received, process the PO XML and, WHEN 
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2822.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: do nothing in the message-driven bean constructor; setup of (LDG-L8-2-009)
-ID: SWHJ9-R-2823
-Recovered from: LDG-L8-2-009
-The system SHALL do nothing in the message-driven bean constructor; setup of the order facade and transition delegate is done at creation.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2823.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: do nothing when the bean is removed; no resources (LDG-L8-2-010)
-ID: SWHJ9-R-2824
-Recovered from: LDG-L8-2-010
-The system SHALL do nothing when the bean is removed; no resources are released.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2824.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -3596,4 +2474,3 @@ ID: SWHJ9-R-0023.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
