@@ -1,0 +1,1728 @@
+{
+ "records": [
+  {
+   "record_key": "PS-DATAMODE-ENTI-0001",
+   "kind": "entity",
+   "capability_key": "data-model",
+   "requirement": "The system SHALL hold each category as a row keyed by `catid` (not null, `pk_category`), and each category name per locale in `category_details` keyed by (`catid`, `locale`), with `name` required (max 80), `image` and `descn` optional (max 255), `locale` required, and `catid` a foreign key to `category`.",
+   "confidence": "high",
+   "confidence_basis": "Constraints stated in the DDL for both database vendors; the same shape is also required by the XML exchange DTDs.",
+   "risk_class": "operational",
+   "basis": "Primary and foreign keys and nullability are stated in the create statements.",
+   "plain_text": "Every category has a unique code. Each category has a name, and optionally a picture and description, for every language it is offered in; the name is required.",
+   "technical_note": "PopulateSQL.xml create statements for category and category_details (Cloudscape variant lines shown; Oracle variant uses varchar).",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 46,
+     "line_end": 60,
+     "excerpt": "    <TableStatements table=\"category\">\n      <CheckStatement>\n        select * from category\n      </CheckStatement>\n      <CreateStatement>\n        create table category (catid char(10) not null,\n          constraint pk_category primary key (catid))\n      </CreateStatement>\n      <InsertStatement>\n        insert into category values (?)\n      </InsertStatement>\n      <DropStatement>\n        drop table category\n      </DropStatement>\n    </TableStatements>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 61,
+     "line_end": 79,
+     "excerpt": "    <TableStatements table=\"category_details\">\n      <CheckStatement>\n        select * from category_details\n      </CheckStatement>\n      <CreateStatement>\n        create table category_details (catid char(10) not null,\n          name varchar(80) not null, image varchar(255) null,\n          descn varchar(255) null, locale char(10) not null,\n          constraint pk_category_details primary key (catid, locale),\n            constraint fk_category_details_1 foreign key (catid)\n            references category (catid))\n      </CreateStatement>\n      <InsertStatement>\n        insert into category_details values (?, ?, ?, ?, ?)\n      </InsertStatement>\n      <DropStatement>\n        drop table category_details\n      </DropStatement>\n    </TableStatements>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/CategoryDetails.dtd",
+     "line_start": 38,
+     "line_end": 40,
+     "excerpt": "<!ELEMENT CategoryDetails (Name, Image?, Description?)>\n<!ATTLIST CategoryDetails\n\txml:lang NMTOKEN #REQUIRED"
+    }
+   ],
+   "stack_metadata": {
+    "db.object": "category, category_details"
+   }
+  },
+  {
+   "record_key": "PS-DATAMODE-ENTI-0002",
+   "kind": "entity",
+   "capability_key": "data-model",
+   "requirement": "The system SHALL hold each product as a row keyed by `productid` (not null, `pk_product`) with `catid` required and a foreign key to `category`, and each product name per locale in `product_details` keyed by (`productid`, `locale`), with `name` required (max 80), `image` and `descn` optional (max 255), and `productid` a foreign key to `product`.",
+   "confidence": "high",
+   "confidence_basis": "DDL constraints in both vendor variants plus DTD requiring ProductDetails per Product.",
+   "risk_class": "operational",
+   "basis": "Keys and nullability stated in the DDL.",
+   "plain_text": "Every product belongs to exactly one category and has a unique code. A product has a required name for each language, plus an optional picture and description.",
+   "technical_note": "PopulateSQL.xml product and product_details create statements.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 80,
+     "line_end": 98,
+     "excerpt": "    <TableStatements table=\"product\">\n      <CheckStatement>\n        select * from product\n      </CheckStatement>\n      <CreateStatement>\n        create table product (\n          productid char(10) not null,\n          catid char(10) not null,\n          constraint pk_product primary key (productid),\n            constraint fk_product_1 foreign key (catid)\n            references category (catid))\n      </CreateStatement>\n      <InsertStatement>\n        insert into product values (?, ?)\n      </InsertStatement>\n      <DropStatement>\n        drop table product\n      </DropStatement>\n    </TableStatements>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 99,
+     "line_end": 120,
+     "excerpt": "    <TableStatements table=\"product_details\">\n      <CheckStatement>\n        select * from product_details\n      </CheckStatement>\n      <CreateStatement>\n        create table product_details (\n          productid char(10) not null,\n          locale char(10) not null,\n          name varchar(80) not null,\n          image varchar(255) null,\n          descn varchar(255) null,\n          constraint pk_product_details primary key (productid, locale),\n            constraint fk_product_details_1 foreign key (productid)\n            references product (productid))\n      </CreateStatement>\n      <InsertStatement>\n        insert into product_details values (?, ?, ?, ?, ?)\n      </InsertStatement>\n      <DropStatement>\n        drop table product_details\n      </DropStatement>\n    </TableStatements>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Product.dtd",
+     "line_start": 38,
+     "line_end": 41,
+     "excerpt": "<!ELEMENT Product (ProductDetails+)>\n<!ATTLIST Product\n        id ID #REQUIRED\n        category IDREF #REQUIRED"
+    }
+   ],
+   "stack_metadata": {
+    "db.object": "product, product_details"
+   }
+  },
+  {
+   "record_key": "PS-DATAMODE-ENTI-0003",
+   "kind": "entity",
+   "capability_key": "data-model",
+   "requirement": "The system SHALL hold each item as a row keyed by `itemid` (not null, `pk_item`) with `productid` required and a foreign key to `product`, and per-locale `item_details` keyed by (`itemid`, `locale`) with `listprice` and `unitcost` as `decimal(10,2)` not null, `locale`, `image` (255) and `descn` (255) not null, and `attr1` to `attr5` optional `varchar(80)`, with `itemid` a foreign key to `item`.",
+   "confidence": "high",
+   "confidence_basis": "DDL constraints in both vendor variants plus ItemDetails DTD with up to five Attribute elements.",
+   "risk_class": "financial",
+   "basis": "Keys, decimal scale and nullability stated in the DDL.",
+   "plain_text": "Every sellable item belongs to a product and has, for each language, a list price, a unit cost, a picture and a description (all required) and up to five optional descriptive attributes.",
+   "technical_note": "PopulateSQL.xml item and item_details create statements. Note price is stored per locale row, so one item can carry different prices per language.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 121,
+     "line_end": 140,
+     "excerpt": "    <TableStatements table=\"item\">\n      <CheckStatement>\n        select * from item\n      </CheckStatement>\n      <CreateStatement>\n        create table item (\n          itemid char(10) not null,\n          productid char(10) not null,\n          constraint pk_item primary key (itemid),\n            constraint fk_item_1 foreign key (productid)\n            references product (productid)\n        )\n      </CreateStatement>\n      <InsertStatement>\n        insert into item (itemid, productid) values (? , ?)\n      </InsertStatement>\n      <DropStatement>\n        drop table item\n      </DropStatement>\n    </TableStatements>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 141,
+     "line_end": 171,
+     "excerpt": "    <TableStatements table=\"item_details\">\n      <CheckStatement>\n        select * from item_details\n      </CheckStatement>\n      <CreateStatement>\n        create table item_details (\n          itemid char(10) not null,\n          listprice decimal(10,2) not null,\n          unitcost decimal(10,2) not null,\n          locale char(10) not null,\n          image char(255) not null,\n          descn varchar(255) not null,\n          attr1 varchar(80) null,\n          attr2 varchar(80) null,\n          attr3 varchar(80) null,\n          attr4 varchar(80) null,\n          attr5 varchar(80) null,\n          constraint pk_item_details primary key (itemid, locale),\n              constraint fk_item_details_1 foreign key (itemid)\n              references item (itemid)\n        )\n      </CreateStatement>\n      <InsertStatement>\n        insert into item_details\n          (itemid, listprice, unitcost, locale, attr1, attr2, attr3, attr4, attr5, image, descn)\n          values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n      </InsertStatement>\n      <DropStatement>\n        drop table item_details\n      </DropStatement>\n    </TableStatements>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/ItemDetails.dtd",
+     "line_start": 38,
+     "line_end": 40,
+     "excerpt": "<!ELEMENT ItemDetails (ListPrice, UnitCost, Attribute?, Attribute?, Attribute?, Attribute?, Attribute?, Image, Description)>\n<!ATTLIST ItemDetails\n\txml:lang NMTOKEN #REQUIRED"
+    }
+   ],
+   "stack_metadata": {
+    "db.object": "item, item_details"
+   }
+  },
+  {
+   "record_key": "PS-DATAMODE-REQU-0001",
+   "kind": "requirement",
+   "capability_key": "data-model",
+   "requirement": "The system SHALL provide catalog table definitions for two database vendors, `cloudscape` and `oracle`, which differ only in that identifier and locale columns are `char(10)` (`image` of `item_details` `char(255)`) on `cloudscape` and `varchar(10)` / `varchar(255)` on `oracle`.",
+   "confidence": "high",
+   "confidence_basis": "Both blocks are present and comparable line for line; difference observed by reading, not stated as a rule.",
+   "risk_class": "operational",
+   "basis": "Cloudscape block lines 45-172 and Oracle block 173-300.",
+   "plain_text": "The catalog data structure is defined for both supported database products, with the same rules in each.",
+   "technical_note": "Two DatabaseStatements blocks in PopulateSQL.xml, selected by database attribute.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 51,
+     "line_end": 52,
+     "excerpt": "        create table category (catid char(10) not null,\n          constraint pk_category primary key (catid))"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 179,
+     "line_end": 180,
+     "excerpt": "        create table category (catid varchar(10) not null,\n          constraint pk_category primary key (catid))"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 151,
+     "line_end": 151,
+     "excerpt": "          image char(255) not null,"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 279,
+     "line_end": 279,
+     "excerpt": "          image varchar(255) not null,"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 279,
+     "line_end": 279,
+     "excerpt": "          image varchar(255) not null,"
+    }
+   ]
+  },
+  {
+   "record_key": "PS-DATAMODE-WORK-0001",
+   "kind": "workflow",
+   "capability_key": "data-model",
+   "requirement": "The system SHALL, for each of the six catalog tables (`category`, `category_details`, `product`, `product_details`, `item`, `item_details`) and each database vendor, define a check statement (`select * from <table>`), a create statement, an insert statement and a drop statement, in that order of declaration.",
+   "confidence": "medium",
+   "confidence_basis": "One clear place (descriptor plus its DTD); the code that runs the statements is outside the shard.",
+   "risk_class": "operational",
+   "basis": "Statement set per table is declared in the file and enforced by the DTD.",
+   "plain_text": "Setting up the catalog database can test whether each table exists, create it, load rows into it and remove it.",
+   "technical_note": "PopulateSQL.xml / PopulateSQL.dtd: TableStatements holds optional CheckStatement then Create, Insert, Drop. Insert for item uses (itemid, productid) and for item_details lists eleven named columns.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml",
+     "line_start": 46,
+     "line_end": 60,
+     "excerpt": "    <TableStatements table=\"category\">\n      <CheckStatement>\n        select * from category\n      </CheckStatement>\n      <CreateStatement>\n        create table category (catid char(10) not null,\n          constraint pk_category primary key (catid))\n      </CreateStatement>\n      <InsertStatement>\n        insert into category values (?)\n      </InsertStatement>\n      <DropStatement>\n        drop table category\n      </DropStatement>\n    </TableStatements>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/PopulateSQL.dtd",
+     "line_start": 38,
+     "line_end": 56,
+     "excerpt": "<!ELEMENT PopulateSQL (DatabaseStatements)+>\n\n<!ELEMENT DatabaseStatements (TableStatements)+>\n<!ATTLIST DatabaseStatements\n        database ID #REQUIRED\n>\n\n<!ELEMENT TableStatements (CheckStatement?, CreateStatement, InsertStatement, DropStatement)+>\n<!ATTLIST TableStatements\n        table CDATA #REQUIRED\n>\n\n<!ELEMENT CheckStatement (#PCDATA)>\n\n<!ELEMENT CreateStatement (#PCDATA)>\n\n<!ELEMENT InsertStatement (#PCDATA)>\n\n<!ELEMENT DropStatement (#PCDATA)>"
+    }
+   ],
+   "stack_metadata": {
+    "db.object": "category..item_details"
+   }
+  },
+  {
+   "record_key": "PS-DATAMODE-REQU-0002",
+   "kind": "requirement",
+   "capability_key": "data-model",
+   "requirement": "The system SHALL provide seed data of `5` categories (`FISH`, `DOGS`, `REPTILES`, `CATS`, `BIRDS`), `16` products and `28` items, each category and product with names in `en-US`, `ja-JP` and `zh-CN`.",
+   "confidence": "medium",
+   "confidence_basis": "Counts are from counting elements, one file, no other source.",
+   "risk_class": "operational",
+   "basis": "Seed Categories, Products and Items blocks.",
+   "plain_text": "A new catalog starts with five pet categories (fish, dogs, reptiles, cats, birds), sixteen products and twenty-eight items, each described in English, Japanese and Chinese.",
+   "technical_note": "Populate-UTF8.xml Catalog section; counts taken from element counts (5 Category, 16 Product ids, 28 Item ids).",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 206,
+     "line_end": 218,
+     "excerpt": "    \t<Category id=\"FISH\">\n\t  <CategoryDetails xml:lang=\"en-US\">\n\t    <Name>Fish</Name>\n\t    <Image>fish_icon.gif</Image>\n\t  </CategoryDetails>\n       \t  <CategoryDetails xml:lang=\"ja-JP\">\n\t    <Name>魚</Name>\n\t    <Image>fish_icon.gif</Image>\n\t  </CategoryDetails>\n\t  <CategoryDetails xml:lang=\"zh-CN\">\n\t    <Name>鱼</Name>\n\t    <Image>fish_icon.gif</Image>\n\t  </CategoryDetails>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 278,
+     "line_end": 294,
+     "excerpt": "\t<Product id=\"FI-SW-01\" category=\"FISH\">\n\t  <ProductDetails xml:lang=\"en-US\">\n\t    <Name>Angelfish</Name>\n\t    <Image>fish1.jpg</Image>\n\t    <Description>Salt Water fish from Australia</Description>\n\t  </ProductDetails>\n\t  <ProductDetails xml:lang=\"ja-JP\">\n\t    <Name>エンゼルフィッシュ</Name>\n\t    <Image>fish1.jpg</Image>\n\t    <Description>オーストラリア産の海水魚</Description>\n\t  </ProductDetails>\n\t  <ProductDetails xml:lang=\"zh-CN\">\n\t    <Name>天使鱼</Name>\n\t    <Image>fish1.jpg</Image>\n\t    <Description>澳大利亚产的海水鱼</Description>\n\t  </ProductDetails>\n          </Product>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 552,
+     "line_end": 577,
+     "excerpt": "\t<Item id=\"EST-1\" product=\"FI-SW-01\">\n\t  <ItemDetails xml:lang=\"en-US\">\n\t    <ListPrice>16.50</ListPrice>\n\t    <UnitCost>10.00</UnitCost>\n\t    <Attribute>Large</Attribute>\n\t    <Attribute>Cuddly</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>Fresh Water fish from Japan</Description>\n\t  </ItemDetails>\n         <ItemDetails xml:lang=\"ja-JP\">\n\t    <ListPrice>1951</ListPrice>\n\t    <UnitCost>1551</UnitCost>\n\t    <Attribute>大</Attribute>\n\t    <Attribute>優しい</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>日本産の淡水魚</Description>\n\t  </ItemDetails>\n\t  <ItemDetails xml:lang=\"zh-CN\">\n\t    <ListPrice>142</ListPrice>\n\t    <UnitCost>86</UnitCost>\n\t    <Attribute>大</Attribute>\n\t    <Attribute>喜欢群居</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>日本产的淡水鱼</Description>\n\t  </ItemDetails>\n\t</Item>"
+    }
+   ],
+   "stack_metadata": {
+    "db.object": "category, product, item"
+   }
+  },
+  {
+   "record_key": "PS-DATAMODE-REQU-0003",
+   "kind": "requirement",
+   "capability_key": "data-model",
+   "requirement": "The system SHALL provide seed item prices per locale, such that item `EST-1` has `ListPrice` `16.50` and `UnitCost` `10.00` for `en-US`, `1951` and `1551` for `ja-JP`, and `142` and `86` for `zh-CN`.",
+   "confidence": "medium",
+   "confidence_basis": "Observed for EST-1 and the following items; no currency stated in the file.",
+   "risk_class": "financial",
+   "basis": "Each ItemDetails block holds its own ListPrice and UnitCost.",
+   "plain_text": "Sample items carry a separate price in each language, in that language's own price scale.",
+   "technical_note": "ItemDetails per xml:lang in Populate-UTF8.xml; the price is a column of the per-locale details row.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 552,
+     "line_end": 577,
+     "excerpt": "\t<Item id=\"EST-1\" product=\"FI-SW-01\">\n\t  <ItemDetails xml:lang=\"en-US\">\n\t    <ListPrice>16.50</ListPrice>\n\t    <UnitCost>10.00</UnitCost>\n\t    <Attribute>Large</Attribute>\n\t    <Attribute>Cuddly</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>Fresh Water fish from Japan</Description>\n\t  </ItemDetails>\n         <ItemDetails xml:lang=\"ja-JP\">\n\t    <ListPrice>1951</ListPrice>\n\t    <UnitCost>1551</UnitCost>\n\t    <Attribute>大</Attribute>\n\t    <Attribute>優しい</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>日本産の淡水魚</Description>\n\t  </ItemDetails>\n\t  <ItemDetails xml:lang=\"zh-CN\">\n\t    <ListPrice>142</ListPrice>\n\t    <UnitCost>86</UnitCost>\n\t    <Attribute>大</Attribute>\n\t    <Attribute>喜欢群居</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>日本产的淡水鱼</Description>\n\t  </ItemDetails>\n\t</Item>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 578,
+     "line_end": 600,
+     "excerpt": "\t<Item id=\"EST-2\" product=\"FI-SW-01\">\n\t  <ItemDetails xml:lang=\"en-US\">\n\t    <ListPrice>16.50</ListPrice>\n\t    <UnitCost>10.00</UnitCost>\n\t    <Attribute>Small</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>Fresh Water fish from Japan</Description>\n\t  </ItemDetails>\n         <ItemDetails xml:lang=\"ja-JP\">\n\t    <ListPrice>1114</ListPrice>\n\t    <UnitCost>1003</UnitCost>\n\t    <Attribute>小</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>日本産の淡水魚</Description>\n\t  </ItemDetails>\n\t  <ItemDetails xml:lang=\"zh-CN\">\n\t    <ListPrice>142</ListPrice>\n\t    <UnitCost>86</UnitCost>\n\t    <Attribute>小</Attribute>\n\t    <Image>fish3.gif</Image>\n\t    <Description>日本产的淡水鱼</Description>\n\t  </ItemDetails>\n\t</Item>"
+    }
+   ]
+  },
+  {
+   "record_key": "PS-DATAMODE-REQU-0004",
+   "kind": "requirement",
+   "capability_key": "data-model",
+   "requirement": "The system SHALL provide seed sign-on users with ids `j2ee`, `j2ee-ja`, `shopper` and `j2ee-zh`, each with a password, and seed customers with the same four ids, each having an account (family and given name, address, email, phone, credit card) and a profile.",
+   "confidence": "medium",
+   "confidence_basis": "Stated once, in the seed file; no code seen that loads it in this shard.",
+   "risk_class": "operational",
+   "basis": "Users lines 72-84; customers from 86.",
+   "plain_text": "Four demonstration shoppers (shopper, j2ee, j2ee-ja, j2ee-zh) are pre-loaded with sign-on credentials, contact details, a payment card and preferences.",
+   "technical_note": "Populate-UTF8.xml Users and Customers; passwords exist but are not reproduced here.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 72,
+     "line_end": 73,
+     "excerpt": "  <Users>\n    <User id=\"j2ee\">"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 86,
+     "line_end": 115,
+     "excerpt": "  <Customers>\n    <Customer id=\"shopper\">\n      <Account>\n\t<ContactInfo>\n\t  <FamilyName>ABC</FamilyName>\n\t  <GivenName>XYZ</GivenName>\n\t  <Address>\n\t    <StreetName>1234 Anywhere Street</StreetName>\n\t    <StreetName>Unit 555</StreetName>\n\t    <City>Palo Alto</City>\n\t    <State>CA</State>\n\t    <ZipCode>94303</ZipCode>\n\t    <Country>USA</Country>\n\t  </Address>\n\t  <Email>aaa@bbb.ccc</Email>\n\t  <Phone>555-555-5555</Phone>\n\t</ContactInfo>\n\t<CreditCard>\n\t  <CardNumber>123456789</CardNumber>\n\t  <CardType>Meow Card</CardType>\n\t  <ExpiryDate>04/04</ExpiryDate>\n\t</CreditCard>\n      </Account>\n      <Profile>\n       <PreferredLanguage>en_US</PreferredLanguage>\n       <FavoriteCategory>REPTILES</FavoriteCategory>\n       <MyListPreference>true</MyListPreference>\n       <BannerPreference>false</BannerPreference>\n      </Profile>\n    </Customer>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 116,
+     "line_end": 117,
+     "excerpt": "    <Customer id=\"j2ee\">\n      <Account>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 145,
+     "line_end": 146,
+     "excerpt": "    <Customer id=\"j2ee-ja\">\n      <Account>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 174,
+     "line_end": 175,
+     "excerpt": "    <Customer id=\"j2ee-zh\">\n      <Account>"
+    }
+   ],
+   "stack_metadata": {
+    "db.object": "user, customer"
+   }
+  },
+  {
+   "record_key": "PS-DATAMODE-REQU-0005",
+   "kind": "requirement",
+   "capability_key": "data-model",
+   "requirement": "GIVEN a seed customer WHEN the profile is loaded THEN the system SHALL set `PreferredLanguage` to `en_US` (`shopper`, `j2ee`), `ja_JP` (`j2ee-ja`) or `zh_CN` (`j2ee-zh`), `FavoriteCategory` to `REPTILES` for all four, and the credit card `ExpiryDate` to `04/04`, with `CardType` `Meow Card` for `shopper` and `j2ee` and `VISA` for `j2ee-ja` and `j2ee-zh`.",
+   "confidence": "medium",
+   "confidence_basis": "One file; literal sample data.",
+   "risk_class": "operational",
+   "basis": "Profile and credit card values per customer.",
+   "plain_text": "Each demonstration shopper prefers a language, has Reptiles as favourite category, and a card expiring 04/04.",
+   "technical_note": "Seed values in Populate-UTF8.xml.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 104,
+     "line_end": 112,
+     "excerpt": "\t  <CardNumber>123456789</CardNumber>\n\t  <CardType>Meow Card</CardType>\n\t  <ExpiryDate>04/04</ExpiryDate>\n\t</CreditCard>\n      </Account>\n      <Profile>\n       <PreferredLanguage>en_US</PreferredLanguage>\n       <FavoriteCategory>REPTILES</FavoriteCategory>\n       <MyListPreference>true</MyListPreference>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 133,
+     "line_end": 141,
+     "excerpt": "\t  <CardNumber>123456789</CardNumber>\n\t  <CardType>Meow Card</CardType>\n\t  <ExpiryDate>04/04</ExpiryDate>\n\t</CreditCard>\n      </Account>\n      <Profile>\n       <PreferredLanguage>en_US</PreferredLanguage>\n       <FavoriteCategory>REPTILES</FavoriteCategory>\n       <MyListPreference>true</MyListPreference>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 162,
+     "line_end": 170,
+     "excerpt": "\t  <CardNumber>123456789</CardNumber>\n\t  <CardType>VISA</CardType>\n\t  <ExpiryDate>04/04</ExpiryDate>\n\t</CreditCard>\n      </Account>\n      <Profile>\n       <PreferredLanguage>ja_JP</PreferredLanguage>\n       <FavoriteCategory>REPTILES</FavoriteCategory>\n       <MyListPreference>true</MyListPreference>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 191,
+     "line_end": 199,
+     "excerpt": "\t  <CardNumber>123456789</CardNumber>\n\t  <CardType>VISA</CardType>\n\t  <ExpiryDate>04/04</ExpiryDate>\n\t</CreditCard>\n      </Account>\n      <Profile>\n       <PreferredLanguage>zh_CN</PreferredLanguage>\n       <FavoriteCategory>REPTILES</FavoriteCategory>\n       <MyListPreference>true</MyListPreference>"
+    }
+   ]
+  },
+  {
+   "record_key": "PS-DATAMODE-REQU-0006",
+   "kind": "requirement",
+   "capability_key": "data-model",
+   "requirement": "The seed document SHALL be structured as `Populate (Users, Customers, Catalog)`, with `Catalog (Categories, Products, Items)`, `User (Password)` with `id` required, `Customer (Account?, Profile?)` with `id` an IDREF required, and `Category`, `Product`, `Item` each holding one or more locale details with a required `xml:lang`.",
+   "confidence": "high",
+   "confidence_basis": "Declared in the root document and its DTDs.",
+   "risk_class": "operational",
+   "basis": "DTD cardinalities.",
+   "plain_text": "The data-load file must list users, customers and the catalog; every catalog entry must be described for at least one language.",
+   "technical_note": "Populate-UTF8.xml internal DOCTYPE and dtds/*.dtd.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml",
+     "line_start": 41,
+     "line_end": 47,
+     "excerpt": "<!DOCTYPE Populate [\n\n\t<!ELEMENT Populate (Users, Customers, Catalog)>\n\n\t<!ELEMENT Catalog (Categories, Products, Items)>\n\n\t<!ELEMENT Users (User+)>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/User.dtd",
+     "line_start": 38,
+     "line_end": 43,
+     "excerpt": "<!ELEMENT User (Password)>\n<!ATTLIST User\n        id ID #REQUIRED\n>\n\n<!ELEMENT Password (#PCDATA)>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Customer.dtd",
+     "line_start": 38,
+     "line_end": 40,
+     "excerpt": "<!ELEMENT Customer (Account?, Profile?)>\n<!ATTLIST Customer\n        id IDREF #REQUIRED"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Category.dtd",
+     "line_start": 38,
+     "line_end": 40,
+     "excerpt": "<!ELEMENT Category (CategoryDetails+)>\n<!ATTLIST Category\n        id ID #REQUIRED"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Product.dtd",
+     "line_start": 38,
+     "line_end": 41,
+     "excerpt": "<!ELEMENT Product (ProductDetails+)>\n<!ATTLIST Product\n        id ID #REQUIRED\n        category IDREF #REQUIRED"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Item.dtd",
+     "line_start": 38,
+     "line_end": 41,
+     "excerpt": "<!ELEMENT Item (ItemDetails+)>\n<!ATTLIST Item\n\tid ID #REQUIRED\n\tproduct IDREF #REQUIRED"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/CommonElements.dtd",
+     "line_start": 38,
+     "line_end": 40,
+     "excerpt": "<!ELEMENT Name (#PCDATA)>\n<!ELEMENT Image (#PCDATA)>\n<!ELEMENT Description (#PCDATA)>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/CategoryDetails.dtd",
+     "line_start": 38,
+     "line_end": 40,
+     "excerpt": "<!ELEMENT CategoryDetails (Name, Image?, Description?)>\n<!ATTLIST CategoryDetails\n\txml:lang NMTOKEN #REQUIRED"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/ProductDetails.dtd",
+     "line_start": 38,
+     "line_end": 40,
+     "excerpt": "<!ELEMENT ProductDetails (Name, Image?, Description?)>\n<!ATTLIST ProductDetails\n\txml:lang NMTOKEN #REQUIRED"
+    }
+   ],
+   "interface": false
+  },
+  {
+   "record_key": "PS-DATAMODE-REQU-0007",
+   "kind": "requirement",
+   "capability_key": "data-model",
+   "requirement": "The seed document SHALL require `ContactInfo` to hold `FamilyName`, `GivenName`, `Address`, `Email` and `Phone`; `Address` to hold one required and one optional `StreetName`, then `City`, `State`, `ZipCode` and an optional `Country`; `CreditCard` (optional on `Account`) to hold `CardNumber`, `CardType` and `ExpiryDate`; and `Profile` to hold `PreferredLanguage`, `FavoriteCategory`, `MyListPreference` and `BannerPreference`.",
+   "confidence": "high",
+   "confidence_basis": "Declared in the DTDs and exercised by the seed customers.",
+   "risk_class": "regulated",
+   "basis": "DTD element lists.",
+   "plain_text": "A customer record needs name, address, email and phone; payment card and preferences have fixed required fields.",
+   "technical_note": "ContactInfo/Address/CreditCard/Account/Profile DTDs.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Account.dtd",
+     "line_start": 38,
+     "line_end": 38,
+     "excerpt": "<!ELEMENT Account (ContactInfo, CreditCard?)>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/ContactInfo.dtd",
+     "line_start": 38,
+     "line_end": 38,
+     "excerpt": "<!ELEMENT ContactInfo (FamilyName, GivenName, Address, Email, Phone)>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Address.dtd",
+     "line_start": 38,
+     "line_end": 38,
+     "excerpt": "<!ELEMENT Address (StreetName, StreetName?, City, State, ZipCode, Country?)>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/CreditCard.dtd",
+     "line_start": 38,
+     "line_end": 38,
+     "excerpt": "<!ELEMENT CreditCard (CardNumber, CardType, ExpiryDate)>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Profile.dtd",
+     "line_start": 38,
+     "line_end": 38,
+     "excerpt": "<!ELEMENT Profile (PreferredLanguage, FavoriteCategory, MyListPreference, BannerPreference)>"
+    }
+   ],
+   "interface": false
+  },
+  {
+   "record_key": "PS-DATAMODE-REQU-0008",
+   "kind": "requirement",
+   "capability_key": "data-model",
+   "requirement": "The seed document SHALL require `ItemDetails` to hold `ListPrice`, `UnitCost`, zero to five `Attribute` elements, then `Image` and `Description`.",
+   "confidence": "high",
+   "confidence_basis": "DTD plus seed use with two attributes.",
+   "risk_class": "operational",
+   "basis": "Element sequence.",
+   "plain_text": "An item description in the data-load file has a list price, a unit cost, up to five attributes, a picture and a description.",
+   "technical_note": "ItemDetails.dtd.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/ItemDetails.dtd",
+     "line_start": 38,
+     "line_end": 47,
+     "excerpt": "<!ELEMENT ItemDetails (ListPrice, UnitCost, Attribute?, Attribute?, Attribute?, Attribute?, Attribute?, Image, Description)>\n<!ATTLIST ItemDetails\n\txml:lang NMTOKEN #REQUIRED\n>\n\n<!ELEMENT ListPrice (#PCDATA)>\n\n<!ELEMENT UnitCost (#PCDATA)>\n\n<!ELEMENT Attribute (#PCDATA)>"
+    }
+   ]
+  },
+  {
+   "record_key": "PS-CATALOGB-REQU-0001",
+   "kind": "requirement",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL list categories for a requested locale with `catid`, `name` and `descn`, ordered by `name`.",
+   "confidence": "high",
+   "confidence_basis": "Both vendor variants are declared and agree on joins, filters and order; no calling code seen in this shard.",
+   "risk_class": "presentational",
+   "basis": "Query joins category with category_details on locale and orders by name.",
+   "plain_text": "Shoppers see the list of categories in their language, sorted by name.",
+   "technical_note": "CatalogDAOSQL.xml GET_CATEGORIES, cloudscape and oracle variants.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 71,
+     "line_end": 77,
+     "excerpt": "        <SQLStatement method=\"GET_CATEGORIES\">\n            <SQLFragment parameterNb=\"1\">\n                select a.catid, name, descn\n                    from (category a join category_details b on a.catid=b.catid)\n                    where locale = ?  order by name\n            </SQLFragment>\n        </SQLStatement>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 137,
+     "line_end": 143,
+     "excerpt": "        <SQLStatement method=\"GET_CATEGORIES\">\n            <SQLFragment parameterNb=\"1\">\n                select a.catid, name, descn\n                    from category a, category_details b\n                    where a.catid = b.catid and locale = ? order by name\n            </SQLFragment>\n        </SQLStatement>"
+    }
+   ],
+   "stack_metadata": {
+    "db.object": "category, category_details"
+   },
+   "interface": false
+  },
+  {
+   "record_key": "PS-CATALOGB-REQU-0002",
+   "kind": "requirement",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL return one category's `name` and `descn` for a given locale and `catid`.",
+   "confidence": "high",
+   "confidence_basis": "Both vendor variants are declared and agree on joins, filters and order; no calling code seen in this shard.",
+   "risk_class": "presentational",
+   "basis": "Filter locale and catid.",
+   "plain_text": "A single category can be shown with its name and description in the shopper's language.",
+   "technical_note": "GET_CATEGORY.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 64,
+     "line_end": 70,
+     "excerpt": "        <SQLStatement method=\"GET_CATEGORY\">\n            <SQLFragment parameterNb=\"2\">\n                select name, descn\n                    from (category a join category_details b on a.catid=b.catid)\n                    where locale = ? and a.catid = ?\n            </SQLFragment>\n        </SQLStatement>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 130,
+     "line_end": 136,
+     "excerpt": "        <SQLStatement method=\"GET_CATEGORY\">\n            <SQLFragment parameterNb=\"2\">\n                select name, descn\n                    from category a, category_details b\n                    where a.catid = b.catid and locale = ? and a.catid = ?\n            </SQLFragment>\n        </SQLStatement>"
+    }
+   ],
+   "interface": false
+  },
+  {
+   "record_key": "PS-CATALOGB-REQU-0003",
+   "kind": "requirement",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL list the products of a category for a given locale, returning `productid`, `name`, `descn`, ordered by `name`.",
+   "confidence": "high",
+   "confidence_basis": "Both vendor variants are declared and agree on joins, filters and order; no calling code seen in this shard.",
+   "risk_class": "presentational",
+   "basis": "Filter locale and catid, order by name.",
+   "plain_text": "Shoppers see the products of a category, in their language, sorted by name.",
+   "technical_note": "GET_PRODUCTS.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 85,
+     "line_end": 91,
+     "excerpt": "        <SQLStatement method=\"GET_PRODUCTS\">\n            <SQLFragment parameterNb=\"2\">\n                select a.productid, name, descn\n                    from (product a join product_details b on a.productid=b.productid)\n                    where locale = ? and a.catid = ? order by name\n            </SQLFragment>\n        </SQLStatement>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 151,
+     "line_end": 157,
+     "excerpt": "        <SQLStatement method=\"GET_PRODUCTS\">\n            <SQLFragment parameterNb=\"2\">\n                select a.productid, name, descn\n                    from product a, product_details b\n                    where a.productid = b.productid and locale = ? and a.catid = ? order by name\n            </SQLFragment>\n        </SQLStatement>"
+    }
+   ],
+   "interface": false
+  },
+  {
+   "record_key": "PS-CATALOGB-REQU-0004",
+   "kind": "requirement",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL return one product's `name` and `descn` for a given locale and `productid`.",
+   "confidence": "high",
+   "confidence_basis": "Both vendor variants are declared and agree on joins, filters and order; no calling code seen in this shard.",
+   "risk_class": "presentational",
+   "basis": "Filter locale and productid.",
+   "plain_text": "A single product can be shown with name and description in the shopper's language.",
+   "technical_note": "GET_PRODUCT.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 78,
+     "line_end": 84,
+     "excerpt": "        <SQLStatement method=\"GET_PRODUCT\">\n            <SQLFragment parameterNb=\"2\">\n                select name, descn\n                    from (product a join product_details b on a.productid=b.productid)\n                    where locale = ? and a.productid = ?\n            </SQLFragment>\n        </SQLStatement>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 144,
+     "line_end": 150,
+     "excerpt": "        <SQLStatement method=\"GET_PRODUCT\">\n            <SQLFragment parameterNb=\"2\">\n                select name, descn\n                    from product a, product_details b\n                    where a.productid = b.productid and locale = ? and a.productid = ?\n            </SQLFragment>\n        </SQLStatement>"
+    }
+   ],
+   "interface": false
+  },
+  {
+   "record_key": "PS-CATALOGB-REQU-0005",
+   "kind": "requirement",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL return one item for a given locale and `itemid` with `catid`, `productid`, product `name`, `image`, `descn`, `attr1` to `attr5`, `listprice` and `unitcost`, taking the product name from the product details of the same locale as the item details.",
+   "confidence": "high",
+   "confidence_basis": "Both vendor variants are declared and agree on joins, filters and order; no calling code seen in this shard.",
+   "risk_class": "financial",
+   "basis": "Joins require the same locale on item and product details.",
+   "plain_text": "A single item is shown with its picture, description, attributes and price in the shopper's language.",
+   "technical_note": "GET_ITEM joins item, item_details, product_details, product with b.locale = c.locale.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 92,
+     "line_end": 101,
+     "excerpt": "        <SQLStatement method=\"GET_ITEM\">\n            <SQLFragment parameterNb=\"2\">\n                select catid, a.productid, name, b.image, b.descn, attr1, attr2, attr3,\n                        attr4, attr5, listprice, unitcost\n                    from (((item a join item_details b on a.itemid=b.itemid)\n                        join product_details c on a.productid=c.productid)\n                        join product d on d.productid=c.productid and b.locale = c.locale)\n                    where b.locale = ? and a.itemid = ?\n            </SQLFragment>\n        </SQLStatement>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 158,
+     "line_end": 167,
+     "excerpt": "        <SQLStatement method=\"GET_ITEM\">\n            <SQLFragment parameterNb=\"2\">\n                select catid, a.productid, name, b.image, b.descn, attr1, attr2, attr3,\n                        attr4, attr5, listprice, unitcost\n                    from item a, item_details b, product_details c, product d\n                    where a.itemid = b.itemid and a.productid = c.productid\n                        and d.productid = c.productid and b.locale = c.locale\n                        and b.locale = ? and a.itemid = ?\n            </SQLFragment>\n        </SQLStatement>"
+    }
+   ],
+   "interface": false
+  },
+  {
+   "record_key": "PS-CATALOGB-REQU-0006",
+   "kind": "requirement",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL list the items of a product for a given locale and `productid` with `catid`, `name`, `itemid`, `image`, `descn`, `attr1` to `attr5`, `listprice` and `unitcost`; no ordering is specified.",
+   "confidence": "high",
+   "confidence_basis": "Both vendor variants are declared and agree on joins, filters and order; no calling code seen in this shard.",
+   "risk_class": "financial",
+   "basis": "Filter locale and productid.",
+   "plain_text": "Shoppers see the items of a product, with price and attributes, in their language.",
+   "technical_note": "GET_ITEMS has no order by clause.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 102,
+     "line_end": 111,
+     "excerpt": "        <SQLStatement method=\"GET_ITEMS\">\n            <SQLFragment parameterNb=\"2\">\n                select catid, name, a.itemid, b.image, b.descn, attr1, attr2, attr3,\n                        attr4, attr5, listprice, unitcost\n                    from (((item a join item_details b on a.itemid=b.itemid)\n                        join product_details c on a.productid=c.productid)\n                        join product d on d.productid=c.productid and b.locale = c.locale)\n                    where b.locale = ? and a.productid = ?\n            </SQLFragment>\n        </SQLStatement>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 168,
+     "line_end": 177,
+     "excerpt": "        <SQLStatement method=\"GET_ITEMS\">\n            <SQLFragment parameterNb=\"2\">\n                select catid, name, a.itemid, b.image, b.descn, attr1, attr2, attr3,\n                        attr4, attr5, listprice, unitcost\n                    from item a, item_details b, product_details c, product d\n                    where a.itemid = b.itemid and a.productid = c.productid\n                        and d.productid = c.productid and b.locale = c.locale\n                        and b.locale = ? and a.productid = ?\n            </SQLFragment>\n        </SQLStatement>"
+    }
+   ],
+   "interface": false
+  },
+  {
+   "record_key": "PS-CATALOGB-BUSI-0001",
+   "kind": "business-rule",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL search items for a given locale by matching, case-insensitively with `like`, each search term against the product `name`, the `catid` and the item `descn`; a term matches when any of the three matches, and the terms are combined with `or`.",
+   "confidence": "medium",
+   "confidence_basis": "Fragments show the structure; how the pattern is built (e.g. % wrapping) is in code not in this shard.",
+   "risk_class": "presentational",
+   "basis": "Repeating fragment joined by or.",
+   "plain_text": "A search finds items whose product name, category or description contains any of the typed words, in the shopper's language.",
+   "technical_note": "SEARCH_ITEMS: first fragment has 4 parameters (locale + 3 like patterns), the VARIABLE fragment repeats once per additional term (3 parameters), final fragment closes the bracket. Wildcard wrapping of the pattern is outside this file.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 112,
+     "line_end": 127,
+     "excerpt": "        <SQLStatement method=\"SEARCH_ITEMS\">\n            <SQLFragment parameterNb=\"4\">\n                select catid, a.productid, name, a.itemid, b.image, b.descn, attr1,\n                        attr2, attr3, attr4, attr5, listprice, unitcost\n                    from (((item a join item_details b on a.itemid=b.itemid)\n                        join product_details c on a.productid=c.productid)\n                        join product d on d.productid=c.productid and b.locale = c.locale)\n                    where b.locale = ? and ((lower(name) like ? or lower(catid) like ? or lower(b.descn) like ?)\n            </SQLFragment>\n            <SQLFragment parameterNb=\"3\" occurrence=\"VARIABLE\">\n                or (lower(name) like ? or lower(catid) like ? or lower(b.descn) like ?)\n            </SQLFragment>\n            <SQLFragment parameterNb=\"0\">\n                )\n            </SQLFragment>\n        </SQLStatement>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 178,
+     "line_end": 193,
+     "excerpt": "        <SQLStatement method=\"SEARCH_ITEMS\">\n            <SQLFragment parameterNb=\"4\">\n                select catid, a.productid, name, a.itemid, b.image, b.descn, attr1,\n                        attr2, attr3, attr4, attr5, listprice, unitcost\n                    from item a, item_details b, product_details c, product d\n                    where a.itemid = b.itemid and a.productid = c.productid\n                        and d.productid = c.productid and b.locale = c.locale\n                        and b.locale = ? and ((lower(name) like ? or lower(catid) like ? or lower(b.descn) like ?)\n            </SQLFragment>\n            <SQLFragment parameterNb=\"3\" occurrence=\"VARIABLE\">\n                or (lower(name) like ? or lower(catid) like ? or lower(b.descn) like ?)\n            </SQLFragment>\n            <SQLFragment parameterNb=\"0\">\n                )\n            </SQLFragment>\n        </SQLStatement>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml",
+     "line_start": 57,
+     "line_end": 60,
+     "excerpt": "        parameterNb CDATA \"0\"\n        occurrence (ONCE|VARIABLE) \"ONCE\"\n    >\n]>"
+    }
+   ],
+   "stack_metadata": {
+    "db.object": "item, item_details, product_details, product"
+   },
+   "interface": false
+  },
+  {
+   "record_key": "PS-CATALOGB-SCRE-0001",
+   "kind": "screen",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL provide a screen `main` titled `Welcome to the BluePrints Petstore` in `en_US`, `ようこそ` in `ja_JP` and `欢迎您` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist, advicebanner.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"main\" page is shown with the title \"Welcome to the BluePrints Petstore\" in English (Japanese: \"ようこそ\"; Chinese: \"欢迎您\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 45,
+     "line_end": 53,
+     "excerpt": "  <screen name=\"main\">\n    <parameter key=\"title\" value=\"Welcome to the BluePrints Petstore\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/main.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"advicebanner\" value=\"/advice_banner.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 45,
+     "line_end": 53,
+     "excerpt": "  <screen name=\"main\">\n    <parameter key=\"title\" value=\"ようこそ\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/main.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"advicebanner\" value=\"/advice_banner.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 45,
+     "line_end": 53,
+     "excerpt": "  <screen name=\"main\">\n    <parameter key=\"title\" value=\"欢迎您\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/main.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"advicebanner\" value=\"/advice_banner.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/main.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "ようこそ",
+    "locale.zh_CN": "欢迎您"
+   }
+  },
+  {
+   "record_key": "PS-SHOPPING-SCRE-0001",
+   "kind": "screen",
+   "capability_key": "shopping-cart",
+   "requirement": "The system SHALL provide a screen `cart` titled `Cart` in `en_US`, `Cart` in `ja_JP` and `购物筐` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist, advicebanner.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"cart\" page is shown with the title \"Cart\" in English (Japanese: \"Cart\"; Chinese: \"购物筐\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 55,
+     "line_end": 63,
+     "excerpt": "   <screen name=\"cart\">\n    <parameter key=\"title\" value=\"Cart\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/cart.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n    <parameter key=\"advicebanner\" value=\"/advice_banner.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 55,
+     "line_end": 63,
+     "excerpt": "   <screen name=\"cart\">\n    <parameter key=\"title\" value=\"Cart\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/cart.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n    <parameter key=\"advicebanner\" value=\"/advice_banner.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 55,
+     "line_end": 63,
+     "excerpt": "   <screen name=\"cart\">\n    <parameter key=\"title\" value=\"购物筐\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/cart.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n    <parameter key=\"advicebanner\" value=\"/advice_banner.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/cart.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Cart",
+    "locale.zh_CN": "购物筐"
+   }
+  },
+  {
+   "record_key": "PS-CATALOGB-SCRE-0002",
+   "kind": "screen",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL provide a screen `category` titled `Items` in `en_US`, `カテゴリ` in `ja_JP` and `宠物种类` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"category\" page is shown with the title \"Items\" in English (Japanese: \"カテゴリ\"; Chinese: \"宠物种类\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 65,
+     "line_end": 72,
+     "excerpt": "   <screen name=\"category\">\n    <parameter key=\"title\" value=\"Items\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/category.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 74,
+     "line_end": 81,
+     "excerpt": "   <screen name=\"category\">\n    <parameter key=\"title\" value=\"カテゴリ\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/category.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 74,
+     "line_end": 81,
+     "excerpt": "   <screen name=\"category\">\n    <parameter key=\"title\" value=\"宠物种类\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/category.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/category.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "カテゴリ",
+    "locale.zh_CN": "宠物种类"
+   }
+  },
+  {
+   "record_key": "PS-CATALOGB-SCRE-0003",
+   "kind": "screen",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL provide a screen `product` titled `Product` in `en_US`, `商品に相当するアイテム` in `ja_JP` and `产品系列` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"product\" page is shown with the title \"Product\" in English (Japanese: \"商品に相当するアイテム\"; Chinese: \"产品系列\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 74,
+     "line_end": 81,
+     "excerpt": "   <screen name=\"product\">\n    <parameter key=\"title\" value=\"Product\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/product.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 65,
+     "line_end": 72,
+     "excerpt": "   <screen name=\"product\">\n    <parameter key=\"title\" value=\"商品に相当するアイテム\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/product.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 65,
+     "line_end": 72,
+     "excerpt": "   <screen name=\"product\">\n    <parameter key=\"title\" value=\"产品系列\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/product.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/product.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "商品に相当するアイテム",
+    "locale.zh_CN": "产品系列"
+   }
+  },
+  {
+   "record_key": "PS-CATALOGB-SCRE-0004",
+   "kind": "screen",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL provide a screen `item` titled `Item` in `en_US`, `アイテム` in `ja_JP` and `详细产品` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"item\" page is shown with the title \"Item\" in English (Japanese: \"アイテム\"; Chinese: \"详细产品\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 83,
+     "line_end": 90,
+     "excerpt": "   <screen name=\"item\">\n    <parameter key=\"title\" value=\"Item\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/item.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 83,
+     "line_end": 90,
+     "excerpt": "   <screen name=\"item\">\n    <parameter key=\"title\" value=\"アイテム\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/item.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 83,
+     "line_end": 90,
+     "excerpt": "   <screen name=\"item\">\n    <parameter key=\"title\" value=\"详细产品\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/item.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/item.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "アイテム",
+    "locale.zh_CN": "详细产品"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0001",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `update_customer` titled `Update Account` in `en_US`, `顧客情報を更新` in `ja_JP` and `更新顾客信息` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"update customer\" page is shown with the title \"Update Account\" in English (Japanese: \"顧客情報を更新\"; Chinese: \"更新顾客信息\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 92,
+     "line_end": 99,
+     "excerpt": "   <screen name=\"update_customer\">\n    <parameter key=\"title\" value=\"Update Account\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/edit_customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 101,
+     "line_end": 108,
+     "excerpt": "   <screen name=\"update_customer\">\n    <parameter key=\"title\" value=\"顧客情報を更新\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/edit_customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 101,
+     "line_end": 108,
+     "excerpt": "   <screen name=\"update_customer\">\n    <parameter key=\"title\" value=\"更新顾客信息\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/edit_customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/edit_customer.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "顧客情報を更新",
+    "locale.zh_CN": "更新顾客信息"
+   }
+  },
+  {
+   "record_key": "PS-CATALOGB-SCRE-0005",
+   "kind": "screen",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL provide a screen `search` titled `Search` in `en_US`, `検索` in `ja_JP` and `检索` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"search\" page is shown with the title \"Search\" in English (Japanese: \"検索\"; Chinese: \"检索\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 101,
+     "line_end": 108,
+     "excerpt": "   <screen name=\"search\">\n    <parameter key=\"title\" value=\"Search\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/search.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 110,
+     "line_end": 117,
+     "excerpt": "   <screen name=\"search\">\n    <parameter key=\"title\" value=\"検索\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/search.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 110,
+     "line_end": 117,
+     "excerpt": "   <screen name=\"search\">\n    <parameter key=\"title\" value=\"检索\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/search.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/search.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "検索",
+    "locale.zh_CN": "检索"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0002",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `create_customer` titled `Create Customer` in `en_US`, `Create Customer` in `ja_JP` and `创建用户` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"create customer\" page is shown with the title \"Create Customer\" in English (Japanese: \"Create Customer\"; Chinese: \"创建用户\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 110,
+     "line_end": 117,
+     "excerpt": "   <screen name=\"create_customer\">\n    <parameter key=\"title\" value=\"Create Customer\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/create_customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 119,
+     "line_end": 126,
+     "excerpt": "   <screen name=\"create_customer\">\n    <parameter key=\"title\" value=\"Create Customer\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/create_customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 119,
+     "line_end": 126,
+     "excerpt": "   <screen name=\"create_customer\">\n    <parameter key=\"title\" value=\"创建用户\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/create_customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/create_customer.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Create Customer",
+    "locale.zh_CN": "创建用户"
+   }
+  },
+  {
+   "record_key": "PS-CHECKOUT-SCRE-0001",
+   "kind": "screen",
+   "capability_key": "checkout-and-payment",
+   "requirement": "The system SHALL provide a screen `order_complete` titled `Order Placed` in `en_US`, `Order Placed` in `ja_JP` and `订购完成` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"order complete\" page is shown with the title \"Order Placed\" in English (Japanese: \"Order Placed\"; Chinese: \"订购完成\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 119,
+     "line_end": 126,
+     "excerpt": "   <screen name=\"order_complete\">\n    <parameter key=\"title\" value=\"Order Placed\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/order_completed.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 128,
+     "line_end": 135,
+     "excerpt": "   <screen name=\"order_complete\">\n    <parameter key=\"title\" value=\"Order Placed\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/order_completed.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 128,
+     "line_end": 135,
+     "excerpt": "   <screen name=\"order_complete\">\n    <parameter key=\"title\" value=\"订购完成\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/order_completed.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/order_completed.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Order Placed",
+    "locale.zh_CN": "订购完成"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0003",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `customer` titled `Customer` in `en_US`, `顧客情報` in `ja_JP` and `顾客信息` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"customer\" page is shown with the title \"Customer\" in English (Japanese: \"顧客情報\"; Chinese: \"顾客信息\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 128,
+     "line_end": 135,
+     "excerpt": "   <screen name=\"customer\">\n    <parameter key=\"title\" value=\"Customer\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 92,
+     "line_end": 99,
+     "excerpt": "   <screen name=\"customer\">\n    <parameter key=\"title\" value=\"顧客情報\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 92,
+     "line_end": 99,
+     "excerpt": "   <screen name=\"customer\">\n    <parameter key=\"title\" value=\"顾客信息\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/customer.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/customer.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "顧客情報",
+    "locale.zh_CN": "顾客信息"
+   }
+  },
+  {
+   "record_key": "PS-CHECKOUT-SCRE-0002",
+   "kind": "screen",
+   "capability_key": "checkout-and-payment",
+   "requirement": "The system SHALL provide a screen `enter_order_information` titled `Enter Order Information` in `en_US`, `Enter Order Information` in `ja_JP` and `输入订购信息` in `zh_CN`, composed of banner, sidebar, body and footer.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"enter order information\" page is shown with the title \"Enter Order Information\" in English (Japanese: \"Enter Order Information\"; Chinese: \"输入订购信息\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 137,
+     "line_end": 143,
+     "excerpt": "   <screen name=\"enter_order_information\">\n    <parameter key=\"title\" value=\"Enter Order Information\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/enter_order_information.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 137,
+     "line_end": 143,
+     "excerpt": "   <screen name=\"enter_order_information\">\n    <parameter key=\"title\" value=\"Enter Order Information\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/enter_order_information.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 137,
+     "line_end": 143,
+     "excerpt": "   <screen name=\"enter_order_information\">\n    <parameter key=\"title\" value=\"输入订购信息\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/enter_order_information.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/enter_order_information.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Enter Order Information",
+    "locale.zh_CN": "输入订购信息"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0004",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `signoff` titled `Sign Off` in `en_US`, `Sign Off` in `ja_JP` and `登出` in `zh_CN`, composed of banner, sidebar, body and footer.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"signoff\" page is shown with the title \"Sign Off\" in English (Japanese: \"Sign Off\"; Chinese: \"登出\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 145,
+     "line_end": 151,
+     "excerpt": "   <screen name=\"signoff\">\n    <parameter key=\"title\" value=\"Sign Off\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/signoff.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 145,
+     "line_end": 151,
+     "excerpt": "   <screen name=\"signoff\">\n    <parameter key=\"title\" value=\"Sign Off\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/signoff.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 145,
+     "line_end": 151,
+     "excerpt": "   <screen name=\"signoff\">\n    <parameter key=\"title\" value=\"登出\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/signoff.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/signoff.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Sign Off",
+    "locale.zh_CN": "登出"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0005",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `signon_welcome` titled `Welcome` in `en_US`, `Welcome` in `ja_JP` and `欢迎` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"signon welcome\" page is shown with the title \"Welcome\" in English (Japanese: \"Welcome\"; Chinese: \"欢迎\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 153,
+     "line_end": 160,
+     "excerpt": "   <screen name=\"signon_welcome\">\n    <parameter key=\"title\" value=\"Welcome\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/main.jsp\" />\n    <parameter key=\"mylist\" value=\"/mylist.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 153,
+     "line_end": 160,
+     "excerpt": "   <screen name=\"signon_welcome\">\n    <parameter key=\"title\" value=\"Welcome\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"mylist\" value=\"/ja/mylist.jsp\" />\n    <parameter key=\"body\" value=\"/main.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 153,
+     "line_end": 160,
+     "excerpt": "   <screen name=\"signon_welcome\">\n    <parameter key=\"title\" value=\"欢迎\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"mylist\" value=\"/zh/mylist.jsp\" />\n    <parameter key=\"body\" value=\"/main.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/main.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Welcome",
+    "locale.zh_CN": "欢迎"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0006",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `signon` titled `Sign On` in `en_US`, `Sign On` in `ja_JP` and `登入` in `zh_CN`, composed of banner, sidebar, body and footer.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"signon\" page is shown with the title \"Sign On\" in English (Japanese: \"Sign On\"; Chinese: \"登入\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 162,
+     "line_end": 168,
+     "excerpt": "   <screen name=\"signon\">\n    <parameter key=\"title\" value=\"Sign On\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/signon.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 162,
+     "line_end": 168,
+     "excerpt": "   <screen name=\"signon\">\n    <parameter key=\"title\" value=\"Sign On\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/signon.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 162,
+     "line_end": 168,
+     "excerpt": "   <screen name=\"signon\">\n    <parameter key=\"title\" value=\"登入\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/signon.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/signon.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Sign On",
+    "locale.zh_CN": "登入"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0007",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `duplicate_account` titled `Duplicate Account` in `en_US`, `Duplicate Account` in `ja_JP` and `重复帐户` in `zh_CN`, composed of banner, sidebar, body and footer.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"duplicate account\" page is shown with the title \"Duplicate Account\" in English (Japanese: \"Duplicate Account\"; Chinese: \"重复帐户\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 170,
+     "line_end": 176,
+     "excerpt": "   <screen name=\"duplicate_account\">\n    <parameter key=\"title\" value=\"Duplicate Account\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/duplicate_account.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 170,
+     "line_end": 176,
+     "excerpt": "   <screen name=\"duplicate_account\">\n    <parameter key=\"title\" value=\"Duplicate Account\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/duplicate_account.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 170,
+     "line_end": 176,
+     "excerpt": "   <screen name=\"duplicate_account\">\n    <parameter key=\"title\" value=\"重复帐户\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/duplicate_account.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/duplicate_account.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Duplicate Account",
+    "locale.zh_CN": "重复帐户"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0008",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `signon_create` titled `Create Sign On` in `en_US`, `Create Sign On` in `ja_JP` and `登入：创建帐户` in `zh_CN`, composed of banner, sidebar, body and footer.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"signon create\" page is shown with the title \"Create Sign On\" in English (Japanese: \"Create Sign On\"; Chinese: \"登入：创建帐户\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 178,
+     "line_end": 184,
+     "excerpt": "   <screen name=\"signon_create\">\n    <parameter key=\"title\" value=\"Create Sign On\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/create_user.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 178,
+     "line_end": 184,
+     "excerpt": "   <screen name=\"signon_create\">\n    <parameter key=\"title\" value=\"Create Sign On\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/create_user.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 178,
+     "line_end": 184,
+     "excerpt": "   <screen name=\"signon_create\">\n    <parameter key=\"title\" value=\"登入：创建帐户\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/create_user.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/create_user.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Create Sign On",
+    "locale.zh_CN": "登入：创建帐户"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-SCRE-0009",
+   "kind": "screen",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL provide a screen `signon_error` titled `Sign On Error` in `en_US`, `Sign On Error` in `ja_JP` and `登入错误` in `zh_CN`, composed of banner, sidebar, body and footer.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"signon error\" page is shown with the title \"Sign On Error\" in English (Japanese: \"Sign On Error\"; Chinese: \"登入错误\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 186,
+     "line_end": 192,
+     "excerpt": "   <screen name=\"signon_error\">\n    <parameter key=\"title\" value=\"Sign On Error\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/signon_failed.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 186,
+     "line_end": 192,
+     "excerpt": "   <screen name=\"signon_error\">\n    <parameter key=\"title\" value=\"Sign On Error\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/signon_failed.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 186,
+     "line_end": 192,
+     "excerpt": "   <screen name=\"signon_error\">\n    <parameter key=\"title\" value=\"登入错误\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/signon_failed.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/signon_failed.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Sign On Error",
+    "locale.zh_CN": "登入错误"
+   }
+  },
+  {
+   "record_key": "PS-CHECKOUT-SCRE-0003",
+   "kind": "screen",
+   "capability_key": "checkout-and-payment",
+   "requirement": "The system SHALL provide a screen `cart_empty_order_error` titled `Cart Empty Error` in `en_US`, `Cart Empty Error` in `ja_JP` and `错误：购物筐为空` in `zh_CN`, composed of banner, sidebar, body and footer.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"cart empty order error\" page is shown with the title \"Cart Empty Error\" in English (Japanese: \"Cart Empty Error\"; Chinese: \"错误：购物筐为空\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 194,
+     "line_end": 200,
+     "excerpt": "   <screen name=\"cart_empty_order_error\">\n    <parameter key=\"title\" value=\"Cart Empty Error\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/cart_empty_order_error.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 194,
+     "line_end": 200,
+     "excerpt": "   <screen name=\"cart_empty_order_error\">\n    <parameter key=\"title\" value=\"Cart Empty Error\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/cart_empty_order_error.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 194,
+     "line_end": 200,
+     "excerpt": "   <screen name=\"cart_empty_order_error\">\n    <parameter key=\"title\" value=\"错误：购物筐为空\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/cart_empty_order_error.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/cart_empty_order_error.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "Cart Empty Error",
+    "locale.zh_CN": "错误：购物筐为空"
+   }
+  },
+  {
+   "record_key": "PS-CATALOGB-SCRE-0006",
+   "kind": "screen",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL provide a screen `general_error` titled `General Error` in `en_US`, `General Error` in `ja_JP` and `一般错误` in `zh_CN`, composed of banner, sidebar, body and footer.",
+   "confidence": "medium",
+   "confidence_basis": "Declared in three locale files; titles read from each. Reachability of the screen is judged from mappings/signon files, not from this one.",
+   "risk_class": "presentational",
+   "basis": "Screen definition with title and page parameters.",
+   "plain_text": "The \"general error\" page is shown with the title \"General Error\" in English (Japanese: \"General Error\"; Chinese: \"一般错误\").",
+   "technical_note": "screendefinitions_<locale>.xml, default template /template.jsp.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 202,
+     "line_end": 208,
+     "excerpt": "   <screen name=\"general_error\">\n    <parameter key=\"title\" value=\"General Error\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/general_error.jsp\" />\n    <parameter key=\"footer\" value=\"/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 202,
+     "line_end": 208,
+     "excerpt": "   <screen name=\"general_error\">\n    <parameter key=\"title\" value=\"General Error\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/ja/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/ja/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/ja/general_error.jsp\" />\n    <parameter key=\"footer\" value=\"/ja/footer.jsp\" />\n   </screen>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 202,
+     "line_end": 208,
+     "excerpt": "   <screen name=\"general_error\">\n    <parameter key=\"title\" value=\"一般错误\" direct=\"true\"/>\n    <parameter key=\"banner\" value=\"/zh/banner.jsp\" />\n    <parameter key=\"sidebar\" value=\"/zh/sidebar.jsp\" />\n    <parameter key=\"body\" value=\"/zh/general_error.jsp\" />\n    <parameter key=\"footer\" value=\"/zh/footer.jsp\" />\n   </screen>"
+    }
+   ],
+   "stack_metadata": {
+    "jsp.page": "/general_error.jsp",
+    "message.locales": 2,
+    "locale.ja_JP": "General Error",
+    "locale.zh_CN": "一般错误"
+   }
+  },
+  {
+   "record_key": "PS-CATALOGB-REQU-0007",
+   "kind": "requirement",
+   "capability_key": "catalog-browsing",
+   "requirement": "The system SHALL render every screen with the template `/template.jsp` unless a screen names another.",
+   "confidence": "high",
+   "confidence_basis": "Stated in all three locale files.",
+   "risk_class": "presentational",
+   "basis": "Default template.",
+   "plain_text": "All pages share one common page layout.",
+   "technical_note": "default-template element in screen definitions.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml",
+     "line_start": 43,
+     "line_end": 43,
+     "excerpt": "  <default-template>/template.jsp</default-template>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml",
+     "line_start": 43,
+     "line_end": 43,
+     "excerpt": "  <default-template>/ja/template.jsp</default-template>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml",
+     "line_start": 43,
+     "line_end": 43,
+     "excerpt": "  <default-template>/zh/template.jsp</default-template>"
+    }
+   ],
+   "interface": false
+  },
+  {
+   "record_key": "PS-CHECKOUT-WORK-0001",
+   "kind": "workflow",
+   "capability_key": "checkout-and-payment",
+   "requirement": "WHEN the request `order.do` is made THEN the system SHALL process an order event and show the screen `order_complete`.",
+   "confidence": "medium",
+   "confidence_basis": "Mapping stated in one file; actions not in the shard.",
+   "risk_class": "financial",
+   "basis": "URL mapping plus event mapping.",
+   "plain_text": "Placing an order shows the \"Order Placed\" page.",
+   "technical_note": "OrderHTMLAction + OrderEJBAction event mapping.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 78,
+     "line_end": 80,
+     "excerpt": "    <url-mapping url=\"order.do\" screen=\"order_complete.screen\" >\n        <web-action-class>com.sun.j2ee.blueprints.petstore.controller.web.actions.OrderHTMLAction</web-action-class>\n   </url-mapping>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 43,
+     "line_end": 46,
+     "excerpt": "    <event-mapping>\n        <event-class>com.sun.j2ee.blueprints.petstore.controller.events.OrderEvent</event-class>\n        <ejb-action-class>com.sun.j2ee.blueprints.petstore.controller.ejb.actions.OrderEJBAction</ejb-action-class>\n   </event-mapping>"
+    }
+   ],
+   "stack_metadata": {
+    "url.pattern": "order.do"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-WORK-0001",
+   "kind": "workflow",
+   "capability_key": "customer-account-signon",
+   "requirement": "WHEN the request `signoff.do` is made THEN the system SHALL process a sign-off event and show the screen `signoff`.",
+   "confidence": "medium",
+   "confidence_basis": "One file.",
+   "risk_class": "operational",
+   "basis": "Mapping.",
+   "plain_text": "Signing off shows the sign-off page.",
+   "technical_note": "SignOffHTMLAction / SignOffEJBAction.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 82,
+     "line_end": 84,
+     "excerpt": "    <url-mapping url=\"signoff.do\" screen=\"signoff.screen\" >\n        <web-action-class>com.sun.j2ee.blueprints.petstore.controller.web.actions.SignOffHTMLAction</web-action-class>\n   </url-mapping>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 53,
+     "line_end": 56,
+     "excerpt": "    <event-mapping>\n        <event-class>com.sun.j2ee.blueprints.petstore.controller.events.SignOffEvent</event-class>\n        <ejb-action-class>com.sun.j2ee.blueprints.petstore.controller.ejb.actions.SignOffEJBAction</ejb-action-class>\n   </event-mapping>"
+    }
+   ],
+   "stack_metadata": {
+    "url.pattern": "signoff.do"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-WORK-0002",
+   "kind": "workflow",
+   "capability_key": "customer-account-signon",
+   "requirement": "WHEN the request `createuser.do` is made THEN the system SHALL process a create-user event and show the screen `create_customer`.",
+   "confidence": "medium",
+   "confidence_basis": "One file.",
+   "risk_class": "operational",
+   "basis": "Mapping.",
+   "plain_text": "Creating a sign-on leads to the \"Create Customer\" page.",
+   "technical_note": "CreateUserHTMLAction / CreateUserEJBAction.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 86,
+     "line_end": 88,
+     "excerpt": "    <url-mapping url=\"createuser.do\" screen=\"create_customer.screen\" >\n        <web-action-class>com.sun.j2ee.blueprints.petstore.controller.web.actions.CreateUserHTMLAction</web-action-class>\n  </url-mapping>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 58,
+     "line_end": 61,
+     "excerpt": "    <event-mapping>\n        <event-class>com.sun.j2ee.blueprints.petstore.controller.events.CreateUserEvent</event-class>\n        <ejb-action-class>com.sun.j2ee.blueprints.petstore.controller.ejb.actions.CreateUserEJBAction</ejb-action-class>\n  </event-mapping>"
+    }
+   ],
+   "stack_metadata": {
+    "url.pattern": "createuser.do"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-WORK-0003",
+   "kind": "workflow",
+   "capability_key": "customer-account-signon",
+   "requirement": "WHEN the request `createcustomer.do` completes THEN the system SHALL use a flow handler and, for the result `MAIN_SCREEN`, show the screen `main`.",
+   "confidence": "medium",
+   "confidence_basis": "One file.",
+   "risk_class": "operational",
+   "basis": "Flow handler result mapping.",
+   "plain_text": "After the customer is created the shopper is returned to the main page.",
+   "technical_note": "CustomerHTMLAction with CreateUserFlowHandler.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 90,
+     "line_end": 95,
+     "excerpt": "    <url-mapping url=\"createcustomer.do\" useFlowHandler=\"true\" >\n        <web-action-class>com.sun.j2ee.blueprints.petstore.controller.web.actions.CustomerHTMLAction</web-action-class>\n        <flow-handler class=\"com.sun.j2ee.blueprints.petstore.controller.web.flow.handlers.CreateUserFlowHandler\">\n           <handler-result result=\"MAIN_SCREEN\" screen=\"main.screen\"/>\n        </flow-handler>\n   </url-mapping>"
+    }
+   ],
+   "stack_metadata": {
+    "url.pattern": "createcustomer.do"
+   }
+  },
+  {
+   "record_key": "PS-CUSTOMER-WORK-0004",
+   "kind": "workflow",
+   "capability_key": "customer-account-signon",
+   "requirement": "WHEN the request `customer.do` is made THEN the system SHALL process a customer event and show the screen `customer`.",
+   "confidence": "medium",
+   "confidence_basis": "One file.",
+   "risk_class": "operational",
+   "basis": "Mapping.",
+   "plain_text": "Viewing/updating the account shows the customer page.",
+   "technical_note": "CustomerHTMLAction / CustomerEJBAction.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 97,
+     "line_end": 99,
+     "excerpt": "    <url-mapping url=\"customer.do\" screen=\"customer.screen\" >\n        <web-action-class>com.sun.j2ee.blueprints.petstore.controller.web.actions.CustomerHTMLAction</web-action-class>\n   </url-mapping>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 63,
+     "line_end": 66,
+     "excerpt": "    <event-mapping>\n        <event-class>com.sun.j2ee.blueprints.petstore.controller.events.CustomerEvent</event-class>\n        <ejb-action-class>com.sun.j2ee.blueprints.petstore.controller.ejb.actions.CustomerEJBAction</ejb-action-class>\n   </event-mapping>"
+    }
+   ],
+   "stack_metadata": {
+    "url.pattern": "customer.do"
+   }
+  },
+  {
+   "record_key": "PS-CATALOGB-WORK-0001",
+   "kind": "workflow",
+   "capability_key": "catalog-browsing",
+   "requirement": "WHEN the request `changelocale.do` is made THEN the system SHALL process a change-locale event and then use the client-state flow handler to choose the next screen.",
+   "confidence": "medium",
+   "confidence_basis": "One file.",
+   "risk_class": "presentational",
+   "basis": "Mapping.",
+   "plain_text": "The shopper can switch language and return to where they were.",
+   "technical_note": "ChangeLocaleHTMLAction / ChangeLocaleEJBAction / ClientStateFlowHandler.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 101,
+     "line_end": 104,
+     "excerpt": "    <url-mapping url=\"changelocale.do\" useFlowHandler=\"true\" >\n        <web-action-class>com.sun.j2ee.blueprints.waf.controller.web.action.actions.ChangeLocaleHTMLAction</web-action-class>\n        <flow-handler class=\"com.sun.j2ee.blueprints.waf.controller.web.flow.handlers.ClientStateFlowHandler\"/>\n   </url-mapping>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 68,
+     "line_end": 71,
+     "excerpt": "    <event-mapping>\n        <event-class>com.sun.j2ee.blueprints.waf.event.impl.ChangeLocaleEvent</event-class>\n        <ejb-action-class>com.sun.j2ee.blueprints.petstore.controller.ejb.actions.ChangeLocaleEJBAction</ejb-action-class>\n   </event-mapping>"
+    }
+   ],
+   "stack_metadata": {
+    "url.pattern": "changelocale.do"
+   }
+  },
+  {
+   "record_key": "PS-SHOPPING-WORK-0001",
+   "kind": "workflow",
+   "capability_key": "shopping-cart",
+   "requirement": "WHEN the request `cart.do` is made THEN the system SHALL process a cart event and show the screen `cart`.",
+   "confidence": "medium",
+   "confidence_basis": "One file.",
+   "risk_class": "operational",
+   "basis": "Mapping.",
+   "plain_text": "Cart actions show the cart page.",
+   "technical_note": "CartHTMLAction / CartEJBAction.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 106,
+     "line_end": 108,
+     "excerpt": "    <url-mapping url=\"cart.do\" screen=\"cart.screen\" >\n        <web-action-class>com.sun.j2ee.blueprints.petstore.controller.web.actions.CartHTMLAction</web-action-class>\n   </url-mapping>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 73,
+     "line_end": 76,
+     "excerpt": "    <event-mapping>\n        <event-class>com.sun.j2ee.blueprints.petstore.controller.events.CartEvent</event-class>\n        <ejb-action-class>com.sun.j2ee.blueprints.petstore.controller.ejb.actions.CartEJBAction</ejb-action-class>\n   </event-mapping>"
+    }
+   ],
+   "stack_metadata": {
+    "url.pattern": "cart.do"
+   }
+  },
+  {
+   "record_key": "PS-CHECKOUT-BUSI-0001",
+   "kind": "business-rule",
+   "capability_key": "checkout-and-payment",
+   "requirement": "GIVEN an order is attempted with an empty cart WHEN the failure is raised THEN the system SHALL show the screen `cart_empty_order_error`.",
+   "confidence": "medium",
+   "confidence_basis": "One file.",
+   "risk_class": "operational",
+   "basis": "Exception mapping.",
+   "plain_text": "If an order is attempted with an empty cart, the shopper is shown the matching error page.",
+   "technical_note": "exception-mapping for ShoppingCartEmptyOrderException.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 110,
+     "line_end": 110,
+     "excerpt": "    <exception-mapping exception-class=\"com.sun.j2ee.blueprints.petstore.controller.exceptions.ShoppingCartEmptyOrderException\" screen=\"cart_empty_order_error.screen\"/>"
+    }
+   ]
+  },
+  {
+   "record_key": "PS-CUSTOMER-BUSI-0001",
+   "kind": "business-rule",
+   "capability_key": "customer-account-signon",
+   "requirement": "GIVEN an account already exists for the sign-on WHEN the failure is raised THEN the system SHALL show the screen `duplicate_account`.",
+   "confidence": "medium",
+   "confidence_basis": "One file.",
+   "risk_class": "operational",
+   "basis": "Exception mapping.",
+   "plain_text": "If an account already exists for the sign-on, the shopper is shown the matching error page.",
+   "technical_note": "exception-mapping for DuplicateAccountException.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 111,
+     "line_end": 111,
+     "excerpt": "    <exception-mapping exception-class=\"com.sun.j2ee.blueprints.petstore.controller.exceptions.DuplicateAccountException\" screen=\"duplicate_account.screen\"/>"
+    }
+   ]
+  },
+  {
+   "record_key": "PS-CATALOGB-BUSI-0002",
+   "kind": "business-rule",
+   "capability_key": "catalog-browsing",
+   "requirement": "GIVEN a general failure occurs WHEN the failure is raised THEN the system SHALL show the screen `error`.",
+   "confidence": "medium",
+   "confidence_basis": "One file. The screen `error` is not defined in the screen definitions of this shard (only `general_error`).",
+   "risk_class": "operational",
+   "basis": "Exception mapping.",
+   "plain_text": "If a general failure occurs, the shopper is shown the matching error page.",
+   "technical_note": "exception-mapping for GeneralFailureException.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml",
+     "line_start": 112,
+     "line_end": 112,
+     "excerpt": "    <exception-mapping exception-class=\"com.sun.j2ee.blueprints.petstore.controller.exceptions.GeneralFailureException\" screen=\"error.screen\"/>"
+    }
+   ]
+  },
+  {
+   "record_key": "PS-CUSTOMER-BUSI-0002",
+   "kind": "business-rule",
+   "capability_key": "customer-account-signon",
+   "requirement": "The system SHALL show the sign-on form `signon` to unauthenticated users and `signon_error` when sign-on fails, and SHALL require sign-on for the resources `customer.screen`, `customer.do`, `enter_order_information.screen` and `signon_welcome.screen`.",
+   "confidence": "medium",
+   "confidence_basis": "One file; the constraints name no roles, and enforcement code is outside the shard.",
+   "risk_class": "regulated",
+   "basis": "Four protected resources.",
+   "plain_text": "Account details, order entry and the welcome page need the shopper to be signed in; a failed sign-on shows an error page.",
+   "technical_note": "signon-config.xml: form login page, error page and four security-constraints without roles.",
+   "traces": [
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/signon-config.xml",
+     "line_start": 41,
+     "line_end": 47,
+     "excerpt": " <signon-form-login-page>\n  signon.screen\n </signon-form-login-page>\n <!-- Error Page When Sign On fails-->\n <signon-form-error-page>\n  signon_error.screen\n </signon-form-error-page>"
+    },
+    {
+     "path": "legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/signon-config.xml",
+     "line_start": 50,
+     "line_end": 79,
+     "excerpt": " <security-constraint>\n   <web-resource-collection>\n    <web-resource-name>Customer Screen</web-resource-name>\n    <url-pattern>customer.screen</url-pattern>\n   </web-resource-collection>\n </security-constraint>\n\n <!-- A Protected Resource-->\n <security-constraint>\n   <web-resource-collection>\n    <web-resource-name>Customer Action</web-resource-name>\n    <url-pattern>customer.do</url-pattern>\n   </web-resource-collection>\n </security-constraint>\n\n <!-- A Protected Resource-->\n <security-constraint>\n   <web-resource-collection>\n    <web-resource-name>Enter Order Information Screen</web-resource-name>\n    <url-pattern>enter_order_information.screen</url-pattern>\n   </web-resource-collection>\n </security-constraint>\n\n <!-- A Protected Resource-->\n <security-constraint>\n   <web-resource-collection>\n    <web-resource-name>Sign On Welcome SCreen</web-resource-name>\n    <url-pattern>signon_welcome.screen</url-pattern>\n   </web-resource-collection>\n </security-constraint>"
+    }
+   ],
+   "stack_metadata": {
+    "url.pattern": "customer.screen, customer.do, enter_order_information.screen, signon_welcome.screen"
+   }
+  }
+ ],
+ "findings": [],
+ "suspected_defects": [],
+ "files_without_records": [
+  {
+   "path": "legacy-source/app/src/apps/petstore/src/build.xml",
+   "reason": "build-glue",
+   "note": "Ant targets that compile and package the war, ejb jar and ear."
+  },
+  {
+   "path": "legacy-source/app/src/apps/petstore/src/build.sh",
+   "reason": "build-glue",
+   "note": "Starts Ant under a Unix shell."
+  },
+  {
+   "path": "legacy-source/app/src/apps/petstore/src/build.bat",
+   "reason": "build-glue",
+   "note": "Starts Ant under Windows."
+  },
+  {
+   "path": "legacy-source/app/src/apps/petstore/src/ejb-jar-manifest.mf",
+   "reason": "build-glue",
+   "note": "Class-Path of client jars in the ejb jar manifest."
+  }
+ ]
+}
