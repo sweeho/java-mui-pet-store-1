@@ -1,0 +1,450 @@
+records:
+  - record_key: DDL3-PRODUCT-0001
+    kind: entity
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL store each product with a mandatory `productid` (10 characters, unique) and a mandatory `catid` that references an existing category (`category.catid`).
+    plain_text: >
+      Every product has a unique code and belongs to exactly one existing category.
+    technical_note: >
+      Primary key pk_product, foreign key fk_product_1 to category. Cloudscape uses char(10), Oracle varchar2(10).
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: product
+      db.kind: table
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: product
+        line_start: 30
+        line_end: 34
+        excerpt: |
+          CREATE TABLE product (
+            productid char(10) not null,
+            catid char(10) not null,
+            constraint pk_product primary key (productid),
+            constraint fk_product_1 foreign key (catid) references category (catid));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: product
+        line_start: 30
+        line_end: 34
+        excerpt: |
+          CREATE TABLE product (
+            productid varchar2(10) not null,
+            catid varchar2(10) not null,
+            constraint pk_product primary key (productid),
+            constraint fk_product_1 foreign key (catid) references category (catid));
+  - record_key: DDL3-PRODDET-0001
+    kind: entity
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL store product descriptions per product and locale, keyed by (`productid`, `locale`), with `productid` referencing an existing product, a mandatory `name` of at most 80 characters, and optional `image` and `descn` of at most 255 characters.
+    plain_text: >
+      Each product can have one name, picture and description per language; the name is required, picture and description are optional.
+    technical_note: >
+      Composite primary key pk_product_details, foreign key fk_product_details_1 to product.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: presentational
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: product_details
+      db.kind: table
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: product_details
+        line_start: 38
+        line_end: 45
+        excerpt: |
+          CREATE TABLE product_details (
+            productid char(10) not null,
+            locale char(10) not null,
+            name varchar(80) not null,
+            image varchar(255),
+            descn varchar(255),
+            constraint pk_product_details primary key (productid, locale),
+            constraint fk_product_details_1 foreign key (productid) references product (productid));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: product_details
+        line_start: 38
+        line_end: 45
+        excerpt: |
+          CREATE TABLE product_details (
+            productid varchar2(10) not null,
+            locale varchar2(10) not null,
+            name varchar2(80) not null,
+            image varchar2(255),
+            descn varchar2(255),
+            constraint pk_product_details primary key (productid, locale),
+            constraint fk_product_details_1 foreign key (productid) references product (productid));
+  - record_key: DDL3-SIGNON-0001
+    kind: entity
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL store each sign-on user with a unique mandatory `username` of at most 50 characters and a mandatory `password` of at most 50 characters.
+    plain_text: >
+      Each customer has a unique user name and a required password.
+    technical_note: >
+      Primary key pk_signon_user. Password column is a plain varchar(50); the DDL shows no hashing or other protection.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: regulated
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: signon_user
+      db.kind: table
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: signon_user
+        line_start: 74
+        line_end: 77
+        excerpt: |
+          CREATE TABLE signon_user (
+            username varchar(50) not null,
+            password varchar(50) not null,
+            constraint pk_signon_user primary key (username));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: signon_user
+        line_start: 74
+        line_end: 77
+        excerpt: |
+          CREATE TABLE signon_user (
+            username varchar2(50) not null,
+            password varchar2(50) not null,
+            constraint pk_signon_user primary key (username));
+  - record_key: DDL3-PROFILE-0001
+    kind: entity
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL store each user profile with a unique mandatory `profile_id` (at most 40 characters), a mandatory `preferred_language` (at most 10 characters), an optional `favorite_category` (at most 10 characters), and mandatory numeric `my_list_preference` and `banner_preference` flags.
+    plain_text: >
+      Each customer profile records a preferred language, an optional favourite category, and two required on/off display preferences.
+    technical_note: >
+      Primary key pk_profile; no foreign key on favorite_category. Flags are smallint in Cloudscape and number(1) in Oracle.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: presentational
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: profile
+      db.kind: table
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: profile
+        line_start: 125
+        line_end: 131
+        excerpt: |
+          CREATE TABLE profile (
+            profile_id varchar(40) not null,
+            preferred_language varchar(10) not null,
+            favorite_category char(10),
+            my_list_preference smallint not null,
+            banner_preference smallint not null,
+            constraint pk_profile primary key (profile_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: profile
+        line_start: 125
+        line_end: 131
+        excerpt: |
+          CREATE TABLE profile (
+            profile_id varchar2(40) not null,
+            preferred_language varchar2(10) not null,
+            favorite_category varchar2(10),
+            my_list_preference number(1) not null,
+            banner_preference number(1) not null,
+            constraint pk_profile primary key (profile_id));
+  - record_key: DDL3-PO-0001
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL store each purchase order with a unique mandatory `po_id`, and mandatory `po_user_id`, `po_email_id`, `po_date`, `po_locale`, `po_value`, with `contact_id` referencing an existing contact (`contact_info.contact_id`) and `card_id` referencing an existing credit card (`credit_card.card_id`).
+    plain_text: >
+      Every customer order records who placed it, their email, date, language and total value, and must point to an existing contact and payment card.
+    technical_note: >
+      Primary key pk_purchase_order, foreign keys fk_purchase_order_1 and fk_purchase_order_2. po_value is double in Cloudscape and number(12,2) in Oracle; po_date is bigint / number(19).
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: financial
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: purchase_order
+      db.kind: table
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: purchase_order
+        line_start: 146
+        line_end: 157
+        excerpt: |
+          CREATE TABLE purchase_order (
+            po_id varchar(40) not null,
+            po_user_id varchar(50) not null,
+            po_email_id varchar(120) not null,
+            po_date bigint not null,
+            po_locale varchar(10) not null,
+            po_value double not null,
+            contact_id varchar(40) not null,
+            card_id varchar(40) not null,
+            constraint pk_purchase_order primary key (po_id),
+            constraint fk_purchase_order_1 foreign key (contact_id) references contact_info (contact_id),
+            constraint fk_purchase_order_2 foreign key (card_id) references credit_card (card_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: purchase_order
+        line_start: 146
+        line_end: 157
+        excerpt: |
+          CREATE TABLE purchase_order (
+            po_id varchar2(40) not null,
+            po_user_id varchar2(50) not null,
+            po_email_id varchar2(120) not null,
+            po_date number(19) not null,
+            po_locale varchar2(10) not null,
+            po_value number(12,2) not null,
+            contact_id varchar2(40) not null,
+            card_id varchar2(40) not null,
+            constraint pk_purchase_order primary key (po_id),
+            constraint fk_purchase_order_1 foreign key (contact_id) references contact_info (contact_id),
+            constraint fk_purchase_order_2 foreign key (card_id) references credit_card (card_id));
+  - record_key: DDL3-SORD-0001
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL store each supplier order with a unique mandatory `po_id`, mandatory `po_date`, mandatory `po_status` of at most 20 characters, and a mandatory `contact_id` referencing an existing contact.
+    plain_text: >
+      Every order placed with a supplier has a number, date, status and an existing contact.
+    technical_note: >
+      Primary key pk_supplier_order, foreign key fk_supplier_order_1 to contact_info.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: supplier_order
+      db.kind: table
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: supplier_order
+        line_start: 182
+        line_end: 188
+        excerpt: |
+          CREATE TABLE supplier_order (
+            po_id varchar(40) not null,
+            po_date bigint not null,
+            po_status varchar(20) not null,
+            contact_id varchar(40) not null,
+            constraint pk_supplier_order primary key (po_id),
+            constraint fk_supplier_order_1 foreign key (contact_id) references contact_info (contact_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: supplier_order
+        line_start: 182
+        line_end: 188
+        excerpt: |
+          CREATE TABLE supplier_order (
+            po_id varchar2(40) not null,
+            po_date number(19) not null,
+            po_status varchar2(20) not null,
+            contact_id varchar2(40) not null,
+            constraint pk_supplier_order primary key (po_id),
+            constraint fk_supplier_order_1 foreign key (contact_id) references contact_info (contact_id));
+  - record_key: DDL3-SLI-0001
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL store each supplier line item keyed by (`po_id`, `line_number`), with `po_id` referencing an existing supplier order, and mandatory `category_id`, `product_id`, `item_id`, `quantity`, `unit_price` and `quantity_shipped`.
+    plain_text: >
+      Each line of a supplier order belongs to an existing supplier order and records the item, quantity ordered, unit price and quantity shipped.
+    technical_note: >
+      Composite primary key pk_supplier_line_item, foreign key fk_supplier_line_item_1. unit_price is double in Cloudscape and number(12,2) in Oracle. No foreign keys on category/product/item ids.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: supplier_line_item
+      db.kind: table
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: supplier_line_item
+        line_start: 192
+        line_end: 202
+        excerpt: |
+          CREATE TABLE supplier_line_item (
+            po_id varchar(40) not null,
+            line_number varchar(10) not null,
+            category_id char(10) not null,
+            product_id char(10) not null,
+            item_id char(10) not null,
+            quantity integer not null,
+            unit_price double not null,
+            quantity_shipped integer not null,
+            constraint pk_supplier_line_item primary key (po_id, line_number),
+            constraint fk_supplier_line_item_1 foreign key (po_id) references supplier_order (po_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: supplier_line_item
+        line_start: 192
+        line_end: 202
+        excerpt: |
+          CREATE TABLE supplier_line_item (
+            po_id varchar2(40) not null,
+            line_number varchar2(10) not null,
+            category_id varchar2(10) not null,
+            product_id varchar2(10) not null,
+            item_id varchar2(10) not null,
+            quantity integer not null,
+            unit_price number(12,2) not null,
+            quantity_shipped integer not null,
+            constraint pk_supplier_line_item primary key (po_id, line_number),
+            constraint fk_supplier_line_item_1 foreign key (po_id) references supplier_order (po_id));
+  - record_key: DDL3-CKQTY-0001
+    kind: business-rule
+    capability_key: data-model
+    requirement: >
+      The system SHALL refuse any `po_line_item` row whose `quantity` is not greater than `0`.
+    plain_text: >
+      An order line must always be for at least one unit.
+    technical_note: >
+      CHECK constraint ck_po_line_qty added by ALTER TABLE; identical in both dialects.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: po_line_item.ck_po_line_qty
+      db.kind: constraint
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: po_line_item.ck_po_line_qty
+        line_start: 232
+        line_end: 232
+        excerpt: |
+          ALTER TABLE po_line_item ADD CONSTRAINT ck_po_line_qty CHECK (quantity > 0);
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: po_line_item.ck_po_line_qty
+        line_start: 232
+        line_end: 232
+        excerpt: |
+          ALTER TABLE po_line_item ADD CONSTRAINT ck_po_line_qty CHECK (quantity > 0);
+  - record_key: DDL3-CKSHIP-0001
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL refuse any `po_line_item` row whose `quantity_shipped` is greater than `quantity`.
+    plain_text: >
+      A supplier cannot ship more units of a line than were ordered.
+    technical_note: >
+      CHECK constraint ck_po_line_shipped; identical in both dialects.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: po_line_item.ck_po_line_shipped
+      db.kind: constraint
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: po_line_item.ck_po_line_shipped
+        line_start: 233
+        line_end: 233
+        excerpt: |
+          ALTER TABLE po_line_item ADD CONSTRAINT ck_po_line_shipped CHECK (quantity_shipped <= quantity);
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: po_line_item.ck_po_line_shipped
+        line_start: 233
+        line_end: 233
+        excerpt: |
+          ALTER TABLE po_line_item ADD CONSTRAINT ck_po_line_shipped CHECK (quantity_shipped <= quantity);
+  - record_key: DDL3-CKSTAT-0001
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL refuse any `supplier_order` row whose `po_status` is not `PENDING` or `COMPLETED`.
+    plain_text: >
+      A supplier order can only ever be pending or completed.
+    technical_note: >
+      CHECK constraint ck_supplier_order_status; identical in both dialects.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Declared in the DDL of both the Cloudscape and Oracle scripts, which agree; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in the schema scripts.
+    stack_metadata:
+      db.object: supplier_order.ck_supplier_order_status
+      db.kind: constraint
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: supplier_order.ck_supplier_order_status
+        line_start: 235
+        line_end: 235
+        excerpt: |
+          ALTER TABLE supplier_order ADD CONSTRAINT ck_supplier_order_status CHECK (po_status in ('PENDING','COMPLETED'));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: supplier_order.ck_supplier_order_status
+        line_start: 235
+        line_end: 235
+        excerpt: |
+          ALTER TABLE supplier_order ADD CONSTRAINT ck_supplier_order_status CHECK (po_status in ('PENDING','COMPLETED'));
+findings: []
+suspected_defects:
+  - capability_key: customer-account-signon
+    record_keys: [DDL3-SIGNON-0001]
+    severity: medium
+    category: other
+    title: Password column has no visible protection
+    description: >
+      The password is a plain 50-character column; the DDL does not show whether it is stored hashed.
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: signon_user
+        line_start: 74
+        line_end: 77
