@@ -1,0 +1,486 @@
+records:
+  - record_key: CONF-NBO-RULE-0001
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The batch jobs SHALL treat orders older than `180` days as past retention (`PS_ORDER_RETENTION_DAYS=180`, `batch.order.retentionDays=180`).
+    confidence: high
+    confidence_basis: >
+      Value stated in two files (env.sh and properties); the consuming batch scripts are outside my shard, so the exact action taken is not seen.
+    risk_class: operational
+    basis: >
+      Retention threshold for order purge.
+    plain_text: >
+      Orders older than 180 days are past the retention period for the nightly clean-up.
+    technical_note: >
+      env.sh exports it to batch scripts; properties file repeats it.
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 15
+        line_end: 15
+        excerpt: |
+          PS_ORDER_RETENTION_DAYS=180
+      - path: legacy-source/conf/petstore.properties
+        line_start: 57
+        line_end: 57
+        excerpt: |
+          batch.order.retentionDays=180
+    interface: false
+  - record_key: CONF-NBO-RULE-0002
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The batch jobs SHALL keep backups for `7` days (`PS_BACKUP_KEEP_DAYS=7`, `batch.backup.keepDays=7`), writing to `/var/petstore/backup` by default.
+    confidence: high
+    confidence_basis: >
+      Value in two files; consumer scripts not in my shard.
+    risk_class: operational
+    basis: >
+      Backup retention.
+    plain_text: >
+      Database backups are kept for 7 days.
+    technical_note: >
+      Backup directory overridable via PS_BACKUP_DIR.
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 7
+        line_end: 7
+        excerpt: |
+          PS_BACKUP_DIR=${PS_BACKUP_DIR:-/var/petstore/backup}
+      - path: legacy-source/conf/env.sh
+        line_start: 16
+        line_end: 16
+        excerpt: |
+          PS_BACKUP_KEEP_DAYS=7
+      - path: legacy-source/conf/petstore.properties
+        line_start: 53
+        line_end: 54
+        excerpt: |
+          batch.backup.dir=/var/petstore/backup
+          batch.backup.keepDays=7
+    interface: false
+  - record_key: CONF-NBO-RULE-0003
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The batch jobs SHALL treat an order as stuck after `24` hours (`PS_STUCK_ORDER_HOURS=24`, `batch.order.stuckHours=24`).
+    confidence: high
+    confidence_basis: >
+      Value in two files; consumer scripts not seen.
+    risk_class: operational
+    basis: >
+      Stuck order threshold.
+    plain_text: >
+      An order not progressing for 24 hours is considered stuck and reported.
+    technical_note: >
+      Env-sourced by batch scripts.
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 17
+        line_end: 17
+        excerpt: |
+          PS_STUCK_ORDER_HOURS=24
+      - path: legacy-source/conf/petstore.properties
+        line_start: 58
+        line_end: 58
+        excerpt: |
+          batch.order.stuckHours=24
+    interface: false
+  - record_key: CONF-NBO-RULE-0004
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The batch jobs SHALL treat inventory as low when quantity is `500` (`PS_LOW_STOCK_QTY=500`, `batch.inventory.lowStockQty=500`); comparison operator (below or at) is not stated here.
+    confidence: high
+    confidence_basis: >
+      Value in two files; comparison operator unseen.
+    risk_class: operational
+    basis: >
+      Low stock threshold.
+    plain_text: >
+      Stock at the level of 500 units is the low-stock alert level.
+    technical_note: >
+      Consumer script not in shard.
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 18
+        line_end: 18
+        excerpt: |
+          PS_LOW_STOCK_QTY=500
+      - path: legacy-source/conf/petstore.properties
+        line_start: 59
+        line_end: 59
+        excerpt: |
+          batch.inventory.lowStockQty=500
+    interface: false
+  - record_key: CONF-NBO-REQ-0005
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The batch environment SHALL write job logs, extracts and temporary files under `/var/petstore/log`, `/var/petstore/extract` and `/var/petstore/tmp` by default, each overridable by environment variable, and `ps_log` SHALL append each line as `YYYY-MM-DD HH:MM:SS [<job>] <text>` to `batch.log` in the log directory and to standard output.
+    confidence: medium
+    confidence_basis: >
+      One clear place (env.sh); properties repeats log and extract dirs.
+    risk_class: operational
+    basis: >
+      Operational paths and log format.
+    plain_text: >
+      Batch jobs write time-stamped log lines to a shared batch log and to the screen; log, extract and temporary folders have standard default locations.
+    technical_note: >
+      ps_log uses PS_JOB variable set by caller.
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 6
+        line_end: 9
+        excerpt: |
+          PS_LOG_DIR=${PS_LOG_DIR:-/var/petstore/log}
+          PS_BACKUP_DIR=${PS_BACKUP_DIR:-/var/petstore/backup}
+          PS_EXTRACT_DIR=${PS_EXTRACT_DIR:-/var/petstore/extract}
+          PS_TMP_DIR=${PS_TMP_DIR:-/var/petstore/tmp}
+      - path: legacy-source/conf/env.sh
+        line_start: 50
+        line_end: 53
+        excerpt: |
+          # Write a time-stamped line to the job log and stdout.
+          ps_log() {
+            echo "$(date '+%Y-%m-%d %H:%M:%S') [$PS_JOB] $*" | tee -a "$PS_LOG_DIR/batch.log"
+          }
+      - path: legacy-source/conf/petstore.properties
+        line_start: 55
+        line_end: 56
+        excerpt: |
+          batch.extract.dir=/var/petstore/extract
+          batch.log.dir=/var/petstore/log
+    interface: false
+  - record_key: CONF-NBO-RULE-0006
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The batch SQL helper SHALL run a script via Derby ij against the store database and, GIVEN any output line beginning `ERROR`, SHALL return failure; otherwise success.
+    confidence: medium
+    confidence_basis: >
+      One clear place; only lines at start with ERROR detected.
+    risk_class: operational
+    basis: >
+      ij wrapper failure detection.
+    plain_text: >
+      A database script run by a batch job is treated as failed if the database tool reports any error line.
+    technical_note: >
+      ps_ij; grep "^ERROR".
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 24
+        line_end: 33
+        excerpt: |
+          # Run a SQL script with Derby ij against the store database.
+          # Usage: ps_ij <script.sql>   Fails when ij reports an ERROR line.
+          ps_ij() {
+            out=$("$JAVA_CMD" -cp "$DERBY_LIB/derbytools.jar:$DERBY_LIB/derbyclient.jar" \
+                  -Dij.connection.ps="$PS_DB_URL" -Dij.outfile=/dev/stdout \
+                  org.apache.derby.tools.ij "$1" 2>&1)
+            echo "$out"
+            echo "$out" | grep -q "^ERROR" && return 1
+            return 0
+          }
+    interface: true
+  - record_key: CONF-NBO-RULE-0007
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The batch helper SHALL compute cut-off times as epoch milliseconds of local midnight N days ago (`ps_midnight_ms`), and SHALL substitute `:NAME` placeholders in SQL files with given values (`ps_sql_bind`).
+    confidence: medium
+    confidence_basis: >
+      One place, helper functions; callers unseen.
+    risk_class: operational
+    basis: >
+      Cut-off date computation and SQL binding.
+    plain_text: >
+      Date cut-offs for batch jobs are calculated from local midnight N days ago, and SQL templates get their values filled in before running.
+    technical_note: >
+      GNU date with BSD date fallback. Placeholder substitution is plain sed, values containing | or & would break.
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 35
+        line_end: 48
+        excerpt: |
+          # Epoch milliseconds of local midnight, N days ago. Usage: ps_midnight_ms 1
+          ps_midnight_ms() {
+            s=$(date -d "$1 days ago 00:00" '+%s' 2>/dev/null || date -v-"$1"d -v0H -v0M -v0S '+%s')
+            echo "${s}000"
+          }
+          
+          # Copy a SQL file replacing :NAME placeholders. Usage: ps_sql_bind in.sql out.sql NAME=value ...
+          ps_sql_bind() {
+            in=$1; out=$2; shift 2
+            cp "$in" "$out"
+            for kv in "$@"; do
+              sed "s|:${kv%%=*}|${kv#*=}|g" "$out" > "$out.tmp" && mv "$out.tmp" "$out"
+            done
+          }
+    interface: false
+  - record_key: CONF-NBO-REQ-0008
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The batch scripts SHALL reach the application at the store, OPC, supplier and admin URLs `http://psl-app01:8000/petstore`, `/opc`, `/supplier`, `/admin` by default, overridable by `PS_STORE_URL`, `PS_OPC_URL`, `PS_SUPPLIER_URL`, `PS_ADMIN_URL`, and the database at `jdbc:derby://localhost:1527//var/petstore/db/PetStoreDB` on network port `1527`.
+    confidence: medium
+    confidence_basis: >
+      env.sh and properties both state them but disagree on host name.
+    risk_class: operational
+    basis: >
+      Endpoint addresses for batch.
+    plain_text: >
+      Batch jobs know where the store, order centre, supplier and admin sites and the database live.
+    technical_note: >
+      Host psl-app01 in env.sh versus ps-app01 in properties.
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 10
+        line_end: 14
+        excerpt: |
+          PS_STORE_URL=${PS_STORE_URL:-http://psl-app01:8000/petstore}
+          PS_OPC_URL=${PS_OPC_URL:-http://psl-app01:8000/opc}
+          PS_SUPPLIER_URL=${PS_SUPPLIER_URL:-http://psl-app01:8000/supplier}
+          PS_ADMIN_URL=${PS_ADMIN_URL:-http://psl-app01:8000/admin}
+          PS_DB_URL="jdbc:derby://localhost:1527//var/petstore/db/PetStoreDB;user=estoreuser;password=estore"
+      - path: legacy-source/conf/petstore.properties
+        line_start: 10
+        line_end: 11
+        excerpt: |
+          petstore.db.url.embedded=jdbc:derby:/var/petstore/db/PetStoreDB
+          petstore.db.url.network=jdbc:derby://localhost:1527//var/petstore/db/PetStoreDB
+      - path: legacy-source/conf/petstore.properties
+        line_start: 15
+        line_end: 18
+        excerpt: |
+          petstore.url.store=http://ps-app01:8000/petstore
+          petstore.url.opc=http://ps-app01:8000/opc
+          petstore.url.supplier=http://ps-app01:8000/supplier
+          petstore.url.admin=http://ps-app01:8000/admin
+    interface: true
+  - record_key: CONF-DM-ENT-0009
+    kind: entity
+    capability_key: data-model
+    requirement: >
+      The system SHALL store data in a database named `PetStoreDB` under `/var/petstore/db`, with `cloudscape` dialect, accessible embedded (`jdbc:derby:/var/petstore/db/PetStoreDB`) or via network (`jdbc:derby://localhost:1527//var/petstore/db/PetStoreDB`).
+    confidence: medium
+    confidence_basis: >
+      One file clear (credentials not quoted).
+    risk_class: operational
+    basis: >
+      DB settings.
+    plain_text: >
+      Data is held in a single embedded database that can also be reached over the network.
+    technical_note: >
+      Credentials appear in both files; not reproduced here.
+    traces:
+      - path: legacy-source/conf/petstore.properties
+        line_start: 5
+        line_end: 12
+        excerpt: |
+          # Database
+          petstore.db.name=PetStoreDB
+          petstore.db.home=/var/petstore/db
+          petstore.db.user=estoreuser
+          petstore.db.password=«REDACTED:secret-finding-70»
+          petstore.db.url.embedded=jdbc:derby:/var/petstore/db/PetStoreDB
+          petstore.db.url.network=jdbc:derby://localhost:1527//var/petstore/db/PetStoreDB
+          petstore.db.dialect=cloudscape
+      - path: legacy-source/conf/env.sh
+        line_start: 14
+        line_end: 14
+        excerpt: |
+          PS_DB_URL="jdbc:derby://localhost:1527//var/petstore/db/PetStoreDB;user=estoreuser;password=estore"
+    interface: true
+  - record_key: CONF-CAT-REQ-0010
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: >
+      The storefront SHALL support locales `en_US,ja_JP,zh_CN` with default `en_US`, and SHALL show catalog lists in pages of `2` items (`catalog.pageSize=2`), using catalog access class for database `cloudscape`.
+    confidence: medium
+    confidence_basis: >
+      Single file, declared as copy of web.xml settings; web.xml itself not seen.
+    risk_class: presentational
+    basis: >
+      Catalog settings.
+    plain_text: >
+      The store is offered in English (US), Japanese and Chinese, defaulting to English, and lists products two per page.
+    technical_note: >
+      Properties file says the real values come from web.xml env-entry; this may be documentation only.
+    traces:
+      - path: legacy-source/conf/petstore.properties
+        line_start: 20
+        line_end: 25
+        excerpt: |
+          # Storefront (web.xml of petstore)
+          catalog.dao.class=com.sun.j2ee.blueprints.catalog.dao.GenericCatalogDAO
+          catalog.dao.database=cloudscape
+          catalog.locales=en_US,ja_JP,zh_CN
+          catalog.defaultLocale=en_US
+          catalog.pageSize=2
+    interface: false
+  - record_key: CONF-CAS-RULE-0011
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: >
+      The storefront SHALL expire a signed-in session after `15` minutes and SHALL remember the user name in a cookie named `bp_signon`.
+    confidence: medium
+    confidence_basis: >
+      One place; declared mirror of web.xml.
+    risk_class: regulated
+    basis: >
+      Session timeout.
+    plain_text: >
+      A signed-in customer is signed out after 15 minutes of inactivity, and the store remembers the user name in a cookie.
+    technical_note: >
+      signon.session.timeoutMinutes, cookie bp_signon.
+    traces:
+      - path: legacy-source/conf/petstore.properties
+        line_start: 26
+        line_end: 27
+        excerpt: |
+          signon.session.timeoutMinutes=15
+          signon.rememberUsernameCookie=bp_signon
+    interface: false
+  - record_key: CONF-ORD-RULE-0012
+    kind: business-rule
+    capability_key: order-processing
+    requirement: >
+      The order centre SHALL auto-approve an order when its total is within `500` for locale `en_US` and `50000` for locale `ja_JP`; the comparison (below/at) is not stated.
+    confidence: medium
+    confidence_basis: >
+      One place; units/currency and comparison unseen, ejb-jar not in shard.
+    risk_class: financial
+    basis: >
+      Auto approve limits.
+    plain_text: >
+      Small orders are approved automatically: up to 500 for US orders and 50,000 for Japanese orders. Larger ones need manual approval.
+    technical_note: >
+      opc.autoApprove.limit.*.
+    traces:
+      - path: legacy-source/conf/petstore.properties
+        line_start: 29
+        line_end: 31
+        excerpt: |
+          # Order Processing Center (ejb-jar.xml of opc)
+          opc.autoApprove.limit.en_US=500
+          opc.autoApprove.limit.ja_JP=50000
+    interface: false
+  - record_key: CONF-ORD-RULE-0013
+    kind: business-rule
+    capability_key: order-processing
+    requirement: >
+      The order centre SHALL validate `PurchaseOrder`, `Invoice` and `OrderApproval` XML documents (`true`) and SHALL NOT validate them against an XSD schema (`opc.xml.xsdValidation=false`).
+    confidence: medium
+    confidence_basis: >
+      One place.
+    risk_class: operational
+    basis: >
+      XML validation flags.
+    plain_text: >
+      Exchanged order documents are checked for basic well-formedness, but not strictly against a schema.
+    technical_note: >
+      See traces.
+    traces:
+      - path: legacy-source/conf/petstore.properties
+        line_start: 32
+        line_end: 35
+        excerpt: |
+          opc.xml.validation.PurchaseOrder=true
+          opc.xml.validation.Invoice=true
+          opc.xml.validation.OrderApproval=true
+          opc.xml.xsdValidation=false
+    interface: true
+  - record_key: CONF-SUP-RULE-0014
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: >
+      The supplier module SHALL validate `SupplierOrder` XML (`true`) and SHALL NOT validate `SupplierOrder` or `Invoice` against XSD (`false`).
+    confidence: medium
+    confidence_basis: >
+      One place.
+    risk_class: operational
+    basis: >
+      Supplier validation flags.
+    plain_text: >
+      Supplier order documents get basic validation only, not schema validation.
+    technical_note: >
+      See traces.
+    traces:
+      - path: legacy-source/conf/petstore.properties
+        line_start: 47
+        line_end: 50
+        excerpt: |
+          # Supplier (ejb-jar.xml of supplier)
+          supplier.xml.validation.SupplierOrder=true
+          supplier.xml.xsdValidation.SupplierOrder=false
+          supplier.xml.xsdValidation.Invoice=false
+    interface: true
+  - record_key: CONF-NOT-RULE-0015
+    kind: business-rule
+    capability_key: notifications
+    requirement: >
+      The order centre SHALL NOT send confirmation, approval or completed-order mails (`opc.mail.sendConfirmation`, `sendApproval`, `sendCompletedOrder` all `false`).
+    confidence: medium
+    confidence_basis: >
+      One place; actual runtime wiring unseen.
+    risk_class: operational
+    basis: >
+      Mail flags off.
+    plain_text: >
+      Customers are not sent confirmation, approval or completion emails.
+    technical_note: >
+      See traces.
+    traces:
+      - path: legacy-source/conf/petstore.properties
+        line_start: 36
+        line_end: 38
+        excerpt: |
+          opc.mail.sendConfirmation=false
+          opc.mail.sendApproval=false
+          opc.mail.sendCompletedOrder=false
+    interface: false
+  - record_key: CONF-ORD-REQ-0016
+    kind: requirement
+    capability_key: order-processing
+    requirement: >
+      The system SHALL route messages over the queues and topic `jms/opc/OrderQueue`, `jms/opc/OrderApprovalQueue`, `jms/opc/InvoiceTopic`, `jms/supplier/PurchaseOrderQueue` and `jms/opc/MailQueue`.
+    confidence: medium
+    confidence_basis: >
+      One place.
+    risk_class: operational
+    basis: >
+      JMS destination names.
+    plain_text: >
+      Orders, approvals, invoices, supplier orders and mails travel between parts of the system over named message channels.
+    technical_note: >
+      JNDI names.
+    traces:
+      - path: legacy-source/conf/petstore.properties
+        line_start: 40
+        line_end: 45
+        excerpt: |
+          # JMS destinations (sun-j2ee-ri.xml)
+          jms.queue.order=jms/opc/OrderQueue
+          jms.queue.orderApproval=jms/opc/OrderApprovalQueue
+          jms.topic.invoice=jms/opc/InvoiceTopic
+          jms.queue.supplierPurchaseOrder=jms/supplier/PurchaseOrderQueue
+          jms.queue.mail=jms/opc/MailQueue
+    interface: true
+suspected_defects:
+  - capability_key: nightly-batch-operations
+    record_keys: [CONF-NBO-REQ-0008]
+    severity: medium
+    category: contradicts-document
+    title: Application host name differs between env.sh and petstore.properties
+    description: >
+      env.sh defaults to host psl-app01, the properties file lists ps-app01 for the same four web modules.
+    traces:
+      - path: legacy-source/conf/env.sh
+        line_start: 10
+        line_end: 13
+      - path: legacy-source/conf/petstore.properties
+        line_start: 15
+        line_end: 18
+findings: []
+files_without_records: []
