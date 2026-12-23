@@ -12,10 +12,11 @@ Legacy implementation notes for catalog browsing. The visible contract of every 
 
 ## Notes for the implementer
 
-- Paging: the page size default is `2` in several places (helper count default, `count` parameter, the "previous" link count); start is zero-based and the previous start is never below `0`.
-- Search splits the query on whitespace into a keyword set and matches case-insensitively with `like`.
+- Paging: every catalog list and search endpoint takes a zero-based `start` (or page) and a page size `count`. The page size default is `2` in the legacy code (helper count default, `count` parameter, the "previous" link count); in the target design the default stays `2` and the maximum is `100` (API-104, PERF-005). A `count` above 100, or a negative `start`, is rejected with a 400 problem-details response (API-103). The previous start is never below `0`.
+- Order and index: each list and search query has a fixed sort with a unique tie-breaker, so pages neither repeat nor skip rows. Category and product lists sort by name, then id; search results sort by name, then id. Category lists are served by an index on (category id, name, id). Search matches with a leading-wildcard `like`, which no index serves; that scan is accepted because the catalog is reference data of limited size, and it is still bounded by the page size maximum (DATA-106).
+- Search splits the query on whitespace into a keyword set and matches case-insensitively with `like`; keywords are bound values, never query text (SEC-105).
 - Database text columns are `char`, so ids are trimmed when read.
-- The sidebar and category page are cached for `300000` ms at application scope, one entry per page name regardless of parameters.
+- The sidebar and category page are cached for `300000` ms. The cache is keyed by page name plus its parameters (category, start, count), not by page name alone. An entry is cleared when its lifetime ends or when catalog data changes (a category, product or item is created, updated or deleted). The cache is a local copy that can be lost at any time and is rebuilt from the database (QA-104, ARC-103).
 - Several records describe framework internals (tag attributes, JNDI names, XML element names). They are kept as recovered so a reviewer can reject them.
 
 ## Target design
