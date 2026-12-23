@@ -1,8 +1,7 @@
 records: []
 findings: []
-suspected_defects: []
 files_without_records:
   - path: legacy-source/app/src/components/servicelocator/src/build.xml
     reason: build-glue
     note: >
-      Ant script that compiles the service locator classes and packages servicelocator.jar; no business rule.
+      Ant build that compiles the service locator classes and packages servicelocator.jar; no business behaviour.
