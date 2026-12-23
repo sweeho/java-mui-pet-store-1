@@ -1,0 +1,88 @@
+records:
+  - record_key: PO-SUPF-ENT-0001
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL exchange a purchase order document consisting, in order, of `OrderId`, `UserId`, `EmailId`, `OrderDate`, `ShippingInfo`, `BillingInfo`, `TotalPrice`, `CreditCard` and one or more `LineItem` elements, with a `locale` attribute that defaults to `en_US`.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the DTD; no code or test read in this shard confirms it.
+    risk_class: operational
+    basis: >
+      The DTD declares the PurchaseOrder element content model and locale attribute default.
+    plain_text: >
+      A purchase order document always carries the order number, customer, email, order date, shipping and billing contact details, total price, payment card and at least one line item. Its language setting is US English unless stated otherwise.
+    technical_note: >
+      DTD PurchaseOrder.dtd. LineItem+ means at least one. ShippingInfo and BillingInfo each wrap one ContactInfo. All simple elements are #PCDATA, so no format is enforced for dates, prices or ids.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/rsrc/schemas/PurchaseOrder.dtd
+        line_start: 38
+        line_end: 56
+        excerpt: |
+          <!ELEMENT PurchaseOrder (OrderId, UserId, EmailId, OrderDate, ShippingInfo, BillingInfo, TotalPrice, CreditCard, LineItem+)>
+
+          <!ATTLIST PurchaseOrder
+          	locale CDATA "en_US"
+          >
+
+          <!ELEMENT OrderId (#PCDATA)>
+
+          <!ELEMENT UserId (#PCDATA)>
+
+          <!ELEMENT EmailId (#PCDATA)>
+
+          <!ELEMENT OrderDate (#PCDATA)>
+
+          <!ELEMENT ShippingInfo (ContactInfo)>
+
+          <!ELEMENT BillingInfo (ContactInfo)>
+
+          <!ELEMENT TotalPrice (#PCDATA)>
+    stack_metadata:
+      framework: DTD
+  - record_key: PO-SUPF-INT-0001
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL compose the purchase order document with the contact, line item and credit card definitions of the shared contact information, line item and credit card schemas.
+    confidence: medium
+    confidence_basis: >
+      One clear place; the referenced DTD files are outside this shard and not read.
+    risk_class: operational
+    basis: >
+      The DTD includes three external parameter entities by public id and path.
+    plain_text: >
+      The purchase order document reuses the shared definitions of contact details, order lines and payment cards.
+    technical_note: >
+      Parameter entities ContactInfo 1.1, LineItem 1.1 and CreditCard 1.1 loaded from /com/sun/j2ee/blueprints/.../rsrc/schemas/*.dtd.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/rsrc/schemas/PurchaseOrder.dtd
+        line_start: 58
+        line_end: 68
+        excerpt: |
+          <!ENTITY % ContactInfo PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD ContactInfo 1.1//EN"
+           "/com/sun/j2ee/blueprints/contactinfo/rsrc/schemas/ContactInfo.dtd">
+          %ContactInfo;
+
+          <!ENTITY % LineItem PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD LineItem 1.1//EN"
+           "/com/sun/j2ee/blueprints/lineitem/rsrc/schemas/LineItem.dtd">
+          %LineItem;
+
+          <!ENTITY % CreditCard PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD CreditCard 1.1//EN"
+           "/com/sun/j2ee/blueprints/creditcard/rsrc/schemas/CreditCard.dtd">
+          %CreditCard;
+    stack_metadata:
+      framework: DTD
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/purchaseorder/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build compiling and packaging the component jars; no business behaviour.
+  - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Jar manifest with a Class-Path of two jars only.
