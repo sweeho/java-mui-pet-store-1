@@ -1,0 +1,49 @@
+records:
+  - record_key: CINFO-CHK-ENT-0001
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL represent a contact information document with exactly these
+      child elements in this order: `FamilyName`, `GivenName`, `Address`, `Email`, `Phone`.
+      `FamilyName`, `GivenName`, `Email` and `Phone` are text values; `Address` is
+      defined by the shared Address document definition.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the DTD. No Java or other check of the same structure was in my
+      shard, and the Address definition is in another file.
+    risk_class: operational
+    basis: >
+      The DTD declares the ContactInfo element content model and the text elements,
+      and includes the Address DTD by public identifier.
+    plain_text: >
+      A customer's contact details consist of family name, given name, address, email
+      and phone number, all of which are required and kept in that order.
+    technical_note: >
+      Defined in ContactInfo.dtd. The sequence has no occurrence indicators, so each
+      element must appear exactly once. Address.dtd is pulled in through a parameter
+      entity and is not in this shard.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/rsrc/schemas/ContactInfo.dtd
+        line_start: 38
+        line_end: 46
+        excerpt: |
+          <!ELEMENT ContactInfo (FamilyName, GivenName, Address, Email, Phone)>
+          <!ELEMENT FamilyName (#PCDATA)>
+          <!ELEMENT GivenName (#PCDATA)>
+          <!ELEMENT Email (#PCDATA)>
+          <!ELEMENT Phone (#PCDATA)>
+          
+          <!ENTITY % Address PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Address 1.1//EN"
+           "/com/sun/j2ee/blueprints/address/rsrc/schemas/Address.dtd">
+          %Address;
+    stack_metadata:
+      framework: DTD
+      db.object: none
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/contactinfo/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build of the component jars and javadoc; states no business behaviour.
