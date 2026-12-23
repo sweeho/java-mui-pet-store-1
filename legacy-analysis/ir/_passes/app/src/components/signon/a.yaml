@@ -1,0 +1,7 @@
+records: []
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/components/signon/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build compiling the signon component and packaging its EJB jar and client jar; it states no business behaviour.
