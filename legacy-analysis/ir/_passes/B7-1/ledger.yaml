@@ -1,0 +1,990 @@
+records:
+  - record_key: LDG-L7-1-001
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, when the admin client UI is created, show an Orders tabbed pane with two tabs titled by the texts for `OrdersViewPanel.title` and `OrdersApprovePanel.title`, and a Sales tabbed pane with two tabs titled by the texts for `PieChart.title` and `BarChart.title`. The system SHALL lay out the window in a border layout with the menu bar and toolbar at north, the orders tabbed pane at center (sales pane not initially shown) and the status bar at south.
+    confidence: high
+    risk_class: presentational
+    plain_text: The admin client shows Orders tabs (view, approve) and Sales tabs (pie chart, bar chart). Menu bar and toolbar sit at the top, orders in the center, status bar at the bottom. Sales is not initially shown.
+    technical_note: PetStoreAdminClient.createUI builds JTabbedPanes titled by resource keys and uses BorderLayout.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 112
+        line_end: 134
+        excerpt: |-
+          ordersTabbedPane.add(getString("OrdersApprovePanel.title"),
+          salesTabbedPane.add(getString("BarChart.title"), barChartPanel);
+          getContentPane().add(ordersTabbedPane, BorderLayout.CENTER);
+    stack_metadata:
+      keys: OrdersViewPanel.title; OrdersApprovePanel.title; PieChart.title; BarChart.title
+  - record_key: LDG-L7-1-002
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL wire listeners so that the client listens to enable/disable actions; the orders view panel to order data changes; the approve panel to order data changes and enable/disable; the pie chart panel to pie data changes and enable/disable; the bar chart panel to bar data changes and enable/disable. GIVEN the admin client UI is created THEN the sales tabbed pane (pie and bar charts) is built but not added to the content pane by this creation step.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Panels are subscribed to their data-change and enable/disable events. The sales pane is built but not placed in the window at creation.
+    technical_note: 'Events: ORDER_DATA_CHANGED, PIE_CHART_DATA_CHANGED, BAR_CHART_DATA_CHANGED, ENABLE_ACTIONS, DISABLE_ACTIONS.'
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 127
+        line_end: 134
+        excerpt: getContentPane().add(ordersTabbedPane, BorderLayout.CENTER);
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 138
+        line_end: 167
+        excerpt: dataSource.addPropertyChangeListener(DataSource.BAR_CHART_DATA_CHANGED,
+    stack_metadata:
+      events: ORDER_DATA_CHANGED; PIE_CHART_DATA_CHANGED; BAR_CHART_DATA_CHANGED; ENABLE_ACTIONS; DISABLE_ACTIONS
+  - record_key: LDG-L7-1-003
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL obtain the purchase order local home from `java:comp/env/ejb/PurchaseOrder`.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin facade finds purchase orders through a configured lookup name.
+    technical_note: Constant PURCHASE_ORDER_EJB.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 71
+        line_end: 71
+        excerpt: '"java:comp/env/ejb/PurchaseOrder"'
+    stack_metadata:
+      jndi: java:comp/env/ejb/PurchaseOrder
+  - record_key: LDG-L7-1-004
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL obtain the process manager home from `java:comp/env/ejb/ProcessManager`.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin facade finds the process manager through a configured lookup name.
+    technical_note: Constant PROCMGR_ORDER_EJB.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 72
+        line_end: 72
+        excerpt: '"java:comp/env/ejb/ProcessManager"'
+    stack_metadata:
+      jndi: java:comp/env/ejb/ProcessManager
+  - record_key: LDG-L7-1-005
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, when the facade bean is created, look up the purchase order home and process manager home, create a process manager instance and cache them. GIVEN the lookup fails or process manager creation fails THEN creation SHALL fail with an EJBException wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: On startup the facade caches its lookups and fails if they or the process manager cannot be obtained.
+    technical_note: ejbCreate wraps ServiceLocatorException or CreateException in EJBException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 81
+        line_end: 89
+        excerpt: |-
+          processManagerLocal = processManagerLocalHome.create();
+          throw new EJBException(ce);
+    stack_metadata:
+      errors: EJBException wrapping ServiceLocatorException or CreateException
+  - record_key: LDG-L7-1-006
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, when orders of a given status are requested, find for each manager entry returned by the process manager for that status the purchase order by order id, and add an order detail with po id, user id, date, value and the requested status (not read from the order). The system SHALL format the order date as month/day/year with no zero padding, using `(month+1)/date/(year+1900)` with `/` separators.
+    confidence: medium
+    risk_class: operational
+    plain_text: Orders by status are listed with id, user, date (m/d/yyyy, unpadded), value and the status requested.
+    technical_note: getOrdersByStatus builds order details; date from deprecated Date getters.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 139
+        line_end: 148
+        excerpt: |-
+          po = pohome.findByPrimaryKey(mgrEjb.getOrderId());
+          gotDate.getDate() + "/" + (gotDate.getYear()+1900);
+          podate, po.getPoValue(), status));
+    stack_metadata:
+      literals: / ; 1900
+  - record_key: LDG-L7-1-007
+    kind: requirement
+    capability_key: order-administration
+    requirement: 'The system SHALL, GIVEN a purchase order or orders cannot be found, throw a facade exception with message `Unable to find PurchaseOrders of given status : ` followed by the finder message, and also write the finder message to standard error as `finder Ex while getOrdByStat :` followed by the message (getChartInfo writes `finder Ex while getChart :`).'
+    confidence: medium
+    risk_class: operational
+    plain_text: A finder failure yields an error with a fixed prefix and is logged to standard error.
+    technical_note: OPCAdminFacadeException thrown.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 150
+        line_end: 155
+        excerpt: |-
+          " of given status : " +
+          System.err.println("finder Ex while getOrdByStat :" + fe.getMessage());
+    stack_metadata:
+      errors: OPCAdminFacadeException
+  - record_key: LDG-L7-1-008
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, when chart info is requested, get purchase orders between the start and end times from the finder (inclusivity determined by the finder) and iterate and aggregate every line item. GIVEN the request equals `REVENUE` and category is null THEN revenue (quantity*unit price, as Float, float arithmetic, no rounding) SHALL be summed per line item category id. GIVEN request is `REVENUE` and category is not null THEN only line items of that category SHALL be counted, with revenue summed per item id.
+    confidence: medium
+    risk_class: financial
+    plain_text: Revenue charts total quantity times price per category, or per item within a chosen category, without rounding.
+    technical_note: getChartInfo calls findPOBetweenDates(start.getTime(), end.getTime()).
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 183
+        line_end: 184
+        excerpt: pohome.findPOBetweenDates(start.getTime(), end.getTime());
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 193
+        line_end: 217
+        excerpt: |-
+          id = loc.getCategoryId();
+          new Float(tmpValue.floatValue() +
+          if(loc.getCategoryId().equals(categ)) {
+    stack_metadata:
+      request: REVENUE
+  - record_key: LDG-L7-1-009
+    kind: requirement
+    capability_key: order-administration
+    requirement: 'The system SHALL, GIVEN request is not `REVENUE` and category is null, sum quantities (Integer) per category id; GIVEN category is not null, count only line items of that category and sum quantities per item id. GIVEN the finder fails for the period THEN the system SHALL throw a facade exception `Unable to find PurchaseOrders in given period : ` followed by the finder message. GIVEN a null request THEN a NullPointerException SHALL occur, as there is no null check.'
+    confidence: low
+    risk_class: operational
+    plain_text: Quantity charts sum units per category or per item. Finder failure gives a period error. A null request crashes.
+    technical_note: OPCAdminFacadeException; NPE on null request.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 193
+        line_end: 193
+        excerpt: if(request.equals("REVENUE")) {
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 219
+        line_end: 243
+        excerpt: |-
+          tmpQty = (Integer) chartDetails.get(id);
+          if(loc.getCategoryId().equals(categ)) {
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 248
+        line_end: 254
+        excerpt: '" in given period : " +'
+    stack_metadata:
+      errors: OPCAdminFacadeException; NullPointerException
+  - record_key: LDG-L7-1-010
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL perform no action in the facade bean default constructor.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Constructing the facade does nothing.
+    technical_note: Empty default constructor.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeEJB.java
+        line_start: 77
+        line_end: 77
+        excerpt: public OPCAdminFacadeEJB() {}
+    stack_metadata: {}
+  - record_key: LDG-L7-2-001
+    kind: business-rule
+    capability_key: notifications
+    requirement: 'The system SHALL set the subject of the completed order mail to `Java Pet Store Order COMPLETED: ` followed by the order id.'
+    confidence: high
+    risk_class: presentational
+    plain_text: 'The completed-order email subject is the fixed text ''Java Pet Store Order COMPLETED: '' followed by the order id.'
+    technical_note: Constant MAIL_SUBJECT in MailCompletedOrderMDB holds the prefix; the order id is appended.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailCompletedOrderMDB.java
+        line_start: 81
+        line_end: 81
+        excerpt: 'private static final String MAIL_SUBJECT = "Java Pet Store Order COMPLETED: ";'
+    stack_metadata:
+      class: MailCompletedOrderMDB
+      constant: MAIL_SUBJECT
+  - record_key: LDG-L7-2-002
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL format the completed order mail content using the style sheet `/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder.xsl`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The content of the completed-order email is produced with the CompletedOrder style sheet.
+    technical_note: Constant COMPLETED_ORDER_STYLE_SHEET gives the XSL resource path.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailCompletedOrderMDB.java
+        line_start: 82
+        line_end: 83
+        excerpt: '"/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder.xsl"'
+    stack_metadata:
+      class: MailCompletedOrderMDB
+      constant: COMPLETED_ORDER_STYLE_SHEET
+      stylesheet: /com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder.xsl
+  - record_key: LDG-L7-2-003
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL, on creation of the completed order mail handler, read the send-completed-order-mail boolean setting, look up the purchase order home, set up the mail transition delegate and build the mail content formatter with the completed order style sheet. GIVEN a service locator, transition or formatter failure during creation WHEN it occurs THEN the system SHALL fail with an EJB exception wrapping the cause, and SHALL print only a formatter failure to standard error.
+    confidence: medium
+    risk_class: operational
+    plain_text: When the handler starts it reads the mail on/off setting and prepares everything needed to send mail. Any setup failure stops it with an error; only formatter failures are also printed to the error output.
+    technical_note: ejbCreate() catches ServiceLocatorException, TransitionException and MailContentXDE.FormatterException and throws new EJBException(mfe) wrapping the cause; only FormatterException is printed to System.err.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailCompletedOrderMDB.java
+        line_start: 95
+        line_end: 110
+        excerpt: |-
+          sendConfirmationMail = serviceLocator.getBoolean(JNDINames.SEND_COMPLETED_ORDER_MAIL);
+          System.err.println(mfe.toString());
+                throw new EJBException(mfe);
+    stack_metadata:
+      method: ejbCreate()
+      exception: EJBException
+      caught: ServiceLocatorException, TransitionException, MailContentXDE.FormatterException
+  - record_key: LDG-L7-2-004
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL, WHEN a message is received and the send-confirmation-mail setting is true, process the message text (the order id) by building the mail and sending it via the transition. GIVEN the setting is false WHEN a message is received THEN the system SHALL consume the message, build and send no mail, and raise no error. GIVEN an XML document, transition, JMS, formatter or finder failure while handling the message WHEN it occurs THEN the system SHALL fail with an EJB exception wrapping the cause, and SHALL also print a formatter failure to standard error. GIVEN the received message is not a text message WHEN it is handled THEN the system SHALL let the resulting ClassCastException propagate uncaught.
+    confidence: medium
+    risk_class: operational
+    plain_text: Completed orders trigger an email only if the setting is on; if off, the message is silently consumed. Processing failures raise an error, and a non-text message causes an uncaught cast error.
+    technical_note: onMessage(Message) casts to TextMessage; reads text as order id; if sendConfirmationMail calls doWork and doTransition. Handlers throw EJBException; ClassCastException is unchecked and not caught.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailCompletedOrderMDB.java
+        line_start: 124
+        line_end: 141
+        excerpt: |-
+          if (sendConfirmationMail) {
+          recdTM = (TextMessage)recvMsg;
+          if (sendConfirmationMail) {
+                  result = doWork(recdText);
+                  doTransition(result);
+                }
+          } catch  (FinderException fe) {
+    stack_metadata:
+      method: onMessage(Message)
+      setting: sendConfirmationMail
+      exception: EJBException
+      unhandled: ClassCastException
+  - record_key: LDG-L7-2-005
+    kind: workflow
+    capability_key: notifications
+    requirement: 'The system SHALL find the purchase order by the received id, format its DOM with the order''s locale via the style sheet, and build a mail XML addressed to the order''s email with the subject `Java Pet Store Order COMPLETED: ` followed by the order id. GIVEN the order does not exist WHEN it is looked up THEN the system SHALL raise a finder failure.'
+    confidence: medium
+    risk_class: operational
+    plain_text: The email is built from the order found by id, formatted in the order's locale, addressed to the order's email address. A missing order is an error.
+    technical_note: doWork(String) uses the purchase order local home findByPrimaryKey; missing order raises FinderException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailCompletedOrderMDB.java
+        line_start: 161
+        line_end: 170
+        excerpt: PurchaseOrder poData = poHome.findByPrimaryKey(orderId).getData();
+    stack_metadata:
+      method: doWork(String)
+      exception: FinderException
+  - record_key: LDG-L7-2-006
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL wrap the mail XML in transition info and send it via the transition delegate to the mailer.
+    confidence: medium
+    risk_class: operational
+    plain_text: The built email is handed to the mailer through the transition mechanism.
+    technical_note: doTransition(String) wraps mail XML in TransitionInfo and sends via the transition delegate.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailCompletedOrderMDB.java
+        line_start: 176
+        line_end: 179
+        excerpt: transitionDelegate.doTransition(info);
+    stack_metadata:
+      method: doTransition(String)
+  - record_key: LDG-L7-2-007
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL perform no action when the completed order mail handler is removed.
+    confidence: medium
+    risk_class: operational
+    plain_text: Nothing happens when the handler is removed.
+    technical_note: ejbRemove() has an empty body.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/MailCompletedOrderMDB.java
+        line_start: 148
+        line_end: 149
+        excerpt: public void ejbRemove() {
+    stack_metadata:
+      method: ejbRemove()
+  - record_key: LDG-L7-3-001
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL return, as the result of order-approval work, the XML of mail order approvals together with the list of supplier purchase orders.
+    confidence: high
+    risk_class: operational
+    plain_text: Approval processing produces the customer mail approvals XML and the list of supplier purchase orders.
+    technical_note: WorkResult constructor takes (String, ArrayList) and holds mail XML and supplier PO list.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 105
+        line_end: 108
+        excerpt: this.xmlMailOrderApprovals = xmlMailOrderApprovals;
+    stack_metadata:
+      class: OrderApprovalMDB.WorkResult
+  - record_key: LDG-L7-3-002
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, on creation of the order approval handler, look up the purchase order home, create the process manager, read the entity catalog URL, the order-approval XML validation flag and the transition delegate class name, instantiate and set up the delegate, and build the supplier order XML document handler with the XSD validation setting. GIVEN a transition, service locator, create or XML document failure during creation, WHEN it occurs, THEN the system SHALL fail creation of the handler with the cause wrapped.
+    confidence: high
+    risk_class: operational
+    plain_text: On startup the approval handler gathers its configuration and collaborators; any failure there stops the handler from being created.
+    technical_note: ejbCreate looks up PurchaseOrder home, creates process manager, reads env entries, instantiates TransitionDelegate, builds TPASupplierOrderXDE; failures rethrown as EJBException wrapping the cause.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 114
+        line_end: 136
+        excerpt: |-
+          transitionDelegate = tdf.getTransitionDelegate(tdClassName);
+          throw new EJBException(se);
+    stack_metadata:
+      method: OrderApprovalMDB.ejbCreate()
+      exception: EJBException
+  - record_key: LDG-L7-3-003
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL treat an incoming approval message as a text message, process the order approvals from its text, then perform the transition with the supplier purchase orders and mail approvals. WHEN no orders were processed THEN the system SHALL still perform the transition with an empty supplier list and empty mail XML. GIVEN a transition, XML document, JMS or finder failure, WHEN it occurs, THEN the system SHALL fail with the cause wrapped.
+    confidence: medium
+    risk_class: operational
+    plain_text: Each approval message is processed and then a transition is always performed, even if nothing was processed; errors are wrapped and raised.
+    technical_note: onMessage casts to TextMessage, calls doWork then doTransition; TransitionException, XMLDocumentException, JMSException, FinderException rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 146
+        line_end: 164
+        excerpt: |-
+          result  = doWork(recdText);
+          doTransition(result.supplierPoList, result.xmlMailOrderApprovals);
+          throw new EJBException(ce);
+    stack_metadata:
+      method: OrderApprovalMDB.onMessage(Message)
+      exception: EJBException
+  - record_key: LDG-L7-3-004
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL perform no action in the handler constructor and on handler removal; setting the context only stores it.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Construction and removal of the handler do nothing.
+    technical_note: Constructor and ejbRemove bodies empty; setMessageDrivenContext only stores the context.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 171
+        line_end: 172
+        excerpt: |-
+          public void ejbRemove() {
+            }
+    stack_metadata:
+      method: OrderApprovalMDB.ejbRemove()
+  - record_key: LDG-L7-3-005
+    kind: business-rule
+    capability_key: order-processing
+    requirement: 'The system SHALL parse the order approval XML with validation per the configured setting and iterate each changed order, reading each order''s current status from the process manager by order id. GIVEN the current status is not `PENDING`, WHEN the order is processed, THEN the system SHALL skip it: not add it to the mail list, not update its status and create no supplier PO. GIVEN the current status is `PENDING`, THEN the system SHALL add the order to the customer mail list and update the process manager status to the order''s new status. GIVEN an unknown order id, THEN the status is not null-checked and a runtime error propagates uncaught by message handling.'
+    confidence: low
+    risk_class: operational
+    plain_text: Only pending orders are updated and mailed; others are skipped; unknown orders cause a runtime error.
+    technical_note: doWork reads getStatus(orderId) and calls equals PENDING; no null check; runtime exception not caught by onMessage.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 191
+        line_end: 200
+        excerpt: approval = OrderApproval.fromXML(xmlMessage, entityCatalogURL, validateXmlOrderApproval);
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 204
+        line_end: 207
+        excerpt: |-
+          if(!curStatus.equals(OrderStatusNames.PENDING)) {
+          String curStatus = processManager.getStatus(co.getOrderId());
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 212
+        line_end: 216
+        excerpt: processManager.updateStatus(co.getOrderId(), co.getOrderStatus());
+    stack_metadata:
+      method: OrderApprovalMDB.doWork(String)
+      status: PENDING
+  - record_key: LDG-L7-3-006
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN an updated order status is `APPROVED`, find the purchase order by order id, build the supplier PO XML and add it to the supplier PO list; GIVEN the purchase order is not found, THEN a finder failure results. WHEN the new status is anything other than `APPROVED` (e.g. `DENIED`) and the current status is `PENDING`, THEN the system SHALL update the status and add the order to the mail list but build no supplier PO; the system SHALL NOT validate that the new status is `APPROVED` or `DENIED`. After the loop the system SHALL serialize the mail approvals list to XML, even if empty, and return it with the supplier PO list.
+    confidence: medium
+    risk_class: operational
+    plain_text: Approved orders generate supplier POs; other statuses only update status and mail; the mail XML is always returned.
+    technical_note: doWork uses PurchaseOrderHome findByPrimaryKey/order id; FinderException if not found.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 216
+        line_end: 227
+        excerpt: |-
+          processManager.updateStatus(co.getOrderId(), co.getOrderStatus());
+          po = poHome.findByPrimaryKey(co.getOrderId());
+          xmlMailOrderApprovals = oaMailList.toXML();
+    stack_metadata:
+      method: OrderApprovalMDB.doWork(String)
+      status: APPROVED
+      exception: FinderException
+  - record_key: LDG-L7-3-007
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL have the transition delegate perform the transition with the mail XML and the supplier PO list, and a transition failure SHALL be raised as a transition error.
+    confidence: high
+    risk_class: operational
+    plain_text: The transition is carried out with the mail XML and supplier POs.
+    technical_note: doTransition delegates to transition delegate; throws TransitionException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 237
+        line_end: 240
+        excerpt: transitionDelegate.doTransition(info);
+    stack_metadata:
+      method: OrderApprovalMDB.doTransition(Collection, String)
+      exception: TransitionException
+  - record_key: LDG-L7-3-008
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL build the supplier PO with the order id, the date converted from the stored long value to a date, and the shipping address from contact info (given and family names, street name 1, city, state, country, zip, email, telephone); street name 2 SHALL NOT be sent. For each line item the system SHALL add category, product, item id, line number, quantity and unit price, and return the document as a string.
+    confidence: medium
+    risk_class: operational
+    plain_text: Supplier POs carry order id, date, shipping address (street 1 only) and every line item with its details.
+    technical_note: getXmlPO fills TPASupplierOrderXDE; date from long to java.util.Date.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java
+        line_start: 249
+        line_end: 267
+        excerpt: |-
+          supplierOrderXDE.setOrderId(po.getPoId());
+          Date tmpDate = new Date(po.getPoDate());
+          supplierOrderXDE.addLineItem(li.getCategoryId(), li.getProductId(), li.getItemId(),
+    stack_metadata:
+      method: OrderApprovalMDB.getXmlPO(PurchaseOrderLocal, TPASupplierOrderXDE)
+  - record_key: LDG-L7-4-001
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, when the purchase order message handler is created, look up the purchase order home, create a process manager, read the XML entity catalog URL and the purchase-order XML validation flag, and set up the purchase order transition delegate. GIVEN a transition, service locator or create failure during this setup, THEN the system SHALL rethrow it as an EJBException wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: When the purchase order handler starts, it prepares its collaborators and XML settings. Any failure is reported as a wrapped EJB error.
+    technical_note: PurchaseOrderMDB.ejbCreate() looks up the PO home via service locator, creates the process manager, reads the entity catalog URL and validation flag, and builds the transition delegate. Failures are rethrown as EJBException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java
+        line_start: 85
+        line_end: 101
+        excerpt: |-
+          transitionDelegate = new PurchaseOrderTD();
+          throw new EJBException(se);
+    stack_metadata:
+      class: PurchaseOrderMDB
+      method: ejbCreate()
+      error: EJBException
+  - record_key: LDG-L7-4-002
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a text message is received and order processing returns a non-null approval, send the approval XML onward via the transition. GIVEN the result is null, THEN the system SHALL send nothing and the order waits for admin approval or denial. GIVEN an XML document, create, transition or JMS failure while handling the message, THEN the system SHALL rethrow it as an EJBException wrapping the cause. GIVEN the received message is not a text message, THEN the resulting ClassCastException SHALL propagate and not be wrapped in an EJBException.
+    confidence: medium
+    risk_class: operational
+    plain_text: Incoming purchase orders are processed; approvals are sent on, otherwise the order waits for an admin. Processing failures are wrapped, but a wrong message type is not.
+    technical_note: PurchaseOrderMDB.onMessage casts to TextMessage, calls doWork, and if non-null calls doTransition. Catches XMLDocumentException, CreateException, TransitionException, JMSException and rethrows EJBException; ClassCastException is uncaught.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java
+        line_start: 119
+        line_end: 135
+        excerpt: |-
+          if(approval != null) {
+          recdTM = (TextMessage)recvMsg;
+          throw new EJBException(je);
+    stack_metadata:
+      class: PurchaseOrderMDB
+      method: onMessage(Message)
+      error: EJBException
+      error2: ClassCastException
+  - record_key: LDG-L7-4-003
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL do nothing when the purchase order message handler is removed.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Removing the handler has no effect; the constructor is also empty.
+    technical_note: ejbRemove() has an empty body; the constructor is also empty.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java
+        line_start: 142
+        line_end: 143
+        excerpt: |-
+          public void ejbRemove() {
+            }
+    stack_metadata:
+      class: PurchaseOrderMDB
+      method: ejbRemove()
+  - record_key: LDG-L7-4-004
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a purchase order XML arrives, parse it, create the purchase order entity, then create a process manager entry with status `PENDING`, in that order. The system SHALL parse the XML using the entity catalog URL and validation flag read at creation, optionally validating it. GIVEN the order can be auto-approved, THEN the system SHALL build an order approval XML with the order marked `APPROVED` and return it; otherwise it SHALL return nothing.
+    confidence: medium
+    risk_class: financial
+    plain_text: A new purchase order is parsed, stored, and recorded as pending. If auto-approvable, an approval is produced marked approved; otherwise none.
+    technical_note: doWork(String) parses with the entity catalog URL and validation flag; throws XMLDocumentException on parse error. Uses OrderStatusNames.PENDING and OrderStatusNames.APPROVED.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java
+        line_start: 153
+        line_end: 164
+        excerpt: |-
+          processManager.createManager(purchaseOrder.getOrderId(), OrderStatusNames.PENDING);
+          PurchaseOrder.fromXML(xmlMessage, entityCatalogURL, validateXmlPurchaseOrder);
+          ChangedOrder co = new ChangedOrder(purchaseOrder.getOrderId(), OrderStatusNames.APPROVED);
+    stack_metadata:
+      class: PurchaseOrderMDB
+      method: doWork(String)
+      value: OrderStatusNames.PENDING
+      value2: OrderStatusNames.APPROVED
+      error: XMLDocumentException
+  - record_key: LDG-L7-4-005
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN an approval XML is not null, perform the transition with it, sending it to the order approval queue.
+    confidence: high
+    risk_class: operational
+    plain_text: A non-empty approval is sent to the order approval queue.
+    technical_note: doTransition(String) delegates to the transition delegate, which sends to the order approval queue.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java
+        line_start: 172
+        line_end: 175
+        excerpt: transitionDelegate.doTransition(info);
+    stack_metadata:
+      class: PurchaseOrderMDB
+      method: doTransition(String)
+  - record_key: LDG-L7-4-006
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL auto-approve an order WHEN the locale is US and the total price is below `500`, or the locale is Japan and the total price is below `50000`. GIVEN the total equals or exceeds the threshold (`500` US, `50000` Japan), or the locale is neither US nor Japan, THEN the system SHALL not auto-approve, send no approval, and leave the order waiting for admin. The system SHALL compare the total with no currency conversion.
+    confidence: medium
+    risk_class: financial
+    plain_text: Orders under 500 (US) or 50000 (Japan) are approved automatically; all others wait for an admin.
+    technical_note: canIApprove(PurchaseOrder) compares total price against locale thresholds without currency conversion.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java
+        line_start: 183
+        line_end: 191
+        excerpt: |-
+          if (purchaseOrder.getTotalPrice() < 500) return true;
+          if (purchaseOrder.getTotalPrice() < 50000) return true;
+    stack_metadata:
+      class: PurchaseOrderMDB
+      method: canIApprove(PurchaseOrder)
+      threshold_US: '500'
+      threshold_JP: '50000'
+  - record_key: LDG-L7-4-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return the combination (logical AND) of the contact info check and the credit card check when the account populator check is called.
+    confidence: high
+    risk_class: operational
+    plain_text: The populator check passes only if both contact info and credit card checks pass.
+    technical_note: AccountPopulator.check() returns contactInfo check && creditCard check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/AccountPopulator.java
+        line_start: 80
+        line_end: 82
+        excerpt: return contactInfoPopulator.check() && creditCardPopulator.check();
+    stack_metadata:
+      class: AccountPopulator
+      method: check()
+  - record_key: LDG-L7-4-008
+    kind: workflow
+    capability_key: data-model
+    requirement: 'The system SHALL, WHEN creating an account and the home is not yet looked up, look up the account home, then create an account with Active status using the contact info and credit card. GIVEN any exception during account creation, THEN the system SHALL throw a populate exception with the message prefixed with `Could not create: `.'
+    confidence: high
+    risk_class: operational
+    plain_text: 'Populated accounts are created as Active; failures report ''Could not create: '' plus the cause.'
+    technical_note: AccountPopulator.createAccount uses AccountLocalHome.Active; exceptions wrapped in PopulateException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/AccountPopulator.java
+        line_start: 86
+        line_end: 92
+        excerpt: |-
+          return accountHome.create(AccountLocalHome.Active, contactInfo, creditCard);
+          throw new PopulateException ("Could not create: " + exception.getMessage(), exception);
+    stack_metadata:
+      class: AccountPopulator
+      method: createAccount(ContactInfoLocal, CreditCardLocal)
+      value: AccountLocalHome.Active
+      error: PopulateException
+  - record_key: LDG-L7-4-009
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a contact info element is created from the XML, create contact info from the given name, family name, phone, email and the address populator's address.
+    confidence: high
+    risk_class: operational
+    plain_text: Contact info is built from name, phone, email and address in the seed XML.
+    technical_note: ContactInfoPopulator anonymous create() builds ContactInfo from those fields plus the AddressPopulator address.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ContactInfoPopulator.java
+        line_start: 73
+        line_end: 78
+        excerpt: contactInfo = createContactInfo(getValue(XML_GIVENNAME),
+    stack_metadata:
+      class: ContactInfoPopulator$1
+      method: create()
+  - record_key: LDG-L7-4-010
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL do nothing when a contact info element is updated.
+    confidence: high
+    risk_class: presentational
+    plain_text: Updating contact info during population has no effect.
+    technical_note: ContactInfoPopulator$1.update() is empty.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ContactInfoPopulator.java
+        line_start: 71
+        line_end: 71
+        excerpt: public void update() throws PopulateException {}
+    stack_metadata:
+      class: ContactInfoPopulator$1
+      method: update()
+  - record_key: LDG-L7-5-001
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, when the order fulfillment facade is created, build the invoice document handler and the supplier order document handler from the configured catalog URL, validation flags and supplier order schema, and look up the purchase order and inventory data access homes. GIVEN an XML document error or a service lookup error occurs during creation, THEN the system SHALL fail the creation with a runtime error wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: When the fulfilment service starts it prepares invoice and supplier order document handling and finds purchase order and inventory storage. If that setup fails, creation fails with the cause attached.
+    technical_note: ejbCreate builds XMLDocuments handlers using catalog URL, validation flags and supplier order schema; looks up PO and inventory local homes via ServiceLocator. XMLDocumentException/ServiceLocatorException wrapped in EJBException.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 87
+        line_end: 105
+        excerpt: |-
+          supplierOrderLocalHome
+                  = (SupplierOrderLocalHome) serviceLocator.getLocalHome(JNDINames.PO_EJB);
+          throw new EJBException(se);
+    stack_metadata:
+      class: OrderFulfillmentFacadeEJB
+      method: ejbCreate()
+      exception: EJBException
+  - record_key: LDG-L7-5-002
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL look up inventory by the line item's item id and, WHEN the inventory quantity is less than the line item quantity, return `false` and leave inventory unreduced; otherwise it SHALL reduce inventory by the line item quantity and return `true`. GIVEN an inventory quantity equal to the line quantity, THEN the system SHALL treat it as sufficient (only strictly less fails). GIVEN no inventory record exists for the item, THEN the system SHALL swallow the error and return `false`, so the item is not fulfilled now.
+    confidence: low
+    risk_class: operational
+    plain_text: An item ships only if stock is at least the ordered quantity; then stock is reduced. Equal stock is enough. If there is no inventory record, the item is simply not fulfilled now.
+    technical_note: 'checkInventory(LineItemLocal): finder by item id; FinderException swallowed returning false.'
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 128
+        line_end: 138
+        excerpt: |-
+          if(inv.getQuantity() < item.getQuantity())
+          catch (FinderException fe) {
+    stack_metadata:
+      class: OrderFulfillmentFacadeEJB
+      method: checkInventory(LineItemLocal)
+      exception: FinderException swallowed
+  - record_key: LDG-L7-5-003
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL create an invoice with the order id from the purchase order, the order date from the purchase order date, and the shipping date set to the current date. The system SHALL set the invoice user id to `Dear PetStore Customer`. WHEN a purchase order line item's item id is among the shipped items, the system SHALL add that line item (category, product, item id, line number, quantity, unit price) to the invoice and SHALL omit all others.
+    confidence: high
+    risk_class: operational
+    plain_text: Invoices carry the order id and date, today's shipping date, the fixed user name 'Dear PetStore Customer', and only the lines shipped in this pass.
+    technical_note: createInvoice(SupplierOrderLocal, HashMap) builds Invoice document; filters PO line items by shipped items map.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 147
+        line_end: 153
+        excerpt: |-
+          invoiceXDE.setShippingDate(curDate);
+          invoiceXDE.setUserId("Dear PetStore Customer");
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 158
+        line_end: 165
+        excerpt: if(newLis.containsKey(anItem.getItemId())) {
+    stack_metadata:
+      class: OrderFulfillmentFacadeEJB
+      method: createInvoice(SupplierOrderLocal, HashMap)
+  - record_key: LDG-L7-5-004
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, when processing an order, skip a line item whose quantity equals its quantity shipped. WHEN the inventory check fails for a line item, the system SHALL mark the order as not all available and skip the item, leaving it unshipped. WHEN the inventory check succeeds, the system SHALL set the quantity shipped to the quantity, record the item as completed and mark an invoice as required. WHEN all items remain available after the loop (including orders where every item was already shipped or none was shipped in this pass), the system SHALL set the purchase order status to `COMPLETED`.
+    confidence: medium
+    risk_class: operational
+    plain_text: Fully shipped lines are skipped; lines without stock stay unshipped; shipped lines are recorded and need an invoice. If nothing was unavailable, the order is COMPLETED, even if nothing shipped in this pass.
+    technical_note: processAnOrder loop with allItemsAvailable and invoiceReqd flags; status OrderStatusNames.COMPLETED.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 187
+        line_end: 198
+        excerpt: |-
+          if(li.getQuantity() == li.getQuantityShipped())
+          allItemsAvailable = false;
+          li.setQuantityShipped(li.getQuantity());
+          if(allItemsAvailable)
+                  po.setPoStatus(OrderStatusNames.COMPLETED);
+    stack_metadata:
+      class: OrderFulfillmentFacadeEJB
+      method: processAnOrder(SupplierOrderLocal)
+      constant: OrderStatusNames.COMPLETED
+  - record_key: LDG-L7-5-005
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN an invoice is required (at least one item shipped in this pass), create and return the invoice XML, otherwise return null; the `COMPLETED` status is already set before invoice creation. GIVEN invoice creation raises an XML document error, THEN the system SHALL print the message prefixed `OrderFulfillmentFacade` to standard output, return null, and keep the inventory reductions and shipped quantities already made. GIVEN some items cannot be fulfilled, THEN the system SHALL leave the order status unchanged (not `COMPLETED`), keep the order eligible for later fulfilment and keep items shipped so far (partial shipment).
+    confidence: medium
+    risk_class: operational
+    plain_text: An invoice is produced only if something shipped. If invoice creation fails, null is returned and shipped changes stay. Orders with unavailable items stay open, with partial shipments kept.
+    technical_note: XMLDocumentException swallowed in processAnOrder, printed via System.out; returns null.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 189
+        line_end: 192
+        excerpt: |-
+          if(!checkInventory(li)) {
+                    allItemsAvailable = false;
+                    continue;
+                  }
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 199
+        line_end: 209
+        excerpt: |-
+          if(invoiceReqd) {
+                  try {
+                    invoiceXml = (createInvoice(po, items));
+          System.out.println("OrderFulfillmentFacade**" + xe);
+    stack_metadata:
+      class: OrderFulfillmentFacadeEJB
+      method: processAnOrder(SupplierOrderLocal)
+      log_prefix: OrderFulfillmentFacade
+  - record_key: LDG-L7-5-006
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN purchase order XML is received, parse it into a supplier order, persist it, try to fulfil it and return the invoice XML or null. GIVEN a create error or an XML document error, THEN the system SHALL propagate it to the caller.
+    confidence: high
+    risk_class: operational
+    plain_text: A received purchase order is saved and fulfilment attempted; the invoice is returned if any. Errors are passed to the caller.
+    technical_note: 'processPO(String): CreateException and XMLDocumentException propagate.'
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 230
+        line_end: 236
+        excerpt: order = supplierOrderLocalHome.create(supplierOrder);
+    stack_metadata:
+      class: OrderFulfillmentFacadeEJB
+      method: processPO(String)
+  - record_key: LDG-L7-5-007
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL find orders with status `PENDING` and attempt fulfilment of each, adding each produced invoice to the returned collection and omitting null invoices. GIVEN an XML document error is thrown while processing an order, THEN the system SHALL swallow it and print `OrderFulfillmentFacade:` followed by the exception. GIVEN no pending orders are found (null) or none yield invoices, THEN the system SHALL return an empty collection. GIVEN the finder fails, THEN the system SHALL propagate the error to the caller.
+    confidence: medium
+    risk_class: operational
+    plain_text: Pending orders are retried and the invoices produced are returned; none gives an empty list. Finder errors reach the caller.
+    technical_note: 'processPendingPO(): finder by PENDING status; catch of XMLDocumentException is effectively unreachable since processAnOrder already catches it. FinderException propagates.'
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 247
+        line_end: 269
+        excerpt: |-
+          public Collection processPendingPO() throws FinderException {
+          supplierOrderLocalHome.findOrdersByStatus(OrderStatusNames.PENDING);
+          System.out.println("OrderFulfillmentFacade:" + xe);
+          invoices.add(newInvoice);
+    stack_metadata:
+      class: OrderFulfillmentFacadeEJB
+      method: processPendingPO()
+      constant: OrderStatusNames.PENDING
+  - record_key: LDG-L7-5-008
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN a customer is created, set the user id and return null.
+    confidence: high
+    plain_text: A new customer is created with the given user id.
+    technical_note: CustomerEJB.ejbCreate(String) sets userId, returns null.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/ejb/CustomerEJB.java
+        line_start: 69
+        line_end: 72
+        excerpt: setUserId(userId);
+    stack_metadata:
+      class: CustomerEJB
+      method: ejbCreate(String)
+  - record_key: LDG-L7-5-009
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL, after a customer is created, create an Account with Active status and a Profile with default language, category, my-list and banner preferences, and link both to the customer. GIVEN a naming lookup fails, THEN the system SHALL fail creation with a create error with message `could not lookup ejb. Exception is ` followed by the exception.
+    confidence: high
+    plain_text: New customers get an active account and a default-preference profile. A lookup failure aborts creation.
+    technical_note: ejbPostCreate looks up java:comp/env/ejb/Account and java:comp/env/ejb/Profile; NamingException -> CreateException.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/ejb/CustomerEJB.java
+        line_start: 77
+        line_end: 88
+        excerpt: |-
+          AccountLocal account = alh.create(AccountLocalHome.Active);
+          throw new CreateException ("could not lookup ejb. Exception is " + ne.getMessage());
+    stack_metadata:
+      class: CustomerEJB
+      jndi: java:comp/env/ejb/Account
+      jndi2: java:comp/env/ejb/Profile
+  - record_key: LDG-L7-5-010
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL do nothing when the order fulfillment facade is constructed; all setup happens in the create step.
+    confidence: high
+    risk_class: presentational
+    plain_text: Construction does nothing; setup occurs at creation.
+    technical_note: Empty constructor.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 85
+        line_end: 85
+        excerpt: public OrderFulfillmentFacadeEJB() {}
+    stack_metadata:
+      class: OrderFulfillmentFacadeEJB
+  - record_key: LDG-L7-5-011
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL do nothing in the post-create step of the order fulfillment facade.
+    confidence: high
+    risk_class: presentational
+    plain_text: Post-create does nothing.
+    technical_note: Empty ejbPostCreate().
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 108
+        line_end: 108
+        excerpt: public void ejbPostCreate() throws CreateException {}
+    stack_metadata:
+      method: ejbPostCreate()
+  - record_key: LDG-L7-5-012
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL do nothing when the order fulfillment facade is removed and SHALL NOT release resources.
+    confidence: high
+    risk_class: presentational
+    plain_text: Removal does nothing.
+    technical_note: Empty ejbRemove().
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 114
+        line_end: 114
+        excerpt: public void ejbRemove() {}
+    stack_metadata:
+      method: ejbRemove()
+  - record_key: LDG-L7-5-013
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL do nothing when the order fulfillment facade is activated.
+    confidence: high
+    risk_class: presentational
+    plain_text: Activation does nothing.
+    technical_note: Empty ejbActivate().
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 116
+        line_end: 116
+        excerpt: public void ejbActivate() {}
+    stack_metadata:
+      method: ejbActivate()
+  - record_key: LDG-L7-5-014
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL do nothing when the order fulfillment facade is passivated.
+    confidence: high
+    risk_class: presentational
+    plain_text: Passivation does nothing.
+    technical_note: Empty ejbPassivate().
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/orderfulfillment/ejb/OrderFulfillmentFacadeEJB.java
+        line_start: 118
+        line_end: 118
+        excerpt: public void ejbPassivate() {}
+    stack_metadata:
+      method: ejbPassivate()
+  - record_key: LDG-L7-5-015
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL do nothing when the customer entity context is unset; the stored context reference is not cleared.
+    confidence: high
+    risk_class: presentational
+    plain_text: Unsetting context does nothing; reference stays.
+    technical_note: CustomerEJB.unsetEntityContext() empty.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/ejb/CustomerEJB.java
+        line_start: 96
+        line_end: 96
+        excerpt: public void unsetEntityContext() { }
+    stack_metadata:
+      class: CustomerEJB
+      method: unsetEntityContext()
+  - record_key: LDG-L7-5-016
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL do nothing extra when a Customer is removed, SHALL NOT reject removal, and SHALL NOT remove the linked account and profile.
+    confidence: high
+    plain_text: Removing a customer never fails and leaves the account and profile.
+    technical_note: CustomerEJB.ejbRemove() empty.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/ejb/CustomerEJB.java
+        line_start: 97
+        line_end: 97
+        excerpt: public void ejbRemove() throws RemoveException { }
+    stack_metadata:
+      class: CustomerEJB
+      method: ejbRemove()
+  - record_key: LDG-L7-5-017
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL do nothing when a Customer is activated.
+    confidence: high
+    risk_class: presentational
+    plain_text: Activation does nothing.
+    technical_note: CustomerEJB.ejbActivate() empty.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/ejb/CustomerEJB.java
+        line_start: 98
+        line_end: 98
+        excerpt: public void ejbActivate() { }
+    stack_metadata:
+      class: CustomerEJB
+      method: ejbActivate()
+  - record_key: LDG-L7-5-018
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL do nothing when a Customer is passivated.
+    confidence: high
+    risk_class: presentational
+    plain_text: Passivation does nothing.
+    technical_note: CustomerEJB.ejbPassivate() empty.
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/ejb/CustomerEJB.java
+        line_start: 99
+        line_end: 99
+        excerpt: public void ejbPassivate() { }
+    stack_metadata:
+      class: CustomerEJB
+      method: ejbPassivate()
+  - record_key: LDG-L7-5-019
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL do nothing extra when a Customer is stored; the container handles persistence.
+    confidence: high
+    risk_class: presentational
+    plain_text: Storing is left to the container.
+    technical_note: CustomerEJB.ejbStore() empty (CMP).
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/ejb/CustomerEJB.java
+        line_start: 100
+        line_end: 100
+        excerpt: public void ejbStore() { }
+    stack_metadata:
+      class: CustomerEJB
+      method: ejbStore()
+  - record_key: LDG-L7-5-020
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL do nothing extra when a Customer is loaded; the container handles persistence.
+    confidence: high
+    risk_class: presentational
+    plain_text: Loading is left to the container.
+    technical_note: CustomerEJB.ejbLoad() empty (CMP).
+    traces:
+      - path: legacy-source/app/src/components/customer/src/com/sun/j2ee/blueprints/customer/ejb/CustomerEJB.java
+        line_start: 101
+        line_end: 101
+        excerpt: public void ejbLoad() { }
+    stack_metadata:
+      class: CustomerEJB
+      method: ejbLoad()
