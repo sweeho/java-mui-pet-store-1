@@ -14,3 +14,27 @@ Legacy implementation notes for `customer-account-signon`. The visible contract 
 ## Open points
 
 - Several records are `medium` or `low` confidence; the recommendations file lists them for SME decision.
+
+## Target design
+
+### Components
+- Sign-on and sign-off: browser sign-in through `react-oidc-context`, with the backend as an OAuth 2.0 resource server validating the token.
+- Account service: creates and updates the customer, account, profile, contact, address and card records; rejects a duplicate user.
+- Role check: an administrator role required for the admin and supplier tools.
+- Frontend pages: sign-on, sign-on error, create account, update account and profile, duplicate account error; a `RequireSignIn` wrapper for protected routes.
+
+### Data
+- Reads and writes customer, account, profile (language, favourite category), contact, address and credit card rows from `data-model`.
+- Session: storefront session expires after 15 minutes without activity (spec).
+- Open: whether credentials are held by the application or by the identity provider. The manifest says the legacy application has no modern identity provider and stores passwords in clear; the stack records Microsoft Entra ID. Open: card number protection.
+- Removing accounts and profiles is out of scope.
+
+### Interfaces
+- Screens: sign-on, sign-on error, create account, update account, duplicate account.
+- Endpoints (proposed): `POST /api/accounts`, `GET` and `PUT /api/accounts/me`; each names its role with `@PreAuthorize`. Non-administrator requests to administrator-restricted resources are refused with 403.
+- After sign-on the user returns to the originally requested protected resource.
+
+### Stack choices
+- Spring Security 7.2.1 resource server with JWT; oidc-client-ts 3.5.0 and react-oidc-context 3.3.1 in the browser; OpenID Connect provider, Microsoft Entra ID preset.
+- React Hook Form 7.93.0 with Zod 4.6.7 for the account forms; MUI 9.6.0; Jakarta Bean Validation on request records.
+- Spring Data JPA 4.2.1 on SQL Server 2022.

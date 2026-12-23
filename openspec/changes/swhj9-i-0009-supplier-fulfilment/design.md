@@ -21,3 +21,25 @@ These notes describe how the legacy application implements the capability. They 
 - workflow: 18
 - screen: 7
 - entity: 32
+
+## Target design
+
+### Components
+- Supplier order receiver: parses an incoming purchase order and stores a supplier order with its lines.
+- Shipping service: sets quantity shipped and reduces inventory when stock is available.
+- Invoice publisher: sends an invoice to `order-processing` when an order ships.
+- Inventory pages: entry, home, inventory view and inventory update, restricted to the administrator role.
+
+### Data
+- Owns supplier order and inventory rows from `data-model`; inventory never below 0. Stock updates (`qty_<itemId>` values) run in one transaction.
+- Open: the legacy application reduces inventory without checking availability; the rebuild must decide (PRD).
+
+### Interfaces
+- Screens: supplier entry, supplier home, inventory view, inventory updated.
+- Endpoints (proposed): `GET /api/supplier/inventory`, `PUT /api/supplier/inventory`, both `hasRole` administrator.
+- In: supplier purchase order from `order-processing`. Out: invoice. Transport is open (see `order-processing`).
+
+### Stack choices
+- Spring MVC and Spring Security 7.2.1 method security; Spring Data JPA 4.2.1 with a transaction on stock update.
+- React 19.3.1, MUI 9.6.0 and MUI X Data Grid 9.19.0 for the inventory table.
+- JUnit 6.1.3 for shipping and stock rules.

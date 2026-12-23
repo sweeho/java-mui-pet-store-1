@@ -17,3 +17,26 @@ Legacy implementation notes for catalog browsing. The visible contract of every 
 - Database text columns are `char`, so ids are trimmed when read.
 - The sidebar and category page are cached for `300000` ms at application scope, one entry per page name regardless of parameters.
 - Several records describe framework internals (tag attributes, JNDI names, XML element names). They are kept as recovered so a reviewer can reject them.
+
+## Target design
+
+### Components
+- Catalog service and read endpoints for categories, products and items, localised by the session locale.
+- Search: splits a query on whitespace and matches case-insensitively with a like match.
+- Paging: default 2 entries per page, zero-based start, previous start never below 0.
+- Cache: sidebar and category pages cached 300000 ms, one entry per page name.
+- Frontend pages: category list, product list, item page, search results, locale switch.
+
+### Data
+- Reads category, product and item rows and their locale details from `data-model`; owns no table. Identifiers are trimmed when read. Cache entries are short-lived and may be lost.
+- Open: whether page size 2 is intended (PRD, Open questions).
+
+### Interfaces
+- Endpoints (proposed): `GET /api/categories`, `GET /api/categories/{id}/products`, `GET /api/products/{id}/items`, `GET /api/items/{id}`, `GET /api/search?q=`; list endpoints take `start` and `size` with a stated maximum.
+- Screens as in the PRD journeys: category, product, item, search results.
+- Locales en_US, ja_JP, zh_CN. Open: the frontend translation mechanism, since no i18n library is in the stack.
+
+### Stack choices
+- Spring MVC controllers with springdoc-openapi 3.2.1; Spring Data JPA 4.2.1 repositories; Spring cache support from Spring Framework 7.1.1, store open.
+- React Router 8.5.3, TanStack Query 5.108.7, MUI 9.6.0 and MUI X Data Grid 9.19.0 if grids are used.
+- Vitest, Playwright and axe-core for tests.
