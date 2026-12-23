@@ -4,4 +4,4 @@ files_without_records:
   - path: legacy-source/app/src/components/util/tracer/src/build.xml
     reason: build-glue
     note: >
-      Ant build for the tracer utility (compile and jar); no business behaviour.
+      Ant build for the tracer utility (compile, jar, clean); it states no business behaviour.
