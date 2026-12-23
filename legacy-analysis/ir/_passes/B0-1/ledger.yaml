@@ -1,0 +1,3057 @@
+records:
+  - record_key: LDG-L0-1-001
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL allow an admin exception to be created with no message.
+    confidence: high
+    risk_class: operational
+    plain_text: An admin error can be raised without any message.
+    technical_note: No-arg constructor of AdminBDException.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminBDException.java
+        line_start: 42
+        line_end: 42
+        excerpt: public AdminBDException() { super(); }
+    stack_metadata:
+      class: AdminBDException
+      file: AdminBDException.java
+  - record_key: LDG-L0-1-002
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL allow an admin exception to be created with a detail message.
+    confidence: high
+    risk_class: operational
+    plain_text: An admin error can be raised carrying a descriptive message.
+    technical_note: Constructor AdminBDException(String).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminBDException.java
+        line_start: 44
+        line_end: 44
+        excerpt: public AdminBDException(String s) { super(s); }
+    stack_metadata:
+      class: AdminBDException
+      file: AdminBDException.java
+  - record_key: LDG-L0-1-003
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL generate a JNLP document that starts with `<?xml version="1.0" encoding="UTF-8"?>` and a `<jnlp codebase="http://` element whose codebase is built from the request's server name and server port followed by `/admin">`. The system SHALL include an information block with `<title>Pet Store Admin Rich Client</title>`, `<vendor>J2EE BluePrints</vendor>`, `<description>Example of Java Web Start Enabled Rich Client For a J2EE application</description>` and an empty `<description kind="short"></description>`. The system SHALL include a resources block listing `<j2se version="1.4"/>`, `<j2se version="1.3"/>`, `<jar href="AdminApp.jar"/>`, `<jar href="jaxp.jar"/>` and `<jar href="crimson.jar"/>`.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin rich client launch file points to the server, shows fixed product information and lists the Java versions and jar files needed.
+    technical_note: AdminRequestProcessor.buildJNLP builds the string from request.getServerName() and getServerPort().
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestProcessor.java
+        line_start: 64
+        line_end: 84
+        excerpt: |-
+          jnlp.append("<jnlp codebase=\"http://").append(serverName).append(":").append(serverPort).append("/admin\">\n");
+          jnlp.append("<vendor>J2EE BluePrints</vendor>\n");
+          jnlp.append("<jar href=\"AdminApp.jar\"/>\n");
+    stack_metadata:
+      method: AdminRequestProcessor.buildJNLP
+      file: AdminRequestProcessor.java
+  - record_key: LDG-L0-1-004
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL include in the JNLP an application-desc with main class `com.sun.j2ee.blueprints.admin.client.PetStoreAdminClient` and arguments `com.sun.j2ee.blueprints.admin.client.HttpPostPetStoreProxy`, the server name, the server port and the session id, creating a session if none exists so the client attaches to the session, closed by `</application-desc>` and `</jnlp>`.
+    confidence: high
+    risk_class: operational
+    plain_text: The launch file starts the admin client with the proxy, server address and the user's session so the client continues that session.
+    technical_note: buildJNLP calls request.getSession(true) and emits the id as an argument.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestProcessor.java
+        line_start: 87
+        line_end: 93
+        excerpt: jnlp.append("<argument>").append(req.getSession().getId()).append("</argument>\n");
+    stack_metadata:
+      method: AdminRequestProcessor.buildJNLP
+  - record_key: LDG-L0-1-005
+    kind: workflow
+    capability_key: order-administration
+    requirement: GIVEN a GET request WHEN the admin request processor receives it THEN the system SHALL forward to `/index.jsp`.
+    confidence: high
+    risk_class: presentational
+    plain_text: A plain GET shows the admin home page.
+    technical_note: doGet forwards to /index.jsp.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestProcessor.java
+        line_start: 99
+        line_end: 99
+        excerpt: getRequestDispatcher("/index.jsp").forward(req, resp);
+    stack_metadata:
+      method: AdminRequestProcessor.doGet
+      page: /index.jsp
+  - record_key: LDG-L0-1-006
+    kind: workflow
+    capability_key: order-administration
+    requirement: GIVEN a POST WHEN the `currentScreen` parameter is absent THEN the system SHALL return with no response content. WHEN the trimmed `currentScreen` equals `logout` THEN the system SHALL forward to `/logout.jsp`, and processing SHALL continue to the next check without returning after the forward. WHEN the trimmed `currentScreen` equals `manageorders` THEN the system SHALL respond with the generated JNLP file with content type `application/x-java-jnlp-file`, then flush and close the stream. WHEN `currentScreen` is neither `logout` nor `manageorders` THEN the system SHALL not forward and not write content, ending with an empty default response.
+    confidence: low
+    risk_class: operational
+    plain_text: Posting to the admin processor either logs out, launches the rich client, or does nothing, depending on the requested screen.
+    technical_note: doPost reads currentScreen, trims it, and has no return after the logout forward.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestProcessor.java
+        line_start: 104
+        line_end: 118
+        excerpt: |-
+          if (curScreen == null) {
+          if(curScreen.equals("logout")) {
+          if(curScreen.equals("manageorders")) {
+          getServletConfig().getServletContext().getRequestDispatcher("/logout.jsp").forward(req, resp);
+          resp.setContentType("application/x-java-jnlp-file");
+    stack_metadata:
+      method: AdminRequestProcessor.doPost
+      param: currentScreen
+      page: /logout.jsp
+  - record_key: LDG-L0-1-007
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL include a web module with context root `admin` in the application.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin web application is served under /admin.
+    technical_note: application.xml web module petstoreadmin.war.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/application.xml
+        line_start: 47
+        line_end: 50
+        excerpt: <context-root>admin</context-root>
+    stack_metadata:
+      web: petstoreadmin.war
+      context-root: admin
+  - record_key: LDG-L0-1-008
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL include an EJB module in the application and SHALL declare the role `administrator`.
+    confidence: high
+    risk_class: regulated
+    plain_text: The admin application includes the asynchronous sender component and an administrator role.
+    technical_note: application.xml module asyncsender-ejb.jar and security-role administrator.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/application.xml
+        line_start: 52
+        line_end: 57
+        excerpt: <ejb>asyncsender-ejb.jar</ejb>
+    stack_metadata:
+      module: asyncsender-ejb.jar
+      role: administrator
+  - record_key: LDG-L0-1-009
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL name the application `AdminEAR` on deployment.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The admin application's display name is AdminEAR.
+    technical_note: application.xml display-name.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/application.xml
+        line_start: 44
+        line_end: 44
+        excerpt: <display-name>AdminEAR</display-name>
+    stack_metadata:
+      display-name: AdminEAR
+  - record_key: LDG-L0-2-001
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL show the About dialog at a fixed size of `320` by `150`, not resizable, with the display text label at the north of the content.
+    confidence: high
+    risk_class: presentational
+    plain_text: The About dialog has a fixed size of 320 by 150, cannot be resized, and shows the text label at the top.
+    technical_note: About constructor sets size, resizable false, adds TranLabel at BorderLayout.NORTH.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 55
+        line_end: 66
+        excerpt: setSize(320, 150);
+    stack_metadata:
+      class: About
+  - record_key: LDG-L0-2-002
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL start the animation timer WHEN the About dialog is made visible, otherwise stop the timer, and then set the visibility.
+    confidence: high
+    risk_class: presentational
+    plain_text: Showing the About dialog starts the animation; hiding it stops the animation.
+    technical_note: About.setVisible(boolean b) starts or stops the panel timer, then sets visibility.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 68
+        line_end: 75
+        excerpt: panel.start();
+    stack_metadata:
+      method: About.setVisible
+  - record_key: LDG-L0-2-003
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL load `10` Duke images from `/resources/duke` + i + `.gif` at class load. GIVEN an image resource is missing WHEN the class loads THEN the system SHALL have no handling and class initialization fails with an exception.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Ten Duke images are loaded when the About panel is first used. A missing image is not handled and makes initialization fail.
+    technical_note: Static initializer uses getResource; null result causes exception during class initialization.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 82
+        line_end: 88
+        excerpt: |-
+          "/resources/duke"
+          icons[i] = new ImageIcon(About.class.getResource("/resources/duke"
+    stack_metadata:
+      class: AboutPanel.<clinit>
+      resource: /resources/duke{i}.gif
+  - record_key: LDG-L0-2-004
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL use a background gradient end color of RGB `120`,`120`,`255`, starting from white.
+    confidence: high
+    risk_class: presentational
+    plain_text: The About background fades from white to a light blue (120,120,255).
+    technical_note: AboutPanel.bgColorB.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 91
+        line_end: 91
+        excerpt: new Color(120, 120, 255)
+    stack_metadata:
+      field: AboutPanel.bgColorB
+  - record_key: LDG-L0-2-005
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL draw names in bold `Dialog` font at size `25`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Names are shown in bold Dialog font, size 25.
+    technical_note: AboutPanel.nameFont.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 92
+        line_end: 92
+        excerpt: new Font("Dialog", Font.BOLD, 25)
+    stack_metadata:
+      field: AboutPanel.nameFont
+  - record_key: LDG-L0-2-006
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL tick the animation every `80` ms.
+    confidence: high
+    risk_class: presentational
+    plain_text: The About animation updates every 80 milliseconds.
+    technical_note: AboutPanel.timer delay.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 102
+        line_end: 102
+        excerpt: new Timer(80, this)
+    stack_metadata:
+      field: AboutPanel.timer
+  - record_key: LDG-L0-2-007
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL start a name at y `-10` with fade opacity `1.0f`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Each name starts just above the top, fully opaque.
+    technical_note: AboutPanel.nameY and fade initial values.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 106
+        line_end: 107
+        excerpt: private int nameY = -10;
+    stack_metadata:
+      field: AboutPanel.nameY
+  - record_key: LDG-L0-2-008
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL store the names list in the panel, make the panel opaque, and give it a lowered bevel border.
+    confidence: high
+    risk_class: presentational
+    plain_text: The About panel keeps the names, is opaque and has a lowered bevel border.
+    technical_note: AboutPanel(String[]) constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 114
+        line_end: 118
+        excerpt: this.names = names;
+    stack_metadata:
+      method: AboutPanel.AboutPanel(String[])
+  - record_key: LDG-L0-2-009
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL recreate the gradient background WHEN the size changed or no paint is cached. The system SHALL select icon 0 WHEN the icon index is >= the icon count, otherwise the icon at the index, and draw it at the left inset with its bottom `6` px above the bottom inset. WHEN fading THEN the system SHALL draw the name with an alpha composite using the fade. WHEN not fading and the name y >= height - bottom inset - `22` THEN the system SHALL start fading and reset the icon index to 0. The system SHALL draw the name `5` px right of the icon with a red-to-blue gradient.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The About panel redraws its gradient when resized, draws an animated icon and a fading, red-to-blue gradient name beside it.
+    technical_note: AboutPanel.paintComponent.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 128
+        line_end: 133
+        excerpt: cachedWidth != width || cachedHeight != height || bgPaint == null
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 140
+        line_end: 151
+        excerpt: |-
+          yloc = cachedHeight - getInsets().bottom - 6 - icon.getIconHeight();
+          AlphaComposite.SRC_OVER, fade
+          nameY >= cachedHeight - getInsets().bottom - 22
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 156
+        line_end: 160
+        excerpt: xloc = xloc + icon.getIconWidth() + 5;
+    stack_metadata:
+      method: AboutPanel.paintComponent
+  - record_key: LDG-L0-2-010
+    kind: business-rule
+    capability_key: order-administration
+    requirement: GIVEN the names array is empty or null WHEN the panel paints THEN the system SHALL perform no validation, and reading the name throws an exception and the modulo by the names length divides by zero.
+    confidence: medium
+    risk_class: presentational
+    plain_text: An empty or missing names list is not validated and causes errors when painting.
+    technical_note: names[nameIndex] throws ArrayIndexOutOfBounds; modulo throws ArithmeticException.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 153
+        line_end: 154
+        excerpt: Rectangle rect = nameFont.getStringBounds(names[nameIndex],
+    stack_metadata:
+      method: AboutPanel.paintComponent
+  - record_key: LDG-L0-2-011
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL start the timer on start and stop the timer on stop.
+    confidence: high
+    risk_class: presentational
+    plain_text: Start and stop control the About animation.
+    technical_note: AboutPanel.start/stop.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 165
+        line_end: 171
+        excerpt: timer.start();
+    stack_metadata:
+      method: AboutPanel.start
+  - record_key: LDG-L0-2-012
+    kind: workflow
+    capability_key: order-administration
+    requirement: WHEN fading or the icon index <= the icon count THEN the system SHALL increment the icon index. WHEN fading THEN the system SHALL decrease the fade by `0.05f` per tick. WHEN fade <= `0.0f` THEN the system SHALL move to the next name (wrapping), reset the name y to `-10`, set fading false and set fade to `1.0f`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Each tick advances the icon, fades the name out, then moves to the next name.
+    technical_note: AboutPanel.actionPerformed.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 174
+        line_end: 185
+        excerpt: |-
+          if (fading || iconIndex <= icons.length)
+          fade = fade - 0.05f;
+          nameIndex = (nameIndex + 1) % names.length;
+    stack_metadata:
+      method: AboutPanel.actionPerformed
+  - record_key: LDG-L0-2-013
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL paint the label with a white background at `0.6f` opacity, then the text, antialiased.
+    confidence: high
+    risk_class: presentational
+    plain_text: The label has a translucent white background with smooth text.
+    technical_note: TranLabel.paintComponent.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 213
+        line_end: 227
+        excerpt: g2d.setComposite(composite);
+    stack_metadata:
+      method: TranLabel.paintComponent
+  - record_key: LDG-L0-2-014
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL center the label and wrap its text as black Dialog HTML.
+    confidence: high
+    risk_class: presentational
+    plain_text: The label text is centered, black, Dialog font.
+    technical_note: Wraps text in `<html><font color=black face="Dialog">` ... `</font></html>`.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 206
+        line_end: 211
+        excerpt: setHorizontalAlignment(SwingConstants.CENTER);
+    stack_metadata:
+      prefix: <html><font color=black face="Dialog">
+      suffix: </font></html>
+  - record_key: LDG-L0-2-015
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL create the action with the given name.
+    confidence: high
+    risk_class: presentational
+    plain_text: An item action is created with its name.
+    technical_note: AbstractItemAction(String) constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/AbstractItemAction.java
+        line_start: 59
+        line_end: 61
+        excerpt: super(name);
+    stack_metadata:
+      class: AbstractItemAction
+  - record_key: LDG-L0-2-016
+    kind: requirement
+    capability_key: order-administration
+    requirement: WHEN the new selected value differs from the old THEN the system SHALL update the selection and fire a `selected` property change.
+    confidence: high
+    risk_class: presentational
+    plain_text: Changing the selection updates it and notifies listeners.
+    technical_note: AbstractItemAction.setSelected fires property change.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/AbstractItemAction.java
+        line_start: 74
+        line_end: 81
+        excerpt: firePropertyChange("selected"
+    stack_metadata:
+      property: selected
+  - record_key: LDG-L0-2-017
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL format dates as `MM/dd/yyyy`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Chart dates appear as month/day/year.
+    technical_note: BarChartPanel.dateFormat.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 63
+        line_end: 63
+        excerpt: new SimpleDateFormat("MM/dd/yyyy")
+    stack_metadata:
+      field: BarChartPanel.dateFormat
+  - record_key: LDG-L0-2-018
+    kind: requirement
+    capability_key: order-administration
+    requirement: GIVEN the initial state has the icon index equal to the icon count of `10` WHEN the animation runs THEN the system SHALL show icon 0 at rest until fading begins, which resets the index to 0, and then the index increments.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The icon rests on the first image until the first name starts fading, then animates.
+    technical_note: iconIndex initialized to icons.length.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/About.java
+        line_start: 98
+        line_end: 98
+        excerpt: private int iconIndex = icons.length;
+    stack_metadata:
+      class: About
+  - record_key: LDG-L0-3-001
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, GIVEN the bar chart panel receives a property change event, WHEN the event is named `DISABLE_ACTIONS` THEN disable the submit button; WHEN named `ENABLE_ACTIONS` THEN enable the submit button; WHEN named `BAR_CHART_DATA_CHANGED` THEN repaint the bar chart.
+    confidence: high
+    risk_class: presentational
+    plain_text: 'The bar chart screen reacts to data events: disable/enable events turn the submit button off/on, and a data change redraws the chart.'
+    technical_note: BarChartPanel.propertyChange switches on event property name.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 133
+        line_end: 138
+        excerpt: |-
+          submitButton.setEnabled(false);
+          submitButton.setEnabled(true);
+          barChart.repaint();
+    stack_metadata:
+      class: BarChartPanel
+      method: propertyChange(PropertyChangeEvent)
+      events: DISABLE_ACTIONS, ENABLE_ACTIONS, BAR_CHART_DATA_CHANGED
+  - record_key: LDG-L0-3-002
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL start the bar chart maximum value, bar width and value interval each at `0f`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Bar chart maximum, bar width and value interval all start at zero.
+    technical_note: Field initial values in BarChart.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 158
+        line_end: 160
+        excerpt: private float valInterval = 0f;
+    stack_metadata:
+      class: BarChartPanel.BarChart
+      field: valInterval
+  - record_key: LDG-L0-3-003
+    kind: business-rule
+    capability_key: order-administration
+    requirement: 'The system SHALL, WHEN drawing the bar chart axes, draw a black y-axis and x-axis, and for each key draw a tic and a label centered below the x-axis, advancing by the bar width. The system SHALL draw the y-axis labels as follows: a loop draws NUM_TICS-1 tics from the bottom axis point, each labelled with the float string of the value, starting at `0.0` and increasing by the value interval; then a final tic is drawn at the top inset, labelled with the accumulated value, with the label y position taken from the accumulated y (so the label can be misaligned with the final tic). GIVEN the tic spacing is the integer division (height - 2*top inset)/(NUM_TICS-1), WHEN drawing THEN rounding error accumulates, which is why the last tic is drawn separately at the top inset.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: Axes are black with a tic and centered label per key on the x-axis; y-axis tics are labelled with float values rising by the interval, and the last label can be slightly misaligned because of integer rounding.
+    technical_note: BarChart.drawAxes uses Color.black, Float.toString(val), INSET_TOP, NUM_TICS-1 loop.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 223
+        line_end: 243
+        excerpt: for (int i = 0; i < keys.length; i++) {
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 248
+        line_end: 248
+        excerpt: int ticInterval = (height - (2 * INSET_TOP)) / (NUM_TICS - 1);
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 264
+        line_end: 268
+        excerpt: |-
+          g2.drawLine(INSET_LEFT, INSET_TOP,
+                          INSET_LEFT - TIC_LEN, INSET_TOP);
+                      strLen = fm.stringWidth(str = Float.toString(val));
+                      g2.drawString(str, x - strLen - EMPTY_SPACE - TIC_LEN,
+                          y + (maxStrHeight / 2));
+    stack_metadata:
+      class: BarChartPanel.BarChart
+      method: drawAxes(Graphics2D)
+      values: Color.black; 0f; 0.0; NUM_TICS - 1
+  - record_key: LDG-L0-3-004
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN creating the bar chart tooltip, bind the shared tooltip to the chart and return it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The chart uses one shared tooltip tied to the chart.
+    technical_note: createToolTip override.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 303
+        line_end: 306
+        excerpt: toolTip.setComponent(this);
+    stack_metadata:
+      method: BarChart.createToolTip()
+  - record_key: LDG-L0-3-005
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN tooltip text is set, set the text on both the tooltip and the component.
+    confidence: high
+    risk_class: presentational
+    plain_text: Setting tooltip text updates the tooltip and the chart.
+    technical_note: setToolTipText override.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 324
+        line_end: 327
+        excerpt: toolTip.setTipText(tip);
+    stack_metadata:
+      method: BarChart.setToolTipText(String)
+  - record_key: LDG-L0-3-006
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the tooltip is shown, position it at the mouse x and at the mouse y minus the tooltip height (above the cursor).
+    confidence: high
+    risk_class: presentational
+    plain_text: The tooltip appears directly above the cursor.
+    technical_note: getToolTipLocation(MouseEvent).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 329
+        line_end: 331
+        excerpt: return new Point(e.getX(), e.getY() - toolTip.getHeight());
+    stack_metadata:
+      method: BarChart.getToolTipLocation(MouseEvent)
+  - record_key: LDG-L0-3-007
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL give the bar chart the string form `Bar Chart`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The bar chart's text name is Bar Chart.
+    technical_note: toString returns literal.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 333
+        line_end: 335
+        excerpt: return "Bar Chart";
+    stack_metadata:
+      method: BarChart.toString()
+  - record_key: LDG-L0-3-008
+    kind: requirement
+    capability_key: order-administration
+    requirement: 'The system SHALL use a chart palette of five RGB colors: `(170,170,178)`, `(170,139,232)`, `(229,223,129)`, `(136,184,224)`, `(142,232,158)`.'
+    confidence: high
+    risk_class: presentational
+    plain_text: Charts use a fixed five-color palette.
+    technical_note: Chart.colorList.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/Chart.java
+        line_start: 52
+        line_end: 54
+        excerpt: new Color(170, 139, 232), new Color(229, 223, 129),
+    stack_metadata:
+      field: Chart.colorList
+  - record_key: LDG-L0-3-009
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL start total revenue at `0f`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Total revenue starts at zero.
+    technical_note: Chart.totalRevenue initial value.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/Chart.java
+        line_start: 55
+        line_end: 55
+        excerpt: protected float totalRevenue = 0f;
+    stack_metadata:
+      field: Chart.totalRevenue
+  - record_key: LDG-L0-3-010
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a chart is created, set its background color to RGB (`196`,`194`,`195`) and store the model.
+    confidence: high
+    risk_class: presentational
+    plain_text: New charts have a grey background and keep their data model.
+    technical_note: Chart constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/Chart.java
+        line_start: 66
+        line_end: 69
+        excerpt: setBackground(new Color(196, 194, 195));
+    stack_metadata:
+      constructor: Chart(DataSource.ChartModel)
+  - record_key: LDG-L0-3-011
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL use the property names `ORDER_DATA_CHANGED`, `PIE_CHART_DATA_CHANGED`, `BAR_CHART_DATA_CHANGED`, `ENABLE_ACTIONS`, `DISABLE_ACTIONS` for admin data events.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin client defines five named events.
+    technical_note: DataSource constants.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 86
+        line_end: 100
+        excerpt: public static final String DISABLE_ACTIONS = "DISABLE_ACTIONS";
+    stack_metadata:
+      field: DataSource.DISABLE_ACTIONS
+  - record_key: LDG-L0-3-012
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a listener is added with or without a property name, register it for all properties or for the named property.
+    confidence: high
+    risk_class: operational
+    plain_text: Listeners can subscribe to all events or one named event.
+    technical_note: addPropertyChangeListener overloads.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 118
+        line_end: 125
+        excerpt: pcs.addPropertyChangeListener(property, pcl);
+    stack_metadata:
+      method: DataSource.addPropertyChangeListener(String, PropertyChangeListener)
+  - record_key: LDG-L0-3-013
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL format order dates as `MM/dd/yyyy`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Order dates display as month/day/year.
+    technical_note: OrdersViewTableModel.dateFormat.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 298
+        line_end: 299
+        excerpt: new SimpleDateFormat("MM/dd/yyyy");
+    stack_metadata:
+      field: dateFormat
+  - record_key: LDG-L0-3-014
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the orders model is created, offer status choices `APPROVED`, `COMPLETED`, `DENIED` in that order.
+    confidence: high
+    risk_class: operational
+    plain_text: Order status choices are APPROVED, COMPLETED, DENIED.
+    technical_note: OrdersViewTableModel constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 301
+        line_end: 305
+        excerpt: statusList = new String[] {PetStoreProxy.Order.APPROVED, PetStoreProxy.Order.COMPLETED, PetStoreProxy.Order.DENIED};
+    stack_metadata:
+      constructor: OrdersViewTableModel()
+  - record_key: LDG-L0-3-015
+    kind: requirement
+    capability_key: order-administration
+    requirement: 'The system SHALL type the order table columns as: column 0 Integer, 1 String, 2 Date, 3 Float, 4 String. GIVEN any other column index, THEN the system SHALL use Object and print `This shouldn''t happen: (col).  Defaulting to Object.class` to stderr.'
+    confidence: high
+    risk_class: operational
+    plain_text: Order table columns have fixed data types; unknown columns default to Object with a stderr message.
+    technical_note: getColumnClass(int).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 370
+        line_end: 393
+        excerpt: 'System.err.println("This shouldn''t happen: (" + column'
+    stack_metadata:
+      method: getColumnClass(int)
+  - record_key: LDG-L0-3-016
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL report the row count as the length of the index mapping when present, otherwise `0`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Row count equals mapped rows, or zero.
+    technical_note: getRowCount().
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 395
+        line_end: 400
+        excerpt: return indexMapping.length;
+    stack_metadata:
+      method: getRowCount()
+  - record_key: LDG-L0-3-017
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, in view mode, make no cell editable (`false`).
+    confidence: high
+    risk_class: operational
+    plain_text: The orders view is read-only.
+    technical_note: OrdersViewTableModel.isCellEditable.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 405
+        line_end: 407
+        excerpt: public boolean isCellEditable(int row, int column) {
+    stack_metadata:
+      method: isCellEditable(int,int)
+  - record_key: LDG-L0-3-018
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, in approve mode, make only column `4` (status) editable.
+    confidence: high
+    risk_class: operational
+    plain_text: In approve mode only the status column can be changed.
+    technical_note: OrdersApproveTableModel.isCellEditable.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 500
+        line_end: 507
+        excerpt: if (column == 4) {
+    stack_metadata:
+      method: isCellEditable(int,int)
+  - record_key: LDG-L0-3-019
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL default the chart start date to `1/1/2001` and end date to `12/31/2002`. GIVEN source comments state a start of 1/12/2001 and an end defaulting to the present day, THEN the system SHALL still use the hardcoded `1/1/2001` and `12/31/2002`, so the end date does not default to the present day.
+    confidence: medium
+    risk_class: operational
+    plain_text: Default chart range is fixed 1/1/2001 to 12/31/2002, not today, contrary to comments.
+    technical_note: ChartModel field initialisers.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 523
+        line_end: 528
+        excerpt: private Date endDate = new Date("12/31/2002");
+    stack_metadata:
+      field: ChartModel.endDate
+  - record_key: LDG-L0-3-020
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL return the start and end dates as copies.
+    confidence: high
+    risk_class: presentational
+    plain_text: Callers get copies of the dates.
+    technical_note: getStartDate/getEndDate clone.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 594
+        line_end: 600
+        excerpt: return (Date)startDate.clone();
+    stack_metadata:
+      method: ChartModel.getStartDate()
+  - record_key: LDG-L0-3-021
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL have the refresh action store its chart model.
+    confidence: high
+    risk_class: presentational
+    plain_text: The refresh action keeps its chart model.
+    technical_note: RefreshChartAction constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 612
+        line_end: 614
+        excerpt: this.chartModel = chartModel;
+    stack_metadata:
+      constructor: RefreshChartAction(ChartModel)
+  - record_key: LDG-L0-3-022
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the pie model is updated, set sales to the pie sales, reset keys to null and fire `PIE_CHART_DATA_CHANGED`.
+    confidence: high
+    risk_class: operational
+    plain_text: Updating the pie chart refreshes its data and notifies listeners.
+    technical_note: PieChartModel.updateModel.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 660
+        line_end: 669
+        excerpt: pcs.firePropertyChange(PIE_CHART_DATA_CHANGED, null, null);
+    stack_metadata:
+      method: PieChartModel.updateModel()
+  - record_key: LDG-L0-3-023
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the bar model is updated, set sales to the bar sales, reset keys to null and fire `BAR_CHART_DATA_CHANGED`.
+    confidence: high
+    risk_class: operational
+    plain_text: Updating the bar chart refreshes its data and notifies listeners.
+    technical_note: BarChartModel.updateModel.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 681
+        line_end: 690
+        excerpt: pcs.firePropertyChange(BAR_CHART_DATA_CHANGED, null, null);
+    stack_metadata:
+      method: BarChartModel.updateModel()
+  - record_key: LDG-L0-3-024
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a chart model is created, start with start date `1/1/2001`, end date `12/31/2002` and view mode `null` (top level view); the constructor does nothing itself.
+    confidence: medium
+    risk_class: operational
+    plain_text: A new chart model has the default dates and the top level view.
+    technical_note: Default field values.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 523
+        line_end: 537
+        excerpt: private Date startDate = new Date("1/1/2001");
+    stack_metadata:
+      field: ChartModel.startDate
+  - record_key: LDG-L0-3-025
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, GIVEN the model view mode is `null`, use the top level view.
+    confidence: low
+    risk_class: presentational
+    plain_text: No view mode means the top level view.
+    technical_note: getViewMode null handling.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 590
+        line_end: 592
+        excerpt: return viewMode;
+    stack_metadata:
+      method: ChartModel.getViewMode()
+  - record_key: LDG-L0-4-001
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL hold the developer names `Joshua Outwater`, `Hans Muller`, `Vijay Ramachandran`, `Shannon Hickey`, `Jeff Dinkins`, `Mark Davidson`, `Rene Schmidt` and `Norbert Lindenberg` in a static list; no About dialog use is shown.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The admin client holds a list of developer names. Nothing shown displays them in an About dialog.
+    technical_note: Static array developerNames in PetStoreAdminClient; its use by an About dialog is not shown.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 64
+        line_end: 67
+        excerpt: private static final String[] developerNames = {
+    stack_metadata:
+      class: PetStoreAdminClient
+      field: developerNames
+  - record_key: LDG-L0-4-002
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, GIVEN the resource bundle is not yet loaded, load the bundle `resources.petstore` once and reuse it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The admin client loads its text resources once and reuses them.
+    technical_note: Lazy-loaded cached ResourceBundle in getResourceBundle().
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 254
+        line_end: 259
+        excerpt: bundle = ResourceBundle.getBundle("resources.petstore");
+    stack_metadata:
+      method: PetStoreAdminClient.getResourceBundle()
+      bundle: resources.petstore
+  - record_key: LDG-L0-4-003
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL disable the refresh, about and exit actions WHEN the disable-actions property change occurs. The system SHALL enable the refresh, about and exit actions WHEN the enable-actions property change occurs. GIVEN any other property name, THEN no action changes.
+    confidence: low
+    risk_class: operational
+    plain_text: Refresh, About and Exit are switched off or on when the matching event arrives. Other events change nothing.
+    technical_note: propertyChange(PropertyChangeEvent) toggles the actions by property name.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 307
+        line_end: 319
+        excerpt: |-
+          } else if (DataSource.ENABLE_ACTIONS.equals(property)) {
+          if (DataSource.DISABLE_ACTIONS.equals(property)) {
+    stack_metadata:
+      method: PetStoreAdminClient.propertyChange(PropertyChangeEvent)
+  - record_key: LDG-L0-4-004
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL terminate the application with exit code `0` WHEN the exit action is performed.
+    confidence: high
+    risk_class: operational
+    plain_text: Choosing Exit closes the admin client with exit code 0.
+    technical_note: ExitAction.actionPerformed calls System.exit(0).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 350
+        line_end: 352
+        excerpt: System.exit(0);
+    stack_metadata:
+      class: PetStoreAdminClient.ExitAction
+  - record_key: LDG-L0-4-005
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the orders action is performed, later on the UI thread remove the sales tabbed pane if showing, add the orders tabbed pane at the center if not showing, then revalidate and repaint.
+    confidence: high
+    risk_class: presentational
+    plain_text: Choosing Orders shows the orders tabs in place of the sales tabs.
+    technical_note: OrdersAction$1.run() runs via invokeLater.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 364
+        line_end: 380
+        excerpt: if (!ordersTabbedPane.isShowing()) {
+    stack_metadata:
+      class: PetStoreAdminClient.OrdersAction$1
+  - record_key: LDG-L0-4-006
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the sales action is performed, later on the UI thread remove the orders tabbed pane if showing, add the sales tabbed pane at the center if not showing, then revalidate and repaint.
+    confidence: high
+    risk_class: presentational
+    plain_text: Choosing Sales shows the sales tabs in place of the orders tabs.
+    technical_note: SalesAction$1.run() runs via invokeLater.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 405
+        line_end: 421
+        excerpt: if (!salesTabbedPane.isShowing()) {
+    stack_metadata:
+      class: PetStoreAdminClient.SalesAction$1
+  - record_key: LDG-L0-4-007
+    kind: entity
+    capability_key: order-administration
+    requirement: The system SHALL define the order statuses `PENDING`, `DENIED`, `APPROVED` and `COMPLETED`.
+    confidence: high
+    risk_class: operational
+    plain_text: 'Orders have one of four statuses: PENDING, DENIED, APPROVED, COMPLETED.'
+    technical_note: String constants in PetStoreProxy.Order.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 47
+        line_end: 50
+        excerpt: public final static String COMPLETED = "COMPLETED";
+    stack_metadata:
+      class: PetStoreProxy.Order
+  - record_key: LDG-L0-4-008
+    kind: entity
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN an order is constructed, check the status and then store id, userId, date, amount and status.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating an order checks the status, then keeps id, user, date, amount and status.
+    technical_note: Constructor Order(String,String,Date,float,String).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 58
+        line_end: 65
+        excerpt: checkStatus(status);
+    stack_metadata:
+      method: PetStoreProxy.Order.Order(String, String, Date, float, String)
+  - record_key: LDG-L0-4-009
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, GIVEN a status that is not one of the four constants by reference comparison, do nothing and accept it without an exception. GIVEN a status string equal in text to a constant but a different String instance, THEN it counts as invalid by that comparison, and no exception is thrown either way.
+    confidence: medium
+    risk_class: operational
+    plain_text: An invalid status is accepted without error. Statuses are compared by reference, so an equal-text but different string also counts as invalid, with no error.
+    technical_note: checkStatus uses ==/!=; the exception is only a comment.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 82
+        line_end: 89
+        excerpt: |-
+          // throw an illegal arg exception
+          if ((status != Order.PENDING) &&
+    stack_metadata:
+      method: PetStoreProxy.Order.checkStatus(String)
+  - record_key: LDG-L0-4-010
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, GIVEN a non-null value, append a space, the name, `=` and the value, wrapping String values in `"` quotes, and SHALL omit null values.
+    confidence: high
+    risk_class: presentational
+    plain_text: Properties print as ` name=value`, with text values in double quotes. Null values are left out.
+    technical_note: appendProperty(StringBuffer,String,Object).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 91
+        line_end: 104
+        excerpt: if (value instanceof String) {
+    stack_metadata:
+      method: PetStoreProxy.Order.appendProperty
+  - record_key: LDG-L0-4-011
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL render an order as `[`, the class name, the properties `id`, `userId`, `date`, `status`, `amount` in that order, then `]`.
+    confidence: high
+    risk_class: presentational
+    plain_text: An order prints in brackets with its class name and id, userId, date, status and amount.
+    technical_note: Order.toString() uses appendProperty.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 106
+        line_end: 117
+        excerpt: appendProperty(sb, "amount", new Float(getAmount()));
+    stack_metadata:
+      method: PetStoreProxy.Order.toString()
+  - record_key: LDG-L0-4-012
+    kind: entity
+    capability_key: order-administration
+    requirement: The system SHALL set orders to `-1` WHEN Sales is built with a revenue.
+    confidence: high
+    risk_class: operational
+    plain_text: A sales record built with revenue has orders -1.
+    technical_note: Sales(String,float).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 125
+        line_end: 129
+        excerpt: this.orders = -1;
+    stack_metadata:
+      method: PetStoreProxy.Sales.Sales(String, float)
+  - record_key: LDG-L0-4-013
+    kind: entity
+    capability_key: order-administration
+    requirement: The system SHALL set revenue to `-1.0f` WHEN Sales is built with an order count.
+    confidence: high
+    risk_class: operational
+    plain_text: A sales record built with an order count has revenue -1.0.
+    technical_note: Sales(String,int).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 131
+        line_end: 135
+        excerpt: this.revenue = -1.0f;
+    stack_metadata:
+      method: PetStoreProxy.Sales.Sales(String, int)
+  - record_key: LDG-L0-4-014
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the orders value is not `-1`, append ` orders=` with the orders value as a float (e.g. 5.0), and otherwise append ` revenue=` with the revenue.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A sales record prints orders if set, otherwise revenue.
+    technical_note: Sales.toString() tests getOrders() != -1.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 153
+        line_end: 159
+        excerpt: if (getOrders() != -1) {
+    stack_metadata:
+      method: PetStoreProxy.Sales.toString()
+  - record_key: LDG-L0-4-015
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL declare a date format `MM/dd/yyyy` in the pie chart panel; its use is not shown.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The pie chart panel has a date format MM/dd/yyyy declared; no use is shown.
+    technical_note: Private SimpleDateFormat dateFormat.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 65
+        line_end: 65
+        excerpt: private DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy");
+    stack_metadata:
+      field: PieChartPanel.dateFormat
+  - record_key: LDG-L0-4-016
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL provide the mouse handler with an empty constructor that does nothing.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The mouse handler has no set-up behaviour.
+    technical_note: Empty MouseHandler() constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 322
+        line_end: 323
+        excerpt: public MouseHandler() {
+    stack_metadata:
+      class: PetStoreAdminClient.MouseHandler
+  - record_key: LDG-L0-4-017
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the sales order count is read, return the int orders value as a float.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The order count is shown as a decimal number.
+    technical_note: Sales.getOrders() returns the int as float.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreProxy.java
+        line_start: 143
+        line_end: 145
+        excerpt: public float getOrders() {
+    stack_metadata:
+      method: PetStoreProxy.Sales.getOrders()
+  - record_key: LDG-L0-5-001
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL disable the pie chart panel's submit button WHEN a DISABLE_ACTIONS property change occurs, enable it WHEN an ENABLE_ACTIONS property change occurs, and repaint the pie chart WHEN a PIE_CHART_DATA_CHANGED property change occurs.
+    confidence: high
+    risk_class: presentational
+    plain_text: The admin pie chart panel disables or enables its submit button on action toggles and redraws the chart when its data changes.
+    technical_note: PieChartPanel.propertyChange switches on event property name.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 142
+        line_end: 147
+        excerpt: |-
+          submitButton.setEnabled(false);
+          submitButton.setEnabled(true);
+          pieChart.repaint();
+    stack_metadata:
+      class: PieChartPanel
+      method: propertyChange(PropertyChangeEvent)
+      events: DISABLE_ACTIONS, ENABLE_ACTIONS, PIE_CHART_DATA_CHANGED
+  - record_key: LDG-L0-5-002
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a tooltip is created for the pie chart, attach the shared tooltip to the chart as its component and return it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The pie chart's tooltip is the shared tooltip bound to the chart.
+    technical_note: PieChart.createToolTip sets component on shared tooltip and returns it.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 175
+        line_end: 178
+        excerpt: toolTip.setComponent(this);
+    stack_metadata:
+      method: PieChartPanel.PieChart.createToolTip()
+  - record_key: LDG-L0-5-003
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL render the pie chart legend so that, for each key index i, the box color is colorList[i % number of keys], the box is a square of side boxWH at x `10`, the text is drawn at x `10`+boxWH+`2` with baseline y+boxWH-descent in `Color.black`, and y advances by boxWH+`2`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Legend entries are colored squares with labels beside them, stacked vertically. Colors cycle by the number of keys, not the number of colors.
+    technical_note: Modulo uses keys.length, not colorList length, so it can overrun colorList if there are fewer colors than keys, or reuse only the first keys.length colors.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 187
+        line_end: 193
+        excerpt: g2.setColor(colorList[i % keys.length]);
+    stack_metadata:
+      method: PieChartPanel.PieChart.renderLegend(Graphics2D)
+      values: 10; 2; 10; Color.black
+  - record_key: LDG-L0-5-004
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN tooltip text is set on the pie chart, set the text on both the internal tooltip and the component.
+    confidence: high
+    risk_class: presentational
+    plain_text: Tooltip text applies to both the internal tooltip and the chart component.
+    technical_note: PieChart.setToolTipText updates both.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 264
+        line_end: 267
+        excerpt: toolTip.setTipText(tip);
+    stack_metadata:
+      method: PieChartPanel.PieChart.setToolTipText(String)
+  - record_key: LDG-L0-5-005
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL locate the pie chart tooltip at the mouse x and at the mouse y minus the tooltip height, above the cursor.
+    confidence: high
+    risk_class: presentational
+    plain_text: The tooltip appears above the mouse cursor.
+    technical_note: getToolTipLocation returns Point(x, y - tooltip height).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 269
+        line_end: 271
+        excerpt: return new Point(e.getX(), e.getY() - toolTip.getHeight());
+    stack_metadata:
+      method: PieChartPanel.PieChart.getToolTipLocation(MouseEvent)
+  - record_key: LDG-L0-5-006
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL give the pie chart the string form `Pie Chart`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The pie chart's text form is `Pie Chart`.
+    technical_note: toString returns literal.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 273
+        line_end: 275
+        excerpt: return "Pie Chart";
+    stack_metadata:
+      method: PieChartPanel.PieChart.toString()
+  - record_key: LDG-L0-5-007
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the status bar is created, set its initial text to `TEST`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The status bar initially shows `TEST`.
+    technical_note: StatusBar constructor sets the text.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/StatusBar.java
+        line_start: 53
+        line_end: 55
+        excerpt: super("TEST");
+    stack_metadata:
+      method: StatusBar.StatusBar()
+  - record_key: LDG-L0-5-008
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a status bar message is set, show a single space ` ` if the message is null and otherwise show the message, and then repaint.
+    confidence: high
+    risk_class: presentational
+    plain_text: A null status message shows as a blank space; otherwise the message is shown.
+    technical_note: setMessage substitutes a single space for null, then repaints.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/StatusBar.java
+        line_start: 61
+        line_end: 67
+        excerpt: message = " ";
+    stack_metadata:
+      method: StatusBar.setMessage(String)
+  - record_key: LDG-L0-5-009
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a model is set on the table map, store the model and register the table map as a listener on it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The table map keeps the model and listens to its changes.
+    technical_note: TableMap.setModel stores the model and calls addTableModelListener(this).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 63
+        line_end: 66
+        excerpt: model.addTableModelListener(this);
+    stack_metadata:
+      method: TableMap.setModel(TableModel)
+  - record_key: LDG-L0-5-010
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL forward value reads to the underlying model. GIVEN the model is not set (null) WHEN a value read, value write, column name, column class or cell editability request is made THEN the system SHALL fail with a NullPointerException, because there is no null check.
+    confidence: medium
+    risk_class: operational
+    plain_text: Reading a value goes to the underlying model. With no model set, reads, writes, column name, column class and editability requests fail with a null pointer error.
+    technical_note: getValueAt delegates to model; getValueAt, setValueAt, getColumnName, getColumnClass and isCellEditable do not null-check the model.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 71
+        line_end: 97
+        excerpt: return model.getValueAt(aRow, aColumn);
+    stack_metadata:
+      method: TableMap.getValueAt(int,int)
+      error: NullPointerException
+  - record_key: LDG-L0-5-011
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL forward value writes to the underlying model.
+    confidence: high
+    risk_class: presentational
+    plain_text: Writing a value goes to the underlying model.
+    technical_note: TableMap.setValueAt delegates to model.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 75
+        line_end: 77
+        excerpt: model.setValueAt(aValue, aRow, aColumn);
+    stack_metadata:
+      method: TableMap.setValueAt(Object,int,int)
+  - record_key: LDG-L0-5-012
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL report a row count of `0` WHEN the model is null, and otherwise the model's row count.
+    confidence: high
+    risk_class: presentational
+    plain_text: No model means zero rows.
+    technical_note: TableMap.getRowCount null-checks model.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 79
+        line_end: 81
+        excerpt: 'return (model == null) ? 0 : model.getRowCount();'
+    stack_metadata:
+      method: TableMap.getRowCount()
+  - record_key: LDG-L0-5-013
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL report a column count of `0` WHEN the model is null, and otherwise the model's column count.
+    confidence: high
+    risk_class: presentational
+    plain_text: No model means zero columns.
+    technical_note: TableMap.getColumnCount null-checks model.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 83
+        line_end: 85
+        excerpt: 'return (model == null) ? 0 : model.getColumnCount();'
+    stack_metadata:
+      method: TableMap.getColumnCount()
+  - record_key: LDG-L0-5-014
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL forward column name requests to the underlying model.
+    confidence: high
+    risk_class: presentational
+    plain_text: Column names come from the underlying model.
+    technical_note: TableMap.getColumnName delegates.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 87
+        line_end: 89
+        excerpt: return model.getColumnName(aColumn);
+    stack_metadata:
+      method: TableMap.getColumnName(int)
+  - record_key: LDG-L0-5-015
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL forward column class requests to the underlying model.
+    confidence: high
+    risk_class: presentational
+    plain_text: Column classes come from the underlying model.
+    technical_note: TableMap.getColumnClass delegates.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 91
+        line_end: 93
+        excerpt: return model.getColumnClass(aColumn);
+    stack_metadata:
+      method: TableMap.getColumnClass(int)
+  - record_key: LDG-L0-5-016
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL forward cell editability requests to the underlying model.
+    confidence: high
+    risk_class: presentational
+    plain_text: Cell editability comes from the underlying model.
+    technical_note: TableMap.isCellEditable delegates.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 95
+        line_end: 97
+        excerpt: return model.isCellEditable(row, column);
+    stack_metadata:
+      method: TableMap.isCellEditable(int,int)
+  - record_key: LDG-L0-5-017
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the model signals a change event, forward the event to all listeners.
+    confidence: high
+    risk_class: presentational
+    plain_text: Model changes are passed on to all listeners.
+    technical_note: TableMap.tableChanged re-fires the event.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableMap.java
+        line_start: 103
+        line_end: 105
+        excerpt: fireTableChanged(e);
+    stack_metadata:
+      method: TableMap.tableChanged(TableModelEvent)
+  - record_key: LDG-L0-5-018
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the default header renderer is created, center the label horizontally and position its text to the left of the icon.
+    confidence: high
+    risk_class: presentational
+    plain_text: Table headers are centered with text left of the sort icon.
+    technical_note: TableSorter.createDefaultRenderer sets horizontal alignment CENTER and horizontal text position LEFT.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableSorter.java
+        line_start: 402
+        line_end: 403
+        excerpt: label.setHorizontalTextPosition(SwingConstants.LEFT);
+    stack_metadata:
+      method: TableSorter.createDefaultRenderer()
+  - record_key: LDG-L0-5-019
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the table and its header are non-null, give the header cell the header's foreground, background and font. WHEN the column is the sorting column and ascending THEN it SHALL show the down arrow icon `/resources/arrowDown.gif`. WHEN it is the sorting column and not ascending THEN it SHALL show the up arrow icon `/resources/arrowUp.gif`. GIVEN the column is not the sorting column WHEN the table and header are non-null THEN the icon SHALL be cleared (null); if the header is null the icon is left unchanged. The cell text SHALL be empty WHEN the value is null and otherwise the value's string, with the border `TableHeader.cellBorder`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Sortable headers use the header's look, show a down arrow for ascending and an up arrow for descending on the sorted column, clear the icon on other columns, and show empty text for null values.
+    technical_note: TableSorter$2.getTableCellRendererComponent; ascending uses arrowDown.gif, descending arrowUp.gif.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableSorter.java
+        line_start: 376
+        line_end: 392
+        excerpt: |-
+          setForeground(header.getForeground());
+          "/resources/arrowDown.gif"
+          "/resources/arrowUp.gif"
+          setIcon(null);
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableSorter.java
+        line_start: 397
+        line_end: 398
+        excerpt: 'setText((value == null) ? "" : value.toString());'
+    stack_metadata:
+      method: TableSorter$2.getTableCellRendererComponent
+      icons: /resources/arrowDown.gif; /resources/arrowUp.gif
+      border: TableHeader.cellBorder
+  - record_key: LDG-L0-5-020
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the header renderer is invoked for the sorting column, show a down arrow icon `/resources/arrowDown.gif` when ascending and an up arrow icon `/resources/arrowUp.gif` when descending.
+    confidence: low
+    risk_class: presentational
+    plain_text: The sorted column shows a down arrow for ascending and an up arrow for descending.
+    technical_note: Icon chosen by sort direction in header renderer.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/TableSorter.java
+        line_start: 382
+        line_end: 389
+        excerpt: setIcon(new ImageIcon(getClass().getResource(
+    stack_metadata:
+      icons: /resources/arrowDown.gif; /resources/arrowUp.gif
+  - record_key: LDG-L0-5-021
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the toggle action listener is created, store the button to keep in sync.
+    confidence: high
+    risk_class: presentational
+    plain_text: The listener remembers which button it keeps in sync.
+    technical_note: Constructor stores AbstractButton.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/ToggleActionPropertyChangeListener.java
+        line_start: 56
+        line_end: 58
+        excerpt: this.button = button;
+    stack_metadata:
+      class: ToggleActionPropertyChangeListener
+  - record_key: LDG-L0-5-022
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a property change named `selected` occurs, set the button's selected state to the new value and ignore other properties. GIVEN a selected event with a null new value, or a null property name, THEN the system SHALL throw a NullPointerException.
+    confidence: medium
+    risk_class: operational
+    plain_text: Only the `selected` property updates the button; a null new value or null property name causes a null pointer error.
+    technical_note: propertyChange compares the name to `selected` and applies the new value.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/ToggleActionPropertyChangeListener.java
+        line_start: 60
+        line_end: 66
+        excerpt: button.setSelected(selected.booleanValue());
+    stack_metadata:
+      method: ToggleActionPropertyChangeListener.propertyChange(PropertyChangeEvent)
+      error: NullPointerException
+  - record_key: LDG-L0-5-023
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the status bar instance is requested or deserialized, always return the same single shared instance.
+    confidence: medium
+    risk_class: presentational
+    plain_text: There is only one status bar shared everywhere.
+    technical_note: Singleton via getInstance; deserialization returns the same instance.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/StatusBar.java
+        line_start: 57
+        line_end: 71
+        excerpt: return INSTANCE;
+    stack_metadata:
+      method: StatusBar.getInstance()
+  - record_key: LDG-L0-6-001
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL start a worker thread carrying the queue's name when a work queue is constructed with a name.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a named work queue starts a background worker with that name.
+    technical_note: WorkQueue(String) starts WorkerThread with the given name.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/WorkQueue.java
+        line_start: 48
+        line_end: 50
+        excerpt: new WorkerThread(name).start();
+    stack_metadata:
+      class: WorkQueue
+  - record_key: LDG-L0-6-002
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL append an enqueued work item to the end of the queue under the queue lock, and SHALL then wake the waiting worker thread.
+    confidence: high
+    risk_class: operational
+    plain_text: New work goes to the end of the queue and the worker is woken.
+    technical_note: enqueue(Runnable) adds under synchronized lock then notifies.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/WorkQueue.java
+        line_start: 52
+        line_end: 56
+        excerpt: |-
+          queue.add(workItem);
+          queue.notify();
+    stack_metadata:
+      method: WorkQueue.enqueue(Runnable)
+  - record_key: LDG-L0-6-003
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, when stop is called, set the stopped flag to `true` and wake the worker thread so it can exit.
+    confidence: high
+    risk_class: operational
+    plain_text: Stopping the queue flags it stopped and wakes the worker so it ends.
+    technical_note: stop() sets stopped=true and notifies the worker.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/WorkQueue.java
+        line_start: 59
+        line_end: 63
+        excerpt: |-
+          stopped = true;
+          queue.notify();
+    stack_metadata:
+      method: WorkQueue.stop()
+  - record_key: LDG-L0-6-004
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL name the worker thread with the given name and set it to minimum priority (`Thread.MIN_PRIORITY`).
+    confidence: high
+    risk_class: operational
+    plain_text: The worker runs under the given name at lowest priority.
+    technical_note: WorkerThread constructor sets name and priority.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/WorkQueue.java
+        line_start: 67
+        line_end: 70
+        excerpt: setPriority(Thread.MIN_PRIORITY);
+    stack_metadata:
+      constant: Thread.MIN_PRIORITY
+  - record_key: LDG-L0-6-005
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL make the worker wait while the queue is empty and not stopped, otherwise loop forever taking the first item and running it outside the lock in FIFO order. GIVEN stopped is true after wake WHEN the worker resumes THEN it SHALL return and not run any remaining queued items. GIVEN the worker is interrupted while waiting WHEN the interruption occurs THEN it SHALL set stopped to true and exit silently, swallowing the interruption. GIVEN a work item throws a RuntimeException WHEN it runs THEN the exception SHALL NOT be caught, the worker thread SHALL terminate and later items SHALL never run.
+    confidence: medium
+    risk_class: operational
+    plain_text: The worker runs queued items in order; it stops on stop or interruption, dropping remaining items, and an item failing with a runtime error kills the worker.
+    technical_note: WorkerThread.run() wait/notify loop; InterruptedException swallowed; RuntimeException uncaught.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/WorkQueue.java
+        line_start: 72
+        line_end: 88
+        excerpt: |-
+          while(queue.isEmpty() && !stopped)
+          catch(InterruptedException e) {
+          if (stopped) {
+          workItem.run();
+    stack_metadata:
+      method: WorkQueue.WorkerThread.run()
+  - record_key: LDG-L0-6-006
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL serve the admin request processor at `/AdminRequestProcessor` and restrict GET and POST access to the `administrator` role.
+    confidence: medium
+    risk_class: regulated
+    plain_text: The admin processor URL is only for administrators.
+    technical_note: servlet-mapping AdminRequestProcessor in web.xml.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 60
+        line_end: 60
+        excerpt: <url-pattern>/AdminRequestProcessor</url-pattern>
+    stack_metadata:
+      servlet: AdminRequestProcessor
+  - record_key: LDG-L0-6-007
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL serve the Appl request processor at `/ApplRequestProcessor` with no security constraint.
+    confidence: high
+    risk_class: operational
+    plain_text: This URL is open to all.
+    technical_note: servlet-mapping ApplRequestProcessor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 52
+        line_end: 65
+        excerpt: <url-pattern>/ApplRequestProcessor</url-pattern>
+    stack_metadata:
+      servlet: ApplRequestProcessor
+  - record_key: LDG-L0-6-008
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL time out admin sessions after `54` minutes.
+    confidence: high
+    risk_class: operational
+    plain_text: Admin sessions expire after 54 minutes.
+    technical_note: session-config session-timeout 54.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 67
+        line_end: 69
+        excerpt: <session-timeout>54</session-timeout>
+    stack_metadata:
+      session-timeout: '54'
+  - record_key: LDG-L0-6-009
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL require the role `administrator` for GET or POST to `/AdminRequestProcessor`, with transport guarantee `NONE` (no SSL required). GIVEN a request to `/ApplRequestProcessor` WHEN received THEN no security constraint SHALL apply; only `/AdminRequestProcessor` is protected.
+    confidence: medium
+    risk_class: regulated
+    plain_text: Only the admin processor needs the administrator role; SSL is not required.
+    technical_note: security-constraint MySecureBit0 with GET, POST, user-data-constraint NONE.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 75
+        line_end: 88
+        excerpt: |-
+          <role-name>administrator</role-name>
+          <url-pattern>/AdminRequestProcessor</url-pattern>
+    stack_metadata:
+      constraint: MySecureBit0
+  - record_key: LDG-L0-6-010
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL, when authentication is required, use FORM login with `/login.jsp`, show failures at `/error.jsp`, and use realm `default`.
+    confidence: high
+    risk_class: regulated
+    plain_text: Form-based sign-on with a login page and an error page.
+    technical_note: login-config FORM, realm-name default.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 90
+        line_end: 97
+        excerpt: <form-error-page>/error.jsp</form-error-page>
+    stack_metadata:
+      auth-method: FORM
+      login-page: /login.jsp
+      error-page: /error.jsp
+  - record_key: LDG-L0-6-011
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL declare the security role `administrator`.
+    confidence: high
+    risk_class: regulated
+    plain_text: An administrator role exists.
+    technical_note: security-role in web.xml.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 99
+        line_end: 101
+        excerpt: <role-name>administrator</role-name>
+    stack_metadata:
+      role: administrator
+  - record_key: LDG-L0-6-012
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL reference the remote session bean `ejb/OPCAdminFacadeRemote` from the admin web application.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin app uses the remote admin facade.
+    technical_note: ejb-ref ejb/OPCAdminFacadeRemote.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 103
+        line_end: 108
+        excerpt: <ejb-ref-name>ejb/OPCAdminFacadeRemote</ejb-ref-name>
+    stack_metadata:
+      ejb-ref: ejb/OPCAdminFacadeRemote
+  - record_key: LDG-L0-6-013
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL reference the local session bean `ejb/AsyncSender` linked to `AsyncSenderEJB`.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin app uses a local async sender.
+    technical_note: ejb-local-ref ejb/AsyncSender -> AsyncSenderEJB.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 110
+        line_end: 116
+        excerpt: <ejb-link>AsyncSenderEJB</ejb-link>
+    stack_metadata:
+      ejb-local-ref: ejb/AsyncSender
+      link: AsyncSenderEJB
+  - record_key: LDG-L0-6-014
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL, when login fails, show heading `Login Error`, message `You could not be authenticated with the information provided.`, `Please check your Username and Password.`, and a link `Return to Sign in Page` that goes to `/admin/AdminRequestProcessor`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A failed login shows an error page with a link back to sign in.
+    technical_note: error.jsp.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/error.jsp
+        line_start: 44
+        line_end: 49
+        excerpt: |-
+          You could not be authenticated with the information provided.
+          <a href="/admin/AdminRequestProcessor">Return to Sign in Page</a>
+    stack_metadata:
+      page: error.jsp
+  - record_key: LDG-L0-6-015
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL show the admin page titled `Java[tm] Pet Store Admin Page` with heading `Java Pet Store Admin Page`, and descriptive text on the Admin Client and Java WebStart with a link to `http://java.sun.com/products/javawebstart/`, stating that the admin can get sales, revenue, orders by state and approve/deny pending orders.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The admin home page describes the rich client.
+    technical_note: index.jsp.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/index.jsp
+        line_start: 44
+        line_end: 48
+        excerpt: <h1>Java Pet Store Admin Page</h1>
+      - path: legacy-source/app/src/apps/admin/src/docroot/index.jsp
+        line_start: 54
+        line_end: 64
+        excerpt: The administrator can also
+    stack_metadata:
+      page: index.jsp
+  - record_key: LDG-L0-6-016
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, on submit of the Launch button (`Launch Rich Client`, text `To launch the JAVA Web Start based Rich Client click here :`), post to the admin request processor with currentScreen `manageorders`. The system SHALL, on submit of the logout button (`logout`, text `To logout of Pet Store Admin click here :`), post with currentScreen `logout`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Launch and logout buttons on the admin home page.
+    technical_note: index.jsp forms with hidden currentScreen.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/index.jsp
+        line_start: 67
+        line_end: 82
+        excerpt: |-
+          <input type="hidden" name="currentScreen" value="manageorders">
+          <input type="hidden" name="currentScreen" value="logout">
+    stack_metadata:
+      page: index.jsp
+      currentScreen: manageorders, logout
+  - record_key: LDG-L0-6-017
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL list `index.html` as the welcome file, although the page present is index.jsp.
+    confidence: medium
+    risk_class: operational
+    plain_text: The configured welcome file does not match the existing page.
+    technical_note: welcome-file-list in web.xml.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/WEB-INF/web.xml
+        line_start: 71
+        line_end: 73
+        excerpt: <welcome-file>index.html</welcome-file>
+    stack_metadata:
+      welcome-file: index.html
+  - record_key: LDG-L0-7-001
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show the admin login page titled `Admin Login Page` with the heading `Please sign into Java Pet Store Admin Module`. It SHALL offer a text field labelled `User ID:` of size `15`, prefilled with `jps_admin`. It SHALL offer a password field labelled `Password:` of size `15`, prefilled with a non-empty default value. It SHALL offer an image submit button using the `images/button_submit.gif` image.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The admin login page has a fixed title and heading, a prefilled user ID, a prefilled password and an image submit button.
+    technical_note: login.jsp. User field is named j_username, password field is named j_password, button is an input type=image of type submit. The default password is not quoted.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/login.jsp
+        line_start: 46
+        line_end: 49
+        excerpt: Please sign into Java Pet Store Admin Module
+      - path: legacy-source/app/src/apps/admin/src/docroot/login.jsp
+        line_start: 58
+        line_end: 60
+        excerpt: <input type="text" size="15" name="j_username" value="jps_admin">
+      - path: legacy-source/app/src/apps/admin/src/docroot/login.jsp
+        line_start: 66
+        line_end: 66
+        excerpt: <input type="password" size="15" name="j_password" value=
+      - path: legacy-source/app/src/apps/admin/src/docroot/login.jsp
+        line_start: 72
+        line_end: 72
+        excerpt: <input type="image" border="0" src="images/button_submit.gif" name="submit">
+    stack_metadata:
+      file: login.jsp
+      username_field: j_username
+      password_field: j_password
+      image: images/button_submit.gif
+  - record_key: LDG-L0-7-002
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL post the submitted credentials to the container form-based login check using `post`. GIVEN the login page is rendered THEN the system SHALL NOT use the templating mechanism, and the login form SHALL be the form-based login form.
+    confidence: low
+    risk_class: regulated
+    plain_text: The login form sends credentials to the container's standard login check. The page is standalone and does not use page templates.
+    technical_note: The form action is j_security_check with method post. The page does not use the template tag.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/login.jsp
+        line_start: 41
+        line_end: 42
+        excerpt: The login form, as required by the form based login mechanism.
+      - path: legacy-source/app/src/apps/admin/src/docroot/login.jsp
+        line_start: 52
+        line_end: 52
+        excerpt: <form action="j_security_check" method=post>
+    stack_metadata:
+      action: j_security_check
+      method: post
+  - record_key: LDG-L0-7-003
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL invalidate the session before rendering the logout page. It SHALL then show the content of `index.html`. GIVEN any requester WHEN the logout page is requested THEN the system SHALL invalidate the session without a redirect and without a login check, and SHALL include `index.html`.
+    confidence: low
+    risk_class: operational
+    plain_text: Logging out ends the session, then shows the index page. It works for any requester, with no login check or redirect.
+    technical_note: logout.jsp calls session.invalidate() and then includes index.html.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/logout.jsp
+        line_start: 42
+        line_end: 46
+        excerpt: |-
+          request.getSession().invalidate();
+          <%@include file="index.html" %>
+    stack_metadata:
+      file: logout.jsp
+      included: index.html
+  - record_key: LDG-L0-7-004
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL resolve the admin web module's reference to the OPC admin facade remote component to the name `ejb/opc/opc/OPCAdminFacadeEJBRemote`.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin application finds the OPC admin facade through a configured name.
+    technical_note: sun-j2ee-ri.xml maps ejb-ref ejb/OPCAdminFacadeRemote to the JNDI name ejb/opc/opc/OPCAdminFacadeEJBRemote.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/sun-j2ee-ri.xml
+        line_start: 60
+        line_end: 63
+        excerpt: <jndi-name>ejb/opc/opc/OPCAdminFacadeEJBRemote</jndi-name>
+    stack_metadata:
+      ejb-ref: ejb/OPCAdminFacadeRemote
+      jndi-name: ejb/opc/opc/OPCAdminFacadeEJBRemote
+  - record_key: LDG-L0-7-005
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL bind the AsyncSender component to the name `ejb/admin/asyncsender/AsyncSender`.
+    confidence: high
+    risk_class: operational
+    plain_text: The AsyncSender component is registered under a configured name.
+    technical_note: sun-j2ee-ri.xml jndi-name for the AsyncSender EJB.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/sun-j2ee-ri.xml
+        line_start: 69
+        line_end: 70
+        excerpt: <jndi-name>ejb/admin/asyncsender/AsyncSender</jndi-name>
+    stack_metadata:
+      jndi-name: ejb/admin/asyncsender/AsyncSender
+  - record_key: LDG-L0-7-006
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL map the queue connection factory reference to the admin queue connection factory. WHEN the AsyncSender component obtains the queue connection factory THEN the system SHALL use the default resource principal with name `j2ee` and a stored password.
+    confidence: medium
+    risk_class: operational
+    plain_text: The AsyncSender uses the admin queue connection factory and signs in with the default resource user `j2ee`.
+    technical_note: resource-ref jms/QueueConnectionFactory maps to jms/admin/QueueConnectionFactory with default-resource-principal j2ee. The password is not quoted.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/sun-j2ee-ri.xml
+        line_start: 87
+        line_end: 94
+        excerpt: |-
+          <jndi-name>jms/admin/QueueConnectionFactory</jndi-name>
+          <name>j2ee</name>
+    stack_metadata:
+      resource-ref: jms/QueueConnectionFactory
+      jndi-name: jms/admin/QueueConnectionFactory
+      principal: j2ee
+  - record_key: LDG-L0-7-007
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL map the AsyncSender queue reference to the queue named `jms/opc/OrderApprovalQueue`.
+    confidence: high
+    risk_class: operational
+    plain_text: Messages from the admin app go to the order approval queue.
+    technical_note: resource-env-ref jms/AsyncSenderQueue maps to jndi-name jms/opc/OrderApprovalQueue.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/sun-j2ee-ri.xml
+        line_start: 95
+        line_end: 98
+        excerpt: <jndi-name>jms/opc/OrderApprovalQueue</jndi-name>
+    stack_metadata:
+      ref: jms/AsyncSenderQueue
+      jndi-name: jms/opc/OrderApprovalQueue
+  - record_key: LDG-L0-7-008
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL map the role `administrator` to the principal `jps_admin` and the group `administrator_group`. The admin web module `petstoreadmin.war` SHALL have the context root `admin`. The AsyncSender component SHALL require `username_password` authentication in realm `default`, with required `true`. Transport integrity, confidentiality, trust-in-target and trust-in-client SHALL all be `supported`. Caller propagation SHALL be `supported` in the secure association context.
+    confidence: medium
+    risk_class: regulated
+    plain_text: The administrator role maps to a fixed user and group. The admin web app is served under /admin. The AsyncSender component requires a username and password and supports the listed transport security options.
+    technical_note: sun-j2ee-ri.xml security-role-mapping, web context-root, and IOR security config for AsyncSender, including the SAS context caller propagation.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/sun-j2ee-ri.xml
+        line_start: 45
+        line_end: 56
+        excerpt: <group name="administrator_group" />
+      - path: legacy-source/app/src/apps/admin/src/sun-j2ee-ri.xml
+        line_start: 79
+        line_end: 85
+        excerpt: |-
+          <auth-method>username_password</auth-method>
+          <caller-propagation>supported</caller-propagation>
+    stack_metadata:
+      role: administrator
+      principal: jps_admin
+      group: administrator_group
+      war: petstoreadmin.war
+      context-root: admin
+      realm: default
+  - record_key: LDG-L0-7-009
+    kind: requirement
+    capability_key: order-processing
+    requirement: 'The OPC enterprise application SHALL include four EJB modules: `opc-ejb.jar`, `po-ejb.jar`, `mailer-ejb.jar` and `processmanager-ejb.jar`. These SHALL include the process manager module `processmanager-ejb.jar`.'
+    confidence: high
+    risk_class: operational
+    plain_text: The OPC application is made of four EJB modules, including the process manager.
+    technical_note: application.xml lists these ejb modules.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/application.xml
+        line_start: 47
+        line_end: 58
+        excerpt: <ejb>processmanager-ejb.jar</ejb>
+    stack_metadata:
+      modules: opc-ejb.jar, po-ejb.jar, mailer-ejb.jar, processmanager-ejb.jar
+  - record_key: LDG-L0-7-010
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL deploy the OPC web module `opc.war` at the context root `opc`.
+    confidence: high
+    risk_class: operational
+    plain_text: The OPC web module is served under /opc.
+    technical_note: application.xml web module with context-root opc.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/application.xml
+        line_start: 60
+        line_end: 63
+        excerpt: <context-root>opc</context-root>
+    stack_metadata:
+      war: opc.war
+      context-root: opc
+  - record_key: LDG-L0-7-011
+    kind: requirement
+    capability_key: order-administration
+    requirement: GIVEN an OPC admin facade failure is raised with a message WHEN the exception is constructed with that message THEN the system SHALL carry the given message in a checked exception.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin facade error can carry a message.
+    technical_note: OPCAdminFacadeException(String) is a checked exception passing the message to its parent.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeException.java
+        line_start: 52
+        line_end: 54
+        excerpt: public OPCAdminFacadeException(String str) {
+    stack_metadata:
+      class: OPCAdminFacadeException
+  - record_key: LDG-L0-7-012
+    kind: requirement
+    capability_key: order-administration
+    requirement: WHEN the admin facade exception is constructed without arguments THEN the system SHALL create a checked exception with no message.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin facade error can also be raised with no message.
+    technical_note: No-argument constructor of OPCAdminFacadeException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OPCAdminFacadeException.java
+        line_start: 59
+        line_end: 61
+        excerpt: public OPCAdminFacadeException() {
+    stack_metadata:
+      class: OPCAdminFacadeException
+  - record_key: LDG-L0-7-013
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL resolve the AsyncSender component's queue connection factory reference to the admin queue connection factory `jms/admin/QueueConnectionFactory`.
+    confidence: high
+    risk_class: operational
+    plain_text: The AsyncSender uses the admin queue connection factory.
+    technical_note: sun-j2ee-ri.xml jndi-name entry.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/sun-j2ee-ri.xml
+        line_start: 88
+        line_end: 89
+        excerpt: <jndi-name>jms/admin/QueueConnectionFactory</jndi-name>
+    stack_metadata:
+      jndi-name: jms/admin/QueueConnectionFactory
+  - record_key: LDG-L0-7-014
+    kind: requirement
+    capability_key: order-processing
+    requirement: The OPC enterprise application SHALL include the OPC EJB module `opc-ejb.jar`.
+    confidence: high
+    risk_class: operational
+    plain_text: The OPC application includes the OPC EJB module.
+    technical_note: application.xml ejb module entry.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/application.xml
+        line_start: 47
+        line_end: 49
+        excerpt: <ejb>opc-ejb.jar</ejb>
+    stack_metadata:
+      module: opc-ejb.jar
+  - record_key: LDG-L0-7-015
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The OPC enterprise application SHALL include the purchase order EJB module `po-ejb.jar`.
+    confidence: high
+    risk_class: operational
+    plain_text: The OPC application includes the purchase order module.
+    technical_note: application.xml ejb module entry.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/application.xml
+        line_start: 50
+        line_end: 52
+        excerpt: <ejb>po-ejb.jar</ejb>
+    stack_metadata:
+      module: po-ejb.jar
+  - record_key: LDG-L0-7-016
+    kind: requirement
+    capability_key: notifications
+    requirement: The OPC enterprise application SHALL include the mailer EJB module `mailer-ejb.jar`.
+    confidence: high
+    risk_class: operational
+    plain_text: The OPC application includes the mailer module.
+    technical_note: application.xml ejb module entry.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/application.xml
+        line_start: 53
+        line_end: 55
+        excerpt: <ejb>mailer-ejb.jar</ejb>
+    stack_metadata:
+      module: mailer-ejb.jar
+  - record_key: LDG-L0-8-001
+    kind: entity
+    capability_key: order-administration
+    requirement: The system SHALL build an order details value holding the order id, user id, order date, order value (float) and order status exactly as given, and SHALL return each of them exactly as supplied. GIVEN any argument is null or any float value is given WHEN the order details is constructed THEN the system SHALL accept it with no validation.
+    confidence: medium
+    risk_class: operational
+    plain_text: Order details keep the order id, user id, date, value and status as supplied and return them unchanged. Nothing is validated.
+    technical_note: OrderDetails constructor (String, String, String, float, String) stores fields; getters return them. No validation.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OrderDetails.java
+        line_start: 52
+        line_end: 79
+        excerpt: |-
+          orderStatus = stat;
+          public OrderDetails(String oid, String uid, String date, float value,
+          orderId = oid;
+    stack_metadata:
+      class: OrderDetails
+      constructor: OrderDetails(String, String, String, float, String)
+  - record_key: LDG-L0-8-002
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL resolve a locale string as follows. GIVEN the string is null WHEN parsed THEN the system SHALL return no locale. GIVEN the string equals `default` ignoring case WHEN parsed THEN the system SHALL return the JVM default locale. GIVEN the string has no underscore WHEN parsed THEN the system SHALL return no locale. GIVEN the string has one underscore WHEN parsed THEN the system SHALL take the text before it as language and the text after it as country, and SHALL return no locale if the length is not greater than the underscore index (not reachable in practice).
+    confidence: high
+    risk_class: operational
+    plain_text: 'Locale text is turned into a locale: null gives nothing, `default` gives the system default, no underscore gives nothing, and one underscore splits language and country.'
+    technical_note: LocaleUtil.getLocaleFromString; else branch returning null is effectively unreachable.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/LocaleUtil.java
+        line_start: 49
+        line_end: 61
+        excerpt: |-
+          if (localeString == null) return null;
+          if (localeString.toLowerCase().equals("default")) return Locale.getDefault();
+          if (languageIndex  == -1) return null;
+          if (localeString.length() > languageIndex) {
+    stack_metadata:
+      class: LocaleUtil
+      method: getLocaleFromString(String)
+      literal: default
+  - record_key: LDG-L0-8-003
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN a locale string has two or more underscores, such as `en_US_POSIX` WHEN parsed THEN the system SHALL fail with a NullPointerException propagated to the caller, because country is never set (stays null), variant is never parsed, and the locale is built with a null country; it SHALL NOT return a locale. GIVEN a locale string has a single underscore WHEN parsed, for example `en_` or `_US` THEN the system SHALL take the text before it as language and the text after it as country, either possibly empty, with no validation of content.
+    confidence: medium
+    risk_class: operational
+    plain_text: Locale text with two or more underscores fails with a null-pointer error. With one underscore, language and country are taken as-is, even if empty.
+    technical_note: countryIndex != -1 branch leaves country null; new Locale(language, null) throws NullPointerException. variantIndex stays -1.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/LocaleUtil.java
+        line_start: 56
+        line_end: 73
+        excerpt: |-
+          country = localeString.substring(languageIndex +1, localeString.length());
+          return new Locale(language, country);
+          if (countryIndex != -1) countryIndex = localeString.indexOf('_', countryIndex +1);
+    stack_metadata:
+      class: LocaleUtil
+      example: en_US_POSIX
+      exception: NullPointerException
+  - record_key: LDG-L0-8-004
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL look up the purchase order component under the name `java:comp/env/ejb/PurchaseOrder` in the customer relations module.
+    confidence: high
+    risk_class: operational
+    plain_text: Customer relations finds the purchase order component by a fixed name.
+    technical_note: JNDINames.PURCHASE_ORDER_EJB constant.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/JNDINames.java
+        line_start: 50
+        line_end: 51
+        excerpt: '"java:comp/env/ejb/PurchaseOrder"'
+    stack_metadata:
+      jndi: java:comp/env/ejb/PurchaseOrder
+      class: JNDINames (customerrelations)
+  - record_key: LDG-L0-8-005
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL read the switches for sending confirmation, approval and completed-order mail from `java:comp/env/param/SendConfirmationMail`, `java:comp/env/param/SendApprovalMail` and `java:comp/env/param/SendCompletedOrderMail`.
+    confidence: high
+    risk_class: operational
+    plain_text: Three environment switches control confirmation, approval and completed-order mail.
+    technical_note: JNDINames constants in customerrelations.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/JNDINames.java
+        line_start: 57
+        line_end: 72
+        excerpt: '"java:comp/env/param/SendConfirmationMail"'
+    stack_metadata:
+      jndi: java:comp/env/param/SendCompletedOrderMail
+  - record_key: LDG-L0-8-006
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL read XML validation and entity catalog settings from `java:comp/env/param/xml/validation/Invoice`, `java:comp/env/param/xml/validation/OrderApproval`, `java:comp/env/param/xml/XSDValidation` and `java:comp/env/url/EntityCatalogURL`.
+    confidence: high
+    risk_class: operational
+    plain_text: Fixed environment names hold the XML validation switches and the entity catalog address.
+    technical_note: JNDINames.XML_XSD_VALIDATION group in customerrelations.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/JNDINames.java
+        line_start: 74
+        line_end: 84
+        excerpt: '"java:comp/env/param/xml/XSDValidation"'
+    stack_metadata:
+      jndi: java:comp/env/url/EntityCatalogURL
+  - record_key: LDG-L0-8-007
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL resolve the order processing names `java:comp/env/ejb/ProcessManager`, `java:comp/env/ejb/PurchaseOrder`, `java:comp/env/param/xml/validation/PurchaseOrder`, `java:comp/env/param/xml/validation/Invoice`, `java:comp/env/param/xml/validation/OrderApproval`, `java:comp/env/param/xml/XSDValidation`, `java:comp/env/url/EntityCatalogURL` and `java:comp/env/param/transitiondelegate/OrderApprovalTD`.
+    confidence: high
+    risk_class: operational
+    plain_text: Order processing uses fixed names for the process manager, purchase order, XML validation settings, entity catalog and order approval transition delegate.
+    technical_note: JNDINames constants in opc.ejb.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/JNDINames.java
+        line_start: 50
+        line_end: 72
+        excerpt: '"java:comp/env/param/transitiondelegate/OrderApprovalTD"'
+    stack_metadata:
+      class: JNDINames (opc.ejb)
+      jndi: java:comp/env/param/transitiondelegate/OrderApprovalTD
+  - record_key: LDG-L0-8-008
+    kind: entity
+    capability_key: order-administration
+    requirement: The system SHALL expose the orders transfer object as a read-only collection offering iterator, size, contains, containsAll, equals, hashCode, isEmpty and toArray, with a mutable list-backed collection as its only implementation.
+    confidence: medium
+    risk_class: operational
+    plain_text: The list of orders can be read but not changed through its interface.
+    technical_note: OrdersTO interface; only implementation is list-backed.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/admin/ejb/OrdersTO.java
+        line_start: 45
+        line_end: 58
+        excerpt: static class MutableOrdersTO extends ArrayList implements OrdersTO {
+    stack_metadata:
+      class: OrdersTO
+  - record_key: LDG-L0-8-009
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL NOT allow the customer relations constants holder to be instantiated.
+    confidence: high
+    risk_class: presentational
+    plain_text: The constants holder cannot be created.
+    technical_note: Private constructor on JNDINames (customerrelations).
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/JNDINames.java
+        line_start: 48
+        line_end: 48
+        excerpt: private JNDINames() { } //Prevents instantiation
+    stack_metadata:
+      class: JNDINames (customerrelations)
+  - record_key: LDG-L0-8-010
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL NOT allow the order processing constants holder to be instantiated.
+    confidence: high
+    risk_class: presentational
+    plain_text: The constants holder cannot be created.
+    technical_note: Private constructor on JNDINames (opc.ejb).
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/JNDINames.java
+        line_start: 48
+        line_end: 48
+        excerpt: private JNDINames() { } //Prevents instantiation
+    stack_metadata:
+      class: JNDINames (opc.ejb)
+  - record_key: LDG-L0-9-001
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL look up the queue connection factory under the name `java:comp/env/jms/QueueConnectionFactory`.
+    confidence: high
+    risk_class: operational
+    plain_text: Order processing finds its messaging connection factory under a fixed configured name.
+    technical_note: JNDINames.QUEUE_CONNECTION_FACTORY constant.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java
+        line_start: 49
+        line_end: 50
+        excerpt: '"java:comp/env/jms/QueueConnectionFactory"'
+    stack_metadata:
+      jndi: java:comp/env/jms/QueueConnectionFactory
+  - record_key: LDG-L0-9-002
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL name the order approval queue `java:comp/env/jms/OrderApprovalQueue`.
+    confidence: high
+    risk_class: operational
+    plain_text: The order approval queue has a fixed configured name.
+    technical_note: JNDINames.ORDER_APPROVAL_MDB_QUEUE constant.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java
+        line_start: 52
+        line_end: 53
+        excerpt: '"java:comp/env/jms/OrderApprovalQueue"'
+    stack_metadata:
+      jndi: java:comp/env/jms/OrderApprovalQueue
+  - record_key: LDG-L0-9-003
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL name the customer relations queue that notifies customers of order status by email `java:comp/env/jms/OrderApprovalMailQueue`.
+    confidence: high
+    risk_class: operational
+    plain_text: The queue used to email customers about order status has a fixed configured name.
+    technical_note: JNDINames.CR_MAIL_ORDER_APPROVAL_MDB_QUEUE constant.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java
+        line_start: 55
+        line_end: 58
+        excerpt: '"java:comp/env/jms/OrderApprovalMailQueue"'
+    stack_metadata:
+      jndi: java:comp/env/jms/OrderApprovalMailQueue
+  - record_key: LDG-L0-9-004
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL name the queue that notifies customers of completed orders by email `java:comp/env/jms/CompletedOrderMailQueue`.
+    confidence: high
+    risk_class: operational
+    plain_text: The queue used to email customers about completed orders has a fixed configured name.
+    technical_note: JNDINames.CR_MAIL_COMPLETED_ORDER_MDB_QUEUE constant.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java
+        line_start: 60
+        line_end: 63
+        excerpt: '"java:comp/env/jms/CompletedOrderMailQueue"'
+    stack_metadata:
+      jndi: java:comp/env/jms/CompletedOrderMailQueue
+  - record_key: LDG-L0-9-005
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL name the supplier purchase order queue `java:comp/env/jms/PurchaseOrderQueue`.
+    confidence: high
+    risk_class: operational
+    plain_text: The supplier purchase order queue has a fixed configured name.
+    technical_note: JNDINames.SUPPLIER_PURCHASE_ORDER_QUEUE constant.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java
+        line_start: 65
+        line_end: 66
+        excerpt: '"java:comp/env/jms/PurchaseOrderQueue"'
+    stack_metadata:
+      jndi: java:comp/env/jms/PurchaseOrderQueue
+  - record_key: LDG-L0-9-006
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL name the mail sender queue `java:comp/env/jms/MailQueue`.
+    confidence: high
+    risk_class: operational
+    plain_text: The mail sender queue has a fixed configured name.
+    technical_note: JNDINames.MAIL_SENDER_QUEUE constant.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java
+        line_start: 68
+        line_end: 70
+        excerpt: '"java:comp/env/jms/MailQueue"'
+    stack_metadata:
+      jndi: java:comp/env/jms/MailQueue
+  - record_key: LDG-L0-9-007
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL store the given connection factory and queue in the queue helper for later sending.
+    confidence: high
+    risk_class: operational
+    plain_text: The queue helper remembers the connection factory and queue it is given so it can send messages later.
+    technical_note: QueueHelper constructor assigns the fields.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/QueueHelper.java
+        line_start: 55
+        line_end: 58
+        excerpt: this.qFactory = qFactory;
+    stack_metadata:
+      class: QueueHelper(QueueConnectionFactory, Queue)
+  - record_key: LDG-L0-9-008
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when sending a message, open a connection, create a session with transacted=`true` and acknowledge mode `0` and a sender, and send a text message, and SHALL never commit the session. GIVEN a JMSException occurs WHEN sending THEN the system SHALL propagate it to the caller. WHEN a connection was opened (not null) THEN the system SHALL close it in a finally step. GIVEN closing fails THEN the system SHALL write `OPC.QueueHelper GOT EXCEPTION closing connection` plus the exception to stderr and SHALL NOT rethrow. WHEN a message is sent through the transacted session THEN, because commit is never called, the message may never be delivered.
+    confidence: medium
+    risk_class: operational
+    plain_text: Messages are sent in a transacted session that is never committed, so delivery may not happen. Connection close failures are logged only and swallowed; send errors reach the caller.
+    technical_note: 'QueueHelper.sendMessage(String): createQueueConnection, createQueueSession(true,0), QueueSender, TextMessage; finally closes connection; close exception printed to stderr.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/QueueHelper.java
+        line_start: 69
+        line_end: 84
+        excerpt: |-
+          session = qConnect.createQueueSession(true, 0);
+          System.err.println("OPC.QueueHelper GOT EXCEPTION closing connection" + e);
+    stack_metadata:
+      method: QueueHelper.sendMessage(String)
+      stderr: OPC.QueueHelper GOT EXCEPTION closing connection
+  - record_key: LDG-L0-9-009
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the cached entity catalog is null, load properties from `/schemas/EntityCatalog.properties`, rewrite values, then cache them; a load failure (IOException) is not handled and propagates from the page. WHEN a property value starts with `/` THEN the system SHALL replace it with an absolute URL resolved against the request URL. WHEN the value starts with `//` THEN the system SHALL resolve the value minus its first character against the request URL without the context path; otherwise it SHALL prefix the context path to the value. The system SHALL always write the catalog to the response in properties format with the header comment `Entity Catalog`. GIVEN the catalog is already cached THEN the system SHALL reuse it, so URLs resolved from the first request are served to all later requests.
+    confidence: medium
+    risk_class: operational
+    plain_text: The entity catalog is a properties listing with URLs made absolute from the first request, then cached and reused for all later requests.
+    technical_note: EntityCatalog.jsp caches under application attribute EntityCatalog; no exception handling.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/docroot/EntityCatalog.jsp
+        line_start: 6
+        line_end: 27
+        excerpt: |-
+          Properties entityCatalog = (Properties) getServletContext().getAttribute("EntityCatalog");
+          entityCatalog.load(getServletContext().getResource("/schemas/EntityCatalog.properties").openStream());
+          if (value.startsWith("/")) {
+          if (value.startsWith("//")) {
+          entityCatalog.store(stream, "Entity Catalog");
+    stack_metadata:
+      page: EntityCatalog.jsp
+      attribute: EntityCatalog
+      resource: /schemas/EntityCatalog.properties
+  - record_key: LDG-L0-9-010
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL write the catalog output with a timestamp comment line after the header `Entity Catalog`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The catalog output includes a timestamp comment line after the header.
+    technical_note: Properties.store adds the timestamp comment.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/docroot/EntityCatalog.jsp
+        line_start: 25
+        line_end: 27
+        excerpt: entityCatalog.store(stream, "Entity Catalog");
+    stack_metadata:
+      page: EntityCatalog.jsp
+  - record_key: LDG-L0-9-011
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL expose the JNDI names holder only as static name constants and SHALL NOT allow it to be instantiated.
+    confidence: high
+    risk_class: presentational
+    plain_text: The set of configured names is only a list of constants and cannot be instantiated.
+    technical_note: JNDINames has a private constructor.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java
+        line_start: 47
+        line_end: 47
+        excerpt: private JNDINames() { } //Prevents instantiation
+    stack_metadata:
+      class: JNDINames()
+  - record_key: LDG-L0-10-001
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL provide the order-processing admin facade as a stateless component with container-managed transactions, exposed remotely through a remote home and remote interface.
+    confidence: low
+    risk_class: operational
+    plain_text: The admin facade of order processing is a stateless remote service whose transactions are managed by the container.
+    technical_note: Session bean OPCAdminFacadeEJB, Stateless, transaction type Container; remote home OPCAdminFacadeHome and remote interface OPCAdminFacade.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 50
+        line_end: 58
+        excerpt: |-
+          <session-type>Stateless</session-type>
+          <remote>com.sun.j2ee.blueprints.opc.admin.ejb.OPCAdminFacade</remote>
+    stack_metadata:
+      ejb: OPCAdminFacadeEJB
+      session-type: Stateless
+      transaction-type: Container
+      home: com.sun.j2ee.blueprints.opc.admin.ejb.OPCAdminFacadeHome
+      remote: com.sun.j2ee.blueprints.opc.admin.ejb.OPCAdminFacade
+  - record_key: LDG-L0-10-002
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL give the admin facade local references to the process manager, contact info, address, purchase order, credit card and line item components.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin facade can reach the process manager, contact info, address, purchase order, credit card and line item data components.
+    technical_note: ejb-local-ref entries for ProcessManagerEJB, ContactInfoEJB, AddressEJB, PurchaseOrderEJB, CreditCardEJB, LineItemEJB.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 60
+        line_end: 105
+        excerpt: <ejb-link>ProcessManagerEJB</ejb-link>
+    stack_metadata:
+      ejb-local-ref: ProcessManagerEJB, ContactInfoEJB, AddressEJB, PurchaseOrderEJB, CreditCardEJB, LineItemEJB
+  - record_key: LDG-L0-10-003
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL run the purchase order message processor with container-managed transactions, listening on a queue, with a declared reference to the order approval queue. GIVEN the purchase order processor, THEN it SHALL NOT have an XSD validation setting, unlike the invoice and order approval processors.
+    confidence: low
+    risk_class: operational
+    plain_text: The purchase order processor listens on a queue and has the order approval queue declared; the descriptor does not show that approval requests are sent. It has no XSD validation setting.
+    technical_note: 'PurchaseOrderMDB: destination javax.jms.Queue, Container transactions, resource-env-ref jms/OrderApprovalQueue; no XSDValidation env-entry.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 120
+        line_end: 124
+        excerpt: <env-entry-name>param/xml/validation/PurchaseOrder</env-entry-name>
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 192
+        line_end: 195
+        excerpt: <resource-env-ref-name>jms/OrderApprovalQueue</resource-env-ref-name>
+    stack_metadata:
+      mdb: PurchaseOrderMDB
+      destination-type: javax.jms.Queue
+      resource-env-ref: jms/OrderApprovalQueue
+      transaction-type: Container
+  - record_key: LDG-L0-10-004
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL control XML validation of purchase orders by a Boolean setting.
+    confidence: medium
+    risk_class: operational
+    plain_text: A true/false setting switches XML validation of purchase orders; its value is redacted in the source.
+    technical_note: env-entry param/xml/validation/PurchaseOrder, Boolean, value redacted.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 120
+        line_end: 124
+        excerpt: <env-entry-name>param/xml/validation/PurchaseOrder</env-entry-name>
+    stack_metadata:
+      env-entry: param/xml/validation/PurchaseOrder
+  - record_key: LDG-L0-10-005
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL give the purchase order processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
+    confidence: high
+    risk_class: operational
+    plain_text: The purchase order processor can reach the process manager and the purchase order, contact info, address, credit card and line item components.
+    technical_note: 'ejb-local-ref: ProcessManagerEJB, PurchaseOrderEJB, ContactInfoEJB, AddressEJB, CreditCardEJB, LineItemEJB.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 127
+        line_end: 176
+        excerpt: <ejb-link>PurchaseOrderEJB</ejb-link>
+    stack_metadata:
+      ejb-local-ref: ProcessManagerEJB, PurchaseOrderEJB, ContactInfoEJB, AddressEJB, CreditCardEJB, LineItemEJB
+  - record_key: LDG-L0-10-006
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL declare the queue connection factory and the catalog URL resource both as container-authenticated, with only the queue connection factory shareable.
+    confidence: medium
+    risk_class: operational
+    plain_text: Both the messaging connection factory and the catalog URL use container authentication; only the connection factory is shareable.
+    technical_note: resource-ref jms/QueueConnectionFactory (javax.jms.QueueConnectionFactory, Container, Shareable); url/EntityCatalogURL (java.net.URL, Container, no sharing scope).
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 185
+        line_end: 185
+        excerpt: <res-sharing-scope>Shareable</res-sharing-scope>
+    stack_metadata:
+      resource-ref: url/EntityCatalogURL
+      type: java.net.URL
+      res-auth: Container
+      res-sharing-scope: Shareable
+  - record_key: LDG-L0-10-007
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL run the invoice message processor with container-managed transactions, listening on a topic, with a declared reference to the completed order mail queue.
+    confidence: medium
+    risk_class: operational
+    plain_text: The invoice processor listens on a topic and has the completed order mail queue declared; sending is not shown in the descriptor.
+    technical_note: 'InvoiceMDB: javax.jms.Topic, Container transactions, reference jms/CompletedOrderMailQueue.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 290
+        line_end: 290
+        excerpt: <resource-env-ref-name>jms/CompletedOrderMailQueue</resource-env-ref-name>
+    stack_metadata:
+      mdb: InvoiceMDB
+      destination-type: javax.jms.Topic
+      reference: jms/CompletedOrderMailQueue
+      transaction-type: Container
+  - record_key: LDG-L0-10-008
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL control XML validation of invoices by a Boolean setting.
+    confidence: medium
+    risk_class: operational
+    plain_text: A true/false setting switches XML validation of invoices; value redacted.
+    technical_note: env-entry param/xml/validation/Invoice, Boolean.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 212
+        line_end: 216
+        excerpt: <env-entry-name>param/xml/validation/Invoice</env-entry-name>
+    stack_metadata:
+      env-entry: param/xml/validation/Invoice
+  - record_key: LDG-L0-10-009
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL control XSD validation for invoices by a Boolean setting.
+    confidence: medium
+    risk_class: operational
+    plain_text: A true/false setting switches XSD validation for invoices; value redacted.
+    technical_note: env-entry param/xml/XSDValidation on InvoiceMDB, Boolean.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 217
+        line_end: 221
+        excerpt: <env-entry-name>param/xml/XSDValidation</env-entry-name>
+    stack_metadata:
+      env-entry: param/xml/XSDValidation
+      bean: InvoiceMDB
+  - record_key: LDG-L0-10-010
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL give the invoice processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
+    confidence: high
+    risk_class: operational
+    plain_text: The invoice processor can reach the process manager and the purchase order, contact info, address, credit card and line item components.
+    technical_note: 'ejb-local-ref: ProcessManagerEJB, PurchaseOrderEJB, ContactInfoEJB, AddressEJB, CreditCardEJB, LineItemEJB.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 224
+        line_end: 273
+        excerpt: <ejb-link>LineItemEJB</ejb-link>
+    stack_metadata:
+      ejb-local-ref: ProcessManagerEJB, PurchaseOrderEJB, ContactInfoEJB, AddressEJB, CreditCardEJB, LineItemEJB
+  - record_key: LDG-L0-10-011
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL give the invoice processor a container-authenticated shareable queue connection factory and a catalog URL.
+    confidence: high
+    risk_class: operational
+    plain_text: The invoice processor gets a messaging connection factory and a catalog URL.
+    technical_note: resource-ref jms/QueueConnectionFactory and url/EntityCatalogURL on InvoiceMDB.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 277
+        line_end: 288
+        excerpt: <res-type>javax.jms.QueueConnectionFactory</res-type>
+    stack_metadata:
+      resource-ref: url/EntityCatalogURL
+  - record_key: LDG-L0-10-012
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL run the order approval message processor with container-managed transactions, listening on a queue, with declared references to the order approval mail queue and the purchase order queue. GIVEN the invoice and order approval processors, THEN each SHALL define its own Boolean XSD validation setting with its own value.
+    confidence: low
+    risk_class: operational
+    plain_text: The order approval processor listens on a queue and has two queues declared (sending not shown). The invoice and order approval processors each have their own XSD validation setting.
+    technical_note: 'OrderApprovalMDB: javax.jms.Queue, Container transactions, references jms/OrderApprovalMailQueue and jms/PurchaseOrderQueue. env-entry param/xml/XSDValidation (java.lang.Boolean) defined separately in InvoiceMDB and OrderApprovalMDB.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 312
+        line_end: 316
+        excerpt: <env-entry-name>param/xml/XSDValidation</env-entry-name>
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 394
+        line_end: 394
+        excerpt: <resource-env-ref-name>jms/PurchaseOrderQueue</resource-env-ref-name>
+    stack_metadata:
+      mdb: OrderApprovalMDB
+      destination-type: javax.jms.Queue
+      reference: jms/PurchaseOrderQueue
+      env-entry: param/xml/XSDValidation
+      env-entry-type: java.lang.Boolean
+  - record_key: LDG-L0-10-013
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL control XML validation of order approvals by a Boolean setting.
+    confidence: medium
+    risk_class: operational
+    plain_text: A true/false setting switches XML validation of order approvals; value redacted.
+    technical_note: env-entry param/xml/validation/OrderApproval, Boolean.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 307
+        line_end: 311
+        excerpt: <env-entry-name>param/xml/validation/OrderApproval</env-entry-name>
+    stack_metadata:
+      env-entry: param/xml/validation/OrderApproval
+  - record_key: LDG-L0-10-014
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL control XSD validation for order approvals by a Boolean setting.
+    confidence: medium
+    risk_class: operational
+    plain_text: A true/false setting switches XSD validation for order approvals; value redacted.
+    technical_note: env-entry param/xml/XSDValidation on OrderApprovalMDB, Boolean.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 312
+        line_end: 316
+        excerpt: <env-entry-name>param/xml/XSDValidation</env-entry-name>
+    stack_metadata:
+      env-entry: param/xml/XSDValidation
+      bean: OrderApprovalMDB
+  - record_key: LDG-L0-10-015
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL name the transition delegate for order approvals by a String setting.
+    confidence: medium
+    risk_class: operational
+    plain_text: A text setting names the class that handles order approval transitions; value redacted.
+    technical_note: env-entry param/transitiondelegate/OrderApprovalTD, String.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 317
+        line_end: 321
+        excerpt: <env-entry-name>param/transitiondelegate/OrderApprovalTD</env-entry-name>
+    stack_metadata:
+      env-entry: param/transitiondelegate/OrderApprovalTD
+  - record_key: LDG-L0-10-016
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL give the order approval processor local references to the process manager, purchase order, contact info, address, credit card and line item components.
+    confidence: high
+    risk_class: operational
+    plain_text: The order approval processor can reach the process manager and the purchase order, contact info, address, credit card and line item components.
+    technical_note: 'ejb-local-ref: ProcessManagerEJB, PurchaseOrderEJB, ContactInfoEJB, AddressEJB, CreditCardEJB, LineItemEJB.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 324
+        line_end: 373
+        excerpt: <ejb-link>CreditCardEJB</ejb-link>
+    stack_metadata:
+      ejb-local-ref: ProcessManagerEJB, PurchaseOrderEJB, ContactInfoEJB, AddressEJB, CreditCardEJB, LineItemEJB
+  - record_key: LDG-L0-10-017
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL give the order approval processor a container-authenticated shareable queue connection factory and a catalog URL.
+    confidence: high
+    risk_class: operational
+    plain_text: The order approval processor gets a messaging connection factory and a catalog URL.
+    technical_note: resource-ref jms/QueueConnectionFactory and url/EntityCatalogURL on OrderApprovalMDB.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 377
+        line_end: 388
+        excerpt: <res-ref-name>jms/QueueConnectionFactory</res-ref-name>
+    stack_metadata:
+      resource-ref: url/EntityCatalogURL
+  - record_key: LDG-L0-11-001
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL process each invoice message arriving from the supplier on a topic with the customer-relations invoice mail handler, all or nothing within a container-managed transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Invoice messages from the supplier are consumed by the invoice mail handler from a topic.
+    technical_note: Message-driven bean MailInvoiceMDB consumes from a javax.jms.Topic destination; transaction type Container.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 405
+        line_end: 413
+        excerpt: <destination-type>javax.jms.Topic</destination-type>
+    stack_metadata:
+      bean: MailInvoiceMDB
+      destination_type: javax.jms.Topic
+      transaction_type: Container
+      file: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+  - record_key: LDG-L0-11-002
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL hold a Boolean setting `param/SendConfirmationMail` for the confirmation mail; the value is redacted, and its role in controlling confirmation mail sending is inferred from the name only.
+    confidence: medium
+    plain_text: A true/false setting exists that appears to switch confirmation mail on or off; the value is not visible, so the effect is inferred from the name.
+    technical_note: env-entry param/SendConfirmationMail, type java.lang.Boolean, value redacted.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 415
+        line_end: 417
+        excerpt: <env-entry-name>param/SendConfirmationMail</env-entry-name>
+    stack_metadata:
+      env-entry: param/SendConfirmationMail
+      type: java.lang.Boolean
+  - record_key: LDG-L0-11-003
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL hold a Boolean setting `param/xml/validation/Invoice` with a redacted value; its effect on invoice validation is inferred from the name only.
+    confidence: medium
+    plain_text: A true/false setting appears to control invoice XML validation; the value is not visible.
+    technical_note: env-entry param/xml/validation/Invoice, java.lang.Boolean, value redacted.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 420
+        line_end: 422
+        excerpt: <env-entry-name>param/xml/validation/Invoice</env-entry-name>
+    stack_metadata:
+      env-entry: param/xml/validation/Invoice
+      type: java.lang.Boolean
+  - record_key: LDG-L0-11-004
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL hold a Boolean setting `param/xml/XSDValidation` with a redacted value; its effect is inferred from the name only.
+    confidence: medium
+    plain_text: A true/false setting appears to control XSD validation; the value is not visible.
+    technical_note: env-entry param/xml/XSDValidation, java.lang.Boolean, value redacted.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 425
+        line_end: 427
+        excerpt: <env-entry-name>param/xml/XSDValidation</env-entry-name>
+    stack_metadata:
+      env-entry: param/xml/XSDValidation
+      type: java.lang.Boolean
+  - record_key: LDG-L0-11-005
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL give the invoice mail handler local references to the purchase order, contact info, address, credit card and line item entities.
+    confidence: high
+    risk_class: operational
+    plain_text: The invoice mail handler can access order, contact, address, credit card and line item data.
+    technical_note: ejb-local-ref entries ejb/PurchaseOrder, ejb/ContactInfo, ejb/Address, ejb/CreditCard, ejb/LineItem.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 432
+        line_end: 469
+        excerpt: <ejb-link>PurchaseOrderEJB</ejb-link>
+    stack_metadata:
+      refs: ejb/PurchaseOrder; ejb/ContactInfo; ejb/Address; ejb/CreditCard; ejb/LineItem
+  - record_key: LDG-L0-11-006
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL give the invoice mail handler a container-authenticated, shareable queue connection factory, a container-authenticated entity catalog URL with no sharing scope, and a mail queue destination of queue type.
+    confidence: medium
+    risk_class: operational
+    plain_text: Only the connection factory is shareable; the URL resource is container-authenticated without a sharing scope; the mail destination is a queue.
+    technical_note: resource-ref jms/QueueConnectionFactory (Container, Shareable); resource-ref url/EntityCatalogURL java.net.URL (Container, no sharing scope); resource-env-ref jms/MailQueue javax.jms.Queue.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 477
+        line_end: 477
+        excerpt: <res-sharing-scope>Shareable</res-sharing-scope>
+    stack_metadata:
+      resources: jms/QueueConnectionFactory; url/EntityCatalogURL; jms/MailQueue
+      types: java.net.URL; javax.jms.Queue
+  - record_key: LDG-L0-11-007
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL process each order approval message arriving on a queue with the order approval mail handler, all or nothing within a container-managed transaction. The handler description SHALL read `opc node to process Invoice from the Supplier`, copied from the invoice handler.
+    confidence: medium
+    risk_class: operational
+    plain_text: Approval mail messages are consumed from a queue; its description text is copied from the invoice handler.
+    technical_note: MailOrderApprovalMDB, javax.jms.Queue, container-managed transactions; description is a copy of the invoice MDB description.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 495
+        line_end: 503
+        excerpt: |-
+          <destination-type>javax.jms.Queue</destination-type>
+          <description>opc node to process Invoice from the Supplier</description>
+    stack_metadata:
+      bean: MailOrderApprovalMDB
+      destination_type: javax.jms.Queue
+  - record_key: LDG-L0-11-008
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL hold a Boolean setting `param/SendApprovalMail` with a redacted value; its effect is inferred from the name only.
+    confidence: medium
+    plain_text: A true/false setting appears to control approval mail; value not visible.
+    technical_note: env-entry param/SendApprovalMail, java.lang.Boolean, redacted.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 505
+        line_end: 507
+        excerpt: <env-entry-name>param/SendApprovalMail</env-entry-name>
+    stack_metadata:
+      env-entry: param/SendApprovalMail
+      type: java.lang.Boolean
+  - record_key: LDG-L0-11-009
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL hold a Boolean setting `param/xml/validation/OrderApproval` with a redacted value; its effect is inferred from the name only.
+    confidence: medium
+    plain_text: A true/false setting appears to control order approval XML validation; value not visible.
+    technical_note: env-entry param/xml/validation/OrderApproval, java.lang.Boolean, redacted.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 510
+        line_end: 512
+        excerpt: <env-entry-name>param/xml/validation/OrderApproval</env-entry-name>
+    stack_metadata:
+      env-entry: param/xml/validation/OrderApproval
+      type: java.lang.Boolean
+  - record_key: LDG-L0-11-010
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL give the approval mail handler local references to the purchase order, contact info, address, credit card and line item entities.
+    confidence: high
+    risk_class: operational
+    plain_text: The approval mail handler can access order, contact, address, credit card and line item data.
+    technical_note: ejb-local-ref ejb/PurchaseOrder, ejb/ContactInfo, ejb/Address, ejb/CreditCard, ejb/LineItem.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 517
+        line_end: 554
+        excerpt: <ejb-link>LineItemEJB</ejb-link>
+    stack_metadata:
+      refs: ejb/PurchaseOrder; ejb/ContactInfo; ejb/Address; ejb/CreditCard; ejb/LineItem
+  - record_key: LDG-L0-11-011
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL give the approval mail handler a JMS queue connection factory, an entity catalog URL and a mail queue.
+    confidence: high
+    risk_class: operational
+    plain_text: The approval mail handler uses a queue connection factory, a catalog URL and a mail queue.
+    technical_note: resource-refs jms/QueueConnectionFactory, url/EntityCatalogURL, jms/MailQueue.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 558
+        line_end: 572
+        excerpt: <res-ref-name>url/EntityCatalogURL</res-ref-name>
+    stack_metadata:
+      resources: jms/QueueConnectionFactory; url/EntityCatalogURL; jms/MailQueue
+  - record_key: LDG-L0-11-012
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL process each completed order message arriving on a queue with the completed order mail handler, all or nothing within a container-managed transaction. The handler SHALL have the same local references as the other mail handlers, no entity catalog URL reference and no XML validation settings. Its description SHALL read `opc node to process Completed order from InvoiceMDB`.
+    confidence: low
+    risk_class: operational
+    plain_text: Completed order mail is consumed from a queue; it has the same data references as the other mail handlers but no catalog URL and no XML validation settings.
+    technical_note: MailCompletedOrderMDB, javax.jms.Queue, container transactions; no url/EntityCatalogURL resource-ref, no validation env-entries.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 581
+        line_end: 648
+        excerpt: |-
+          <ejb-name>MailCompletedOrderMDB</ejb-name>
+          <description>opc node to process Completed order from InvoiceMDB</description>
+          <env-entry-name>param/SendCompletedOrderMail</env-entry-name>
+    stack_metadata:
+      bean: MailCompletedOrderMDB
+      destination_type: javax.jms.Queue
+      description: opc node to process Completed order from InvoiceMDB
+  - record_key: LDG-L0-11-013
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL hold a Boolean setting `param/SendCompletedOrderMail` with a redacted value; its effect is inferred from the name only.
+    confidence: medium
+    plain_text: A true/false setting appears to control completed order mail; value not visible.
+    technical_note: env-entry param/SendCompletedOrderMail, java.lang.Boolean, redacted.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 591
+        line_end: 593
+        excerpt: <env-entry-name>param/SendCompletedOrderMail</env-entry-name>
+    stack_metadata:
+      env-entry: param/SendCompletedOrderMail
+      type: java.lang.Boolean
+  - record_key: LDG-L0-11-014
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL give the completed order mail handler local references to the purchase order, contact info, address, credit card and line item entities.
+    confidence: high
+    risk_class: operational
+    plain_text: The completed order mail handler can access order, contact, address, credit card and line item data.
+    technical_note: ejb-local-ref ejb/PurchaseOrder, ejb/ContactInfo, ejb/Address, ejb/CreditCard, ejb/LineItem.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 598
+        line_end: 635
+        excerpt: <ejb-link>CreditCardEJB</ejb-link>
+    stack_metadata:
+      refs: ejb/PurchaseOrder; ejb/ContactInfo; ejb/Address; ejb/CreditCard; ejb/LineItem
+  - record_key: LDG-L0-11-015
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL give the completed order mail handler a JMS queue connection factory and a mail queue, and no entity catalog URL.
+    confidence: high
+    risk_class: operational
+    plain_text: The completed order mail handler uses a queue connection factory and mail queue only.
+    technical_note: resource-refs jms/QueueConnectionFactory, jms/MailQueue; no url/EntityCatalogURL.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 639
+        line_end: 648
+        excerpt: <res-ref-name>jms/QueueConnectionFactory</res-ref-name>
+    stack_metadata:
+      resources: jms/QueueConnectionFactory; jms/MailQueue
+  - record_key: LDG-L0-11-016
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL allow all methods (`*`) of the OPC admin facade, the purchase order, invoice, order approval, invoice mail, approval mail and completed order mail message handlers to be called without any role restriction.
+    confidence: medium
+    risk_class: regulated
+    plain_text: No role is required to call any method of the OPC admin facade or the message handlers.
+    technical_note: method-permission unchecked, method name * for OPCAdminFacadeEJB, PurchaseOrderMDB, InvoiceMDB, OrderApprovalMDB, MailInvoiceMDB, MailOrderApprovalMDB, MailCompletedOrderMDB.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 658
+        line_end: 706
+        excerpt: |-
+          <unchecked />
+          <ejb-name>OPCAdminFacadeEJB</ejb-name>
+    stack_metadata:
+      permission: unchecked
+      beans: OPCAdminFacadeEJB; PurchaseOrderMDB; InvoiceMDB; OrderApprovalMDB; MailInvoiceMDB; MailOrderApprovalMDB; MailCompletedOrderMDB
+  - record_key: LDG-L0-11-017
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN a message is delivered to the order, approval, invoice or mail handlers, WHEN the message handler runs, THEN the system SHALL execute it all or nothing within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Each message is handled all or nothing.
+    technical_note: container-transaction trans-attribute Required on onMessage.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 708
+        line_end: 773
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-11-018
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL run the order-by-status query of the OPC admin facade in a transaction.
+    confidence: medium
+    risk_class: operational
+    plain_text: Retrieving orders by status runs in a transaction. The descriptor entry is limited to the remote interface and the string status parameter.
+    technical_note: container-transaction Required for OPCAdminFacadeEJB.getOrdersByStatus(java.lang.String) via Remote interface.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 779
+        line_end: 779
+        excerpt: <method-intf>Remote</method-intf>
+    stack_metadata:
+      trans-attribute: Required
+      method: getOrdersByStatus(java.lang.String)
+      interface: Remote
+  - record_key: LDG-L0-11-019
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL give the invoice mail handler local references to the contact info, address, credit card and line item entities.
+    confidence: medium
+    risk_class: operational
+    plain_text: The invoice mail handler can access contact, address, credit card and line item data.
+    technical_note: ejb-local-ref ejb/ContactInfo, ejb/Address, ejb/CreditCard, ejb/LineItem.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 440
+        line_end: 469
+        excerpt: <ejb-ref-name>ejb/ContactInfo</ejb-ref-name>
+    stack_metadata:
+      refs: ejb/ContactInfo; ejb/Address; ejb/CreditCard; ejb/LineItem
+  - record_key: LDG-L0-11-020
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL let the invoice mail handler read the entity catalog URL with container-managed authentication.
+    confidence: medium
+    risk_class: operational
+    plain_text: The invoice mail handler reads the catalog URL using container authentication.
+    technical_note: resource-ref url/EntityCatalogURL, res-auth Container.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 479
+        line_end: 483
+        excerpt: <res-ref-name>url/EntityCatalogURL</res-ref-name>
+    stack_metadata:
+      resource: url/EntityCatalogURL
+      res-auth: Container
+  - record_key: LDG-L0-11-021
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL give the approval mail handler local references to the purchase order, contact info, address and credit card entities.
+    confidence: medium
+    risk_class: operational
+    plain_text: The approval mail handler can access order, contact, address and credit card data.
+    technical_note: ejb-local-ref ejb/PurchaseOrder, ejb/ContactInfo, ejb/Address, ejb/CreditCard.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 517
+        line_end: 546
+        excerpt: <ejb-ref-name>ejb/PurchaseOrder</ejb-ref-name>
+    stack_metadata:
+      refs: ejb/PurchaseOrder; ejb/ContactInfo; ejb/Address; ejb/CreditCard
+  - record_key: LDG-L0-11-022
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL give the approval mail handler a container-authenticated, shareable JMS queue connection factory.
+    confidence: medium
+    risk_class: operational
+    plain_text: The approval mail handler's queue connection is container-authenticated and shareable.
+    technical_note: resource-ref jms/QueueConnectionFactory, res-auth Container, res-sharing-scope Shareable.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 558
+        line_end: 563
+        excerpt: <res-sharing-scope>Shareable</res-sharing-scope>
+    stack_metadata:
+      resource: jms/QueueConnectionFactory
+      res-sharing-scope: Shareable
+  - record_key: LDG-L0-11-023
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL give the completed order mail handler local references to the purchase order, contact info, address and line item entities.
+    confidence: medium
+    risk_class: operational
+    plain_text: The completed order mail handler can access order, contact, address and line item data; the credit card reference is stated elsewhere.
+    technical_note: ejb-local-ref ejb/PurchaseOrder, ejb/ContactInfo, ejb/Address, ejb/LineItem.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 598
+        line_end: 635
+        excerpt: <ejb-ref-name>ejb/LineItem</ejb-ref-name>
+    stack_metadata:
+      refs: ejb/PurchaseOrder; ejb/ContactInfo; ejb/Address; ejb/LineItem
+  - record_key: LDG-L0-11-024
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL allow all methods of the purchase order, invoice, order approval, invoice mail, approval mail and completed order mail message handlers to be called without role restriction.
+    confidence: high
+    risk_class: regulated
+    plain_text: No role is required for any method of these message handlers.
+    technical_note: method-permission unchecked for PurchaseOrderMDB, InvoiceMDB, OrderApprovalMDB, MailInvoiceMDB, MailOrderApprovalMDB, MailCompletedOrderMDB.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 665
+        line_end: 706
+        excerpt: <ejb-name>MailCompletedOrderMDB</ejb-name>
+    stack_metadata:
+      beans: PurchaseOrderMDB; InvoiceMDB; OrderApprovalMDB; MailInvoiceMDB; MailOrderApprovalMDB; MailCompletedOrderMDB
+  - record_key: LDG-L0-11-025
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN a message is delivered to the order approval handler, invoice handler or the three mail handlers, WHEN the message handler runs, THEN the system SHALL execute it all or nothing within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Each message on these handlers is handled all or nothing.
+    technical_note: container-transaction Required on onMessage(javax.jms.Message).
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 719
+        line_end: 773
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: onMessage(javax.jms.Message)
+  - record_key: LDG-L0-12-001
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL run the remote admin chart information operation, called with arguments (text, date, date, text), inside a transaction that joins the caller's transaction if one exists and otherwise starts a new one, so that its work is all or nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Retrieving chart information for the admin application is all or nothing. It takes part in the caller's transaction if there is one, and otherwise starts its own.
+    technical_note: ejb-jar.xml container-transaction with trans-attribute Required on the admin facade remote method getChartInfo(java.lang.String, java.util.Date, java.util.Date, java.lang.String).
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+        line_start: 787
+        line_end: 800
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      source: legacy-source/app/src/apps/opc/src/ejb-jar.xml
+      transaction_attribute: Required
+      method: getChartInfo
+      param_types: java.lang.String, java.util.Date, java.util.Date, java.lang.String
