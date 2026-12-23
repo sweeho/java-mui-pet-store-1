@@ -1,0 +1,2871 @@
+recommendations:
+  - record_key: LDG-L0-9-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-9-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-110-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-110-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-110-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-110-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-111-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-113-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-113-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-113-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-113-009
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-113-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-113-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-113-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-114-009
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-15-035
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-15-036
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-18-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-18-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-18-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-18-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-018
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-021
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-22-022
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-023
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-024
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-22-038
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-23-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-23-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-23-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-24-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-24-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-24-003
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-27-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-28-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-28-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-28-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-28-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-28-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-28-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-28-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-29-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-29-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-34-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-34-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-34-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-34-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-35-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-35-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-35-003
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-35-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-35-005
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-36-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-36-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-37-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-37-002
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-37-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-37-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-38-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-38-002
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-38-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-38-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-38-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-38-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-39-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-39-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-40-001
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-40-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-40-003
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-41-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-41-002
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-41-003
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-45-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-45-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-45-003
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-45-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-46-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-46-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-46-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-46-004
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-46-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-46-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-47-001
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-48-001
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-48-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-48-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-49-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-50-034
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-50-035
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-50-036
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-51-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-60-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-60-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-60-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-60-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-60-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-60-017
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-61-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-61-011
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-018
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-019
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-62-020
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-003
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-63-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-007
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-63-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-63-016
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-90-001
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-002
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-003
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-004
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-005
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-006
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-007
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-008
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-009
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-010
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-011
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-012
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-013
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-014
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-015
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-016
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-017
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-018
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-019
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-020
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-021
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-022
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-023
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-024
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-025
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-026
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-027
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-028
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-029
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-030
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-031
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-032
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-033
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-034
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-035
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-036
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-037
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-038
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-039
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-040
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-041
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-042
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-043
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-044
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-045
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-90-046
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-001
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-002
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-003
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-004
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-005
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-006
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-007
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-008
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-009
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-010
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-011
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-012
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-91-013
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-93-001
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-93-002
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-93-003
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-93-004
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-93-005
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-93-006
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-001
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-002
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-003
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-004
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-005
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-006
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-007
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-008
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-009
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-010
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-011
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-012
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-013
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-014
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-015
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-016
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-017
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-018
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-019
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-020
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-021
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-022
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-023
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-024
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-025
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-026
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-027
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-028
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-029
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-030
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-031
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-032
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-033
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-034
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-035
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-036
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-037
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-038
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-039
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-040
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-041
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-042
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-043
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-044
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-045
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-046
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-047
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-94-048
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-001
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-002
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-003
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-004
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-005
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-006
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-007
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-008
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-009
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-010
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-011
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-012
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-013
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-014
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-015
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-016
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-017
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-018
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-95-019
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-001
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-002
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-003
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-004
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-005
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-006
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-007
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-008
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-009
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-010
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-011
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-012
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-013
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-014
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-015
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-016
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-017
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-018
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-019
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-020
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-021
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-022
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-023
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-024
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-025
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-026
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-027
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-028
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-029
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-030
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-96-031
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-97-001
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-97-002
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-97-003
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-97-004
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-97-005
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-97-006
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-97-007
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-97-008
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-001
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-002
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-003
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-004
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-005
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-006
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-007
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-008
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-009
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-010
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-011
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-012
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-013
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-014
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-015
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-016
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-017
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-018
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-019
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-020
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-021
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-022
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-023
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-024
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-025
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-026
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-027
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-028
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-029
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-030
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-031
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-032
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-033
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-034
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-035
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-036
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-037
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-99-038
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-104-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-104-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-104-012
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-104-013
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-104-014
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-104-017
+    recommendation: reject
+    confidence: medium
+    reason: >
+      The statement describes the vendored JSTL tag library, which holds no requirement of this application; the rebuild will not carry it.
+  - record_key: LDG-L0-106-002
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L0-106-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-106-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-106-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-106-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-106-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-106-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-106-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-106-014
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-107-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-107-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-107-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-107-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-107-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-107-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-108-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-108-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-108-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-108-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L0-108-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-014
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-015
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L1-7-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-017
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L1-7-018
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-019
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-7-020
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-14-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-14-011
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-14-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-16-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-18-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-18-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-18-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-18-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-18-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L1-18-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L16-1-001
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L16-1-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L16-1-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L16-1-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L16-1-005
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L16-1-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L16-1-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L16-1-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-4-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-014
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-015
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-6-016
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L2-6-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-009
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L2-9-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-011
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-9-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L2-10-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-011
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-4-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-5-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-5-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-006
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: LDG-L3-11-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L3-11-011
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L4-4-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L5-4-014
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: LDG-L9-1-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-REQU-0001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-REQU-0002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-REQU-0003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-REQU-0004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-REQU-0005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-REQU-0006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-BUSI-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-SCRE-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-SCRE-0002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-SCRE-0003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-SCRE-0004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-SCRE-0005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-SCRE-0006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-REQU-0007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-WORK-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: PS-CATALOGB-BUSI-0002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-SCR-SCREEN-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-SCR-SCREEN-0002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-SCR-SCREEN-0003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-SCR-SCREEN-0005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-SCR-SCREEN-0006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-SCR-SCREEN-0007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-SCR-SCREEN-0008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-SCR-SCREEN-0013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-DMO-SCREEN-0001
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0002
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0003
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0004
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0005
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0006
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0007
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0008
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0009
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0010
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0011
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-DMO-SCREEN-0012
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-TPL-REQ-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-TPL-REQ-0002
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-NAV-REQ-0002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-LNG-WF-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-LOC-REQ-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
+  - record_key: WAF-LOC-WF-0002
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: WAF-ERR-REQ-0002
+    recommendation: accept
+    confidence: low
+    reason: >
+      The cited code supports the statement but no second source confirms it; the SME should confirm what the code does.
+  - record_key: CONF-CATALOG-BROWSING-REQ-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Both passes and the cited source lines agree with the statement; no document conflict was found.
