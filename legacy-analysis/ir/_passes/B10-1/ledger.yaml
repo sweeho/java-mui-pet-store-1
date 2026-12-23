@@ -1,0 +1,571 @@
+records:
+  - record_key: LDG-L10-1-001
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL start every XML reply of the admin rich-client request endpoint with the header `<?xml version="1.0" standalone="yes"?>` followed by `<Response>`.
+    confidence: high
+    risk_class: operational
+    plain_text: Every XML reply from the admin rich client endpoint begins with a fixed XML header and a Response opening element.
+    technical_note: ApplRequestProcessor.replyHeader emits the header string.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 73
+        line_end: 74
+        excerpt: String replyHeader = "<?xml version=\"1.0\" standalone=\"yes\"?>\n" +
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: replyHeader
+  - record_key: LDG-L10-1-002
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL handle a GET request to the admin rich-client request endpoint exactly as a POST request.
+    confidence: high
+    risk_class: operational
+    plain_text: GET and POST requests are treated identically.
+    technical_note: doGet delegates to doPost.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 80
+        line_end: 83
+        excerpt: doPost(req, resp);
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: doGet
+  - record_key: LDG-L10-1-003
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, GIVEN no session exists, WHEN a request is received, write the header plus `<Error>Session Timed Out; Please exit and login as admin from the login page</Error>` inside Response, without setting the content type, and not process the request. The system SHALL, GIVEN a session exists, set the content type to `text/xml`, read the request body line by line appending `\n` after each line until end of input, then write the processed response.
+    confidence: medium
+    risk_class: operational
+    plain_text: Without a session the client gets a session timed out error and nothing is processed. With a session the request body is read fully and the processed XML reply is returned as text/xml.
+    technical_note: doPost checks session == null; error is written to output with no exception and no content type set.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 94
+        line_end: 112
+        excerpt: |-
+          out.println(replyHeader +
+                                  "<Error>Session Timed Out; Please exit and " +
+                                  "login as admin from the login page</Error>\n" +
+                                  "</Response>\n");
+          resp.setContentType("text/xml");
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: doPost
+  - record_key: LDG-L10-1-004
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, GIVEN the orders listing returns null (no orders or a back-end admin exception), WHEN the request is processed, print the string `null` to the client with no XML error reply.
+    confidence: medium
+    risk_class: operational
+    plain_text: When no orders are returned or a back-end failure occurs, the client receives the text null instead of an XML reply.
+    technical_note: processRequest returns null and doPost prints 'null'.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 111
+        line_end: 111
+        excerpt: out.println(processRequest(strbuf.toString()));
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: doPost
+  - record_key: LDG-L10-1-005
+    kind: workflow
+    capability_key: order-administration
+    requirement: 'The system SHALL, WHEN the request XML is parsed, dispatch on the first `Type` element: `GETORDERS` returns the orders listing; `UPDATESTATUS` updates order statuses; `REVENUE` or `ORDERS` returns chart information for that type.'
+    confidence: high
+    risk_class: operational
+    plain_text: The request type selects listing orders, updating statuses, or returning revenue or orders chart data.
+    technical_note: processRequest parses the XML with SAX and branches on the Type value.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 131
+        line_end: 140
+        excerpt: |-
+          if (reqType.equals("GETORDERS")) {
+          else if (reqType.equals("UPDATESTATUS")) {
+          else if (reqType.equals("REVENUE") || reqType.equals("ORDERS")) {
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: processRequest
+  - record_key: LDG-L10-1-006
+    kind: business-rule
+    capability_key: order-administration
+    requirement: 'The system SHALL, WHEN the Type is any other value, reply `<Error>Unable to process request :  Unknown request type - ` followed by the type and `</Error>` then `</Response>`. The system SHALL, WHEN a parser configuration, SAX parse or IO failure occurs, return in the reply `<Error>Exception while processing :  ` followed by the exception message and `. Please try again</Error>` then `</Response>`, without throwing.'
+    confidence: high
+    risk_class: operational
+    plain_text: Unknown request types and parsing or IO failures produce an XML error reply naming the type or the exception message.
+    technical_note: Errors are returned in the reply, not thrown.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 142
+        line_end: 163
+        excerpt: |-
+          "Unknown request type - " + reqType +
+          catch (SAXException se) {
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: processRequest
+  - record_key: LDG-L10-1-007
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN orders for the requested `Status` are null, return null with no response body. The system SHALL, WHEN orders are found, reply with `<Type>GETORDERS</Type>`, `<Status>`, `<TotalCount>`, and per `<Order>` the `<OrderId>`, `<UserId>`, `<OrderDate>`, `<OrderAmount>` and `<OrderStatus>`, ending with `</Response>`. The system SHALL, WHEN an admin back-end exception occurs while getting orders, print the stack trace and return null. The system SHALL append Status and order values to the XML without escaping.
+    confidence: medium
+    risk_class: operational
+    plain_text: The orders listing returns the status, count and each order's details; no orders or a failure gives no body; values are not escaped.
+    technical_note: getOrders(Element) builds the XML by string append.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 169
+        line_end: 202
+        excerpt: |-
+          if (orders == null) {
+          responseBuffer.append("<Type>GETORDERS</Type>\n");
+          responseBuffer.append("<Status>" + status + "</Status>\n");
+          e.printStackTrace();
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: getOrders
+  - record_key: LDG-L10-1-008
+    kind: workflow
+    capability_key: order-administration
+    requirement: 'The system SHALL, for each `Order` element in an update request, add a changed order to approval only if both `OrderId` and `OrderStatus` are non-null. The system SHALL, WHEN the update succeeds, reply `<Type>UPDATEORDERS</Type>`, `<Status>SUCCESS</Status>`, `</Response>`. The system SHALL, WHEN an admin back-end exception occurs on update, reply `<Error>Exception while processing :  ` followed by the message and `. Please try again</Error>` then `</Response>`. GIVEN an UPDATESTATUS request with no valid orders, the system SHALL still submit an empty approval; GIVEN a missing OrderId or OrderStatus child element, the request fails with an unhandled NullPointerException.'
+    confidence: low
+    risk_class: operational
+    plain_text: Order status updates are applied only for orders having both id and status; success or an error message is replied.
+    technical_note: updateOrders(Element); missing child causes NPE from getValue/cast.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 212
+        line_end: 236
+        excerpt: |-
+          if (orderId != null && orderStatus != null) {
+          getValue((Element) e.getElementsByTagName("OrderId").item(0));
+          + "<Status>SUCCESS</Status>\n"
+          + "<Error>Exception while processing :  " + e.getMessage()
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: updateOrders
+  - record_key: LDG-L10-1-009
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN the action type is CREATE, create the customer with the facade's user id and then update the customer. The system SHALL, WHEN the action type is UPDATE, only update the customer and return null. The system SHALL, WHEN the action type is neither, do nothing and return null.
+    confidence: medium
+    plain_text: Customer create makes then updates the customer; update only updates; other actions do nothing.
+    technical_note: CustomerEJBAction.perform(Event).
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/CustomerEJBAction.java
+        line_start: 83
+        line_end: 95
+        excerpt: |-
+          return null;
+          scf.createCustomer(userId);
+          updateCustomer(ce);
+    stack_metadata:
+      class: CustomerEJBAction
+      method: perform
+  - record_key: LDG-L10-1-010
+    kind: workflow
+    capability_key: shopping-cart
+    requirement: The system SHALL, WHEN no shopping controller exists in the session, create one and store it in the session, otherwise return the existing one. The system SHALL, WHEN creation fails with a create or service locator error, throw a general failure error carrying the caught exception's message and not store the controller in the session.
+    confidence: medium
+    risk_class: operational
+    plain_text: Each session gets one shopping controller, created on first use; a creation failure is reported with the original message.
+    technical_note: getShoppingController throws GeneralFailureException with ce.getMessage()/ne.getMessage() on CreateException or ServiceLocatorException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/PetstoreComponentManager.java
+        line_start: 125
+        line_end: 138
+        excerpt: |-
+          session.setAttribute(PetstoreKeys.EJB_CONTROLLER, scEjb);
+          throw new GeneralFailureException(ce.getMessage());
+    stack_metadata:
+      class: PetstoreComponentManager
+      method: getShoppingController
+  - record_key: LDG-L10-1-011
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL perform no initialisation when the rich-client request servlet is initialised.
+    confidence: high
+    risk_class: presentational
+    plain_text: Nothing is set up at startup of the admin request endpoint.
+    technical_note: init() is empty.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 78
+        line_end: 78
+        excerpt: public void init() {}
+    stack_metadata:
+      class: ApplRequestProcessor
+      method: init
+  - record_key: LDG-L10-2-001
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL read the populate servlet configuration from init parameters named `PopulateSQL`, `PopulateData` and `Database`.
+    confidence: high
+    risk_class: operational
+    plain_text: 'The data populate tool is configured by three settings: SQL file, data file and database type.'
+    technical_note: PopulateServlet constants for init-param names.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 55
+        line_end: 57
+        excerpt: POPULATE_SQL_PATH_PARAM = "PopulateSQL"
+    stack_metadata:
+      class: PopulateServlet
+      params: PopulateSQL; PopulateData; Database
+  - record_key: LDG-L10-2-002
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, GIVEN an init parameter is absent, default the SQL path to `/populate/PopulateSQL.xml`, the data path to `/populate/Populate-UTF8.xml` and the database to `cloudscape`.
+    confidence: high
+    risk_class: operational
+    plain_text: Missing settings fall back to the default SQL file, data file and the cloudscape database.
+    technical_note: Default constants in PopulateServlet.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 58
+        line_end: 60
+        excerpt: DEFAULT_DATABASE = "cloudscape"
+    stack_metadata:
+      class: PopulateServlet.DEFAULT_DATABASE
+  - record_key: LDG-L10-2-003
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL control populate and redirection through request parameters `success_page`, `error_page` and `forcefully` and the header `Referer`.
+    confidence: high
+    risk_class: operational
+    plain_text: The populate request accepts success page, error page and forced-mode parameters, and uses the Referer header.
+    technical_note: Request parameter name constants.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 61
+        line_end: 64
+        excerpt: FORCEFULLY_MODE_PARAM = "forcefully"
+    stack_metadata:
+      class: PopulateServlet.FORCEFULLY_MODE_PARAM
+  - record_key: LDG-L10-2-004
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL recognise in the SQL XML the elements `DatabaseStatements` (attribute `database`), `TableStatements` (attribute `table`), `CreateStatement`, `InsertStatement`, `DropStatement` and `CheckStatement`.
+    confidence: high
+    risk_class: operational
+    plain_text: The SQL definition file uses a fixed set of element and attribute names.
+    technical_note: XML element name constants.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 65
+        line_end: 72
+        excerpt: XML_CHECK_STATEMENT = "CheckStatement"
+    stack_metadata:
+      class: PopulateServlet.XML_CHECK_STATEMENT
+  - record_key: LDG-L10-2-005
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, on init, use the defaults for any missing database, data path and SQL path (database `cloudscape`) and load the SQL statements with a validating, namespace-aware parser. WHEN any exception occurs during init THEN the system SHALL fail init. GIVEN the configured database has no section in the SQL file, WHEN init runs THEN no statements SHALL be loaded and init SHALL still succeed.
+    confidence: low
+    risk_class: operational
+    plain_text: Startup loads SQL statements using defaults when needed; any error fails startup, but a missing database section does not.
+    technical_note: init(ServletConfig); exceptions wrapped in ServletException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 83
+        line_end: 100
+        excerpt: |-
+          if (populateSQLPath == null) {
+          loadSQLStatements(parserFactory.newSAXParser(), database,
+          throw new ServletException(exception);
+    stack_metadata:
+      method: PopulateServlet.init
+      error: ServletException
+  - record_key: LDG-L10-2-006
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL handle a GET request the same as a POST request.
+    confidence: high
+    risk_class: operational
+    plain_text: GET and POST behave identically.
+    technical_note: doGet delegates to doPost.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 104
+        line_end: 108
+        excerpt: doPost(request, response);
+    stack_metadata:
+      method: doGet
+  - record_key: LDG-L10-2-007
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, on every request, invalidate the HTTP session (creating one first if none exists, because EJB references are no longer valid) before populating, and SHALL force populate only when `forcefully` parses as true. GIVEN the data is already populated and not forced, WHEN populate succeeds THEN nothing SHALL be reloaded and the result SHALL NOT be reported to the caller (the populate return value is ignored).
+    confidence: medium
+    risk_class: operational
+    plain_text: Each request resets the session, then populates; forced reload only on request; no result is reported.
+    technical_note: doPost; session invalidation; populate return ignored.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 115
+        line_end: 118
+        excerpt: |-
+          request.getSession().invalidate();
+          populate(forcefully != null && Boolean.valueOf(forcefully).booleanValue());
+    stack_metadata:
+      method: doPost
+  - record_key: LDG-L10-2-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN populate fails and no `error_page` is given, print the root cause message to stderr and throw an error with message prefix `Populate exception occured :`. WHEN populate fails and `error_page` is given THEN the system SHALL redirect to the error page and then continue into the success/Referer redirect logic, which may attempt a second redirect (raising an IllegalStateException after commit). WHEN `success_page` is given THEN the system SHALL redirect to it; ELSE WHEN `Referer` is given THEN redirect to the Referer; if neither, no redirect.
+    confidence: medium
+    risk_class: operational
+    plain_text: Failures show an error or redirect to the error page; success redirects to the success page or Referer.
+    technical_note: No return after error redirect; ServletException with root cause.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 119
+        line_end: 131
+        excerpt: |-
+          throw new ServletException("Populate exception occured :" + exception.getMessage(), exception.getRootCause());
+          redirect(request, response, errorPageURL);
+                }
+              }
+              if (successPageURL != null) {
+          } else if (refererURL != null) {
+    stack_metadata:
+      method: doPost
+      error: ServletException; IllegalStateException
+  - record_key: LDG-L10-2-009
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL throw a populate error WHEN XML reader creation fails. WHEN not forced THEN the system SHALL check catalog, customers and users and treat the data as already populated only if all are true, ignoring a check error (treated as not populated). WHEN forced or not already populated THEN the system SHALL drop and create the catalog tables and parse the data file with the user, customer and catalog populators chained on the reader.
+    confidence: medium
+    risk_class: operational
+    plain_text: Populate checks existing data, and if needed recreates tables and loads users, customers and catalog.
+    technical_note: populate(boolean); PopulateException; load order set by handler chain.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 141
+        line_end: 144
+        excerpt: throw new PopulateException(exception);
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 152
+        line_end: 157
+        excerpt: alreadyPopulated = catalogPopulator.check(connection) && customerPopulator.check() && userPopulator.check();
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 162
+        line_end: 162
+        excerpt: catalogPopulator.setup(customerPopulator.setup(userPopulator.setup(reader)), connection)
+    stack_metadata:
+      method: populate
+  - record_key: LDG-L10-2-010
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL wrap any exception while setting up or parsing the data file in a populate error, while drop/create table failures propagate as thrown. WHEN a connection is not null THEN the system SHALL close it in a finally step and ignore close errors.
+    confidence: medium
+    risk_class: operational
+    plain_text: Parsing errors are wrapped; table failures are not; connections always closed.
+    technical_note: PopulateException wraps cause; finally close swallowed.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 165
+        line_end: 175
+        excerpt: |-
+          } catch (Exception exception) {
+                    throw new PopulateException(exception);
+          connection.close();
+    stack_metadata:
+      method: populate
+  - record_key: LDG-L10-2-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the datasource lookup or connection fails, raise a populate error with message `Can't get catalog data source connection`.
+    confidence: high
+    risk_class: operational
+    plain_text: A connection failure reports a fixed message.
+    technical_note: getConnection throws PopulateException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 181
+        line_end: 185
+        excerpt: throw new PopulateException("Can't get catalog data source connection", exception);
+    stack_metadata:
+      method: getConnection
+  - record_key: LDG-L10-2-012
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a redirect path starts with `//`, redirect to the URL resolved against the request URL with the path minus its first character. WHEN the path does not start with `//` THEN the system SHALL redirect to the context path plus the path, adding `/` if the path lacks a leading `/`.
+    confidence: high
+    risk_class: operational
+    plain_text: Redirect paths are resolved either against the request URL or the application context.
+    technical_note: redirect(request,response,path).
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 190
+        line_end: 193
+        excerpt: |-
+          url = new URL(new URL(HttpUtils.getRequestURL(request).toString()), path.substring(1)).toString();
+          url = request.getContextPath() + (path.startsWith("/") ? path : "/" + path);
+    stack_metadata:
+      method: redirect
+  - record_key: LDG-L10-2-013
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL resolve a resource path to a URL string: use the path WHEN it is a valid URL; otherwise the servlet context resource URL if found, otherwise the raw path.'
+    confidence: high
+    risk_class: operational
+    plain_text: Resource paths resolve to a URL, falling back to the raw path.
+    technical_note: getResource(String).
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 202
+        line_end: 207
+        excerpt: 'url = u != null ? u.toString() : path;'
+    stack_metadata:
+      method: getResource
+  - record_key: LDG-L10-2-014
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL interrupt parsing once the selected database section ends, and SHALL ignore that interruption.
+    confidence: high
+    risk_class: operational
+    plain_text: SQL loading stops after the chosen database section.
+    technical_note: ParsingDoneException ignored.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 265
+        line_end: 285
+        excerpt: '} catch (ParsingDoneException exception) {} // Ignored'
+    stack_metadata:
+      method: loadSQLStatements
+  - record_key: LDG-L10-2-015
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL start collecting statements WHEN a `DatabaseStatements` element has a `database` attribute equal to the configured database. WHEN a `TableStatements` element occurs inside the selected database THEN it SHALL record the `table` attribute as the current table. WHEN a Create, Insert, Drop or Check statement element starts THEN it SHALL set the operation to create, insert, drop or check and clear the buffer. GIVEN a `DatabaseStatements` element lacks the `database` attribute, THEN a NullPointerException occurs and init fails (wrapped by init).
+    confidence: medium
+    risk_class: operational
+    plain_text: The SQL file is read element by element for the selected database; a missing database attribute fails startup.
+    technical_note: Anonymous handler startElement.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 228
+        line_end: 248
+        excerpt: |-
+          attrs.getValue(XML_DATABASE).equals(database)
+          table = attrs.getValue(XML_TABLE);
+          operation = PopulateUtils.CHECK_OPERATION;
+    stack_metadata:
+      method: PopulateServlet$1.startElement
+  - record_key: LDG-L10-2-016
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL append text to the statement WHEN inside the selected entry with a table and operation set.
+    confidence: high
+    risk_class: operational
+    plain_text: Statement text is accumulated while reading.
+    technical_note: characters() appends to buffer.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 255
+        line_end: 257
+        excerpt: statement.append(chars, start, length);
+    stack_metadata:
+      method: PopulateServlet$1.characters
+  - record_key: LDG-L10-2-017
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL stop parsing at the end of `DatabaseStatements`, clear the table at the end of `TableStatements`, and at the end of a statement element store the statement text under a key built from the operation and table, then reset the buffer and operation.
+    confidence: high
+    risk_class: operational
+    plain_text: End of elements finalises statements and stops parsing at the database section end.
+    technical_note: endElement; ParsingDoneException thrown.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateServlet.java
+        line_start: 262
+        line_end: 277
+        excerpt: |-
+          throw new ParsingDoneException();
+          table = null;
+          sqlStatements.put(PopulateUtils.makeSQLStatementKey(operation, table), statement.toString());
+    stack_metadata:
+      method: PopulateServlet$1.endElement
+  - record_key: LDG-L10-3-001
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the parser is in the ready state and a start element matches the configured element tag, enter the parsing state, clear the values map, and store each normalized attribute under the key `<element>/@<attr>`. GIVEN lazy instantiation is set, WHEN the matched element starts, THEN the system SHALL create the entity immediately and return without passing the start event to the superclass. GIVEN creation fails with a populate error at element start, THEN the system SHALL rethrow it as a SAX error carrying the same message and the root cause.
+    confidence: high
+    risk_class: operational
+    plain_text: When the data loader reaches the start of a record element it begins collecting that record's attributes. With lazy instantiation the record is created straight away. A creation failure is reported as a parsing error with the same message and cause.
+    technical_note: 'XMLDBHandler.startElement: state READY and element name equals elementTag -> PARSING, values.clear(), attributes normalized and put as element/@attr. If lazyInstantiation, create() is called, then return without super.startElement. PopulateException is wrapped in SAXException(message, rootCause).'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/XMLDBHandler.java
+        line_start: 83
+        line_end: 99
+        excerpt: |-
+          setValue(qualifiedName + "/@" + attributes.getQName(i),
+          if (lazyInstantiation) {
+          throw new SAXException(exception.getMessage(), exception.getRootCause());
+    stack_metadata:
+      class: XMLDBHandler
+      method: startElement(String, String, String, Attributes)
+      file: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/XMLDBHandler.java
+      attribute key format: /@
+      exception: PopulateException -> SAXException
+  - record_key: LDG-L10-3-002
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the parser is in the off state and the start element is the root tag, switch to the ready state and clear the context. The system SHALL, WHEN the state is ready after these checks (including a root element that just switched from off, and non-target elements), store each normalized attribute in the context under `<element>/@<attr>`. The system SHALL pass the start event to the superclass when the state is ready or off, and SHALL NOT pass it while in the parsing state. GIVEN the state is off and the element is not the root tag, THEN the system SHALL NOT store its attributes but SHALL still pass the start event to the superclass.
+    confidence: low
+    risk_class: operational
+    plain_text: The loader starts listening at the root element, clearing its context. Attributes of elements are kept while it is listening. Elements before the root are ignored but still passed on. Start events are not passed on while a record is being collected.
+    technical_note: 'startElement: OFF + root tag -> READY, context.clear(). After state checks, if READY attributes stored as element/@attr in context. super.startElement called when state is READY or OFF, not PARSING. OFF with non-root element: no attribute storage, super still called.'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/XMLDBHandler.java
+        line_start: 101
+        line_end: 116
+        excerpt: |-
+          } else if (state == OFF) {
+          if (state == READY) {
+                for (int i = 0; i < attributes.getLength(); i++) {
+          if (state == READY || state == OFF) {
+    stack_metadata:
+      class: XMLDBHandler
+      method: startElement(String, String, String, Attributes)
+      attribute key format: /@
+      states: OFF, READY, PARSING
+  - record_key: LDG-L10-3-003
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN an element ends in the ready state, switch to the off state if it is the root tag; otherwise store the buffered text in the context under the element name and clear the buffer. The system SHALL, WHEN an element ends in the parsing state and equals the element tag, create the entity if lazy instantiation is not set or update it if it is set, then return to the ready state and clear the buffer; other elements ending in the parsing state SHALL store their buffer text into the values. GIVEN create or update fails with a populate error at element end, THEN the system SHALL rethrow it as a SAX error with the message and root cause and SHALL NOT reset the state to ready.
+    confidence: medium
+    risk_class: operational
+    plain_text: At the end of a record element the loader saves the record, creating it or, if already created lazily, updating it, then goes back to listening. Text of inner elements is kept. Failures are reported as parsing errors and the loader stays in its record state.
+    technical_note: 'XMLDBHandler.endElement: READY: root tag -> OFF, else context.put(element, buffer) and buffer cleared. PARSING and element equals elementTag: lazyInstantiation ? update() : create(); state = READY; buffer cleared. Other PARSING elements put buffer into values. PopulateException -> SAXException(message, rootCause); state not reset.'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/XMLDBHandler.java
+        line_start: 133
+        line_end: 156
+        excerpt: |-
+          setValue(qualifiedName, buffer.toString(), context);
+          if (!lazyInstantiation) {
+          throw new SAXException(exception.getMessage(), exception.getRootCause());
+    stack_metadata:
+      class: XMLDBHandler
+      method: endElement(String, String, String)
+      file: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/XMLDBHandler.java
+      exception: PopulateException -> SAXException
+  - record_key: LDG-L10-3-004
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL pass the end event to the superclass when the state is not parsing after processing. GIVEN the state is ready and the end element is the root tag, THEN the system SHALL switch to the off state and pass the end event to the superclass.
+    confidence: medium
+    risk_class: operational
+    plain_text: End events are passed on unless a record is being collected, including the end of the root element.
+    technical_note: 'endElement: after processing, if state != PARSING super.endElement is called; root end sets OFF so it is delegated.'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/XMLDBHandler.java
+        line_start: 133
+        line_end: 159
+        excerpt: |-
+          state = OFF;
+          super.endElement(uri, localName, qualifiedName);
+    stack_metadata:
+      class: XMLDBHandler
+      method: endElement(String, String, String)
+      states: OFF, READY, PARSING
