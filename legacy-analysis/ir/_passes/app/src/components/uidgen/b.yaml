@@ -1,0 +1,7 @@
+records: []
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/components/uidgen/src/build.xml
+    reason: build-glue
+    note: >
+      Ant targets that compile, jar and javadoc the component; no business rule or operational data setup.
