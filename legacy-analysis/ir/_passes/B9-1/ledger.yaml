@@ -1,0 +1,374 @@
+records:
+  - record_key: LDG-L9-1-001
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN chart info is requested, read the `Start`, `End` and `ReqCategory` element values from the request and fetch chart data for the request type, start date, end date and category. The reply SHALL start with the reply header, then echo `<Type>`…`</Type>\n`, `<Start>`…`</Start>\n` and `<End>`…`</End>\n`. GIVEN category is null THEN entries SHALL be named `Category` and an empty `<ReqCategory/>\n` SHALL be emitted; otherwise entries SHALL be named `Item` and `<ReqCategory>`…`</ReqCategory>\n` SHALL hold the category. GIVEN the `ReqCategory` element has no text content THEN the category SHALL be null, giving `Category` entries and `<ReqCategory/>\n`. The reply SHALL be closed with `</Response>\n`.
+    confidence: medium
+    risk_class: operational
+    plain_text: Admin chart request reads start, end and category, returns data echoing those values, names entries Category when no category is given or Item when one is, and ends the reply properly.
+    technical_note: ApplRequestProcessor.getChartInfo builds an XML string; empty ReqCategory text yields null category via getValue.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 244
+        line_end: 264
+        excerpt: |-
+          chartInfo = bd.getChartInfo(request,
+          category =
+                          getValue(root.getElementsByTagName("ReqCategory").item(0));
+          responseBuffer.append("<Type>" + request + "</Type>\n");
+          String xmlElement = (category == null) ? "Category" : "Item";
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 298
+        line_end: 299
+        excerpt: responseBuffer.append("</Response>\n");
+    stack_metadata:
+      class: ApplRequestProcessor.getChartInfo
+  - record_key: LDG-L9-1-002
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the request equals `REVENUE`, emit one element per map entry with a `name="…">` attribute and a float amount, sum the amounts starting at `0f`, then emit `<TotalSales>` with the float total `</TotalSales>\n`. WHEN the request is not `REVENUE` (orders), the system SHALL emit one element per entry with an integer quantity and `<TotalSales>` as the integer sum of quantities, in an element named `TotalSales` as for revenue. GIVEN any request value other than `REVENUE` THEN it SHALL be treated as orders with integer totals, with no validation of the request type, and Start, End and category values SHALL be echoed into the XML without escaping. WHEN an AdminBDException is raised THEN the system SHALL print the stack trace and return `null`.
+    confidence: medium
+    risk_class: financial
+    plain_text: Revenue requests give float amounts and a float total; anything else is treated as orders with integer quantities and total. Values are not escaped or validated. On a backend error nothing is returned.
+    technical_note: Branch on REVENUE in getChartInfo; catch AdminBDException, printStackTrace, return null.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 265
+        line_end: 297
+        excerpt: |-
+          if (request.equals("REVENUE")) {
+          int quantity = ((Integer) e.getValue()).intValue();
+          responseBuffer.append("<TotalSales>");
+                          responseBuffer.append(totalQuantity);
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 301
+        line_end: 304
+        excerpt: e.printStackTrace();
+    stack_metadata:
+      class: ApplRequestProcessor.getChartInfo
+  - record_key: LDG-L9-1-003
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL return `null` WHEN a node has no first child, otherwise the child node value.
+    confidence: high
+    risk_class: operational
+    plain_text: A request element with no content yields no value.
+    technical_note: getValue(Node) checks getFirstChild.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 313
+        line_end: 316
+        excerpt: if (child == null)
+    stack_metadata:
+      method: ApplRequestProcessor.getValue
+  - record_key: LDG-L9-1-004
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL parse a date as month/day/year split on `/` and build the date with year minus `1900` and month minus `1`. GIVEN missing tokens or null input THEN unhandled exceptions SHALL be thrown.
+    confidence: high
+    risk_class: operational
+    plain_text: Dates are read as month/day/year; malformed or missing dates cause an unhandled failure.
+    technical_note: getProperDate uses StringTokenizer and deprecated Date(y,m,d) constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/ApplRequestProcessor.java
+        line_start: 320
+        line_end: 325
+        excerpt: return(new Date(year.intValue()-1900, month.intValue()-1,
+    stack_metadata:
+      method: ApplRequestProcessor.getProperDate
+  - record_key: LDG-L9-1-005
+    kind: requirement
+    capability_key: order-administration
+    requirement: 'The system SHALL, WHEN the admin client is started with a number of arguments other than four, print `Usage: java PetStoreAdminClient <class name for petstore proxy> <hostname> <port> <session id>` and exit with code `1`. WHEN four arguments are given the system SHALL create the client with the proxy class name, hostname, port and session id.'
+    confidence: high
+    risk_class: operational
+    plain_text: The admin command-line client needs four arguments; otherwise it prints usage and exits with 1.
+    technical_note: PetStoreAdminClient.main checks args.length.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 452
+        line_end: 457
+        excerpt: |-
+          System.exit(1);
+          new PetStoreAdminClient(args[0], args[1], args[2], args[3]);
+    stack_metadata:
+      class: PetStoreAdminClient.main
+  - record_key: LDG-L9-1-006
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: The system SHALL, WHEN the shopping controller is created, create the state machine and store the shopping client facade as an attribute.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating the controller sets up its state machine and client facade.
+    technical_note: ShoppingControllerEJB.ejbCreate.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/ShoppingControllerEJB.java
+        line_start: 73
+        line_end: 76
+        excerpt: sm.setAttribute(PetstoreKeys.SHOPPING_CLIENT_FACADE, getShoppingClientFacade());
+    stack_metadata:
+      method: ShoppingControllerEJB.ejbCreate
+  - record_key: LDG-L9-1-007
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: 'The system SHALL, WHEN the shopping client facade is not yet created, look up the home and create the facade once, caching it. WHEN a create failure occurs, or a service lookup failure occurs, the system SHALL fail with a general failure carrying the message `ShoppingControllerEJB: Failed to Create ShoppingClientFacade: caught ` followed by the cause.'
+    confidence: high
+    risk_class: operational
+    plain_text: The client facade is created once and reused; creation or lookup failure raises a general failure.
+    technical_note: CreateException and ServiceLocatorException mapped to GeneralFailureException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/ShoppingControllerEJB.java
+        line_start: 79
+        line_end: 91
+        excerpt: |-
+          clientFacade = home.create();
+          throw new GeneralFailureException("ShoppingControllerEJB: Failed to Create ShoppingClientFacade: caught " + cx);
+          throw new GeneralFailureException("ShoppingControllerEJB: Failed to Create ShoppingClientFacade: caught " + slx);
+    stack_metadata:
+      method: ShoppingControllerEJB.getShoppingClientFacade
+      exception: GeneralFailureException
+  - record_key: LDG-L9-1-008
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: The system SHALL, for a cart action of type add item, add the item to the cart; for delete item, delete the item from the cart; for update items, update the quantity for each item id WHEN the items map is non-null, and do nothing for a null map. The system SHALL always return a `null` response. GIVEN an action type other than add item, delete item or update items THEN nothing SHALL be done and `null` returned.
+    confidence: medium
+    risk_class: operational
+    plain_text: Cart actions add, delete or update quantities; no response is returned.
+    technical_note: CartEJBAction.perform switches on event action type.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/CartEJBAction.java
+        line_start: 66
+        line_end: 90
+        excerpt: |-
+          switch (ce.getActionType()) {
+          cart.addItem(ce.getItemId());
+          cart.deleteItem(ce.getItemId());
+          cart.updateItemQuantity(itemId, quantity);
+          return null;
+    stack_metadata:
+      action_types: ADD_ITEM, DELETE_ITEM, UPDATE_ITEMS
+  - record_key: LDG-L9-1-009
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a change locale event occurs, store the locale in the state machine and set the locale on the shopping cart.
+    confidence: high
+    risk_class: presentational
+    plain_text: Changing locale remembers it in the session state and on the cart.
+    technical_note: ChangeLocaleEJBAction.perform.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/ChangeLocaleEJBAction.java
+        line_start: 61
+        line_end: 66
+        excerpt: |-
+          machine.setAttribute(PetstoreKeys.LOCALE, ce.getLocale());
+          cart.setLocale(ce.getLocale());
+    stack_metadata:
+      class: ChangeLocaleEJBAction
+  - record_key: LDG-L9-2-001
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL reject account creation with a duplicate-account error in these cases: GIVEN the sign-on service lookup fails, THEN the error carries the lookup failure with the text `Failed to Create SignOn EJB: caught `; GIVEN creating the sign-on instance fails, THEN the error carries the create failure with the text `Failed to Create SignOn EJB: caught `; GIVEN creating the user fails, THEN the error message is `Bad UserName or password`.'
+    confidence: high
+    risk_class: operational
+    plain_text: Account creation fails with a duplicate-account error when the sign-on service cannot be found, cannot be created, or the user cannot be created.
+    technical_note: CreateUserEJBAction.perform throws DuplicateAccountException in each failure path, wrapping the caught exception message for lookup and create failures.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/CreateUserEJBAction.java
+        line_start: 84
+        line_end: 101
+        excerpt: |-
+          throw new DuplicateAccountException("Failed to Create SignOn EJB: caught " + slx);
+          throw new DuplicateAccountException("Failed to Create SignOn EJB: caught " + cx);
+          throw new DuplicateAccountException("Bad UserName or password");
+    stack_metadata:
+      class: CreateUserEJBAction
+      exception: DuplicateAccountException
+  - record_key: LDG-L9-2-002
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN a user is created successfully, store the user name as the user id in the shopping client facade and return no response. The system SHALL NOT validate the user name or password in this step.
+    confidence: low
+    risk_class: operational
+    plain_text: After a successful account creation the user name becomes the user id for the session and nothing is returned. The user name and password are not validated here.
+    technical_note: CreateUserEJBAction stores the user name in the ShoppingClientFacade as user id and returns null; no validation code exists.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/CreateUserEJBAction.java
+        line_start: 82
+        line_end: 102
+        excerpt: |-
+          signOn.createUser(userName, password);
+          scf.setUserId(userName);
+    stack_metadata:
+      class: CreateUserEJBAction
+      facade: ShoppingClientFacade
+  - record_key: LDG-L9-2-003
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN a customer is updated, copy family name, given name, telephone, email, address fields, credit card number, type and expiry, and profile preferences onto the customer, and set the session attribute `locale` from the preferred language. GIVEN the customer is not found, THEN the lookup failure is ignored and the update fails with a null-reference error. The system SHALL NOT validate the supplied contact, credit card or profile data.
+    confidence: medium
+    risk_class: operational
+    plain_text: Updating a customer copies contact, credit card and profile data and sets the session locale from the preferred language. A missing customer causes a null-reference failure. No validation is performed.
+    technical_note: CustomerEJBAction.updateCustomer catches FinderException with an empty block; customer stays null and customer.getAccount() throws NullPointerException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/CustomerEJBAction.java
+        line_start: 104
+        line_end: 110
+        excerpt: |-
+          } catch (FinderException fe) {
+
+                    }
+
+                    AccountLocal account = customer.getAccount();
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/CustomerEJBAction.java
+        line_start: 114
+        line_end: 141
+        excerpt: ContactInfo contactInfo = ce.getContactInfo();
+    stack_metadata:
+      class: CustomerEJBAction.updateCustomer
+      session_attribute: locale
+      exception: FinderException swallowed; NullPointerException
+  - record_key: LDG-L9-2-004
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN placing an order, obtain the order id from the unique id generator with `1001`; GIVEN the generator lookup or create failed, THEN the failure is only printed and a null-reference error occurs. The system SHALL reject an order whose cart has no items with `Shopping cart is empty`. The system SHALL, for each cart item, create a line item numbered from `0` as a string, with quantity and cost as float, and accumulate the total as cost times quantity in float.
+    confidence: medium
+    risk_class: financial
+    plain_text: Placing an order gets an id from the generator, rejects an empty cart, and builds numbered line items with a float total.
+    technical_note: 'OrderEJBAction.perform: uidgen.getUniqueId with 1001; CreateException and ServiceLocatorException printed, leaving uidgen null so NullPointerException; ShoppingCartEmptyOrderException thrown for an empty cart.'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/OrderEJBAction.java
+        line_start: 98
+        line_end: 110
+        excerpt: orderIdString = uidgen.getUniqueId("1001");
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/OrderEJBAction.java
+        line_start: 130
+        line_end: 132
+        excerpt: throw new ShoppingCartEmptyOrderException("Shopping cart is empty");
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/OrderEJBAction.java
+        line_start: 137
+        line_end: 146
+        excerpt: totalCost += (cost*item.getQuantity());
+    stack_metadata:
+      class: OrderEJBAction
+      exception: ShoppingCartEmptyOrderException
+  - record_key: LDG-L9-2-005
+    kind: workflow
+    capability_key: checkout-and-payment
+    requirement: The system SHALL build the purchase order with user id from the shopping client facade, email from the bill-to email, the current date as order date, and shipping, billing, credit card and locale (session attribute) set on the order. The system SHALL, after building the order, send the order XML asynchronously, empty the cart, and return a response with the bill-to email and order id. GIVEN a service-locator or XML failure, THEN it is printed; GIVEN a create failure, THEN it is silently ignored; in all cases the cart is still emptied and the response is still returned.
+    confidence: medium
+    risk_class: financial
+    plain_text: The order carries user, email, date, addresses, card and locale. It is sent asynchronously, the cart is emptied and a confirmation is returned even if sending fails.
+    technical_note: ServiceLocatorException and XMLDocumentException printed; CreateException swallowed without printing.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/OrderEJBAction.java
+        line_start: 113
+        line_end: 127
+        excerpt: |-
+          purchaseOrder.setEmailId(billTo.getEmail());
+              purchaseOrder.setOrderDate(new Date());
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/OrderEJBAction.java
+        line_start: 162
+        line_end: 164
+        excerpt: |-
+          }  catch (CreateException ce) {
+                //throw new AdminBDException(ce.getMessage());
+              }
+    stack_metadata:
+      class: OrderEJBAction
+      exceptions: ServiceLocatorException, XMLDocumentException, CreateException
+  - record_key: LDG-L9-3-001
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL, on a sign-on event, store the event's user name as the user id in the session's shopping client facade for later retrieval. GIVEN a customer profile is found for the user WHEN sign-on is handled THEN the system SHALL set the session locale from the profile's preferred language AND set the same locale on the shopping cart.
+    confidence: high
+    risk_class: operational
+    plain_text: At sign-on the user name is remembered for the session, and if the customer has a profile, the session and cart use the customer's preferred language.
+    technical_note: SignOnEJBAction.perform calls scf.setUserId(event user name), then scf.getCustomer().getProfile() and sets locale from preferred language on session and on the cart.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/SignOnEJBAction.java
+        line_start: 78
+        line_end: 91
+        excerpt: |-
+          scf.setUserId(userId);
+          machine.setAttribute(PetstoreKeys.LOCALE, locale);
+          cart.setLocale(locale);
+    stack_metadata:
+      class: SignOnEJBAction
+      method: perform(Event)
+      file: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/SignOnEJBAction.java
+  - record_key: LDG-L9-3-002
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: GIVEN looking up the customer profile raises a not-found error WHEN sign-on is handled THEN the system SHALL ignore the error without logging or rethrowing, leave the session locale and cart locale unchanged, and return a null response. WHEN a sign-on event is handled THEN the system SHALL NOT check the user name or password, SHALL only record the user id and set the locale, and SHALL return a null response in every case including success. GIVEN the session has no shopping client facade WHEN sign-on is handled THEN the system SHALL fail with an unhandled null-pointer error.
+    confidence: low
+    risk_class: operational
+    plain_text: Sign-on here does no credential check. If the profile is not found, nothing changes and the error is silently ignored. If the session has no shopping facade, the action fails with an unhandled error. It always returns a null response.
+    technical_note: FinderException caught with empty catch block; a FinderException before the cart locale is set also skips the cart update. Comment says locale is set at user creation, but nothing does that. SignOnLocal not used. Missing scf attribute gives unchecked NullPointerException on scf.setUserId. Returns null always.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/actions/SignOnEJBAction.java
+        line_start: 77
+        line_end: 96
+        excerpt: |-
+          scf.setUserId(userId);
+          scf = (ShoppingClientFacadeLocal)machine.getAttribute(PetstoreKeys.SHOPPING_CLIENT_FACADE);
+                   scf.setUserId(userId);
+          } catch ( FinderException fe) {
+                       // in the process of creating a user for the first time
+                       // so the locale will be se when creating the user
+                   }
+                   return null;
+    stack_metadata:
+      class: SignOnEJBAction
+      exception: FinderException
+      exception_unhandled: NullPointerException
+      return: 'null'
+  - record_key: LDG-L9-3-003
+    kind: integration
+    capability_key: data-model
+    requirement: The system SHALL, when setting up the customer populator with an XML reader, return a handler for the customer element that chains the account populator and then the profile populator over the reader and uses the root tag.
+    confidence: medium
+    risk_class: operational
+    plain_text: Loading customer seed data reads the customer element, together with its account and profile data.
+    technical_note: setup(reader) returns an XMLDBHandler wrapping profilePopulator.setup(accountPopulator.setup(reader)), using rootTag, keyed to XML_CUSTOMER.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CustomerPopulator.java
+        line_start: 76
+        line_end: 76
+        excerpt: return new XMLDBHandler(profilePopulator.setup(accountPopulator.setup(reader)), rootTag, XML_CUSTOMER) {
+    stack_metadata:
+      class: CustomerPopulator
+      method: setup(XMLReader)
+      constant: XML_CUSTOMER
+      return: XMLDBHandler
+  - record_key: LDG-L9-3-004
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL do nothing when a customer element is updated during population.
+    confidence: high
+    risk_class: operational
+    plain_text: Existing customers are not changed when seed data is reloaded.
+    technical_note: CustomerPopulator$1.update() is an empty implementation.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CustomerPopulator.java
+        line_start: 78
+        line_end: 78
+        excerpt: public void update() throws PopulateException {}
+    stack_metadata:
+      class: CustomerPopulator$1
+      method: update()
+  - record_key: LDG-L9-3-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, when a customer element is created during population, create a customer with the id from the XML, the populated account and the populated profile.
+    confidence: high
+    risk_class: operational
+    plain_text: Seed data creates a customer using the XML id, account and profile.
+    technical_note: CustomerPopulator$1.create() creates the customer with the XML id, account and profile.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CustomerPopulator.java
+        line_start: 80
+        line_end: 83
+        excerpt: createCustomer(getValue(XML_ID), accountPopulator.getAccount(), profilePopulator.getProfile());
+    stack_metadata:
+      class: CustomerPopulator$1
+      method: create()
