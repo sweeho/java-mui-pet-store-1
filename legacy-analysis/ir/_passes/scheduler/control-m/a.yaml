@@ -1,0 +1,262 @@
+records:
+  - record_key: PSB-NBO-WF-0001
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run the database backup job at `0100` every day, keeping `7` days of backups, and on failure (`NOTOK`) SHALL send an urgent mail to `ps-ops@example.invalid` with subject `PS_DB_BACKUP failed` and message `Petstore DB backup failed, order extract is held`; the job may be rerun at most `2` times and is critical.
+    confidence: high
+    confidence_basis: >
+      Stated in the job definition and its description.
+    risk_class: operational
+    basis: >
+      Control-M job definition in PS_PETSTORE.xml.
+    plain_text: >
+      Every night at 1:00 the store database is backed up and 7 days of backups are kept. If it fails, operations is mailed urgently and the order extract is held.
+    technical_note: >
+      Job PS_DB_BACKUP runs ps_db_backup.sh as tomcat on ps-app01, calendar PS_CAL, priority AA, CRITICAL=1, MAXRERUN=2; sets condition PS_DB_BACKUP-OK on success.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 15
+        line_end: 26
+        excerpt: |
+              <JOB JOBISN="1" APPLICATION="PETSTORE" SUB_APPLICATION="DATABASE" JOBNAME="PS_DB_BACKUP"
+                   DESCRIPTION="Online backup of PetStoreDB, keep 7 days"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_db_backup.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AA" CRITICAL="1"
+                   TIMEFROM="0100" WEEKDAYS="ALL" DAYSCAL="PS_CAL" MAXRERUN="2"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <OUTCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" SIGN="+" />
+                <ON STMT="*" CODE="NOTOK">
+                  <DOMAIL URGENCY="U" DEST="ps-ops@example.invalid" SUBJECT="PS_DB_BACKUP failed" MESSAGE="Petstore DB backup failed, order extract is held" />
+                </ON>
+              </JOB>
+    stack_metadata:
+      job.id: "PS_DB_BACKUP"
+      batch.trigger: "TIMEFROM 0100 daily"
+  - record_key: PSB-NBO-WF-0002
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run the order extract at `0130` every day, only after condition `PS_DB_BACKUP-OK` exists, exporting yesterday's purchase orders to `orders_YYYYMMDD.csv` for Finance; the job may be rerun at most `1` time; on completion it SHALL remove `PS_DB_BACKUP-OK` and add `PS_ORDER_EXTRACT-OK`; on failure (`NOTOK`) it SHALL mail `ps-finance@example.invalid` (urgency `R`) with subject `PS_ORDER_EXTRACT failed` and message `Order extract for Finance not produced`.
+    confidence: high
+    confidence_basis: >
+      Stated in the job definition and its description.
+    risk_class: operational
+    basis: >
+      Control-M job definition in PS_PETSTORE.xml.
+    plain_text: >
+      Every night at 1:30, once the backup has succeeded, yesterday's orders are exported to a file for Finance. If that fails, Finance is mailed.
+    technical_note: >
+      Job PS_ORDER_EXTRACT, ps_order_extract.sh, MAXRERUN=1, INCOND/OUTCOND chain. Output file is a feed consumed by Finance.
+    interface: true
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 28
+        line_end: 41
+        excerpt: |
+              <JOB JOBISN="2" APPLICATION="PETSTORE" SUB_APPLICATION="ORDERS" JOBNAME="PS_ORDER_EXTRACT"
+                   DESCRIPTION="Export yesterday purchase orders to orders_YYYYMMDD.csv for Finance"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_order_extract.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AB"
+                   TIMEFROM="0130" WEEKDAYS="ALL" MAXRERUN="1"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <INCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" SIGN="-" />
+                <OUTCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" SIGN="+" />
+                <ON STMT="*" CODE="NOTOK">
+                  <DOMAIL URGENCY="R" DEST="ps-finance@example.invalid" SUBJECT="PS_ORDER_EXTRACT failed" MESSAGE="Order extract for Finance not produced" />
+                </ON>
+              </JOB>
+    stack_metadata:
+      job.id: "PS_ORDER_EXTRACT"
+  - record_key: PSB-NBO-WF-0003
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run the order aging report at `0145` every day after condition `PS_ORDER_EXTRACT-OK`, listing orders stuck `PENDING` or `APPROVED` for more than `24 hours`; GIVEN the job ends with `COMPSTAT=4` THEN it SHALL mail `ps-ops@example.invalid` with subject `Petstore stuck orders found` and message `See /var/petstore/extract/order_aging_YYYYMMDD.txt`.
+    confidence: high
+    confidence_basis: >
+      Stated in the job definition and its description.
+    risk_class: operational
+    basis: >
+      Control-M job definition in PS_PETSTORE.xml.
+    plain_text: >
+      Every night at 1:45 a report lists orders that have been waiting for more than a day without being completed. If any are found, operations is mailed.
+    technical_note: >
+      Job PS_ORDER_AGING_REPORT, ps_order_aging_report.sh; sets PS_ORDER_AGING_REPORT-OK.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 43
+        line_end: 55
+        excerpt: |
+              <JOB JOBISN="3" APPLICATION="PETSTORE" SUB_APPLICATION="ORDERS" JOBNAME="PS_ORDER_AGING_REPORT"
+                   DESCRIPTION="Orders stuck PENDING or APPROVED for more than 24 hours"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_order_aging_report.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AC"
+                   TIMEFROM="0145" WEEKDAYS="ALL"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_ORDER_AGING_REPORT-OK" ODATE="ODAT" SIGN="+" />
+                <ON STMT="*" CODE="COMPSTAT=4">
+                  <DOMAIL URGENCY="R" DEST="ps-ops@example.invalid" SUBJECT="Petstore stuck orders found" MESSAGE="See /var/petstore/extract/order_aging_YYYYMMDD.txt" />
+                </ON>
+              </JOB>
+    stack_metadata:
+  - record_key: PSB-NBO-WF-0004
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run the inventory report at `0150` every day after condition `PS_ORDER_EXTRACT-OK`, listing supplier items with stock below `500` units.
+    confidence: high
+    confidence_basis: >
+      Stated in the job definition and its description.
+    risk_class: operational
+    basis: >
+      Control-M job definition in PS_PETSTORE.xml.
+    plain_text: >
+      Every night at 1:50 a report lists supplier items with fewer than 500 units in stock.
+    technical_note: >
+      Job PS_INVENTORY_REPORT as Command ps_inventory_report.sh; no failure mail defined.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 57
+        line_end: 66
+        excerpt: |
+              <JOB JOBISN="4" APPLICATION="PETSTORE" SUB_APPLICATION="INVENTORY" JOBNAME="PS_INVENTORY_REPORT"
+                   DESCRIPTION="Supplier items with stock below 500 units"
+                   TASKTYPE="Command"
+                   CMDLINE="/opt/petstore/batch/ps_inventory_report.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AC"
+                   TIMEFROM="0150" WEEKDAYS="ALL"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_INVENTORY_REPORT-OK" ODATE="ODAT" SIGN="+" />
+              </JOB>
+    stack_metadata:
+  - record_key: PSB-NBO-WF-0005
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run the order purge at `0200` on Sundays only (`WEEKDAYS=0`) after condition `PS_ORDER_EXTRACT-OK`, deleting `COMPLETED` and `DENIED` orders older than `180` days.
+    confidence: high
+    confidence_basis: >
+      Stated in the job definition and its description.
+    risk_class: operational
+    basis: >
+      Control-M job definition in PS_PETSTORE.xml.
+    plain_text: >
+      Every Sunday at 2:00, finished or denied orders older than 180 days are deleted.
+    technical_note: >
+      Job PS_ORDER_PURGE, ps_order_purge.sh. Deletes data; no failure notification defined.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 68
+        line_end: 77
+        excerpt: |
+              <JOB JOBISN="5" APPLICATION="PETSTORE" SUB_APPLICATION="ORDERS" JOBNAME="PS_ORDER_PURGE"
+                   DESCRIPTION="Delete COMPLETED and DENIED orders older than 180 days (Sundays)"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_order_purge.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AD"
+                   TIMEFROM="0200" WEEKDAYS="0"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_ORDER_PURGE-OK" ODATE="ODAT" SIGN="+" />
+              </JOB>
+    stack_metadata:
+      job.id: "PS_ORDER_PURGE"
+  - record_key: PSB-NBO-WF-0006
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run the catalog integrity check at `0600` every day as a critical job, performing a first load when the catalog is empty; GIVEN the job ends with `COMPSTAT=4` THEN it SHALL mail `ps-catalog@example.invalid` urgently with subject `Petstore catalog integrity check failed` and message `See /var/petstore/log/catalog_check.log`.
+    confidence: high
+    confidence_basis: >
+      Stated in the job definition and its description.
+    risk_class: operational
+    basis: >
+      Control-M job definition in PS_PETSTORE.xml.
+    plain_text: >
+      Every morning at 6:00, before the store opens, the catalog is checked and loaded if empty. A failure mails the catalog team urgently.
+    technical_note: >
+      Job PS_CATALOG_CHECK, Command ps_catalog_check.sh, CRITICAL=1, no input conditions.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 79
+        line_end: 90
+        excerpt: |
+              <JOB JOBISN="6" APPLICATION="PETSTORE" SUB_APPLICATION="CATALOG" JOBNAME="PS_CATALOG_CHECK"
+                   DESCRIPTION="Catalog integrity check before the store opens; first load when empty"
+                   TASKTYPE="Command"
+                   CMDLINE="/opt/petstore/batch/ps_catalog_check.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AA" CRITICAL="1"
+                   TIMEFROM="0600" WEEKDAYS="ALL"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <OUTCOND NAME="PS_CATALOG_CHECK-OK" ODATE="ODAT" SIGN="+" />
+                <ON STMT="*" CODE="COMPSTAT=4">
+                  <DOMAIL URGENCY="U" DEST="ps-catalog@example.invalid" SUBJECT="Petstore catalog integrity check failed" MESSAGE="See /var/petstore/log/catalog_check.log" />
+                </ON>
+              </JOB>
+    stack_metadata:
+  - record_key: PSB-NBO-WF-0007
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run the web module health check every `10` minutes (`INTERVAL=00010M`) from `0000` to `2359` every day, checking the storefront, OPC, supplier and admin web modules over HTTP; on failure (`NOTOK`) it SHALL mail `ps-ops@example.invalid` with subject `Petstore web module down` and message `See /var/petstore/log/batch.log`.
+    confidence: high
+    confidence_basis: >
+      Stated in the job definition and its description.
+    risk_class: operational
+    basis: >
+      Control-M job definition in PS_PETSTORE.xml.
+    plain_text: >
+      All day, every 10 minutes, the four web parts of the store are checked. If one is down, operations is mailed.
+    technical_note: >
+      Folder PS_PETSTORE_CYCLIC job PS_HEALTH_CHECK, CYCLIC=1 Interval.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 96
+        line_end: 106
+        excerpt: |
+              <JOB JOBISN="1" APPLICATION="PETSTORE" SUB_APPLICATION="HEALTH" JOBNAME="PS_HEALTH_CHECK"
+                   DESCRIPTION="HTTP check of the storefront, OPC, supplier and admin web modules"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_health_check.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AA"
+                   TIMEFROM="0000" WEEKDAYS="ALL" TIMETO="2359" CYCLIC="1" CYCLIC_TYPE="Interval" INTERVAL="00010M" IND_CYCLIC="START"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <ON STMT="*" CODE="NOTOK">
+                  <DOMAIL URGENCY="R" DEST="ps-ops@example.invalid" SUBJECT="Petstore web module down" MESSAGE="See /var/petstore/log/batch.log" />
+                </ON>
+              </JOB>
+    stack_metadata:
+  - record_key: PSB-NBO-WF-0008
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL chain the nightly jobs through conditions so that the order extract waits for `PS_DB_BACKUP-OK`, and the aging report, inventory report and purge each wait for `PS_ORDER_EXTRACT-OK`.
+    confidence: high
+    confidence_basis: >
+      Stated in the job definition and its description.
+    risk_class: operational
+    basis: >
+      Control-M job definition in PS_PETSTORE.xml.
+    plain_text: >
+      Later nightly steps only start when the earlier step has succeeded, so nothing runs on a missing backup or extract.
+    technical_note: >
+      INCOND/OUTCOND with ODATE=ODAT across folder PS_PETSTORE_DAILY.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 35
+        line_end: 37
+        excerpt: |
+                <INCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" SIGN="-" />
+                <OUTCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" SIGN="+" />
+    stack_metadata:
+findings: []
+suspected_defects: []
+files_without_records: []
