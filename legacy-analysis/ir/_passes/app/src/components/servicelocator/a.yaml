@@ -1,7 +1,8 @@
 records: []
 findings: []
+suspected_defects: []
 files_without_records:
   - path: legacy-source/app/src/components/servicelocator/src/build.xml
     reason: build-glue
     note: >
-      Ant script that compiles and jars the service locator library; it holds no business behaviour.
+      Ant script that compiles and jars the service locator; it holds no business behaviour.
