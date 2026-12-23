@@ -1,0 +1,38 @@
+records:
+  - record_key: LI-ORDPROC-ENT-0001
+    kind: entity
+    capability_key: order-processing
+    requirement: >
+      The system SHALL represent an exchanged line item document as a `LineItem` made of exactly these elements in this order, each required once and holding text: `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity`, `UnitPrice`.
+    confidence: medium
+    confidence_basis: >
+      Stated in one place, the DTD. No type, range or format is declared, so only the structure is certain.
+    risk_class: operational
+    basis: >
+      The DTD declares the LineItem element content model and six text-only child elements.
+    plain_text: >
+      Every order line carries a category, a product, an item, a line number, a quantity and a unit price, all present and in that order.
+    technical_note: >
+      DTD element declarations in LineItem.dtd; all children are #PCDATA so numeric and price values are not validated by the schema.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/rsrc/schemas/LineItem.dtd
+        line_start: 38
+        line_end: 50
+        excerpt: |
+          <!ELEMENT LineItem (CategoryId, ProductId, ItemId, LineNum, Quantity, UnitPrice)>
+          <!ELEMENT CategoryId (#PCDATA)>
+          <!ELEMENT ProductId (#PCDATA)>
+          <!ELEMENT ItemId (#PCDATA)>
+          <!ELEMENT LineNum (#PCDATA)>
+          <!ELEMENT Quantity (#PCDATA)>
+          <!ELEMENT UnitPrice (#PCDATA)>
+    stack_metadata:
+      framework: DTD
+suspected_defects: []
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/components/lineitem/src/build.xml
+    reason: build-glue
+    note: >
+      Ant compile, clean and javadoc targets for the component; no business behaviour.
