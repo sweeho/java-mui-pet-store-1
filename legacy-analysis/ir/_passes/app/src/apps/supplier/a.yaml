@@ -140,9 +140,9 @@ records:
         line_start: 9
         line_end: 19
         excerpt: |
-              <title>Java Pet Store - Supplier application </title>
-                <h1>Java Pet Store - Supplier application</h1>
-            <a href="/supplier/RcvrRequestProcessor"> Click here to enter Supplier</a>
+          <title>Java Pet Store - Supplier application </title>
+          <h1>Java Pet Store - Supplier application</h1>
+          <a href="/supplier/RcvrRequestProcessor"> Click here to enter Supplier</a>
     stack_metadata:
       url.pattern: /supplier/RcvrRequestProcessor
   - record_key: SUP-DATA-MODEL-ENTITY-0001
