@@ -4,4 +4,4 @@ files_without_records:
   - path: legacy-source/app/src/components/encodingfilter/src/build.xml
     reason: build-glue
     note: >
-      Ant script that only compiles the filter sources; no business rule or operational step with behaviour.
+      Ant build that compiles the encoding filter classes and prints a banner; it states no business behaviour.
