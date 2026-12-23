@@ -1,12 +1,11 @@
 records: []
 findings: []
-suspected_defects: []
 files_without_records:
   - path: legacy-source/app/src/components/cart/src/build.xml
     reason: build-glue
     note: >
-      Ant build for the cart component: compiles, packages the EJB jar and client jar, builds javadoc. States no business behaviour.
+      Ant targets that compile and package the cart EJB jar and client jar; no business rule.
   - path: legacy-source/app/src/components/cart/src/ejb-jar-manifest.mf
     reason: build-glue
     note: >
-      Jar manifest holding only a Class-Path of tracer.jar and catalog-ejb-client.jar. No business behaviour.
+      Jar manifest Class-Path listing tracer.jar and catalog-ejb-client.jar; no behaviour.
