@@ -1,0 +1,444 @@
+records:
+  - record_key: LDG-L8-1-001
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL have the admin business delegate locate the remote OPC admin facade under the name `java:comp/env/ejb/OPCAdminFacadeRemote`.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin web tier finds the order admin service under a fixed configured name.
+    technical_note: OPC_ADMIN_NAME constant in AdminRequestBD holds the JNDI name.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestBD.java
+        line_start: 78
+        line_end: 78
+        excerpt: private String OPC_ADMIN_NAME = "java:comp/env/ejb/OPCAdminFacadeRemote";
+    stack_metadata:
+      jndi: java:comp/env/ejb/OPCAdminFacadeRemote
+      class: AdminRequestBD
+  - record_key: LDG-L8-1-002
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL, on construction of the admin business delegate, look up the remote home of the OPC admin facade and create the facade instance. GIVEN the service locator lookup fails WHEN constructing THEN the system SHALL print the stack trace and raise an admin delegate error carrying the original message. GIVEN the facade create fails THEN the system SHALL print the stack trace and raise an admin delegate error with the original message. GIVEN a remote call fails THEN the system SHALL print the stack trace and raise an admin delegate error with the original message.
+    confidence: high
+    risk_class: operational
+    plain_text: The admin delegate connects to the order admin service when created; any failure is logged and reported with the original message.
+    technical_note: Constructor catches ServiceLocatorException, CreateException, RemoteException and throws AdminBDException(getMessage()) after printStackTrace.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestBD.java
+        line_start: 81
+        line_end: 93
+        excerpt: |-
+          opcAdminEJB = home.create();
+          throw new AdminBDException(sle.getMessage());
+          throw new AdminBDException(ce.getMessage());
+          throw new AdminBDException(re.getMessage());
+    stack_metadata:
+      class: AdminRequestBD()
+      exception: AdminBDException
+  - record_key: LDG-L8-1-003
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL return the orders of the requested status from the OPC admin facade. GIVEN a remote failure WHEN requesting orders by status THEN the system SHALL raise an admin delegate error with the original message. GIVEN a facade exception THEN the system SHALL raise an admin delegate error with the original message.
+    confidence: high
+    risk_class: operational
+    plain_text: Admin can list orders by status; failures are reported with the original message.
+    technical_note: getOrdersByStatus delegates to facade; RemoteException and OPCAdminFacadeException mapped to AdminBDException(getMessage()).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestBD.java
+        line_start: 101
+        line_end: 111
+        excerpt: |-
+          return opcAdminEJB.getOrdersByStatus(status);
+          throw new AdminBDException(re.getMessage());
+          throw new AdminBDException(oafee.getMessage());
+    stack_metadata:
+      method: getOrdersByStatus(String)
+  - record_key: LDG-L8-1-004
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL convert an order approval update to XML and send it asynchronously as a message. GIVEN the service locator fails looking up the async sender home THEN the system SHALL print the stack trace and raise an admin delegate error with the original message. GIVEN the XML conversion throws an XML document error THEN the system SHALL print the stack trace and raise an admin delegate error with the original message. GIVEN the sender create fails THEN the system SHALL raise an admin delegate error with the original message and SHALL NOT print a stack trace.
+    confidence: low
+    risk_class: operational
+    plain_text: Approval updates are sent as asynchronous XML messages; errors are reported with the original message, and a sender creation failure is not logged with a stack trace.
+    technical_note: updateOrders uses oa.toXML() and async sender EJB; CreateException handler lacks printStackTrace unlike others.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestBD.java
+        line_start: 115
+        line_end: 129
+        excerpt: |-
+          sender.sendAMessage(oa.toXML());
+          sle.printStackTrace();
+                      throw new AdminBDException(sle.getMessage());
+          xde.printStackTrace();
+                      throw new AdminBDException(xde.getMessage());
+          throw new AdminBDException(ce.getMessage());
+          }  catch (CreateException ce) {
+                      throw new AdminBDException(ce.getMessage());
+    stack_metadata:
+      method: updateOrders(OrderApproval)
+  - record_key: LDG-L8-1-005
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL return the chart map from the OPC admin facade for the given request, start date, end date and category. GIVEN a remote exception THEN the system SHALL print the stack trace and raise an admin delegate error with the original message. GIVEN an OPC admin facade exception THEN the system SHALL print the stack trace and raise an admin delegate error with the original message.
+    confidence: medium
+    risk_class: operational
+    plain_text: Admin charts come from the order admin service; failures are logged and reported with the original message.
+    technical_note: getChartInfo maps RemoteException and OPCAdminFacadeException to AdminBDException.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/admin/com/sun/j2ee/blueprints/admin/web/AdminRequestBD.java
+        line_start: 141
+        line_end: 152
+        excerpt: |-
+          return opcAdminEJB.getChartInfo(request, start, end, category);
+          re.printStackTrace();
+                      throw new AdminBDException(re.getMessage());
+          oafee.printStackTrace();
+                      throw new AdminBDException(oafee.getMessage());
+    stack_metadata:
+      method: getChartInfo(String,Date,Date,String)
+  - record_key: LDG-L8-1-006
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, on constructing the admin client, show a window titled by the `PetStore.title` text, sized `640` x `480`, exiting the application on close, creating the data source, building the UI, showing it and triggering an initial refresh.
+    confidence: high
+    risk_class: presentational
+    plain_text: The admin desktop client opens a 640x480 window, loads data and refreshes.
+    technical_note: PetStoreAdminClient constructor; title from resource key PetStore.title.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 84
+        line_end: 96
+        excerpt: setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    stack_metadata:
+      title_key: PetStore.title
+      size: 640x480
+  - record_key: LDG-L8-1-007
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: 'GIVEN the user id is not set WHEN the customer is requested THEN the system SHALL fail with `ShoppingClientFacade: failed to look up name of customer: userId is not set`. GIVEN a service locator failure during home lookup THEN the system SHALL fail with a message prefixed `ShoppingClientFacade: failed to look up name of customer: caught ` plus the cause. GIVEN a finder failure THEN the system SHALL propagate it unchanged. Otherwise the system SHALL find the customer by user id, cache it and return it.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Customer lookup requires a user id, caches the result, and reports failures with set messages.
+    technical_note: getCustomer throws GeneralFailureException; FinderException from findByPrimaryKey propagates.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/ShoppingClientFacadeLocalEJB.java
+        line_start: 105
+        line_end: 107
+        excerpt: if (userId == null) {
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/ShoppingClientFacadeLocalEJB.java
+        line_start: 111
+        line_end: 111
+        excerpt: customer = home.findByPrimaryKey(userId);
+    stack_metadata:
+      method: getCustomer()
+      exception: GeneralFailureException
+  - record_key: LDG-L8-1-008
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL create a customer with the given user id and remember the user id only after successful creation. GIVEN creation fails THEN the system SHALL fail with `ShoppingClientFacade: failed to create customer: caught ` plus the cause. GIVEN lookup fails THEN the system SHALL fail with `ShoppingClientFacade: failed to look up name of customer: caught ` plus the cause.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Creating a customer records the user id only on success; failures use set messages.
+    technical_note: createCustomer throws GeneralFailureException; userId set after create.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/ShoppingClientFacadeLocalEJB.java
+        line_start: 118
+        line_end: 127
+        excerpt: |-
+          customer = home.create(userId);
+          customer = home.create(userId);
+                          this.userId = userId;
+          failed to create customer: caught 
+          catch (ServiceLocatorException slx) {
+    stack_metadata:
+      method: createCustomer(String)
+  - record_key: LDG-L8-1-009
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: 'GIVEN no cart exists WHEN the shopping cart is requested THEN the system SHALL create it once, cache it and return the same cart on later calls. GIVEN cart creation fails THEN the system SHALL fail with `ShoppingClientFacade: failed to create cart: caught ` plus the cause. GIVEN cart home lookup fails THEN the system SHALL fail with `ShoppingClientFacade: failed to look up name of cart: caught ` plus the cause.'
+    confidence: high
+    risk_class: operational
+    plain_text: One cart per session is created lazily; failures use set messages.
+    technical_note: getShoppingCart caches cart; GeneralFailureException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/ShoppingClientFacadeLocalEJB.java
+        line_start: 133
+        line_end: 144
+        excerpt: |-
+          if (cart == null) {
+          failed to create cart: caught 
+          failed to look up name of cart: caught 
+    stack_metadata:
+      method: getShoppingCart()
+  - record_key: LDG-L8-1-010
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, when an account element is parsed for creation, create an account from the values of the contact info and credit card populators.
+    confidence: high
+    risk_class: operational
+    plain_text: Seed data loading builds accounts from contact and credit card data.
+    technical_note: AccountPopulator.setup(XMLReader) create handler.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/AccountPopulator.java
+        line_start: 73
+        line_end: 75
+        excerpt: account = createAccount(contactInfoPopulator.getContactInfo(), creditCardPopulator.getCreditCard());
+    stack_metadata:
+      class: AccountPopulator
+  - record_key: LDG-L8-1-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL do nothing when an account element is processed as an update.
+    confidence: high
+    risk_class: operational
+    plain_text: Account updates in seed data are ignored.
+    technical_note: AccountPopulator anonymous handler update() is empty.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/AccountPopulator.java
+        line_start: 71
+        line_end: 71
+        excerpt: public void update() throws PopulateException {}
+    stack_metadata:
+      class: AccountPopulator$1
+  - record_key: LDG-L8-1-012
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL, when creating a customer, remove any existing customer with the same id (ignoring any exception) and then create the new customer with that id; the home is looked up only when not already held. GIVEN an account is supplied THEN the system SHALL copy status, contact info and credit card to the customer''s account and remove the source account. GIVEN a profile is supplied THEN the system SHALL copy preferred language, favorite category, my list and banner preferences to the customer''s profile and remove the source profile. GIVEN the account or profile is null THEN the system SHALL skip that copy and create the customer with defaults. GIVEN any exception during creation THEN the system SHALL fail with `Could not create: ` plus the cause.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Seed customers replace existing ones and copy account and profile data when provided.
+    technical_note: CustomerPopulator.createCustomer; empty catch around find/remove; PopulateException wraps cause.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CustomerPopulator.java
+        line_start: 110
+        line_end: 129
+        excerpt: |-
+          } catch (Exception exception) {}
+          account.remove();
+          if (account != null) {
+          profile.remove();
+          throw new PopulateException ("Could not create: " + exception.getMessage(), exception);
+    stack_metadata:
+      exception: PopulateException
+  - record_key: LDG-L8-1-013
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: The system SHALL perform no action in the constructor, create, remove, activate and passivate callbacks of the shopping client facade, and SHALL store the session context when it is set.
+    confidence: medium
+    risk_class: operational
+    plain_text: Lifecycle callbacks do nothing except storing the session context.
+    technical_note: ejbCreate/ejbRemove/ejbActivate/ejbPassivate empty; setSessionContext stores context.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/ShoppingClientFacadeLocalEJB.java
+        line_start: 89
+        line_end: 90
+        excerpt: |-
+          public void setSessionContext(SessionContext sc) {
+                  this.sc = sc;
+    stack_metadata:
+      class: ShoppingClientFacadeLocalEJB
+  - record_key: LDG-L8-1-014
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL read and write the facade user id directly, with no validation.
+    confidence: low
+    risk_class: operational
+    plain_text: User id getter and setter do no checking.
+    technical_note: getUserId/setUserId plain field access.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/ejb/ShoppingClientFacadeLocalEJB.java
+        line_start: 93
+        line_end: 99
+        excerpt: this.userId = userId;
+    stack_metadata:
+      method: setUserId(String)
+  - record_key: LDG-L8-2-001
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the supplier inventory request servlet is initialised, look up the inventory local home and the order fulfillment facade local home and create the facade used to process pending purchase orders. GIVEN a lookup or creation error occurs WHEN initialising THEN the system SHALL only print the error and continue with null references.
+    confidence: high
+    risk_class: operational
+    plain_text: At start-up the supplier inventory screen prepares access to inventory and order fulfilment. If that fails, the error is only printed and the screen carries on without them.
+    technical_note: RcvrRequestProcessor.init() catches ServiceLocatorException and CreateException, prints them, leaves home/facade fields null.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/RcvrRequestProcessor.java
+        line_start: 91
+        line_end: 104
+        excerpt: procPO = orderFacadeHomeRef.create();
+    stack_metadata:
+      class: RcvrRequestProcessor
+      method: init()
+      exceptions: ServiceLocatorException, CreateException
+  - record_key: LDG-L8-2-002
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN a request parameter name (trimmed) starts with `item_`, take the item id as the rest of the name after `item_`. WHEN parameter `qty_<itemId>` is null or empty THEN the system SHALL skip the item with no update. WHEN the parsed quantity is `0` or greater THEN the system SHALL find the inventory by item id and set its quantity to the value; negative quantities are ignored. GIVEN a FinderException occurs on an item WHEN updating THEN the system SHALL print it only, abort the remaining loop, keep earlier updates, and proceed to process purchase orders and commit. GIVEN a non-numeric quantity WHEN updating THEN the NumberFormatException SHALL be uncaught.
+    confidence: medium
+    risk_class: operational
+    plain_text: Inventory update reads item_ fields and matching qty_ fields. Empty quantities are skipped, negative ones ignored, valid ones (0 or more) set the stock. If an item is not found, the rest are not processed but earlier updates stay and processing continues. A non-numeric quantity causes an unhandled error.
+    technical_note: updateInventory(HttpServletRequest) loops parameter names; FinderException caught inside method (printed, loop ends); NumberFormatException propagates.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/RcvrRequestProcessor.java
+        line_start: 116
+        line_end: 136
+        excerpt: |-
+          itemId = param.substring("item_".length(),param.length());
+          if((newQty == null) || (newQty.length() <= 0))
+          inventory.setQuantity(qty.intValue());
+          } catch (FinderException ne) {
+                ne.printStackTrace();
+    stack_metadata:
+      prefix: item_
+      qty_param: qty_<itemId>
+      class: RcvrRequestProcessor.updateInventory
+      exceptions: FinderException, NumberFormatException
+  - record_key: LDG-L8-2-003
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, for each invoice in the collection, build a transition delegate from the configured class name, set it up and perform a transition with the invoice XML. GIVEN a service-locator or transition error WHEN sending an invoice THEN the system SHALL print and swallow it.
+    confidence: high
+    risk_class: operational
+    plain_text: Each invoice is sent onward to the next processing step. Errors are printed and ignored.
+    technical_note: sendInvoices(Collection) instantiates TransitionDelegate by configured class name; ServiceLocatorException and TransitionException swallowed.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/RcvrRequestProcessor.java
+        line_start: 139
+        line_end: 157
+        excerpt: transitionDelegate.doTransition(info);
+    stack_metadata:
+      class: RcvrRequestProcessor.sendInvoices
+      exceptions: ServiceLocatorException, TransitionException
+  - record_key: LDG-L8-2-004
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN a GET request is received, set the fromDoGet flag to true, delegate to the POST handling, then reset the flag to false.
+    confidence: high
+    risk_class: presentational
+    plain_text: A GET request is handled by the same logic as a POST, remembering that it came from GET.
+    technical_note: doGet sets instance field fromDoGet=true, calls doPost, sets false.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/RcvrRequestProcessor.java
+        line_start: 159
+        line_end: 164
+        excerpt: fromDoGet = true;
+    stack_metadata:
+      field: fromDoGet
+      method: doGet
+  - record_key: LDG-L8-2-005
+    kind: screen
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL forward to `/index.jsp` WHEN the request came via GET. WHEN a POST has currentScreen (trimmed) equal to `logout` THEN the system SHALL forward to `/logout.jsp`; GIVEN currentScreen is missing THEN a NullPointerException occurs. WHEN currentScreen equals `displayinventory` THEN the system SHALL forward to `/displayinventory.jsp`.
+    confidence: high
+    risk_class: presentational
+    plain_text: GET goes to the index page; logout and display-inventory screens go to their pages.
+    technical_note: doPost compares trimmed currentScreen; independent if checks.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/RcvrRequestProcessor.java
+        line_start: 169
+        line_end: 178
+        excerpt: |-
+          getServletConfig().getServletContext().getRequestDispatcher("/index.jsp").forward(req, resp);
+          String curScreen = req.getParameter("currentScreen").trim();
+          getRequestDispatcher("/displayinventory.jsp")
+    stack_metadata:
+      param: currentScreen
+      forwards: /index.jsp, /logout.jsp, /displayinventory.jsp
+  - record_key: LDG-L8-2-006
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN currentScreen equals `updateinventory`, begin a transaction, update inventory, process pending purchase orders, send invoices, commit, and forward to `/back.jsp`. GIVEN a handled exception WHEN doing so THEN the system SHALL only print it, with no forward, no rollback and an empty response; sendInvoices swallows its own exceptions so the commit still occurs; a NumberFormatException is not caught, leaving the transaction open and propagating; a FinderException is caught in the update so commit proceeds. WHEN currentScreen matches none of `logout`, `displayinventory`, `updateinventory` THEN the system SHALL produce no forward and no response. The logout and displayinventory checks SHALL be independent, not else-if, and processing continues after a forward.
+    confidence: low
+    risk_class: operational
+    plain_text: 'Updating inventory runs in one transaction: update stock, process pending purchase orders, send invoices, commit, then show the back page. Errors are printed only. Unknown screens produce nothing.'
+    technical_note: doPost uses UserTransaction; exceptions printed, no rollback; separate if statements.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/RcvrRequestProcessor.java
+        line_start: 172
+        line_end: 207
+        excerpt: |-
+          if(curScreen.equals("updateinventory")) {
+          if(curScreen.equals("displayinventory")) {
+          } catch (FinderException fe) {
+                      fe.printStackTrace();
+    stack_metadata:
+      value: updateinventory
+      forward: /back.jsp
+  - record_key: LDG-L8-2-007
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the supplier order message-driven bean is created, create the order facade and a transition delegate from the configured class name and set it up. GIVEN a CreateException, TransitionException or ServiceLocatorException THEN the system SHALL rethrow it as an EJBException.
+    confidence: high
+    risk_class: operational
+    plain_text: On creation the supplier order handler prepares its facade and delegate; failures are raised as EJB errors.
+    technical_note: SupplierOrderMDB.ejbCreate().
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/processpo/ejb/SupplierOrderMDB.java
+        line_start: 75
+        line_end: 92
+        excerpt: throw new EJBException(se);
+    stack_metadata:
+      class: SupplierOrderMDB.ejbCreate
+      exceptions: CreateException, TransitionException, ServiceLocatorException -> EJBException
+  - record_key: LDG-L8-2-008
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN a text message is received, process the PO XML and, WHEN processing returns a non-null invoice, send the invoice via a transition; WHEN null (not shipped) nothing is sent and it waits for inventory. GIVEN a TransitionException, CreateException, XMLDocumentException or JMSException THEN the system SHALL rethrow it as an EJBException.
+    confidence: high
+    risk_class: operational
+    plain_text: Incoming purchase orders are processed; an invoice is sent only if the order could be shipped. Errors are raised as EJB errors.
+    technical_note: SupplierOrderMDB.onMessage(Message).
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/processpo/ejb/SupplierOrderMDB.java
+        line_start: 101
+        line_end: 122
+        excerpt: |-
+          if(invoice!=null) {
+          throw new EJBException(xe);
+    stack_metadata:
+      class: SupplierOrderMDB.onMessage
+      exceptions: TransitionException, CreateException, XMLDocumentException, JMSException -> EJBException
+  - record_key: LDG-L8-2-009
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL do nothing in the message-driven bean constructor; setup of the order facade and transition delegate is done at creation.
+    confidence: high
+    risk_class: operational
+    plain_text: Construction does nothing; setup happens at creation.
+    technical_note: SupplierOrderMDB() empty.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/processpo/ejb/SupplierOrderMDB.java
+        line_start: 73
+        line_end: 73
+        excerpt: public SupplierOrderMDB() {}
+    stack_metadata:
+      class: SupplierOrderMDB()
+  - record_key: LDG-L8-2-010
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL do nothing when the bean is removed; no resources are released.
+    confidence: high
+    risk_class: operational
+    plain_text: Removal does nothing.
+    technical_note: ejbRemove() empty.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/processpo/ejb/SupplierOrderMDB.java
+        line_start: 129
+        line_end: 129
+        excerpt: public void ejbRemove() {}
+    stack_metadata:
+      class: SupplierOrderMDB.ejbRemove
+  - record_key: LDG-L8-2-011
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: GIVEN concurrent requests WHEN handled THEN the system SHALL share the fromDoGet flag across them, so a request can see another request's flag value.
+    confidence: medium
+    risk_class: operational
+    plain_text: The GET marker is shared between simultaneous requests, so they can affect each other.
+    technical_note: fromDoGet is an instance field of the servlet, not thread-safe.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/RcvrRequestProcessor.java
+        line_start: 85
+        line_end: 85
+        excerpt: boolean fromDoGet = false;
+    stack_metadata:
+      field: fromDoGet
