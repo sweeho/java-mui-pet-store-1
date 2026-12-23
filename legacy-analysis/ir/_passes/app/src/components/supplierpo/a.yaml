@@ -1,0 +1,72 @@
+records:
+  - record_key: SPO-SF-INT-0001
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL exchange a supplier purchase order as a `SupplierOrder` document containing, in this order, one `OrderId`, one `OrderDate`, one `ShippingInfo` and one or more `LineItem` elements, where `OrderId` and `OrderDate` are text and `ShippingInfo` contains exactly one `ContactInfo`.
+    confidence: medium
+    confidence_basis: >
+      Stated in one place, the document type definition. The ContactInfo and LineItem definitions it imports are in other components, so their content is not seen here.
+    risk_class: operational
+    basis: >
+      The document type definition declares the element sequence and cardinalities of the supplier order document.
+    plain_text: >
+      A purchase order sent to a supplier carries an order number, an order date, the shipping contact details and at least one line item.
+    technical_note: >
+      DTD SupplierOrder.dtd declares the content model. The ContactInfo and LineItem structures are pulled in from their own component DTDs through parameter entities.
+    interface: true
+    stack_metadata:
+      framework: XML DTD
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/rsrc/schemas/SupplierOrder.dtd
+        line_start: 38
+        line_end: 44
+        excerpt: |
+          <!ELEMENT SupplierOrder (OrderId, OrderDate, ShippingInfo, LineItem+)>
+
+          <!ELEMENT OrderId (#PCDATA)>
+
+          <!ELEMENT OrderDate (#PCDATA)>
+
+          <!ELEMENT ShippingInfo (ContactInfo)>
+  - record_key: SPO-SF-INT-0002
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL define the `ContactInfo` and `LineItem` parts of a supplier order by the shared definitions `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD ContactInfo 1.1//EN` and `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD LineItem 1.1//EN`.
+    confidence: medium
+    confidence_basis: >
+      Declared in one place; the referenced definitions are outside my shard.
+    risk_class: operational
+    basis: >
+      The supplier order definition includes the contact and line item definitions of two other components.
+    plain_text: >
+      The contact and line item details in a supplier order follow the same layout used elsewhere in the shop.
+    technical_note: >
+      Parameter entities ContactInfo and LineItem reference /com/sun/j2ee/blueprints/contactinfo/rsrc/schemas/ContactInfo.dtd and /com/sun/j2ee/blueprints/lineitem/rsrc/schemas/LineItem.dtd.
+    interface: true
+    stack_metadata:
+      framework: XML DTD
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/rsrc/schemas/SupplierOrder.dtd
+        line_start: 46
+        line_end: 52
+        excerpt: |
+          <!ENTITY % ContactInfo PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD ContactInfo 1.1//EN"
+           "/com/sun/j2ee/blueprints/contactinfo/rsrc/schemas/ContactInfo.dtd">
+          %ContactInfo;
+
+          <!ENTITY % LineItem PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD LineItem 1.1//EN"
+           "/com/sun/j2ee/blueprints/lineitem/rsrc/schemas/LineItem.dtd">
+          %LineItem;
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/supplierpo/src/build.xml
+    reason: build-glue
+    note: >
+      Ant compile and jar targets for the component; no business rule.
+  - path: legacy-source/app/src/components/supplierpo/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Jar manifest class path only.
