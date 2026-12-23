@@ -1,0 +1,40 @@
+records:
+  - record_key: LDG-L14-1-001
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN an event is handled for a user session, obtain the session's EJB controller from the session's component manager, process the event through it and return the resulting response, handling one event at a time. GIVEN processing raises an event exception, THEN the system SHALL pass that exception to the caller.
+    confidence: high
+    risk_class: operational
+    plain_text: Each event from a user session is processed by that session's controller, one at a time, and the result is returned. Processing errors are passed back to the caller.
+    technical_note: DefaultWebController.handleEvent(Event, HttpSession) is synchronized. It gets the EJB controller from the session's component manager and returns the EventResponse from processing the event. EventException propagates.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultWebController.java
+        line_start: 87
+        line_end: 91
+        excerpt: return controllerEJB.processEvent(ev);
+    stack_metadata:
+      class: DefaultWebController
+      method: handleEvent(Event, HttpSession)
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultWebController.java
+      exception: EventException
+  - record_key: LDG-L14-1-002
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN the controller is destroyed for a session, get the session's EJB controller and remove it. GIVEN removal raises a remove exception, THEN the system SHALL ignore it and only write it to debug output. GIVEN the session has no component manager attribute, WHEN destroy is called (or an event is handled), THEN the system SHALL NOT check for the missing value, and a null pointer error SHALL propagate uncaught to the caller.
+    confidence: medium
+    risk_class: operational
+    plain_text: When a session's controller is destroyed, its EJB controller is removed. Removal failures are ignored apart from a debug message. If the session has no component manager, there is no check and the resulting null pointer error reaches the caller.
+    technical_note: DefaultWebController.destroy(HttpSession) gets the EJB controller from the session's component manager and calls remove. RemoveException is caught and printed to debug output only. No null check on the component manager, so NullPointerException propagates, in handleEvent too.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultWebController.java
+        line_start: 98
+        line_end: 107
+        excerpt: |-
+          controllerEJB.remove();
+          DefaultComponentManager cm = (DefaultComponentManager)session.getAttribute(WebKeys.COMPONENT_MANAGER);
+                  EJBControllerLocal controllerEJB =cm.getEJBController(session);
+    stack_metadata:
+      class: DefaultWebController
+      method: destroy(HttpSession)
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultWebController.java
+      exception: RemoveException ignored; NullPointerException propagates
