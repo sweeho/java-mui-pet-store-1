@@ -1,0 +1,7 @@
+records: []
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/components/processmanager/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build for the ProcessManager component (compile, jar, javadoc); no business rule.
