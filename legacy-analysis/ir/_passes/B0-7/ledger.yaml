@@ -1,0 +1,2729 @@
+records:
+  - record_key: LDG-L0-73-001
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL, WHEN a mail data source is created from a string, encode the content as bytes in `UTF-8` and keep the given mime type, and silently ignore an unsupported-encoding failure. GIVEN the data string is null WHEN the data source is created THEN the system SHALL fail with a null-reference error that is not caught.
+    confidence: medium
+    risk_class: operational
+    plain_text: A mail attachment built from text is stored as UTF-8 bytes with its mime type. An unsupported encoding is ignored. Null text makes creation fail with an uncaught error.
+    technical_note: ByteArrayDataSource(String,String) catches UnsupportedEncodingException and ignores it, leaving data null. Only that exception is caught, so a null data string throws NullPointerException.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/ByteArrayDataSource.java
+        line_start: 64
+        line_end: 69
+        excerpt: this.data = data.getBytes("UTF-8");
+    stack_metadata:
+      class: ByteArrayDataSource
+      file: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/ByteArrayDataSource.java
+      encoding: UTF-8
+  - record_key: LDG-L0-73-002
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL, GIVEN the data source holds no data WHEN its input stream is requested THEN fail with an I/O error `no data`; otherwise the system SHALL return a stream over the bytes.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a mail data source with no data fails with `no data`; otherwise the bytes are readable.
+    technical_note: getInputStream() throws IOException("no data") when data is null; else returns ByteArrayInputStream.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/ByteArrayDataSource.java
+        line_start: 73
+        line_end: 77
+        excerpt: throw new IOException("no data");
+    stack_metadata:
+      class: ByteArrayDataSource.getInputStream
+      message: no data
+  - record_key: LDG-L0-73-003
+    kind: business-rule
+    capability_key: notifications
+    requirement: 'The system SHALL NOT support an output stream on the mail data source: WHEN one is requested THEN it SHALL fail with an I/O error `cannot do this`.'
+    confidence: high
+    risk_class: operational
+    plain_text: Writing to the mail data source is never allowed; it fails with `cannot do this`.
+    technical_note: getOutputStream() always throws IOException("cannot do this").
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/ByteArrayDataSource.java
+        line_start: 79
+        line_end: 81
+        excerpt: throw new IOException("cannot do this");
+    stack_metadata:
+      class: ByteArrayDataSource.getOutputStream
+      message: cannot do this
+  - record_key: LDG-L0-73-004
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL name the mail data source `dummy`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The mail data source's name is always `dummy`.
+    technical_note: getName() returns constant "dummy".
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/ByteArrayDataSource.java
+        line_start: 87
+        line_end: 89
+        excerpt: return "dummy";
+    stack_metadata:
+      class: ByteArrayDataSource.getName
+      value: dummy
+  - record_key: LDG-L0-73-005
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL allow a mailer failure exception to be created with no message.
+    confidence: high
+    risk_class: operational
+    plain_text: A mailer failure can be raised without a message.
+    technical_note: MailerAppException no-arg constructor.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/exceptions/MailerAppException.java
+        line_start: 51
+        line_end: 51
+        excerpt: public MailerAppException() {}
+    stack_metadata:
+      class: MailerAppException
+  - record_key: LDG-L0-73-006
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL allow a mailer failure exception to carry an explanatory message.
+    confidence: high
+    risk_class: operational
+    plain_text: A mailer failure can carry an explanatory message.
+    technical_note: MailerAppException(String) constructor.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/exceptions/MailerAppException.java
+        line_start: 57
+        line_end: 59
+        excerpt: public MailerAppException(String str) {
+    stack_metadata:
+      class: MailerAppException
+  - record_key: LDG-L0-73-007
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL NOT allow the mailer constants holder to be instantiated.
+    confidence: high
+    risk_class: presentational
+    plain_text: The mailer constants holder is not instantiable.
+    technical_note: JNDINames has a private constructor.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/util/JNDINames.java
+        line_start: 47
+        line_end: 47
+        excerpt: private JNDINames() { } //Prevents instantiation
+    stack_metadata:
+      class: JNDINames
+  - record_key: LDG-L0-73-008
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL look up the mail session at `java:comp/env/mail/MailSession`.
+    confidence: high
+    risk_class: operational
+    plain_text: The mail session is found at `java:comp/env/mail/MailSession`.
+    technical_note: JNDINames.MAIL_SESSION constant.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/util/JNDINames.java
+        line_start: 49
+        line_end: 50
+        excerpt: '"java:comp/env/mail/MailSession";'
+    stack_metadata:
+      jndi: java:comp/env/mail/MailSession
+  - record_key: LDG-L0-73-009
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL process purchase orders through a queue-driven message bean with container-managed transactions. The destination type SHALL be a queue (`javax.jms.Queue`), and no destination name is bound in the descriptor.
+    confidence: low
+    risk_class: operational
+    plain_text: Purchase-order mail is handled by a queue-listening bean whose transactions are managed by the container.
+    technical_note: ejb-jar.xml declares MailerMDB message-driven, destination-type javax.jms.Queue, transaction-type Container, no destination name.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/ejb-jar.xml
+        line_start: 48
+        line_end: 56
+        excerpt: <destination-type>javax.jms.Queue</destination-type>
+    stack_metadata:
+      bean: MailerMDB
+      destination-type: javax.jms.Queue
+      transaction-type: Container
+  - record_key: LDG-L0-73-010
+    kind: integration
+    capability_key: notifications
+    requirement: The system SHALL give the mailer bean a container-authenticated, shareable mail session resource of type `javax.mail.Session`, named `mail/MailSession`.
+    confidence: high
+    risk_class: operational
+    plain_text: The mailer uses a shared mail session whose sign-on is handled by the container.
+    technical_note: resource-ref mail/MailSession, res-type javax.mail.Session, res-auth Container, res-sharing-scope Shareable.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/ejb-jar.xml
+        line_start: 58
+        line_end: 63
+        excerpt: <res-type>javax.mail.Session</res-type>
+    stack_metadata:
+      resource-ref: mail/MailSession
+      res-type: javax.mail.Session
+      res-auth: Container
+      sharing: Shareable
+  - record_key: LDG-L0-73-011
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL handle each message received by the mailer bean within a transaction, all or nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Each mailer message is processed all or nothing.
+    technical_note: container-transaction with trans-attribute Required.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/ejb-jar.xml
+        line_start: 71
+        line_end: 80
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-73-012
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL use status `PENDING` for orders placed but not yet approved.
+    confidence: high
+    risk_class: operational
+    plain_text: Placed, unapproved orders are `PENDING`.
+    technical_note: OrderStatusNames.PENDING constant.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java
+        line_start: 51
+        line_end: 51
+        excerpt: PENDING = "PENDING";
+    stack_metadata:
+      constant: OrderStatusNames.PENDING
+  - record_key: LDG-L0-73-013
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL use status `APPROVED` for approved orders.
+    confidence: high
+    risk_class: operational
+    plain_text: Approved orders are `APPROVED`.
+    technical_note: OrderStatusNames.APPROVED constant.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java
+        line_start: 54
+        line_end: 54
+        excerpt: APPROVED = "APPROVED";
+    stack_metadata:
+      constant: OrderStatusNames.APPROVED
+  - record_key: LDG-L0-73-014
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL use status `DENIED` for denied orders.
+    confidence: high
+    risk_class: operational
+    plain_text: Denied orders are `DENIED`.
+    technical_note: OrderStatusNames.DENIED constant.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java
+        line_start: 57
+        line_end: 57
+        excerpt: DENIED = "DENIED";
+    stack_metadata:
+      constant: OrderStatusNames.DENIED
+  - record_key: LDG-L0-73-015
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL use status `SHIPPED_PART` for partly shipped orders.
+    confidence: high
+    risk_class: operational
+    plain_text: Partly shipped orders are `SHIPPED_PART`.
+    technical_note: OrderStatusNames.SHIPPED_PART constant.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java
+        line_start: 61
+        line_end: 61
+        excerpt: SHIPPED_PART = "SHIPPED_PART";
+    stack_metadata:
+      constant: OrderStatusNames.SHIPPED_PART
+  - record_key: LDG-L0-73-016
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL use status `COMPLETED` for completed orders.
+    confidence: high
+    risk_class: operational
+    plain_text: Completed orders are `COMPLETED`.
+    technical_note: OrderStatusNames.COMPLETED constant.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java
+        line_start: 65
+        line_end: 65
+        excerpt: COMPLETED = "COMPLETED";
+    stack_metadata:
+      constant: OrderStatusNames.COMPLETED
+  - record_key: LDG-L0-73-017
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL return the mime type given at construction, unchanged, as the content type of the mail data source.
+    confidence: medium
+    risk_class: operational
+    plain_text: The content type is exactly the mime type supplied when the data source was created.
+    technical_note: getContentType() returns the stored type field.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/ByteArrayDataSource.java
+        line_start: 83
+        line_end: 85
+        excerpt: return type;
+    stack_metadata:
+      class: ByteArrayDataSource.getContentType
+  - record_key: LDG-L0-74-001
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a transition exception is created with a message and a wrapped exception, keep the detail message and store the wrapped exception.
+    confidence: high
+    risk_class: operational
+    plain_text: A transition error created with a message and a cause keeps both.
+    technical_note: TransitionException(String, Exception) stores the message through the superclass and keeps the wrapped exception.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java
+        line_start: 53
+        line_end: 57
+        excerpt: |2-
+              super(message);
+              this.exception = exception;
+    stack_metadata:
+      class: TransitionException
+      constructor: TransitionException(String, Exception)
+  - record_key: LDG-L0-74-002
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a transition exception is created with only a message, hold a wrapped exception of `null`.
+    confidence: high
+    risk_class: operational
+    plain_text: A transition error created with only a message has no cause.
+    technical_note: TransitionException(String) leaves the wrapped exception null.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java
+        line_start: 63
+        line_end: 66
+        excerpt: this(message, null);
+    stack_metadata:
+      class: TransitionException
+      constructor: TransitionException(String)
+  - record_key: LDG-L0-74-003
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a transition exception is created with only an exception, set the detail message to `null` and wrap the exception.
+    confidence: high
+    risk_class: operational
+    plain_text: A transition error created with only a cause has no message and keeps the cause.
+    technical_note: TransitionException(Exception) leaves the message null and stores the wrapped exception.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java
+        line_start: 72
+        line_end: 75
+        excerpt: this(null, exception);
+    stack_metadata:
+      class: TransitionException
+      constructor: TransitionException(Exception)
+  - record_key: LDG-L0-74-004
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN the wrapped exception is a transition exception, obtain the root cause recursively from the wrapped one. GIVEN the wrapped exception is not a transition exception, WHEN the wrapped exception is null THEN the system SHALL return the exception itself, otherwise the wrapped exception.
+    confidence: high
+    risk_class: operational
+    plain_text: Finding the root cause of a transition error follows nested transition errors down. Otherwise it gives the cause, or the error itself if there is none.
+    technical_note: getRootCause() recurses when the wrapped exception is an instance of TransitionException; else returns this if wrapped is null, otherwise wrapped.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java
+        line_start: 92
+        line_end: 95
+        excerpt: |-
+          return ((TransitionException) exception).getRootCause();
+          return exception == null ? this : exception;
+    stack_metadata:
+      class: TransitionException
+      method: getRootCause()
+  - record_key: LDG-L0-74-005
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN the wrapped exception is a transition exception, give the string form of the wrapped exception, recursively. GIVEN the wrapped exception is not a transition exception, WHEN it is null THEN the system SHALL give the standard string form, otherwise the string form of the wrapped exception, leaving out its own message.
+    confidence: high
+    risk_class: operational
+    plain_text: The text of a transition error is that of its nested cause. It uses the error's own standard text only when there is no cause.
+    technical_note: toString() delegates recursively to wrapped TransitionException; if wrapped is null uses super.toString(); otherwise wrapped.toString().
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java
+        line_start: 99
+        line_end: 102
+        excerpt: |-
+          return ((TransitionException) exception).toString();
+          return exception == null ? super.toString() : exception.toString();
+    stack_metadata:
+      class: TransitionException
+      method: toString()
+  - record_key: LDG-L0-74-006
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN transition info is created with an XML message, store the message and leave the message batch unset.
+    confidence: high
+    risk_class: operational
+    plain_text: Transition info built from one XML message holds that message and no batch.
+    technical_note: TransitionInfo(String) sets the XML message; the batch stays null.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java
+        line_start: 51
+        line_end: 53
+        excerpt: this.xmlMessage = xmlMessage;
+    stack_metadata:
+      class: TransitionInfo
+      constructor: TransitionInfo(String)
+  - record_key: LDG-L0-74-007
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN transition info is created with a message batch, store the batch and leave the message unset.
+    confidence: high
+    risk_class: operational
+    plain_text: Transition info built from a batch holds that batch and no single message.
+    technical_note: TransitionInfo(Collection) sets the batch; the XML message stays null.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java
+        line_start: 55
+        line_end: 57
+        excerpt: this.xmlMessageBatch = xmlMessageBatch;
+    stack_metadata:
+      class: TransitionInfo
+      constructor: TransitionInfo(Collection)
+  - record_key: LDG-L0-74-008
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN transition info is created with a message and a batch, store both.
+    confidence: high
+    risk_class: operational
+    plain_text: Transition info built from a message and a batch holds both.
+    technical_note: TransitionInfo(String, Collection) stores the XML message and the batch.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java
+        line_start: 59
+        line_end: 62
+        excerpt: |-
+          this.xmlMessage = xmlMessage;
+              this.xmlMessageBatch = xmlMessageBatch;
+    stack_metadata:
+      class: TransitionInfo
+      constructor: TransitionInfo(String, Collection)
+  - record_key: LDG-L0-74-009
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN the wrapped exception is requested, return the directly wrapped exception, or `null` if none.
+    confidence: medium
+    risk_class: operational
+    plain_text: Asking a transition error for its cause returns the direct cause, or nothing.
+    technical_note: getException() returns the wrapped exception field.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java
+        line_start: 82
+        line_end: 84
+        excerpt: |-
+          public Exception getException() {
+              return exception;
+            }
+    stack_metadata:
+      class: TransitionException
+      method: getException()
+  - record_key: LDG-L0-74-010
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN the XML message is requested, return the stored XML message, or `null` if the transition info was created with only a batch.
+    confidence: medium
+    risk_class: operational
+    plain_text: The XML message is returned, or nothing if only a batch was given.
+    technical_note: getXMLMessage() returns the stored message field.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java
+        line_start: 65
+        line_end: 67
+        excerpt: |-
+          public String getXMLMessage() {
+              return xmlMessage;
+            }
+    stack_metadata:
+      class: TransitionInfo
+      method: getXMLMessage()
+  - record_key: LDG-L0-74-011
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN the message batch is requested, return the stored batch, or `null` if the transition info was created with only a message.
+    confidence: medium
+    risk_class: operational
+    plain_text: The batch is returned, or nothing if only a message was given.
+    technical_note: getXMLMessageBatch() returns the stored batch field.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java
+        line_start: 69
+        line_end: 71
+        excerpt: |-
+          public Collection getXMLMessageBatch() {
+              return xmlMessageBatch;
+            }
+    stack_metadata:
+      class: TransitionInfo
+      method: getXMLMessageBatch()
+  - record_key: LDG-L0-75-001
+    kind: entity
+    capability_key: order-processing
+    requirement: The system SHALL persist each process-manager record as a Manager entity with container-managed persistence, keyed by a `String` `orderId`, non-reentrant, using the caller's identity.
+    confidence: high
+    risk_class: operational
+    plain_text: Each order's process-manager record is stored as a Manager keyed by the order id.
+    technical_note: ManagerEJB entity bean, CMP 2.x, persistence Container, primary key java.lang.String, reentrant False, abstract schema Manager, caller identity, cmp-field orderId is the primary key field.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 46
+        line_end: 69
+        excerpt: |-
+          <persistence-type>Container</persistence-type>
+          <primkey-field>orderId</primkey-field>
+    stack_metadata:
+      ejb: ManagerEJB
+      persistence-type: Container
+      prim-key-class: java.lang.String
+      reentrant: 'False'
+      cmp-version: 2.x
+      abstract-schema-name: Manager
+      cmp-field: orderId
+  - record_key: LDG-L0-75-002
+    kind: entity
+    capability_key: order-processing
+    requirement: The system SHALL persist a `status` value on each Manager record.
+    confidence: high
+    risk_class: operational
+    plain_text: Each Manager record stores a status.
+    technical_note: cmp-field status on ManagerEJB.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 57
+        line_end: 60
+        excerpt: <field-name>status</field-name>
+    stack_metadata:
+      cmp-field: status
+  - record_key: LDG-L0-75-003
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when finding orders by status with a status string, return the distinct Manager records whose status equals the supplied string.
+    confidence: high
+    risk_class: operational
+    plain_text: Looking up orders by status returns the distinct records with exactly that status.
+    technical_note: 'EJB-QL finder findOrdersByStatus: `SELECT DISTINCT OBJECT(a) FROM Manager a WHERE a.status = ?1`.'
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 70
+        line_end: 79
+        excerpt: SELECT DISTINCT OBJECT(a) FROM Manager a WHERE a.status = ?1
+    stack_metadata:
+      query: findOrdersByStatus
+      ejb-ql: SELECT DISTINCT OBJECT(a) FROM Manager a WHERE a.status = ?1
+  - record_key: LDG-L0-75-004
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL run the process manager as a stateless service with all-or-nothing transactions managed by the container, using the caller's identity.
+    confidence: high
+    risk_class: operational
+    plain_text: The process manager keeps no state between calls and its transactions are managed automatically.
+    technical_note: 'ProcessManagerEJB: Stateless session bean, transaction-type Container, caller identity.'
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 81
+        line_end: 99
+        excerpt: <session-type>Stateless</session-type>
+    stack_metadata:
+      ejb: ProcessManagerEJB
+      session-type: Stateless
+      transaction-type: Container
+  - record_key: LDG-L0-75-005
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL let the process manager access Manager records through a local reference.
+    confidence: high
+    risk_class: operational
+    plain_text: The process manager reaches Manager records through a local link.
+    technical_note: ejb-local-ref `ejb/Manager` linked to ManagerEJB.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 89
+        line_end: 95
+        excerpt: <ejb-link>ManagerEJB</ejb-link>
+    stack_metadata:
+      ejb-local-ref: ejb/Manager
+      ejb-link: ManagerEJB
+  - record_key: LDG-L0-75-006
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL allow any caller, with no role required, to invoke Manager operations remove(Object), getEJBLocalHome, setStatus, findByPrimaryKey, findOrdersByStatus, getOrderId, getStatus, getPrimaryKey, remove(), create(String,String) and isIdentical. GIVEN Manager creation THEN the system SHALL accept two `java.lang.String` parameters with no validation declared.
+    confidence: low
+    risk_class: operational
+    plain_text: Anyone can call the Manager operations. Creating a Manager takes two text values and has no validation.
+    technical_note: method-permission unchecked on ManagerEJB methods; local home create(String,String).
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 103
+        line_end: 184
+        excerpt: |-
+          <unchecked />
+          <method-name>create</method-name>
+    stack_metadata:
+      permission: unchecked
+      create-params: java.lang.String, java.lang.String
+  - record_key: LDG-L0-75-007
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL allow any caller, with no role required, to invoke ProcessManager operations createManager, getPrimaryKey, getEJBLocalHome, remove, isIdentical, updateStatus, getStatus, getOrdersByStatus and create. GIVEN ProcessManager create, remove, getPrimaryKey, getEJBLocalHome or isIdentical, or Manager getPrimaryKey, getEJBLocalHome or isIdentical, THEN the system SHALL declare no transaction attribute.
+    confidence: medium
+    risk_class: operational
+    plain_text: Anyone can call the process manager operations. Some basic operations have no transaction setting.
+    technical_note: method-permission unchecked; no container-transaction entries for the listed methods.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 185
+        line_end: 261
+        excerpt: |-
+          <method-name>getOrdersByStatus</method-name>
+          <method-name>create</method-name>
+                  <method-params />
+    stack_metadata:
+      permission: unchecked
+  - record_key: LDG-L0-75-008
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN Manager creation with two strings WHEN called THEN the system SHALL run it in a transaction, joining the caller's or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a Manager always runs inside a transaction.
+    technical_note: container-transaction Required on ManagerEJB create(String,String).
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 262
+        line_end: 273
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-009
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN Manager getStatus WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a Manager status runs in a transaction.
+    technical_note: container-transaction Required on ManagerEJB getStatus.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 274
+        line_end: 282
+        excerpt: <method-name>getStatus</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-010
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN removal of a Manager by key via the home WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Removing a Manager by key runs in a transaction.
+    technical_note: container-transaction Required on Manager home remove(Object).
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 283
+        line_end: 293
+        excerpt: <method-name>remove</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-011
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN Manager remove() WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Removing a Manager runs in a transaction.
+    technical_note: container-transaction Required on Manager remove().
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 294
+        line_end: 302
+        excerpt: <method-name>remove</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-012
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN Manager find by primary key WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Finding a Manager by key runs in a transaction.
+    technical_note: container-transaction Required on Manager findByPrimaryKey.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 303
+        line_end: 313
+        excerpt: <method-name>findByPrimaryKey</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-013
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN Manager find orders by status WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Finding Managers by status runs in a transaction.
+    technical_note: container-transaction Required on Manager findOrdersByStatus.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 314
+        line_end: 324
+        excerpt: <method-name>findOrdersByStatus</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-014
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN Manager setStatus WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting a Manager status runs in a transaction.
+    technical_note: container-transaction Required on Manager setStatus.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 325
+        line_end: 335
+        excerpt: <method-name>setStatus</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-015
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN Manager getOrderId WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a Manager's order id runs in a transaction.
+    technical_note: container-transaction Required on Manager getOrderId.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 336
+        line_end: 344
+        excerpt: <method-name>getOrderId</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-016
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN ProcessManager creates a Manager WHEN called THEN the system SHALL run it in a transaction, all or nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a Manager through the process manager succeeds or fails as a whole.
+    technical_note: container-transaction Required on ProcessManager createManager.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 345
+        line_end: 356
+        excerpt: <method-name>createManager</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-017
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN ProcessManager updateStatus WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Updating a status through the process manager runs in a transaction.
+    technical_note: container-transaction Required on ProcessManager updateStatus.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 357
+        line_end: 368
+        excerpt: <method-name>updateStatus</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-018
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN ProcessManager getStatus WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a status through the process manager runs in a transaction.
+    technical_note: container-transaction Required on ProcessManager getStatus.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 369
+        line_end: 379
+        excerpt: <method-name>getStatus</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-75-019
+    kind: business-rule
+    capability_key: order-processing
+    requirement: GIVEN ProcessManager getOrdersByStatus WHEN called THEN the system SHALL run it in a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Listing orders by status through the process manager runs in a transaction.
+    technical_note: container-transaction Required on ProcessManager getOrdersByStatus.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/ejb-jar.xml
+        line_start: 380
+        line_end: 390
+        excerpt: <method-name>getOrdersByStatus</method-name>
+    stack_metadata:
+      trans-attribute: Required
+  - record_key: LDG-L0-76-001
+    kind: integration
+    capability_key: checkout-and-payment
+    requirement: The system SHALL resolve the contact info component under the name `java:comp/env/ejb/ContactInfo`.
+    confidence: high
+    risk_class: operational
+    plain_text: The contact info component is found under a fixed lookup name used by the purchase order component.
+    technical_note: JNDINames.CINFO_EJB constant holds the JNDI name java:comp/env/ejb/ContactInfo.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/JNDINames.java
+        line_start: 49
+        line_end: 50
+        excerpt: '"java:comp/env/ejb/ContactInfo"'
+    stack_metadata:
+      constant: JNDINames.CINFO_EJB
+      jndi_name: java:comp/env/ejb/ContactInfo
+      file: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/JNDINames.java
+  - record_key: LDG-L0-76-002
+    kind: integration
+    capability_key: checkout-and-payment
+    requirement: The system SHALL resolve the credit card component under the name `java:comp/env/ejb/CreditCard`.
+    confidence: high
+    risk_class: operational
+    plain_text: The credit card component is found under a fixed lookup name used by the purchase order component.
+    technical_note: JNDINames.CARD_EJB constant holds the JNDI name java:comp/env/ejb/CreditCard.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/JNDINames.java
+        line_start: 51
+        line_end: 51
+        excerpt: CARD_EJB = "java:comp/env/ejb/CreditCard"
+    stack_metadata:
+      constant: JNDINames.CARD_EJB
+      jndi_name: java:comp/env/ejb/CreditCard
+      file: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/JNDINames.java
+  - record_key: LDG-L0-76-003
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL resolve the line item component under the name `java:comp/env/ejb/LineItem`.
+    confidence: high
+    risk_class: operational
+    plain_text: The line item component is found under a fixed lookup name used by the purchase order component.
+    technical_note: JNDINames.LI_EJB constant holds the JNDI name java:comp/env/ejb/LineItem.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/JNDINames.java
+        line_start: 52
+        line_end: 52
+        excerpt: LI_EJB = "java:comp/env/ejb/LineItem"
+    stack_metadata:
+      constant: JNDINames.LI_EJB
+      jndi_name: java:comp/env/ejb/LineItem
+      file: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/JNDINames.java
+  - record_key: LDG-L0-77-001
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL persist a purchase order as a container-managed entity keyed by a string order identifier, non-reentrant, executing with the caller's identity, and SHALL store for it the fields `poId` (primary key), `poUserId`, `poEmailId`, `poDate`, `poLocale` and `poValue`.
+    confidence: high
+    risk_class: operational
+    plain_text: A purchase order is stored with an order id (its key), user id, email id, date, locale and value.
+    technical_note: PurchaseOrderEJB is CMP 2.x entity, primary key java.lang.String, reentrant=False, abstract schema PurchaseOrder, Container persistence, caller identity.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 48
+        line_end: 128
+        excerpt: |-
+          <prim-key-class>java.lang.String</prim-key-class>
+          <primkey-field>poId</primkey-field>
+    stack_metadata:
+      ejb-name: PurchaseOrderEJB
+      persistence-type: Container
+      prim-key-class: java.lang.String
+      reentrant: 'False'
+      cmp-version: 2.x
+      abstract-schema-name: PurchaseOrder
+      cmp-fields: poId, poUserId, poEmailId, poDate, poLocale, poValue
+  - record_key: LDG-L0-77-002
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL link a purchase order to its contact info, address, credit card and line item records.
+    confidence: high
+    risk_class: operational
+    plain_text: A purchase order refers to contact info, address, credit card and line items.
+    technical_note: Local EJB references declared in PurchaseOrder.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 85
+        line_end: 112
+        excerpt: <ejb-link>LineItemEJB</ejb-link>
+    stack_metadata:
+      ejb-local-ref: ejb/LineItem
+  - record_key: LDG-L0-77-003
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN two long date values WHEN purchase orders are searched between dates THEN the system SHALL return the purchase orders whose order date is between the two values, inclusive.
+    confidence: high
+    risk_class: operational
+    plain_text: Finding orders between two dates returns orders dated on or between them.
+    technical_note: Finder findPOBetweenDates with EJB-QL query.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 117
+        line_end: 127
+        excerpt: SELECT OBJECT(a) From PurchaseOrder a WHERE a.poDate BETWEEN ?1 AND ?2
+    stack_metadata:
+      query: SELECT OBJECT(a) From PurchaseOrder a WHERE a.poDate BETWEEN ?1 AND ?2
+      finder: findPOBetweenDates
+  - record_key: LDG-L0-77-004
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL persist contact info with the fields `telephone`, `familyName`, `email` and `givenName` and a reference to an address. The system SHALL use container-generated keys, not exposed as a field, for contact info, address, credit card and line item entities.
+    confidence: medium
+    risk_class: operational
+    plain_text: Contact info holds telephone, family name, email, given name and an address. Contact info, address, credit card and line item have keys generated by the container.
+    technical_note: CMP 2.x ContactInfoEJB; ContactInfo, Address, CreditCard, LineItem use java.lang.Object prim-key-class and no primkey-field.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 130
+        line_end: 168
+        excerpt: |-
+          <abstract-schema-name>ContactInfo</abstract-schema-name>
+          <prim-key-class>java.lang.Object</prim-key-class>
+    stack_metadata:
+      ejb-name: ContactInfoEJB
+      cmp-fields: telephone, familyName, email, givenName
+      prim-key-class: java.lang.Object
+  - record_key: LDG-L0-77-005
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL persist an address with the fields `zipCode`, `streetName2`, `state`, `streetName1`, `city` and `country`.
+    confidence: high
+    risk_class: operational
+    plain_text: An address holds zip code, two street lines, state, city and country.
+    technical_note: AddressEJB CMP 2.x entity.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 169
+        line_end: 208
+        excerpt: <abstract-schema-name>Address</abstract-schema-name>
+    stack_metadata:
+      ejb-name: AddressEJB
+      cmp-fields: zipCode, streetName2, state, streetName1, city, country
+  - record_key: LDG-L0-77-006
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL persist a credit card with the fields `expiryDate`, `cardType` and `cardNumber`.
+    confidence: high
+    risk_class: regulated
+    plain_text: A credit card holds expiry date, type and number.
+    technical_note: CreditCardEJB CMP 2.x entity.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 210
+        line_end: 237
+        excerpt: <abstract-schema-name>CreditCard</abstract-schema-name>
+    stack_metadata:
+      ejb-name: CreditCardEJB
+      cmp-fields: expiryDate, cardType, cardNumber
+  - record_key: LDG-L0-77-007
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL persist a line item with the fields `categoryId`, `productId`, `itemId`, `lineNumber`, `quantity`, `unitPrice` and `quantityShipped`.
+    confidence: high
+    risk_class: financial
+    plain_text: A line item holds category, product, item, line number, quantity, unit price and quantity shipped.
+    technical_note: LineItemEJB CMP 2.x entity.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 239
+        line_end: 276
+        excerpt: <abstract-schema-name>LineItem</abstract-schema-name>
+    stack_metadata:
+      ejb-name: LineItemEJB
+      cmp-fields: categoryId, productId, itemId, lineNumber, quantity, unitPrice, quantityShipped
+  - record_key: LDG-L0-77-008
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL give each purchase order exactly one contact info, one-to-one and unidirectional. GIVEN a purchase order is deleted WHEN its contact info is removed by cascade THEN the system SHALL also delete the contact info and, through the address cascade, its address.
+    confidence: medium
+    risk_class: operational
+    plain_text: Each order has one contact info. Deleting an order deletes its contact info and its address.
+    technical_note: Relation PurchaseOrder-ContactInfo, CMR field contactInfo on PurchaseOrder, multiplicity One, cascade-delete on ContactInfo role.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 286
+        line_end: 310
+        excerpt: |-
+          <cmr-field-name>contactInfo</cmr-field-name>
+          <cascade-delete />
+    stack_metadata:
+      ejb-relation-name: PurchaseOrder-ContactInfo
+      cmr-field: contactInfo
+      multiplicity: One
+  - record_key: LDG-L0-77-009
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL give each contact info exactly one address, one-to-one and unidirectional, reachable only from the contact info side, with deletion of the contact info cascading to the address.
+    confidence: medium
+    risk_class: operational
+    plain_text: Each contact info has one address. It is reachable only from the contact info, and deleting it deletes the address.
+    technical_note: Relation with empty relation name; CMR field address only on ContactInfo; multiplicity One; cascade-delete on Address role.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 315
+        line_end: 335
+        excerpt: |-
+          <cmr-field-name>address</cmr-field-name>
+          <ejb-relation-name></ejb-relation-name>
+    stack_metadata:
+      cmr-field: address
+      multiplicity: One
+      ejb-relation-name: ''
+  - record_key: LDG-L0-77-010
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL give each purchase order exactly one credit card, one-to-one and unidirectional, with deletion cascading to the credit card.
+    confidence: high
+    risk_class: regulated
+    plain_text: Each order has one credit card, deleted with the order.
+    technical_note: Relation PurchaseOrder-Card, CMR field creditCard, multiplicity One, cascade delete on card role.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 342
+        line_end: 366
+        excerpt: <cmr-field-name>creditCard</cmr-field-name>
+    stack_metadata:
+      ejb-relation-name: PurchaseOrder-Card
+      cmr-field: creditCard
+      multiplicity: One
+  - record_key: LDG-L0-78-001
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL relate one purchase order to many line items through a one-way collection of line items, with no reference from the line item back to the purchase order. GIVEN a purchase order is deleted, WHEN the delete occurs, THEN the system SHALL delete its line items too (`cascade-delete`).
+    confidence: high
+    risk_class: operational
+    plain_text: A purchase order owns many line items. Line items do not point back to the order. Deleting an order deletes its line items.
+    technical_note: CMR relationship PurchaseOrder-LineItem, multiplicity One to Many, CMR field lineItems of type java.util.Collection on the PurchaseOrder side only (unidirectional), cascade-delete set.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 372
+        line_end: 397
+        excerpt: <cmr-field-name>lineItems</cmr-field-name>
+    stack_metadata:
+      relation: PurchaseOrder-LineItem
+      cmr_field: lineItems
+      type: java.util.Collection
+      multiplicity: One / Many
+      cascade: cascade-delete
+      source: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+  - record_key: LDG-L0-78-002
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL let any caller, without any role, call every method on the purchase order, contact info, address, credit card and line item components (`unchecked`).
+    confidence: high
+    risk_class: regulated
+    plain_text: No role is required to use any operation on purchase orders, contact info, addresses, credit cards or line items.
+    technical_note: method-permission with unchecked for all methods of PurchaseOrderEJB, ContactInfoEJB, AddressEJB, CreditCardEJB, LineItemEJB.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 402
+        line_end: 436
+        excerpt: <ejb-name>PurchaseOrderEJB</ejb-name>
+    stack_metadata:
+      permission: unchecked
+      ejbs: PurchaseOrderEJB, ContactInfoEJB, AddressEJB, CreditCardEJB, LineItemEJB
+      source: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+  - record_key: LDG-L0-78-003
+    kind: business-rule
+    capability_key: order-processing
+    requirement: 'The system SHALL run each of these purchase order operations inside a transaction, joining the caller''s transaction or starting one (`Required`): get order id, get user id, get email id, get date, get locale, get value, get and set contact info, get and set credit card, get line items, add line item, get all items, get data.'
+    confidence: high
+    risk_class: operational
+    plain_text: Each purchase order read or update operation runs within a transaction, either the caller's or a new one.
+    technical_note: 'container-transaction Required on PurchaseOrder local methods: getPoId, getPoUserId, getPoEmailId, getPoDate, getPoLocale, getPoValue, getContactInfo, setContactInfo, getCreditCard, setCreditCard, getLineItems, addLineItem, getAllItems, getData.'
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 439
+        line_end: 570
+        excerpt: <method-name>addLineItem</method-name>
+    stack_metadata:
+      transaction: Required
+      methods: getPoId, getPoUserId, getPoEmailId, getPoDate, getPoLocale, getPoValue, getContactInfo, setContactInfo, getCreditCard, setCreditCard, getLineItems, addLineItem, getAllItems, getData
+  - record_key: LDG-L0-78-004
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL run purchase order create, find by primary key, and find orders between two dates (two long values) each inside a transaction (`Required`).
+    confidence: high
+    risk_class: operational
+    plain_text: Creating and finding purchase orders, including finding by date range, each run within a transaction.
+    technical_note: container-transaction Required on PurchaseOrder home methods create, findByPrimaryKey, findPOBetweenDates(long, long).
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 571
+        line_end: 604
+        excerpt: <method-name>findPOBetweenDates</method-name>
+    stack_metadata:
+      transaction: Required
+      methods: create, findByPrimaryKey, findPOBetweenDates(long, long)
+  - record_key: LDG-L0-78-005
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: 'The system SHALL run each of these contact info operations inside a transaction (`Required`): remove (home and local), get and set telephone, get and set family name, get given name, get and set email, set address, find by primary key.'
+    confidence: high
+    risk_class: operational
+    plain_text: Contact info reads, updates, removal and lookup each run within a transaction.
+    technical_note: 'container-transaction Required on ContactInfo methods: remove (home and local), getTelephone, setTelephone, getFamilyName, setFamilyName, getGivenName, getEmail, setEmail, setAddress, findByPrimaryKey.'
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 606
+        line_end: 716
+        excerpt: <method-name>setAddress</method-name>
+    stack_metadata:
+      transaction: Required
+      methods: remove, getTelephone, setTelephone, getFamilyName, setFamilyName, getGivenName, getEmail, setEmail, setAddress, findByPrimaryKey
+  - record_key: LDG-L0-79-001
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the contact info address read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a contact's address is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction attribute Required on contact info method getAddress.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 717
+        line_end: 725
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getAddress
+  - record_key: LDG-L0-79-002
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the contact info given-name update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting a contact's given name is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setGivenName(java.lang.String).
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 726
+        line_end: 736
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setGivenName(java.lang.String)
+  - record_key: LDG-L0-79-003
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the contact info data retrieval inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Retrieving contact data is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on contact info getData.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 737
+        line_end: 745
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getData
+  - record_key: LDG-L0-79-004
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run contact info creation from four strings and an address inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a contact from four strings and an address is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on the create method with four strings and an address.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 746
+        line_end: 760
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: create
+  - record_key: LDG-L0-79-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run no-argument contact info creation inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating an empty contact is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on create().
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 761
+        line_end: 769
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: create()
+  - record_key: LDG-L0-79-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address country read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading an address country is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on address getCountry.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 770
+        line_end: 778
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getCountry
+  - record_key: LDG-L0-79-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address street name 2 update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting address street name 2 is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setStreetName2.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 779
+        line_end: 789
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setStreetName2
+  - record_key: LDG-L0-79-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address street name 1 update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting address street name 1 is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setStreetName1.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 790
+        line_end: 800
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setStreetName1
+  - record_key: LDG-L0-79-009
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address zip code read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading an address zip code is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on getZipCode.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 801
+        line_end: 809
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getZipCode
+  - record_key: LDG-L0-79-010
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address state update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting an address state is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setState.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 810
+        line_end: 820
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setState
+  - record_key: LDG-L0-79-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address city read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading an address city is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on getCity.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 821
+        line_end: 829
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getCity
+  - record_key: LDG-L0-79-012
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run address removal inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Removing an address is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on address remove.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 830
+        line_end: 838
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: remove
+  - record_key: LDG-L0-79-013
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address zip code update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting an address zip code is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setZipCode.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 839
+        line_end: 849
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setZipCode
+  - record_key: LDG-L0-79-014
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address street name 2 read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading address street name 2 is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on getStreetName2.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 850
+        line_end: 858
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getStreetName2
+  - record_key: LDG-L0-79-015
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address street name 1 read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading address street name 1 is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on getStreetName1.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 859
+        line_end: 867
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getStreetName1
+  - record_key: LDG-L0-79-016
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address country update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting an address country is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setCountry.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 868
+        line_end: 878
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setCountry
+  - record_key: LDG-L0-79-017
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address state read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading an address state is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on getState.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 879
+        line_end: 887
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getState
+  - record_key: LDG-L0-79-018
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address city update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting an address city is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setCity.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 888
+        line_end: 898
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setCity
+  - record_key: LDG-L0-79-019
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run address data retrieval inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Retrieving address data is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on address getData.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 899
+        line_end: 907
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getData
+  - record_key: LDG-L0-79-020
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run address creation from six strings inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating an address from six strings is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on address create with six strings.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 908
+        line_end: 923
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: create
+  - record_key: LDG-L0-79-021
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run no-argument address creation inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating an empty address is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on address create().
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 924
+        line_end: 932
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: create()
+  - record_key: LDG-L0-79-022
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run the address lookup by primary key inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Finding an address by key is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on address findByPrimaryKey.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 933
+        line_end: 943
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: findByPrimaryKey
+  - record_key: LDG-L0-79-023
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run credit card removal by key through the home inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Removing a credit card by key is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on home remove(java.lang.Object).
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 947
+        line_end: 957
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: remove(java.lang.Object)
+  - record_key: LDG-L0-79-024
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run the credit card expiry date read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Reading a card expiry date is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on getExpiryDate.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 958
+        line_end: 966
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getExpiryDate
+  - record_key: LDG-L0-79-025
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run the credit card expiry month read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Reading a card expiry month is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on getExpiryMonth.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 967
+        line_end: 975
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getExpiryMonth
+  - record_key: LDG-L0-79-026
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run the credit card expiry year read inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Reading a card expiry year is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on getExpiryYear.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 976
+        line_end: 984
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getExpiryYear
+  - record_key: LDG-L0-79-027
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run the credit card expiry date update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Setting a card expiry date is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setExpiryDate.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 985
+        line_end: 995
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setExpiryDate
+  - record_key: LDG-L0-79-028
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run credit card data retrieval inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Retrieving credit card data is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on credit card getData.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 996
+        line_end: 1004
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: getData
+  - record_key: LDG-L0-79-029
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run the credit card lookup by primary key inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Finding a credit card by key is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on credit card findByPrimaryKey.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1005
+        line_end: 1015
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: findByPrimaryKey
+  - record_key: LDG-L0-79-030
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run credit card creation from three strings inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Creating a credit card from three strings is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on credit card create with three strings.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1016
+        line_end: 1028
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: create
+  - record_key: LDG-L0-79-031
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run the credit card type update inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Setting a card type is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on setCardType.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1029
+        line_end: 1039
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: setCardType
+  - record_key: LDG-L0-79-032
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run credit card removal inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Removing a credit card is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on remove().
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1040
+        line_end: 1048
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: remove()
+  - record_key: LDG-L0-79-033
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL run no-argument credit card creation inside a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: financial
+    plain_text: Creating an empty credit card record is done within a transaction.
+    technical_note: ejb-jar.xml container-transaction Required on create().
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1049
+        line_end: 1057
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: create()
+  - record_key: LDG-L0-80-001
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a credit card's number within a transaction, joining the caller's transaction or starting one.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a credit card number always happens inside a transaction.
+    technical_note: ejb-jar.xml container-transaction, trans-attribute `Required` for CreditCard getCardNumber.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1058
+        line_end: 1066
+        excerpt: <method-name>getCardNumber</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: CreditCard
+      method: getCardNumber
+  - record_key: LDG-L0-80-002
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run setting a credit card's number within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Changing a credit card number always happens inside a transaction.
+    technical_note: trans-attribute `Required` for CreditCard setCardNumber(String).
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1067
+        line_end: 1077
+        excerpt: <method-name>setCardNumber</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: CreditCard
+      method: setCardNumber(String)
+  - record_key: LDG-L0-80-003
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a credit card's type within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a credit card type happens inside a transaction.
+    technical_note: trans-attribute `Required` for CreditCard getCardType.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1078
+        line_end: 1086
+        excerpt: <method-name>getCardType</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: CreditCard
+      method: getCardType
+  - record_key: LDG-L0-80-004
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a credit card's data within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading credit card data happens inside a transaction.
+    technical_note: trans-attribute `Required` for CreditCard getData.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1087
+        line_end: 1095
+        excerpt: <method-name>getData</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: CreditCard
+      method: getData
+  - record_key: LDG-L0-80-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a line item's category id within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a line item category id happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem getCategoryId.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1098
+        line_end: 1106
+        excerpt: <method-name>getCategoryId</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: getCategoryId
+  - record_key: LDG-L0-80-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a line item's product id within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a line item product id happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem getProductId.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1107
+        line_end: 1115
+        excerpt: <method-name>getProductId</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: getProductId
+  - record_key: LDG-L0-80-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a line item's item id within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a line item item id happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem getItemId.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1116
+        line_end: 1124
+        excerpt: <method-name>getItemId</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: getItemId
+  - record_key: LDG-L0-80-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a line item's line number within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a line number happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem getLineNumber.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1125
+        line_end: 1133
+        excerpt: <method-name>getLineNumber</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: getLineNumber
+  - record_key: LDG-L0-80-009
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a line item's quantity within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a line item quantity happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem getQuantity.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1134
+        line_end: 1142
+        excerpt: <method-name>getQuantity</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: getQuantity
+  - record_key: LDG-L0-80-010
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a line item's unit price within a transaction.
+    confidence: high
+    risk_class: financial
+    plain_text: Reading a line item unit price happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem getUnitPrice.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1143
+        line_end: 1151
+        excerpt: <method-name>getUnitPrice</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: getUnitPrice
+  - record_key: LDG-L0-80-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a line item's shipped quantity within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading the shipped quantity happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem getQuantityShipped.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1152
+        line_end: 1160
+        excerpt: <method-name>getQuantityShipped</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: getQuantityShipped
+  - record_key: LDG-L0-80-012
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run setting a line item's shipped quantity within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Updating the shipped quantity happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem setQuantityShipped(int).
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1161
+        line_end: 1171
+        excerpt: <method-name>setQuantityShipped</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: setQuantityShipped(int)
+  - record_key: LDG-L0-80-013
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run reading a line item's data within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading line item data happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem getData.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1172
+        line_end: 1180
+        excerpt: <method-name>getData</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: getData
+  - record_key: LDG-L0-80-014
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run creating a line item from four strings, an integer, a float and an integer within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a line item from raw values happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem home create(String x4, int, float, int).
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1181
+        line_end: 1197
+        excerpt: <method-param>float</method-param>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: home create(String x4, int, float, int)
+  - record_key: LDG-L0-80-015
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run creating a line item from another line item and an integer within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a line item from an existing line item happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem home create(LineItem, int).
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1198
+        line_end: 1209
+        excerpt: <method-param>com.sun.j2ee.blueprints.lineitem.ejb.LineItem</method-param>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: home create(LineItem, int)
+  - record_key: LDG-L0-80-016
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL run finding a line item by primary key within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Looking up a line item by key happens inside a transaction.
+    technical_note: trans-attribute `Required` for LineItem home findByPrimaryKey.
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml
+        line_start: 1210
+        line_end: 1220
+        excerpt: <method-name>findByPrimaryKey</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      bean: LineItem
+      method: home findByPrimaryKey
+  - record_key: LDG-L0-80-017
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a service locator error is created with a message and an exception, set the message and store the wrapped exception.
+    confidence: high
+    risk_class: operational
+    plain_text: A locator error built from a message and a cause keeps both.
+    technical_note: ServiceLocatorException(String, Exception) constructor.
+    traces:
+      - path: legacy-source/app/src/components/servicelocator/src/com/sun/j2ee/blueprints/servicelocator/ServiceLocatorException.java
+        line_start: 54
+        line_end: 58
+        excerpt: this.exception = exception;
+    stack_metadata:
+      class: ServiceLocatorException
+  - record_key: LDG-L0-80-018
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a service locator error is created with a message only, hold no wrapped exception (null).
+    confidence: high
+    risk_class: operational
+    plain_text: A locator error built from a message alone has no cause.
+    technical_note: ServiceLocatorException(String) constructor.
+    traces:
+      - path: legacy-source/app/src/components/servicelocator/src/com/sun/j2ee/blueprints/servicelocator/ServiceLocatorException.java
+        line_start: 64
+        line_end: 67
+        excerpt: this(message, null);
+    stack_metadata:
+      class: ServiceLocatorException
+  - record_key: LDG-L0-80-019
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a service locator error is created with an exception only, hold a null message.
+    confidence: high
+    risk_class: operational
+    plain_text: A locator error built from a cause alone has no message.
+    technical_note: ServiceLocatorException(Exception) constructor.
+    traces:
+      - path: legacy-source/app/src/components/servicelocator/src/com/sun/j2ee/blueprints/servicelocator/ServiceLocatorException.java
+        line_start: 73
+        line_end: 76
+        excerpt: this(null, exception);
+    stack_metadata:
+      class: ServiceLocatorException
+  - record_key: LDG-L0-80-020
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, GIVEN the wrapped exception is a service locator error, WHEN the root cause is requested, THEN return the root cause recursively. Otherwise it SHALL return the error itself if there is no wrapped exception, else the wrapped exception.
+    confidence: high
+    risk_class: operational
+    plain_text: The root cause is found by following nested locator errors; with no cause, the error itself is the root.
+    technical_note: ServiceLocatorException.getRootCause().
+    traces:
+      - path: legacy-source/app/src/components/servicelocator/src/com/sun/j2ee/blueprints/servicelocator/ServiceLocatorException.java
+        line_start: 92
+        line_end: 96
+        excerpt: |-
+          return ((ServiceLocatorException) exception).getRootCause();
+          return exception == null ? this : exception;
+    stack_metadata:
+      method: getRootCause
+  - record_key: LDG-L0-80-021
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, GIVEN the wrapped exception is a service locator error, WHEN the string form is requested, THEN return that wrapped exception's string form. Otherwise it SHALL return the default string form if there is no wrapped exception, else the wrapped exception's string form.
+    confidence: high
+    risk_class: operational
+    plain_text: The text of a locator error is that of its cause when one exists.
+    technical_note: ServiceLocatorException.toString().
+    traces:
+      - path: legacy-source/app/src/components/servicelocator/src/com/sun/j2ee/blueprints/servicelocator/ServiceLocatorException.java
+        line_start: 99
+        line_end: 103
+        excerpt: |-
+          return ((ServiceLocatorException) exception).toString();
+          return exception == null ? super.toString() : exception.toString();
+    stack_metadata:
+      method: toString
+  - record_key: LDG-L0-80-022
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL limit a user id to a maximum length of `25`.
+    confidence: high
+    risk_class: operational
+    plain_text: User ids can be at most 25 characters.
+    technical_note: UserLocal.MAX_USERID_LENGTH constant = 25.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/user/ejb/UserLocal.java
+        line_start: 46
+        line_end: 46
+        excerpt: MAX_USERID_LENGTH = 25;
+    stack_metadata:
+      constant: MAX_USERID_LENGTH
+  - record_key: LDG-L0-80-023
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL limit a password to a maximum length of `25`.
+    confidence: high
+    risk_class: operational
+    plain_text: Passwords can be at most 25 characters.
+    technical_note: UserLocal.MAX_PASSWD_LENGTH constant = 25.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/user/ejb/UserLocal.java
+        line_start: 47
+        line_end: 47
+        excerpt: MAX_PASSWD_LENGTH = 25;
+    stack_metadata:
+      constant: MAX_PASSWD_LENGTH
+  - record_key: LDG-L0-80-024
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the wrapped exception of a service locator error is requested, return the directly wrapped exception, or null if none, without recursion.
+    confidence: medium
+    risk_class: operational
+    plain_text: Asking for the cause returns only the direct cause, or nothing.
+    technical_note: ServiceLocatorException.getException(), not recursive.
+    traces:
+      - path: legacy-source/app/src/components/servicelocator/src/com/sun/j2ee/blueprints/servicelocator/ServiceLocatorException.java
+        line_start: 83
+        line_end: 85
+        excerpt: |-
+          public Exception getException() {
+              return exception;
+            }
+    stack_metadata:
+      method: getException
+  - record_key: LDG-L0-81-001
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN a protected resource is created from a name, a URL pattern and a roles list, store those three values as given, without validation and without copying the roles list.
+    confidence: high
+    risk_class: operational
+    plain_text: A protected resource keeps the name, URL pattern and roles it is given, with no checks and no copy.
+    technical_note: The ProtectedResource constructor assigns the three arguments directly to fields. It does no null checks and no defensive copy of the ArrayList.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+        line_start: 54
+        line_end: 58
+        excerpt: this.urlPattern = urlPattern;
+    stack_metadata:
+      class: ProtectedResource
+      method: ProtectedResource(String, String, ArrayList)
+      file: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+  - record_key: LDG-L0-81-002
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN a protected resource is converted to text, return text in the form `ProtectedResource [ name=` followed by the name, `, urlPattern=` followed by the URL pattern, `, roles=` followed by the roles, and ending with `]`.
+    confidence: high
+    risk_class: presentational
+    plain_text: A protected resource prints as text showing its name, URL pattern and roles.
+    technical_note: toString() concatenates the literals `ProtectedResource [ name=`, `, urlPattern=`, `, roles=` and `]` with the field values.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+        line_start: 72
+        line_end: 74
+        excerpt: return "ProtectedResource [ name=" + name + ", urlPattern=" + urlPattern + ", roles=" + roles + "]";
+    stack_metadata:
+      class: ProtectedResource
+      method: toString()
+      file: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+  - record_key: LDG-L0-81-003
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN the name of a protected resource is requested, return the stored name unchanged. GIVEN the resource was created with a null name WHEN the name is requested THEN the system SHALL return null.
+    confidence: medium
+    risk_class: operational
+    plain_text: Asking for the name gives back what was stored, including null.
+    technical_note: getName() returns the name field as is.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+        line_start: 60
+        line_end: 62
+        excerpt: |-
+          public String getName() {
+                  return name;
+              }
+    stack_metadata:
+      class: ProtectedResource
+      method: getName()
+      file: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+  - record_key: LDG-L0-81-004
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN the URL pattern of a protected resource is requested, return the stored URL pattern unchanged.
+    confidence: medium
+    risk_class: operational
+    plain_text: Asking for the URL pattern gives back what was stored.
+    technical_note: getURLPattern() returns the urlPattern field as is.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+        line_start: 64
+        line_end: 66
+        excerpt: |-
+          public String getURLPattern() {
+                  return urlPattern;
+              }
+    stack_metadata:
+      class: ProtectedResource
+      method: getURLPattern()
+      file: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+  - record_key: LDG-L0-81-005
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN the roles of a protected resource are requested, return the same stored roles list instance and not a copy, so that callers can modify it.
+    confidence: medium
+    risk_class: operational
+    plain_text: Asking for the roles gives back the stored list itself, so callers can change it.
+    technical_note: getRoles() returns the internal ArrayList reference with no defensive copy.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+        line_start: 68
+        line_end: 70
+        excerpt: |-
+          public ArrayList getRoles() {
+                  return roles;
+              }
+    stack_metadata:
+      class: ProtectedResource
+      method: getRoles()
+      file: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/ProtectedResource.java
+  - record_key: LDG-L0-82-001
+    kind: entity
+    capability_key: customer-account-signon
+    requirement: The system SHALL persist user accounts as a container-managed persistent entity with abstract schema `User`, primary key type `java.lang.String`, non-reentrant, whose primary key is the persistent field `userName`.
+    confidence: high
+    plain_text: User accounts are stored as persistent records identified by user name.
+    technical_note: UserEJB is CMP 2.x entity, abstract schema User, prim-key java.lang.String, reentrant False, cmp-field userName is primkey-field.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 46
+        line_end: 56
+        excerpt: <persistence-type>Container</persistence-type>
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 61
+        line_end: 65
+        excerpt: <primkey-field>userName</primkey-field>
+    stack_metadata:
+      ejb: UserEJB
+      persistence-type: Container
+      cmp-version: 2.x
+      abstract-schema-name: User
+      reentrant: 'False'
+      primkey-field: userName
+      file: legacy-source/app/src/components/signon/src/ejb-jar.xml
+  - record_key: LDG-L0-82-002
+    kind: entity
+    capability_key: customer-account-signon
+    requirement: The system SHALL store a persistent field `password` on each User.
+    confidence: high
+    risk_class: regulated
+    plain_text: Each user account holds a password.
+    technical_note: cmp-field password on UserEJB.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 57
+        line_end: 60
+        excerpt: <field-name>password</field-name>
+    stack_metadata:
+      cmp-field: password
+      file: legacy-source/app/src/components/signon/src/ejb-jar.xml
+  - record_key: LDG-L0-82-003
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: GIVEN a request for all users WHEN the all-users finder is called THEN the system SHALL return all User entities using the query `Select OBJECT(a) From User a`.
+    confidence: high
+    plain_text: The all-users lookup returns every user account.
+    technical_note: EJB-QL query for findAllUsers.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 70
+        line_end: 78
+        excerpt: <ejb-ql>Select OBJECT(a) From User a</ejb-ql>
+    stack_metadata:
+      query: findAllUsers
+      ejb-ql: Select OBJECT(a) From User a
+  - record_key: LDG-L0-82-004
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL provide the sign-on service as a stateless session component with container-managed transactions that uses the caller identity.
+    confidence: high
+    risk_class: operational
+    plain_text: The sign-on service keeps no conversation state and runs under container-managed transactions as the caller.
+    technical_note: 'SignOnEJB: Stateless session, transaction-type Container, run-as/security identity use-caller-identity.'
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 80
+        line_end: 98
+        excerpt: <session-type>Stateless</session-type>
+    stack_metadata:
+      ejb: SignOnEJB
+      session-type: Stateless
+      transaction-type: Container
+  - record_key: LDG-L0-82-005
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL let the sign-on service reference the User entity through a local reference named `ejb/User`, linked to the User entity.
+    confidence: high
+    plain_text: The sign-on service accesses user accounts through a local reference.
+    technical_note: ejb-local-ref ejb/User linked to UserEJB.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 88
+        line_end: 94
+        excerpt: <ejb-link>UserEJB</ejb-link>
+    stack_metadata:
+      ejb-local-ref: ejb/User
+      ejb-link: UserEJB
+  - record_key: LDG-L0-82-006
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL allow any caller, with no role check, to invoke the User methods matchPassword, remove, getEJBLocalHome, setPassword, findByPrimaryKey, findAllUsers, getUserName, getPassword, getPrimaryKey, create and isIdentical. GIVEN any caller WHEN reading or changing a User password through getPassword, setPassword, matchPassword, create or remove THEN no role SHALL be required, so any user's password can be read or set.
+    confidence: medium
+    risk_class: regulated
+    plain_text: No role is needed to use any user-account operation, including reading or setting any user's password.
+    technical_note: method-permission unchecked for all listed UserEJB methods.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 102
+        line_end: 189
+        excerpt: |-
+          <unchecked />
+          <method-name>setPassword</method-name>
+    stack_metadata:
+      permission: unchecked
+      ejb: UserEJB
+  - record_key: LDG-L0-82-007
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL allow any caller, with no role check, to invoke the sign-on methods createUser, getPrimaryKey, getEJBLocalHome, remove, isIdentical, authenticate and create.
+    confidence: high
+    risk_class: regulated
+    plain_text: Anyone can call sign-on operations, including creating a user and authenticating.
+    technical_note: method-permission unchecked for SignOnEJB methods.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 190
+        line_end: 250
+        excerpt: <method-name>authenticate</method-name>
+    stack_metadata:
+      permission: unchecked
+      ejb: SignOnEJB
+  - record_key: LDG-L0-82-008
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User create(String,String) is called THEN the system SHALL run it within a transaction. GIVEN calls to User getEJBLocalHome, getPrimaryKey or isIdentical THEN no transaction attribute SHALL be declared; only the listed methods are transactional.
+    confidence: low
+    risk_class: operational
+    plain_text: Creating a user runs in a transaction; the basic local-home and identity methods declare none.
+    technical_note: container-transaction Required for create(String,String); none declared for getEJBLocalHome, getPrimaryKey, isIdentical.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 251
+        line_end: 342
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: create(String,String)
+  - record_key: LDG-L0-82-009
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User getPassword is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a password runs in a transaction.
+    technical_note: trans-attribute Required on getPassword.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 263
+        line_end: 271
+        excerpt: <method-name>getPassword</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      method: getPassword
+  - record_key: LDG-L0-82-010
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User home remove(Object) is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Removing a user by key runs in a transaction.
+    technical_note: trans-attribute Required on home remove(Object).
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 272
+        line_end: 282
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: remove(Object)
+  - record_key: LDG-L0-82-011
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User remove() is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Removing a user runs in a transaction.
+    technical_note: trans-attribute Required on remove().
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 283
+        line_end: 291
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: remove()
+  - record_key: LDG-L0-82-012
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User matchPassword is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Password matching runs in a transaction.
+    technical_note: trans-attribute Required on matchPassword.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 292
+        line_end: 302
+        excerpt: <method-name>matchPassword</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      method: matchPassword
+  - record_key: LDG-L0-82-013
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User findByPrimaryKey is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Finding a user by key runs in a transaction.
+    technical_note: trans-attribute Required on findByPrimaryKey.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 303
+        line_end: 313
+        excerpt: <method-name>findByPrimaryKey</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      method: findByPrimaryKey
+  - record_key: LDG-L0-82-014
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User findAllUsers is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Listing all users runs in a transaction.
+    technical_note: trans-attribute Required on findAllUsers.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 314
+        line_end: 322
+        excerpt: <method-name>findAllUsers</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      method: findAllUsers
+  - record_key: LDG-L0-82-015
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User setPassword is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting a password runs in a transaction.
+    technical_note: trans-attribute Required on setPassword.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 323
+        line_end: 333
+        excerpt: <method-name>setPassword</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      method: setPassword
+  - record_key: LDG-L0-82-016
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN User getUserName is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a user name runs in a transaction.
+    technical_note: trans-attribute Required on getUserName.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 334
+        line_end: 342
+        excerpt: <method-name>getUserName</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      method: getUserName
+  - record_key: LDG-L0-82-017
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN sign-on createUser is called THEN the system SHALL run it within a transaction, all or nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a user through sign-on either fully succeeds or is fully undone.
+    technical_note: trans-attribute Required on SignOnEJB createUser.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 343
+        line_end: 354
+        excerpt: <method-name>createUser</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      method: createUser
+  - record_key: LDG-L0-82-018
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN sign-on authenticate is called THEN the system SHALL run it within a transaction.
+    confidence: high
+    risk_class: operational
+    plain_text: Authentication runs in a transaction.
+    technical_note: trans-attribute Required on SignOnEJB authenticate.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/ejb-jar.xml
+        line_start: 355
+        line_end: 366
+        excerpt: <method-name>authenticate</method-name>
+    stack_metadata:
+      trans-attribute: Required
+      method: authenticate
+  - record_key: LDG-L0-83-001
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL resolve the contact info component under the name `java:comp/env/ejb/ContactInfo`.
+    confidence: high
+    risk_class: operational
+    plain_text: The supplier purchase order module finds the contact info component under a fixed lookup name.
+    technical_note: JNDINames.CINFO_EJB constant holds the JNDI name.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/JNDINames.java
+        line_start: 52
+        line_end: 53
+        excerpt: public final static String CINFO_EJB =
+    stack_metadata:
+      jndi_name: java:comp/env/ejb/ContactInfo
+      constant: JNDINames.CINFO_EJB
+  - record_key: LDG-L0-83-002
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL resolve the address component under the name `java:comp/env/ejb/Address`.
+    confidence: high
+    risk_class: operational
+    plain_text: The address component is found under a fixed lookup name.
+    technical_note: JNDINames.ADDR_EJB constant holds the JNDI name.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/JNDINames.java
+        line_start: 54
+        line_end: 54
+        excerpt: ADDR_EJB = "java:comp/env/ejb/Address"
+    stack_metadata:
+      jndi_name: java:comp/env/ejb/Address
+      constant: JNDINames.ADDR_EJB
+  - record_key: LDG-L0-83-003
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL resolve the line item component under the name `java:comp/env/ejb/LineItem`.
+    confidence: high
+    risk_class: operational
+    plain_text: The line item component is found under a fixed lookup name.
+    technical_note: JNDINames.LI_EJB constant holds the JNDI name.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/JNDINames.java
+        line_start: 55
+        line_end: 55
+        excerpt: LI_EJB = "java:comp/env/ejb/LineItem"
+    stack_metadata:
+      jndi_name: java:comp/env/ejb/LineItem
+      constant: JNDINames.LI_EJB
+  - record_key: LDG-L0-83-004
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL resolve the supplier order component under the name `java:comp/env/ejb/SupplierOrder`.
+    confidence: high
+    risk_class: operational
+    plain_text: The supplier order component is found under a fixed lookup name.
+    technical_note: JNDINames.PO_EJB constant holds the JNDI name.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/JNDINames.java
+        line_start: 56
+        line_end: 56
+        excerpt: PO_EJB = "java:comp/env/ejb/SupplierOrder"
+    stack_metadata:
+      jndi_name: java:comp/env/ejb/SupplierOrder
+      constant: JNDINames.PO_EJB
+  - record_key: LDG-L0-83-005
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL give an order that is placed but not yet approved the status `PENDING`.
+    confidence: high
+    risk_class: operational
+    plain_text: Orders awaiting approval are marked PENDING.
+    technical_note: OrderStatusNames.PENDING constant.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/OrderStatusNames.java
+        line_start: 51
+        line_end: 51
+        excerpt: PENDING = "PENDING"
+    stack_metadata:
+      constant: OrderStatusNames.PENDING
+      value: PENDING
+  - record_key: LDG-L0-83-006
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL give an approved order the status `APPROVED`.
+    confidence: high
+    risk_class: operational
+    plain_text: Approved orders are marked APPROVED.
+    technical_note: OrderStatusNames.APPROVED constant.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/OrderStatusNames.java
+        line_start: 54
+        line_end: 54
+        excerpt: APPROVED = "APPROVED"
+    stack_metadata:
+      constant: OrderStatusNames.APPROVED
+      value: APPROVED
+  - record_key: LDG-L0-83-007
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL give a denied order the status `DENIED`.
+    confidence: high
+    risk_class: operational
+    plain_text: Denied orders are marked DENIED.
+    technical_note: OrderStatusNames.DENIED constant.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/OrderStatusNames.java
+        line_start: 57
+        line_end: 57
+        excerpt: DENIED = "DENIED"
+    stack_metadata:
+      constant: OrderStatusNames.DENIED
+      value: DENIED
+  - record_key: LDG-L0-83-008
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL give a completed order the status `COMPLETED`. The order lifecycle SHALL be `PENDING` to `APPROVED` to `COMPLETED`, or `PENDING` to `DENIED`.
+    confidence: high
+    risk_class: operational
+    plain_text: Completed orders are marked COMPLETED. An order goes from pending to approved to completed, or from pending to denied.
+    technical_note: OrderStatusNames.COMPLETED constant.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/OrderStatusNames.java
+        line_start: 44
+        line_end: 60
+        excerpt: COMPLETED = "COMPLETED"
+    stack_metadata:
+      constant: OrderStatusNames.COMPLETED
+      value: COMPLETED
+  - record_key: LDG-L0-83-009
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL NOT allow the lookup-name holder to be instantiated from outside its own class.
+    confidence: high
+    risk_class: presentational
+    plain_text: The holder of lookup names is a constants-only class and cannot be created by other code.
+    technical_note: JNDINames has a private empty constructor.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/ejb/JNDINames.java
+        line_start: 48
+        line_end: 48
+        excerpt: private JNDINames() { }
+    stack_metadata:
+      class: JNDINames
+      constructor: private, empty
+  - record_key: LDG-L0-84-001
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL persist a supplier order as a container-managed entity keyed by a String order identifier (`poId`) with order date (`poDate`) and order status (`poStatus`), non-reentrant. GIVEN supplier order, contact info, address or line item entities execute, THEN each SHALL run with the caller's identity (`use-caller-identity`).
+    confidence: medium
+    risk_class: operational
+    plain_text: A supplier order is stored with an id, date and status. Order, contact, address and line item records act with the identity of whoever calls them.
+    technical_note: CMP 2.x entity SupplierOrderEJB, abstract schema SupplierOrder, non-reentrant, primkey-field poId (java.lang.String), cmp-fields poId, poDate, poStatus. security-identity use-caller-identity on SupplierOrder, ContactInfo, Address, LineItem.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 48
+        line_end: 69
+        excerpt: <primkey-field>poId</primkey-field>
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 91
+        line_end: 94
+        excerpt: <use-caller-identity></use-caller-identity>
+    stack_metadata:
+      file: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+      abstract-schema: SupplierOrder
+      fields: poId, poDate, poStatus
+      pk-type: java.lang.String
+      reentrant: 'False'
+      security-identity: use-caller-identity
+  - record_key: LDG-L0-84-002
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL let a supplier order hold local references to contact info, address and line item entities.
+    confidence: high
+    risk_class: operational
+    plain_text: A supplier order links to its contact info, address and line items.
+    technical_note: ejb-local-ref entries ejb/ContactInfo, ejb/Address, ejb/LineItem linked to ContactInfoEJB, AddressEJB, LineItemEJB.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 70
+        line_end: 90
+        excerpt: <ejb-link>LineItemEJB</ejb-link>
+    stack_metadata:
+      file: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+      ejb-local-ref: ejb/ContactInfo, ejb/Address, ejb/LineItem
+      ejb-link: ContactInfoEJB, AddressEJB, LineItemEJB
+  - record_key: LDG-L0-84-003
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: GIVEN a status string, WHEN supplier orders are looked up by status, THEN the system SHALL return the distinct supplier orders whose status equals that string.
+    confidence: high
+    risk_class: operational
+    plain_text: Supplier orders can be found by status; each matching order is returned once.
+    technical_note: 'Finder findOrdersByStatus(String) with EJB-QL: SELECT DISTINCT OBJECT(a) FROM SupplierOrder a WHERE a.poStatus = ?1'
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 95
+        line_end: 104
+        excerpt: SELECT DISTINCT OBJECT(a) FROM SupplierOrder a WHERE a.poStatus = ?1
+    stack_metadata:
+      query: findOrdersByStatus
+      ejb-ql: SELECT DISTINCT OBJECT(a) FROM SupplierOrder a WHERE a.poStatus = ?1
+  - record_key: LDG-L0-84-004
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL persist contact info with telephone, family name, email and given name and a local reference to an address. The system SHALL use `java.lang.Object` as the primary key class of contact info, address and line item entities, with no primary key field declared.
+    confidence: medium
+    risk_class: operational
+    plain_text: Contact info holds telephone, family name, email, given name and links to an address. Contact, address and line item keys are generic and container-generated.
+    technical_note: ContactInfoEJB CMP 2.x cmp-fields telephone, familyName, email, givenName; prim-key-class java.lang.Object, no primkey-field for ContactInfo, Address, LineItem.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 107
+        line_end: 140
+        excerpt: |-
+          <abstract-schema-name>ContactInfo</abstract-schema-name>
+          <prim-key-class>java.lang.Object</prim-key-class>
+    stack_metadata:
+      file: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+      fields: telephone, familyName, email, givenName
+      prim-key-class: java.lang.Object
+  - record_key: LDG-L0-84-005
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL persist an address with zip code, street name 2, state, street name 1, city and country.
+    confidence: high
+    risk_class: operational
+    plain_text: An address holds zip code, two street lines, state, city and country.
+    technical_note: AddressEJB CMP 2.x cmp-fields zipCode, streetName2, state, streetName1, city, country.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 146
+        line_end: 185
+        excerpt: <abstract-schema-name>Address</abstract-schema-name>
+    stack_metadata:
+      fields: zipCode, streetName2, state, streetName1, city, country
+  - record_key: LDG-L0-84-006
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL persist a line item with category id, product id, item id, line number, quantity, unit price and quantity shipped.
+    confidence: high
+    risk_class: operational
+    plain_text: A line item holds category, product, item, line number, quantity, unit price and quantity shipped.
+    technical_note: LineItemEJB CMP 2.x cmp-fields categoryId, productId, itemId, lineNumber, quantity, unitPrice, quantityShipped.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 187
+        line_end: 224
+        excerpt: <abstract-schema-name>LineItem</abstract-schema-name>
+    stack_metadata:
+      fields: categoryId, productId, itemId, lineNumber, quantity, unitPrice, quantityShipped
+  - record_key: LDG-L0-84-007
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL relate each supplier order one-to-one, unidirectionally, to its contact info, and WHEN the order is deleted THEN the system SHALL delete its contact info.
+    confidence: high
+    risk_class: operational
+    plain_text: An order has one contact info; deleting the order deletes the contact info.
+    technical_note: ejb-relation SupplierOrder-ContactInfo, cmr field contactInfo, multiplicity One, cascade-delete.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 234
+        line_end: 258
+        excerpt: <cmr-field-name>contactInfo</cmr-field-name>
+    stack_metadata:
+      cmr-field: contactInfo
+      multiplicity: One
+      cascade-delete: 'true'
+  - record_key: LDG-L0-84-008
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL relate each contact info one-to-one to its address, and WHEN the contact info is deleted THEN the system SHALL delete its address. The relation SHALL have an empty relation name.
+    confidence: medium
+    risk_class: operational
+    plain_text: Contact info has one address; deleting the contact deletes the address.
+    technical_note: ejb-relation (empty ejb-relation-name) ContactInfo cmr field address, multiplicity One, cascade-delete.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 263
+        line_end: 283
+        excerpt: |-
+          <cmr-field-name>address</cmr-field-name>
+          <ejb-relation-name></ejb-relation-name>
+    stack_metadata:
+      cmr-field: address
+      multiplicity: One
+      cascade-delete: 'true'
+      relation-name: (empty)
+  - record_key: LDG-L0-84-009
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL relate each supplier order to many line items through a collection, one-way (no field on the line item side), and WHEN the order is deleted THEN the system SHALL delete its line items.
+    confidence: medium
+    risk_class: operational
+    plain_text: An order owns many line items; deleting the order deletes them. Line items do not point back to the order.
+    technical_note: 'ejb-relation SupplierOrder-LineItem: SupplierOrder role One with cmr field lineItems (java.util.Collection); LineItem role Many with cascade-delete, no cmr field.'
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 299
+        line_end: 299
+        excerpt: <cmr-field-type>java.util.Collection</cmr-field-type>
+    stack_metadata:
+      cmr-field: lineItems
+      cmr-type: java.util.Collection
+      multiplicity: One/Many
+      cascade-delete: 'true'
+  - record_key: LDG-L0-84-010
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL allow any caller, without role restriction, to invoke all methods of the supplier order, contact info, address and line item entities.
+    confidence: high
+    risk_class: regulated
+    plain_text: No role is required to use supplier order, contact, address or line item operations.
+    technical_note: method-permission unchecked, method-name * for SupplierOrder, ContactInfo, Address, LineItem.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 319
+        line_end: 346
+        excerpt: <unchecked />
+    stack_metadata:
+      method-permission: unchecked
+      method-name: '*'
+  - record_key: LDG-L0-84-011
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: WHEN the supplier order local methods get order id, get order date, get order status, set order status (String) or get contact info are called, THEN the system SHALL run them within a transaction, joining the caller's or starting one. No transaction attribute SHALL be declared for contact info, address or line item methods or for other supplier order methods such as the find-by-status finder.
+    confidence: low
+    risk_class: operational
+    plain_text: Reading order id, date, status, contact info and setting status happen inside a transaction. Nothing is declared for other methods.
+    technical_note: container-transaction trans-attribute Required for SupplierOrder local methods getPoId, getPoDate, getPoStatus, setPoStatus(String), getContactInfo. None declared for ContactInfo, Address, LineItem, findOrdersByStatus.
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/ejb-jar.xml
+        line_start: 349
+        line_end: 395
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      methods: getPoId, getPoDate, getPoStatus, setPoStatus(String), getContactInfo
