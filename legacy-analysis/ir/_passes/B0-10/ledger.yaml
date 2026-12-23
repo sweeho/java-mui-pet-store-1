@@ -1,0 +1,927 @@
+records:
+  - record_key: LDG-L0-109-001
+    kind: screen
+    capability_key: data-model
+    requirement: The system SHALL show a page with the heading `Tag Libraries`. The page SHALL offer a section `Smart Tags` with links `Client State Tag` and `Cache Tag`. The page SHALL always show a section `Form Tags` with links `Form Tag`, `Input Tag`, `Select Tag` and `Checkbox Tag`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The tag libraries page is titled Tag Libraries. It lists Smart Tags (Client State Tag, Cache Tag) and Form Tags (Form Tag, Input Tag, Select Tag, Checkbox Tag) as links.
+    technical_note: JSP page taglibs.jsp. Links target screens clientstatetag.screen, cachetag.screen, formtag.screen, inputtag.screen, selecttag.screen, checkboxtag.screen.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/taglibs.jsp
+        line_start: 39
+        line_end: 48
+        excerpt: |-
+          <font size="+3">Tag Libraries</font>
+          <a href="clientstatetag.screen"><font size="+1" color="blue">Client State Tag</font></a>
+      - path: legacy-source/app/src/waf/src/docroot/taglibs.jsp
+        line_start: 54
+        line_end: 63
+        excerpt: '&nbsp;&nbsp;<a href="formtag.screen"><font size="+1" color="blue">Form Tag</font></a>'
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/taglibs.jsp
+      links: clientstatetag.screen; cachetag.screen; formtag.screen; inputtag.screen; selecttag.screen; checkboxtag.screen
+  - record_key: LDG-L0-109-002
+    kind: screen
+    capability_key: data-model
+    requirement: The system SHALL render the page layout as UTF-8 HTML (`text/html;charset=UTF-8`) inserting title, banner, sidebar, body and footer parameters, with the sidebar in a `25%` width column and the body in a `75%` width column. GIVEN the sidebar cell carries the misspelled attribute `bgccolor="gray"` WHEN the page renders THEN no gray background SHALL be applied, and the page body background SHALL be `white`. The system SHALL place the banner above and the footer below the table, centered, with the table `100%` wide and high and `border="0"`.
+    confidence: low
+    risk_class: presentational
+    plain_text: The layout has title, banner, sidebar (25%), body (75%) and footer. The sidebar's gray background is intended but misspelled, so it does not show; the page is white. The banner is above and the footer below a borderless full-size table, centered.
+    technical_note: JSP template layout using insert parameters; sidebar attribute bgccolor is a typo for bgcolor.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/template.jsp
+        line_start: 41
+        line_end: 60
+        excerpt: |-
+          <td valign="top" width="75%"><template:insert parameter="body"/></td>
+          <td width="25%" valign="top" bgccolor="gray"> 
+          <table width="100%" height="100%" border="0" cellpadding="0" cellspacing="0">
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/template.jsp
+      contentType: text/html;charset=UTF-8
+  - record_key: LDG-L0-109-003
+    kind: screen
+    capability_key: data-model
+    requirement: The system SHALL render the second page layout as UTF-8 HTML (`text/html;charset=UTF-8`) inserting title, banner, sidebar, body and footer parameters, with the sidebar in a `25%` width column and the body in a `75%` width column, identical to the other template. GIVEN the sidebar cell carries the misspelled attribute `bgccolor="gray"` WHEN the page renders THEN no gray background SHALL be applied.
+    confidence: medium
+    risk_class: presentational
+    plain_text: 'The second layout is identical to the first: title, banner, sidebar (25%), body (75%), footer. The sidebar gray background does not show because of a misspelled attribute.'
+    technical_note: JSP template2.jsp duplicates template.jsp; bgccolor typo.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/template2.jsp
+        line_start: 41
+        line_end: 60
+        excerpt: |-
+          <td valign="top" width="75%"><template:insert parameter="body"/></td>
+          <td width="25%" valign="top" bgccolor="gray"> 
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/template2.jsp
+      contentType: text/html;charset=UTF-8
+  - record_key: LDG-L0-110-001
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL handle every request for a URL ending in `.screen` through the template service (usable with Struts but not requiring it) and display the page titled `Templating`. GIVEN a `language` parameter is given WHEN the page is requested THEN the system SHALL display it in that language, overriding the user's session locale. The system SHALL take supported languages from the `languages` setting as Language_Country or Language_Country_Variant codes (for example `en_US,ja_JP`), limited to locales supported by java.util.Locale. The system SHALL require, for each language, a screen definitions file in /WEB-INF/ named `screendefintions_Language_Country` or `screendefintions_Language_Country_Variant` (for example `screendefintions_en_US`, `screendefintions_ja_JP`). The system SHALL take the default language from the `default_language` setting (for example `en_US`).
+    confidence: medium
+    risk_class: presentational
+    plain_text: Pages ending in .screen are built by the template service, can be shown in a chosen language, and each supported language has its own screen definitions file. A default language is configured.
+    technical_note: Template servlet mapped to *.screen; init params `languages` and `default_language`; per-locale screen definitions files in /WEB-INF/.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 40
+        line_end: 57
+        excerpt: |-
+          The template servlet is called when a usrl is ending with &quot;.screen&quot; is
+          parameter. This parameter will override the session locale of the user.
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 61
+        line_end: 70
+        excerpt: '&lt;param-value>en_US,ja_JP&lt;/param-value>'
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 77
+        line_end: 84
+        excerpt: '&lt;param-name>default_language&lt;/param-name>'
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 91
+        line_end: 100
+        excerpt: screendefintions_Language_Country or screendefintions_Language_Country_Variant
+    stack_metadata:
+      page: templating.jsp
+      title: Templating
+      init-param: default_language = en_US
+      file: screendefintions_ja_JP
+      param: language
+  - record_key: LDG-L0-110-002
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL use the required default template (path starting with / relative to the context root, for example `/template.jsp`) for every screen that names no template. GIVEN a screen names a template WHEN it is requested THEN the system SHALL use the named template defined with a url (for example `special` with `/template2.jsp`). The system SHALL define each screen with a name, an optional template, and parameter key/value entries, where the value is a URL resource unless direct=true, in which case the value text is included directly (for example screens `main` and `special` with `Welcome to theThe Template Example`, `/banner.jsp`, `/sidebar.jsp`, `/main.jsp`, `/footer.jsp`). The system SHALL require the screen definitions file to be in the /WEB-INF/ root directory, one per language recommended.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Screens use the default template unless they name another one. Screens are defined by name with parts that are either page URLs or direct text. Definition files live in the WEB-INF root.
+    technical_note: Screen definitions XML with default-template, named templates, screen/parameter tags with direct attribute.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 91
+        line_end: 93
+        excerpt: be located in the /WEB-INF/ root directory and must follow the following format.
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 104
+        line_end: 110
+        excerpt: This tag is required in every screen defintions file.
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 114
+        line_end: 121
+        excerpt: '&lt;url>/template2.jsp&lt;/url>'
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 125
+        line_end: 143
+        excerpt: The value is assumed to be a resource to be accessed via URL unless a "direct"
+    stack_metadata:
+      default-template: /template.jsp
+      template: special = /template2.jsp
+      screens: main, special
+      parts: /banner.jsp, /sidebar.jsp, /main.jsp, /footer.jsp
+      attribute: direct=true
+      location: /WEB-INF/
+  - record_key: LDG-L0-110-003
+    kind: workflow
+    capability_key: catalog-browsing
+    requirement: WHEN a screen is requested THEN the system SHALL put the screen data into request scope and forward to the template page, which assembles the screen with the Insert tag. The system SHALL keep one template per language, with encoding set by the content type directive (for example `text/html;charset=SJIS`), and the example template SHALL insert title, banner, body, sidebar and footer through the tag library `/WEB-INF/macrotemplate.tld`. GIVEN the Insert tag is used WHEN direct is `true` THEN the system SHALL include the text as is; otherwise the system SHALL include the parameter as a URL at run time. WHEN `change-locale.do` is called with a `locale` parameter (Language_Country or Language_Country_Variant, such as `en_US` or `ja_JP`) THEN the system SHALL change the session locale for all subsequent pages.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A requested screen is assembled from a template that inserts its parts; direct text is shown as is and other parts are included from their URLs. Calling change-locale changes the language for later pages.
+    technical_note: Servlet stores screen in request scope and forwards to template JSP using the macrotemplate taglib Insert tag; change-locale.do action sets session locale.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 145
+        line_end: 148
+        excerpt: This data is then put into the request scope and forwarded to the corresponding template page.
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 153
+        line_end: 183
+        excerpt: There is one template file for every language.
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 188
+        line_end: 196
+        excerpt: If not direct it is assumed that the parameter is a URL which will be included as a run time include.
+      - path: legacy-source/app/src/waf/src/docroot/templating.jsp
+        line_start: 201
+        line_end: 213
+        excerpt: The change-locale.do action requires one parameter which is locale.
+    stack_metadata:
+      contentType: text/html;charset=SJIS
+      taglib: /WEB-INF/macrotemplate.tld
+      action: change-locale.do
+      param: locale
+      example: en_US, ja_JP
+      attribute: direct=true
+  - record_key: LDG-L0-110-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL display on the waf page the text `The BluePrints Web Application Framework is Designed Accordingly`, and SHALL display the image `images/waf_general.gif` centered, followed by line breaks.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The framework page shows a sentence and a centered diagram image.
+    technical_note: waf.jsp static content with centered image.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/waf.jsp
+        line_start: 39
+        line_end: 39
+        excerpt: <center><img src="images/waf_general.gif"></center>
+      - path: legacy-source/app/src/waf/src/docroot/waf.jsp
+        line_start: 44
+        line_end: 44
+        excerpt: The BluePrints Web Application Framework is Designed Accordingly
+    stack_metadata:
+      page: waf.jsp
+      image: images/waf_general.gif
+  - record_key: LDG-L0-110-005
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL run the event controller as a stateful session component with container-managed transactions.
+    confidence: high
+    risk_class: operational
+    plain_text: The event controller keeps state per client session and the container manages its transactions.
+    technical_note: 'EJBController session bean: Stateful, transaction type Container.'
+    traces:
+      - path: legacy-source/app/src/waf/src/ejb-jar.xml
+        line_start: 50
+        line_end: 58
+        excerpt: <session-type>Stateful</session-type>
+    stack_metadata:
+      ejb: EJBController
+      session-type: Stateful
+      transaction-type: Container
+  - record_key: LDG-L0-110-006
+    kind: requirement
+    capability_key: data-model
+    requirement: WHEN the event processing method is invoked through the local interface with an event parameter THEN the system SHALL run it inside a transaction, joining an existing one or starting one if none exists.
+    confidence: medium
+    risk_class: operational
+    plain_text: Processing an event always happens within a transaction, and it is only available through the local interface.
+    technical_note: container-transaction trans-attribute Required on EJBController processEvent(com.sun.j2ee.blueprints.waf.event.Event), method-intf Local only.
+    traces:
+      - path: legacy-source/app/src/waf/src/ejb-jar.xml
+        line_start: 72
+        line_end: 72
+        excerpt: <trans-attribute>Required</trans-attribute>
+    stack_metadata:
+      trans-attribute: Required
+      method: processEvent(com.sun.j2ee.blueprints.waf.event.Event)
+      method-intf: Local
+  - record_key: LDG-L0-111-001
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL resolve the web module's reference to the controller bean to the JNDI name `ejb/waf/waf/EJBController`.
+    confidence: high
+    risk_class: operational
+    plain_text: The web module's reference `ejb/EJBController` is mapped to the deployed name `ejb/waf/waf/EJBController`.
+    technical_note: sun-j2ee-ri.xml maps ejb-ref `ejb/EJBController` to jndi-name `ejb/waf/waf/EJBController`.
+    traces:
+      - path: legacy-source/app/src/waf/src/sun-j2ee-ri.xml
+        line_start: 47
+        line_end: 50
+        excerpt: <jndi-name>ejb/waf/waf/EJBController</jndi-name>
+    stack_metadata:
+      ejb-ref: ejb/EJBController
+      jndi-name: ejb/waf/waf/EJBController
+      file: sun-j2ee-ri.xml
+  - record_key: LDG-L0-111-002
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL bind the EJBController enterprise bean to the JNDI name `ejb/waf/waf/EJBController`.
+    confidence: high
+    risk_class: operational
+    plain_text: The controller bean is published under the name `ejb/waf/waf/EJBController`.
+    technical_note: sun-j2ee-ri.xml ejb entry with ejb-name `EJBController` and jndi-name `ejb/waf/waf/EJBController`.
+    traces:
+      - path: legacy-source/app/src/waf/src/sun-j2ee-ri.xml
+        line_start: 54
+        line_end: 57
+        excerpt: <jndi-name>ejb/waf/waf/EJBController</jndi-name>
+    stack_metadata:
+      ejb-name: EJBController
+      jndi-name: ejb/waf/waf/EJBController
+      file: sun-j2ee-ri.xml
+  - record_key: LDG-L0-111-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a cached entry exists and is expired, discard it and remove it from its scope. The system SHALL, WHEN there is no valid cached entry, evaluate and buffer the body; otherwise it SHALL skip the body.
+    confidence: high
+    risk_class: presentational
+    plain_text: Expired cached content is dropped. If there is no valid cached content the page body is evaluated and buffered; if there is, the body is skipped.
+    technical_note: CacheTag.doStartTag returns EVAL_BODY_BUFFERED or SKIP_BODY.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CacheTag.java
+        line_start: 66
+        line_end: 71
+        excerpt: |-
+          if ((entry != null) && entry.isExpired()) {
+          return (entry == null) ? EVAL_BODY_BUFFERED : SKIP_BODY;
+    stack_metadata:
+      class: CacheTag
+      method: doStartTag
+      return: SKIP_BODY
+  - record_key: LDG-L0-111-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL look up a cache entry in the servlet context, session, request or page attributes WHEN the scope is `context`, `session`, `request` or `page` respectively. GIVEN any other scope, THEN no entry is returned.
+    confidence: high
+    risk_class: presentational
+    plain_text: Cached content is looked up in the storage level named by the scope; unknown scopes find nothing.
+    technical_note: CacheTag.getEntry switches on scope string.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CacheTag.java
+        line_start: 83
+        line_end: 95
+        excerpt: if ("context".equals(scope)) {
+    stack_metadata:
+      class: CacheTag
+      method: getEntry
+  - record_key: LDG-L0-111-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the scope is `context`, `session`, `request` or `page`, remove the attribute under the key from the corresponding scope. GIVEN any other scope, THEN nothing is done.
+    confidence: high
+    risk_class: presentational
+    plain_text: Removing cached content works only for the four known scopes; other scopes do nothing.
+    technical_note: CacheTag.removeEntry removes the attribute from servlet context, session, request or page.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CacheTag.java
+        line_start: 97
+        line_end: 108
+        excerpt: pageContext.getServletContext().removeAttribute(key);
+    stack_metadata:
+      class: CacheTag
+      method: removeEntry
+  - record_key: LDG-L0-111-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, WHEN no cached entry exists and body content is non-null, create an entry with the content and duration, store it in the scope if the scope is `context`, `session`, `request` or `page`, and print the content to the enclosing writer regardless of scope. GIVEN a scope that is none of those, THEN nothing is cached, the body is re-evaluated each time, and its content is still printed. The system SHALL, WHEN a cached entry exists, print the cached content instead of the body. GIVEN an IOException on printing, THEN the system SHALL log `ChacheTag: Problems with writing...` (new entry) or `CacheTag: Problems with writing...` (cached entry) to stderr and swallow the error.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: Fresh content is cached (for known scopes) and shown; cached content is shown instead of the body; write errors are logged and ignored.
+    technical_note: CacheTag.doEndTag; IOException caught and logged to System.err.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CacheTag.java
+        line_start: 115
+        line_end: 141
+        excerpt: |-
+          entry = new Entry(content, duration);
+          } else if ("page".equals(scope)) {
+                              pageContext.setAttribute(getKey(), entry);
+                          }
+          out.print(entry.getContent());
+    stack_metadata:
+      class: CacheTag
+      method: doEndTag
+  - record_key: LDG-L0-111-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, at the end of the tag, reset scope, name, duration (to `0`) and entry, and evaluate the rest of the page.
+    confidence: high
+    risk_class: presentational
+    plain_text: The tag clears its settings at its end and the page continues.
+    technical_note: doEndTag resets fields and returns EVAL_PAGE.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CacheTag.java
+        line_start: 142
+        line_end: 149
+        excerpt: duration = 0;
+    stack_metadata:
+      return: EVAL_PAGE
+  - record_key: LDG-L0-111-008
+    kind: entity
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN an entry is created, store its content, creation time in milliseconds and duration.
+    confidence: high
+    risk_class: presentational
+    plain_text: Each cached entry records content, creation time and duration.
+    technical_note: CacheTag.Entry constructor (String, long).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CacheTag.java
+        line_start: 161
+        line_end: 165
+        excerpt: timestamp = System.currentTimeMillis();
+    stack_metadata:
+      class: CacheTag.Entry
+  - record_key: LDG-L0-111-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL treat an entry as expired when the elapsed milliseconds since creation exceed its duration. GIVEN a duration not set (default `0`), THEN the entry expires after any elapsed time over 0 ms, so it is effectively not cached beyond the same millisecond.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Cached content expires once its age exceeds the duration; with no duration it is effectively not cached.
+    technical_note: CacheTag.Entry.isExpired compares now - creation time with duration.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CacheTag.java
+        line_start: 169
+        line_end: 172
+        excerpt: return ((currentTime - timestamp) > duration);
+    stack_metadata:
+      class: CacheTag.Entry
+      method: isExpired
+  - record_key: LDG-L0-111-010
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL evaluate the checkbox tag body as buffered.
+    confidence: high
+    risk_class: presentational
+    plain_text: The checkbox tag's body is evaluated and buffered.
+    technical_note: CheckboxTag.doStartTag returns EVAL_BODY_BUFFERED.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CheckboxTag.java
+        line_start: 69
+        line_end: 71
+        excerpt: return EVAL_BODY_BUFFERED;
+    stack_metadata:
+      class: CheckboxTag
+  - record_key: LDG-L0-111-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL emit an HTML checkbox input starting `<input type="checkbox"` and ending `>`. WHEN name is not null, it SHALL add ` name="<name>"`. WHEN value is not null, it SHALL add ` value="<value>"`. WHEN checked is false, it SHALL add ` checked` (inverted: the default checked=true yields no checked attribute).'
+    confidence: high
+    risk_class: presentational
+    plain_text: A checkbox input is written with optional name and value; the checked attribute appears only when the checked setting is false.
+    technical_note: CheckboxTag.doEndTag writes the tag.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CheckboxTag.java
+        line_start: 78
+        line_end: 85
+        excerpt: |-
+          html.append("<input type=\"checkbox\"");
+          html.append(name != null ? (" name=\"" + name + "\"") : "");
+          html.append(value != null ? (" value=\"" + value + "\"") : "");
+          if (!checked) html.append(" checked");
+    stack_metadata:
+      class: CheckboxTag
+      method: doEndTag
+  - record_key: LDG-L0-111-012
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, GIVEN an IOException on writing, raise a tag error with message prefixed `CheckboxTag: ` followed by the cause message. The system SHALL after the tag end always reset value and name to null and checked to `true`. At tag end the body content is not output, the enclosing form tag is looked up but not used, and name and value are written without escaping.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: 'Write failures raise an error prefixed `CheckboxTag: `; the tag resets its settings after use; body is not output and values are not escaped.'
+    technical_note: JspTagException thrown; fields reset in doEndTag.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CheckboxTag.java
+        line_start: 75
+        line_end: 81
+        excerpt: '= (FormTag) findAncestorWithClass(this, FormTag.class);'
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CheckboxTag.java
+        line_start: 87
+        line_end: 95
+        excerpt: |-
+          throw new JspTagException("CheckboxTag: " + e.getMessage());
+          checked = true;
+    stack_metadata:
+      exception: JspTagException
+  - record_key: LDG-L0-111-013
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, whenever a cache entry is looked up, stored or removed, use as key the request URL, then `#`, then the tag name, then `?`, then the query string. Pages with different URLs, names or query strings get separate entries. GIVEN a request with no query string, THEN the literal text `null` follows the `?`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Cache entries are separated by URL, tag name and query string.
+    technical_note: CacheTag.getKey builds URL + '#' + name + '?' + queryString.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CacheTag.java
+        line_start: 74
+        line_end: 80
+        excerpt: return  (req.getRequestURL().toString()
+    stack_metadata:
+      class: CacheTag
+      method: getKey
+  - record_key: LDG-L0-112-001
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: 'The system SHALL fail the client-state button tag with an error `ClientStateTag error: either an imageURL or buttonText attribute must be specified.` GIVEN neither an image URL nor button text is set. WHEN validation passes THEN the system SHALL buffer the tag body.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: A client-state button needs either an image or button text. If neither is given, the page fails with an error message. Otherwise the tag body is buffered.
+    technical_note: doStartTag throws JspTagException when imageURL and buttonText are both unset; otherwise returns EVAL_BODY_BUFFERED.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 115
+        line_end: 121
+        excerpt: |-
+          if (imageURL == null && buttonText == null) {
+          return EVAL_BODY_BUFFERED;
+    stack_metadata:
+      class: ClientStateTag
+      method: doStartTag()
+      exception: JspTagException
+      return: EVAL_BODY_BUFFERED
+  - record_key: LDG-L0-112-002
+    kind: workflow
+    capability_key: checkout-and-payment
+    requirement: The system SHALL emit output starting with a form `<form method="POST" action="` followed by the target URL and `">`. WHEN parameters were added via sub tags THEN the system SHALL emit each as a hidden input (`<input type="hidden" name="`) with its key as name and its value. The system SHALL always emit a hidden `referring_URL` holding the last path segment of the request URI (the check is always true). The system SHALL emit a hidden `referring_screen` holding the session's previous screen attribute, or the text `null` if unset. The system SHALL emit a hidden `cacheId` holding the tag id.
+    confidence: high
+    risk_class: presentational
+    plain_text: The button renders as a POST form to the target URL, carrying added parameters, the referring page, the previous screen and the cache id as hidden fields.
+    technical_note: doEndTag builds the form into a buffer. referring_URL uses lastIndexOf('/')+1 which is never -1, so the check is always true.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 127
+        line_end: 155
+        excerpt: |-
+          buffer.append("<form method=\"POST\" action=\"" + targetURL + "\">");
+          if (parameters != null) {
+          int lastPathSeparator = fullURL.lastIndexOf("/") + 1;
+          (String)request.getSession().getAttribute(WebKeys.PREVIOUS_SCREEN);
+          buffer.append(" <input type=\"hidden\" name=\"cacheId\"" +
+    stack_metadata:
+      class: ClientStateTag
+      method: doEndTag()
+      hidden_fields: referring_URL, referring_screen, cacheId
+  - record_key: LDG-L0-112-003
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: 'The system SHALL, WHEN the request parameter map is non-empty, emit each parameter whose name does not start with `cacheId` as a hidden input using its first value; the parameter-encoding flag cannot be turned off and is always true. WHEN attribute encoding is true THEN, for request attributes whose names do not start with `cacheId` or `javax.servlet`, the system SHALL Base64-encode (`ISO-8859-1`) serializable (`java.io.Serializable`) attributes into a hidden input named `cacheId_attribute_<key>` (`_attribute_`), and log non-serializable ones to stdout. GIVEN an IOException THEN the system SHALL log `ClientStateTag caught: ` to stderr and skip the attribute. GIVEN a ClassNotFoundException THEN the system SHALL log it to stderr. A null attribute value causes a NullPointerException.'
+    confidence: low
+    risk_class: operational
+    plain_text: Request parameters and serializable request attributes are carried forward as hidden fields, except cache and servlet-internal ones. Parameter encoding is always on.
+    technical_note: setEncodeRequestParameters sets the wrong field, so encodeRequestParameters stays true. Non-serializable attributes are logged to stdout.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 111
+        line_end: 113
+        excerpt: this.encodeRequestAttributes = encodeRequestParameters;
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 195
+        line_end: 209
+        excerpt: if (serializableClass.isAssignableFrom(value.getClass())) {
+    stack_metadata:
+      class: ClientStateTag
+      field: encodeRequestParameters
+      field2: encodeRequestAttributes
+      charset: ISO-8859-1
+  - record_key: LDG-L0-112-004
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: WHEN an image URL is set THEN the system SHALL emit an input `type="image"` with alt text and src. WHEN no image URL is set THEN the system SHALL emit an input `type="submit"` with alt text and the button text as value. The default alt text SHALL be an empty string and the alt text SHALL be emitted for both.
+    confidence: low
+    risk_class: presentational
+    plain_text: The button is an image button if an image is given, otherwise a submit button with the text. Alt text defaults to empty.
+    technical_note: doEndTag chooses image or submit input.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 215
+        line_end: 221
+        excerpt: |-
+          if (imageURL != null) {
+          buffer.append(" <input alt=\"" + altText+ "\" type=\"image\" " +
+          "value=\"" + buttonText + "\"/>");
+    stack_metadata:
+      class: ClientStateTag
+      input_type: image | submit
+  - record_key: LDG-L0-112-005
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: 'The system SHALL close the form with `</form>` and write the buffer to the page. GIVEN an IOException on write THEN the system SHALL swallow it and log `ClientStateTag: Problems with writing...` to stderr. At end of tag the system SHALL reset all fields to defaults (alt text empty, encode flags true) and continue page evaluation. The system SHALL write parameter keys and values, referring URL, screen, cacheId and button text without HTML escaping. GIVEN cacheId is not set THEN the cacheId is emitted as the text `null`, and WHEN the request parameter map is non-empty a NullPointerException occurs.'
+    confidence: medium
+    risk_class: operational
+    plain_text: The form is closed and written; write errors are only logged. Values are not escaped. A missing cache id breaks processing when request parameters exist.
+    technical_note: doEndTag returns EVAL_PAGE; key.startsWith(null cacheId) throws NPE.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 135
+        line_end: 136
+        excerpt: key + "\" value=\"" + value + "\" />");
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 163
+        line_end: 163
+        excerpt: if (!key.startsWith(cacheId)) {
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 222
+        line_end: 240
+        excerpt: |-
+          System.err.println("ClientStateTag: Problems with writing...");
+          encodeRequestParameters = true;
+    stack_metadata:
+      class: ClientStateTag
+      return: EVAL_PAGE
+      error: NullPointerException
+  - record_key: LDG-L0-112-006
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN the parameters map is null and a parameter is added, create the map and then store the key and value.
+    confidence: high
+    risk_class: presentational
+    plain_text: Adding the first parameter to the button creates the parameter list.
+    technical_note: putParameter lazily creates the map.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 243
+        line_end: 246
+        excerpt: if (parameters == null) parameters = new HashMap();
+    stack_metadata:
+      method: putParameter(String, String)
+  - record_key: LDG-L0-112-007
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN the encode-request-parameters setting is called, set the attribute-encoding flag instead of the parameter-encoding flag; parameters are always encoded and the attribute flag is overwritten by the last setter.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The setting meant to control parameter encoding changes attribute encoding instead; parameters are always encoded.
+    technical_note: setEncodeRequestParameters assigns encodeRequestAttributes (bug).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateTag.java
+        line_start: 111
+        line_end: 113
+        excerpt: this.encodeRequestAttributes = encodeRequestParameters;
+    stack_metadata:
+      method: setEncodeRequestParameters(boolean)
+      field: encodeRequestAttributes
+  - record_key: LDG-L0-113-001
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN a validated field is registered on a form, store the field name and type in a name-sorted collection so that the validation script emits fields in alphabetical order of field name.
+    confidence: high
+    risk_class: presentational
+    plain_text: Form validation checks fields in alphabetical order of field name.
+    technical_note: FormTag.putValidatedField stores name/type in a sorted map (TreeMap).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/FormTag.java
+        line_start: 58
+        line_end: 60
+        excerpt: validatedFields.put(fieldName, fieldType);
+    stack_metadata:
+      class: FormTag
+      method: putValidatedField(String, String)
+  - record_key: LDG-L0-113-002
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN the form tag starts, evaluate the tag body and buffer it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The content inside a form tag is evaluated and held in a buffer.
+    technical_note: doStartTag returns EVAL_BODY_BUFFERED.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/FormTag.java
+        line_start: 68
+        line_end: 70
+        excerpt: return EVAL_BODY_BUFFERED;
+    stack_metadata:
+      class: FormTag
+      method: doStartTag()
+  - record_key: LDG-L0-113-003
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN the form body has been evaluated, capture the body text as the form HTML, clear the buffer and not repeat the body.
+    confidence: high
+    risk_class: presentational
+    plain_text: After the form body is evaluated its text is saved as the form content and the body is not repeated.
+    technical_note: doAfterBody stores body content, clears the BodyContent, returns SKIP_BODY.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/FormTag.java
+        line_start: 72
+        line_end: 77
+        excerpt: formHTML = bc.getString();
+    stack_metadata:
+      class: FormTag
+      method: doAfterBody()
+  - record_key: LDG-L0-113-004
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN the form end tag is reached, emit inside a script block `<script language="JavaScript">` a function `validate_<name>` that starts with `    var ret = true;` and ends with `    return ret;`. GIVEN each validated field, THEN the script SHALL test whether `window.document.<form>.<field>.value == ""` and, if so, show the alert `<fieldName> is empty.` and set `ret = false`, checking all fields without early exit. The form submit SHALL be blocked client-side only through onSubmit returning false. The validated field type SHALL be stored but never used; every field is checked only for an empty value.
+    confidence: medium
+    risk_class: operational
+    plain_text: A form generates a browser check that alerts '<field> is empty.' for each blank validated field and blocks submission if any is blank. All fields are checked.
+    technical_note: doEndTag prints script before form; field type unused.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/FormTag.java
+        line_start: 84
+        line_end: 105
+        excerpt: |-
+          javaScript.append("<script language=\"JavaScript\">\n");
+          String fieldType = (String) validatedFields.get(fieldName);
+          javaScript.append("        alert(\"" + fieldName
+                                            + " is empty.\");\n");
+    stack_metadata:
+      class: FormTag
+      method: doEndTag()
+      literal: <script language="JavaScript"> ; function validate_ ;     var ret = true; ;     return ret; ; </script>
+  - record_key: LDG-L0-113-005
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: 'The system SHALL, WHEN the form end tag is reached, print the script before the form, then emit a `<form ` element with name, action, method and `onSubmit="return validate_<name>` calling the validation function, containing the buffered body and closed by `</form>`, and return EVAL_PAGE. GIVEN an IOException when writing output, THEN the system SHALL throw a tag exception with message prefixed `FormTag: `. WHEN the end tag completes, the system SHALL always reset validated fields, name, action, method and form HTML. Field names, form name, action and method SHALL be inserted verbatim without escaping or null check; an unset name, action or method SHALL render as the text `null`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: The form is rendered with its validation hook and body; output errors raise a FormTag error; state is cleared afterward; values are not escaped and unset ones show as null.
+    technical_note: 'JspTagException with FormTag: prefix; reset in finally.'
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/FormTag.java
+        line_start: 107
+        line_end: 130
+        excerpt: |-
+          html.append(" onSubmit=\"return validate_" + name + "();\"");
+          html.append(" name=\"" + name +"\"");
+          throw new JspTagException("FormTag: " + e.getMessage());
+          validatedFields = new TreeMap();
+    stack_metadata:
+      class: FormTag
+      method: doEndTag()
+      exception: JspTagException
+  - record_key: LDG-L0-113-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN an option is added to a select, store it by value in a sorted collection so options render in value order and a duplicate value overwrites the earlier option.
+    confidence: high
+    risk_class: presentational
+    plain_text: Select options display in value order; a repeated value replaces the earlier option.
+    technical_note: SelectTag.putOption uses a sorted map keyed by value.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/SelectTag.java
+        line_start: 66
+        line_end: 68
+        excerpt: options.put(value, text);
+    stack_metadata:
+      class: SelectTag
+      method: putOption(String, String)
+  - record_key: LDG-L0-113-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the select tag starts, evaluate the body and buffer it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The content inside a select tag is evaluated and buffered.
+    technical_note: doStartTag returns EVAL_BODY_BUFFERED.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/SelectTag.java
+        line_start: 70
+        line_end: 72
+        excerpt: return EVAL_BODY_BUFFERED;
+    stack_metadata:
+      class: SelectTag
+      method: doStartTag()
+  - record_key: LDG-L0-113-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the select is editable, emit a `<select ` element with its name and a ` size="` attribute closed by `"` only when size is greater than 0. For each option it SHALL emit `<option value="` with the value, add ` selected>` when the value equals the selected value, then the text and `</option>`, and close with `</select>`. WHEN the select is not editable, the system SHALL print only the text of the selected option with no select element. GIVEN the selected value has no matching option, THEN a null pointer error occurs.
+    confidence: high
+    risk_class: presentational
+    plain_text: Editable selects render a dropdown with the selected option marked; read-only selects show only the selected text, and fail if no option matches.
+    technical_note: doEndTag branches on editable.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/SelectTag.java
+        line_start: 78
+        line_end: 97
+        excerpt: |-
+          html.append(size > 0 ? (" size=\"" + size + "\"") : "");
+          ? " selected>"
+          html.append(options.get(selectedValue).toString());
+    stack_metadata:
+      class: SelectTag
+      method: doEndTag()
+  - record_key: LDG-L0-113-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, GIVEN an IOException when writing output, throw a tag exception with message prefixed `LinkTag: ` (not SelectTag). WHEN the end tag completes, the system SHALL always reset options, selected value, size to `0`, name, and editable to `true`. Option values and text SHALL be output without HTML escaping.'
+    confidence: low
+    risk_class: presentational
+    plain_text: Write errors report a LinkTag-prefixed message; tag state is reset after use; option content is not escaped.
+    technical_note: JspTagException message copy-paste prefix LinkTag.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/SelectTag.java
+        line_start: 86
+        line_end: 90
+        excerpt: html.append("<option value=\"" + value + "\"");
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/SelectTag.java
+        line_start: 101
+        line_end: 112
+        excerpt: |-
+          throw new JspTagException("LinkTag: " + e.getMessage());
+          isEditable = true;
+    stack_metadata:
+      class: SelectTag
+      exception: JspTagException
+  - record_key: LDG-L0-113-010
+    kind: entity
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a template parameter is constructed, store its key, value and direct flag.
+    confidence: high
+    risk_class: presentational
+    plain_text: A template parameter holds a key, a value and a direct flag.
+    technical_note: Parameter constructor assigns three fields.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Parameter.java
+        line_start: 48
+        line_end: 52
+        excerpt: this.direct = direct;
+    stack_metadata:
+      class: Parameter
+      method: Parameter(String, String, boolean)
+  - record_key: LDG-L0-113-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, WHEN a template parameter is converted to text, return `[Parameter: key=` key `, value=` value `, direct=` direct `]`.'
+    confidence: high
+    risk_class: presentational
+    plain_text: 'A parameter prints as [Parameter: key=..., value=..., direct=...].'
+    technical_note: Parameter.toString.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Parameter.java
+        line_start: 66
+        line_end: 68
+        excerpt: 'return "[Parameter: key=" + key + ", value=" + value + ", direct="+ direct + "]";'
+    stack_metadata:
+      class: Parameter
+      method: toString()
+  - record_key: LDG-L0-113-012
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a select is created before any setters are called, default to no selected value, size `0` (no size attribute) and editable `true`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A select defaults to no selection, no size and editable.
+    technical_note: SelectTag field initialisers.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/SelectTag.java
+        line_start: 52
+        line_end: 56
+        excerpt: boolean isEditable = true;
+    stack_metadata:
+      class: SelectTag
+  - record_key: LDG-L0-114-001
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, GIVEN a screen is created with a name and parameters only, store the name and parameters and leave the template name as `null`. The system SHALL accept any name or parameters, including `null`, without validation.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A screen created with only a name and parameters keeps both and has no template name. No input is checked.
+    technical_note: Screen(String, HashMap) constructor stores fields; template stays null; no validation.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screen.java
+        line_start: 49
+        line_end: 53
+        excerpt: this.parameters = parameters;
+    stack_metadata:
+      class: com.sun.j2ee.blueprints.waf.view.template.Screen
+      file: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screen.java
+  - record_key: LDG-L0-114-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a screen is created with a name, a template name and parameters, store the name, the template name and the parameters.
+    confidence: high
+    risk_class: presentational
+    plain_text: A screen created with name, template name and parameters keeps all three.
+    technical_note: Screen(String, String, HashMap) constructor.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screen.java
+        line_start: 55
+        line_end: 61
+        excerpt: this.templateName = templateName;
+    stack_metadata:
+      class: com.sun.j2ee.blueprints.waf.view.template.Screen
+  - record_key: LDG-L0-114-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a parameter is requested by key, return the parameter stored under that key in the screen's parameters map. GIVEN the parameters map is `null`, WHEN a parameter is requested THEN the request fails with a null pointer error.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Looking up a screen parameter by key returns the stored one. If the screen was built with no parameter map, the lookup fails with an error.
+    technical_note: getParameter(String) does a map get; NullPointerException when parameters is null.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screen.java
+        line_start: 71
+        line_end: 73
+        excerpt: return (Parameter)parameters.get(key);
+    stack_metadata:
+      method: Screen.getParameter(String)
+      error: NullPointerException
+  - record_key: LDG-L0-114-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL render a screen as text showing the screen name and the parameters, in the form `Screen: name= ; , parameters= ; `, and omit the template name.'
+    confidence: high
+    risk_class: presentational
+    plain_text: The text form of a screen shows its name and parameters but not its template name.
+    technical_note: Screen.toString() builds the string with the literals shown.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screen.java
+        line_start: 75
+        line_end: 77
+        excerpt: 'return "[Screen: name=" + name + ", parameters=" + parameters + "]";'
+    stack_metadata:
+      method: Screen.toString()
+  - record_key: LDG-L0-114-005
+    kind: integration
+    capability_key: catalog-browsing
+    requirement: The system SHALL bind the ClientController bean to the name `ejb/waf/waf/ClientController`.
+    confidence: high
+    risk_class: operational
+    plain_text: The client controller component is registered under the name `ejb/waf/waf/ClientController`.
+    technical_note: jndi-name in the EJB runtime descriptor.
+    traces:
+      - path: legacy-source/app/src/waf/src/waf_ejbruntime.xml
+        line_start: 47
+        line_end: 51
+        excerpt: <jndi-name>ejb/waf/waf/ClientController</jndi-name>
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/waf_ejbruntime.xml
+      jndi-name: ejb/waf/waf/ClientController
+  - record_key: LDG-L0-114-006
+    kind: integration
+    capability_key: catalog-browsing
+    requirement: The system SHALL resolve the web module reference `ejb/ClientController` to the bean bound as `ejb/waf/waf/ClientController`. The system SHALL use the web context root `waf` and the display name `WebTier`.
+    confidence: high
+    risk_class: operational
+    plain_text: The web module finds the client controller through its reference. The web app is served at `waf` and named `WebTier`.
+    technical_note: waf_warruntime.xml maps ejb-ref to jndi-name; context-root waf; display name WebTier.
+    traces:
+      - path: legacy-source/app/src/waf/src/waf_warruntime.xml
+        line_start: 45
+        line_end: 53
+        excerpt: <jndi-name>ejb/waf/waf/ClientController</jndi-name>
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/waf_warruntime.xml
+      ejb-ref: ejb/ClientController
+      jndi-name: ejb/waf/waf/ClientController
+  - record_key: LDG-L0-114-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the template name of a screen is requested, return the template name. GIVEN the screen was created without a template name THEN the system SHALL return `null`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Asking a screen for its template gives the template name, or nothing if none was given.
+    technical_note: Screen.getTemplate() returns field; null for the two-argument constructor.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screen.java
+        line_start: 63
+        line_end: 65
+        excerpt: return templateName;
+    stack_metadata:
+      method: Screen.getTemplate()
+  - record_key: LDG-L0-114-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the parameters of a screen are requested, return the stored parameters map itself, not a copy, so callers can modify it.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Callers receive the screen's own parameter map and can change it.
+    technical_note: Screen.getParameters() returns the field reference without copying.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screen.java
+        line_start: 67
+        line_end: 69
+        excerpt: return parameters;
+    stack_metadata:
+      method: Screen.getParameters()
+  - record_key: LDG-L0-114-009
+    kind: integration
+    capability_key: catalog-browsing
+    requirement: The system SHALL deploy with an empty server-name and an empty role mapping in both runtime descriptors.
+    confidence: low
+    risk_class: operational
+    plain_text: At deployment, no server name and no role mappings are set in either runtime descriptor.
+    technical_note: server-name and rolemapping elements are empty in waf_warruntime.xml and waf_ejbruntime.xml.
+    traces:
+      - path: legacy-source/app/src/waf/src/waf_warruntime.xml
+        line_start: 42
+        line_end: 43
+        excerpt: <server-name></server-name>
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/waf_warruntime.xml
+      file2: legacy-source/app/src/waf/src/waf_ejbruntime.xml
