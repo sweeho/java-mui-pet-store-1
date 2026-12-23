@@ -90,16 +90,6 @@ The system SHALL require attribute `select` of tag `out` (required `true`) and S
 - **WHEN** the situation arises in the data model
 - **THEN** The select attribute of out is mandatory and static.
 
-### Requirement: treat attribute escapeXml of tag out as (LDG-L0-100-004)
-ID: SWHJ9-R-0477
-Recovered from: LDG-L0-100-004
-The system SHALL treat attribute `escapeXml` of tag `out` as optional (required `false`) and not accepting runtime expressions (rtexprvalue `false`).
-
-#### Scenario: LDG-L0-100-004 behaviour
-- **GIVEN** the situation described by record LDG-L0-100-004
-- **WHEN** the situation arises in the data model
-- **THEN** escapeXml of out is optional and static.
-
 ### Requirement: provide tag if with body content JSP (LDG-L0-100-005)
 ID: SWHJ9-R-1541
 Recovered from: LDG-L0-100-005
@@ -169,16 +159,6 @@ The system SHALL require attribute `select` of tag `forEach` (required `true`).
 - **GIVEN** the situation described by record LDG-L0-100-011
 - **WHEN** the situation arises in the data model
 - **THEN** select of forEach is mandatory.
-
-### Requirement: provide tag otherwise, a subtag of choose (LDG-L0-100-012)
-ID: SWHJ9-R-0478
-Recovered from: LDG-L0-100-012
-The system SHALL provide tag `otherwise`, a subtag of `choose` with body content `JSP`; GIVEN all prior `when` conditions WHEN they all evaluated to `false` THEN its body runs.
-
-#### Scenario: LDG-L0-100-012 behaviour
-- **GIVEN** the situation described by record LDG-L0-100-012
-- **WHEN** the situation arises in the data model
-- **THEN** otherwise runs when no when matched.
 
 ### Requirement: provide tag param that adds a parameter (LDG-L0-100-013)
 ID: SWHJ9-R-1548
@@ -510,36 +490,6 @@ The system SHALL store the payload given when an event response is created.
 - **WHEN** the situation arises in the data model
 - **THEN** An event response keeps its payload.
 
-### Requirement: return the stored payload of an event (LDG-L0-103-009)
-ID: SWHJ9-R-0480
-Recovered from: LDG-L0-103-009
-The system SHALL return the stored payload of an event response, which is null by default.
-
-#### Scenario: LDG-L0-103-009 behaviour
-- **GIVEN** the situation described by record LDG-L0-103-009
-- **WHEN** the situation arises in the data model
-- **THEN** The payload is returned as stored, null if none.
-
-### Requirement: return the stored default screen and the (LDG-L0-103-010)
-ID: SWHJ9-R-0481
-Recovered from: LDG-L0-103-010
-The system SHALL return the stored default screen and the stored exception mappings themselves, not a copy; the default screen is null by default.
-
-#### Scenario: LDG-L0-103-010 behaviour
-- **GIVEN** the situation described by record LDG-L0-103-010
-- **WHEN** the situation arises in the data model
-- **THEN** Screen flow data returns its stored values directly.
-
-### Requirement: store the value given to the EJB (LDG-L0-104-001)
-ID: SWHJ9-R-0482
-Recovered from: LDG-L0-104-001
-The system SHALL store the value given to the EJB action class name setter on an event, including `null`, and SHALL NOT process any command in the event itself.
-
-#### Scenario: LDG-L0-104-001 behaviour
-- **GIVEN** the situation described by record LDG-L0-104-001
-- **WHEN** the situation arises in the data model
-- **THEN** An event simply remembers the action class name it is given, including no value; it does not run anything.
-
 ### Requirement: return null as the event name WHEN (LDG-L0-104-002)
 ID: SWHJ9-R-1576
 Recovered from: LDG-L0-104-002
@@ -629,16 +579,6 @@ The system SHALL set the exception message to the given string and store the giv
 - **GIVEN** the situation described by record LDG-L0-104-015
 - **WHEN** the situation arises in the data model
 - **THEN** A general failure built with a message and cause keeps both and reports the cause later.
-
-### Requirement: return null WHEN the EJB action class (LDG-L0-104-016)
-ID: SWHJ9-R-0483
-Recovered from: LDG-L0-104-016
-The system SHALL return `null` WHEN the EJB action class name is read on a new event with none set.
-
-#### Scenario: LDG-L0-104-016 behaviour
-- **GIVEN** the situation described by record LDG-L0-104-016
-- **WHEN** the situation arises in the data model
-- **THEN** A new event has no action class name by default.
 
 ### Requirement: provide a client_cache_link tag with JSP body (LDG-L0-105-001)
 ID: SWHJ9-R-1585
@@ -790,16 +730,6 @@ The system SHALL require attribute `name` on the `cache` tag and accept runtime 
 - **WHEN** the situation arises in the data model
 - **THEN** The cache name is mandatory and may be computed at runtime.
 
-### Requirement: provide a form tag with JSP body (LDG-L0-105-016)
-ID: SWHJ9-R-0484
-Recovered from: LDG-L0-105-016
-The system SHALL provide a `form` tag with JSP body content that provides a form whose input can be validated upon submission, and the attributes `name`, `action` and `method` of the tag SHALL accept runtime expressions.
-
-#### Scenario: LDG-L0-105-016 behaviour
-- **GIVEN** the situation described by record LDG-L0-105-016
-- **WHEN** the situation arises in the data model
-- **THEN** A form tag provides a form whose input is validated on submission; its name, action and method may be computed at runtime.
-
 ### Requirement: require attribute name on the form tag (LDG-L0-105-017)
 ID: SWHJ9-R-1600
 Recovered from: LDG-L0-105-017
@@ -869,16 +799,6 @@ The system SHALL treat attribute `name` of the `checked` tag as optional.
 - **GIVEN** the situation described by record LDG-L0-105-023
 - **WHEN** the situation arises in the data model
 - **THEN** The checked name is optional.
-
-### Requirement: provide an input tag with JSP body (LDG-L0-105-024)
-ID: SWHJ9-R-0485
-Recovered from: LDG-L0-105-024
-The system SHALL provide an `input` tag with JSP body content that is an input field that can be validated, used with the form tag, and all its attributes (`type`, `size`, `name`, `validation`, `maxlength`, `cssClass`, `value`) SHALL accept runtime expressions.
-
-#### Scenario: LDG-L0-105-024 behaviour
-- **GIVEN** the situation described by record LDG-L0-105-024
-- **WHEN** the situation arises in the data model
-- **THEN** A validated input field tag is used within the form tag; all its attributes may be computed at runtime.
 
 ### Requirement: require attribute type on the input tag (LDG-L0-105-025)
 ID: SWHJ9-R-1607
@@ -950,36 +870,6 @@ The system SHALL treat attribute `value` of the `input` tag as optional.
 - **WHEN** the situation arises in the data model
 - **THEN** The input value is optional.
 
-### Requirement: declare a name tag with JSP body (LDG-L0-105-032)
-ID: SWHJ9-R-0486
-Recovered from: LDG-L0-105-032
-The system SHALL declare a `name` tag with JSP body content and no documentation (FIXME), and the tags `name`, `value` and `selected` SHALL declare no attributes.
-
-#### Scenario: LDG-L0-105-032 behaviour
-- **GIVEN** the situation described by record LDG-L0-105-032
-- **WHEN** the situation arises in the data model
-- **THEN** The name tag is declared without documentation; name, value and selected tags have no attributes.
-
-### Requirement: declare a value tag with JSP body (LDG-L0-105-033)
-ID: SWHJ9-R-0487
-Recovered from: LDG-L0-105-033
-The system SHALL declare a `value` tag with JSP body content and no documentation (FIXME).
-
-#### Scenario: LDG-L0-105-033 behaviour
-- **GIVEN** the situation described by record LDG-L0-105-033
-- **WHEN** the situation arises in the data model
-- **THEN** The value tag is declared without documentation.
-
-### Requirement: declare a select tag with JSP body (LDG-L0-105-034)
-ID: SWHJ9-R-0488
-Recovered from: LDG-L0-105-034
-The system SHALL declare a `select` tag with JSP body content and no documentation (FIXME), and the attributes of select (`name`, `size`, `editable`), option (`value`), checkbox (`name`) and checked (`name`) SHALL accept runtime expressions.
-
-#### Scenario: LDG-L0-105-034 behaviour
-- **GIVEN** the situation described by record LDG-L0-105-034
-- **WHEN** the situation arises in the data model
-- **THEN** The select tag is declared without documentation; the attributes of select, option, checkbox and checked may be computed at runtime.
-
 ### Requirement: require attribute name on the select tag (LDG-L0-105-035)
 ID: SWHJ9-R-1614
 Recovered from: LDG-L0-105-035
@@ -1010,26 +900,6 @@ The system SHALL treat attribute `editable` of the `select` tag as optional.
 - **WHEN** the situation arises in the data model
 - **THEN** The select editable setting is optional.
 
-### Requirement: declare a selected tag with JSP body (LDG-L0-105-038)
-ID: SWHJ9-R-0489
-Recovered from: LDG-L0-105-038
-The system SHALL declare a `selected` tag with JSP body content and no documentation (FIXME).
-
-#### Scenario: LDG-L0-105-038 behaviour
-- **GIVEN** the situation described by record LDG-L0-105-038
-- **WHEN** the situation arises in the data model
-- **THEN** The selected tag is declared without documentation.
-
-### Requirement: declare an option tag with JSP body (LDG-L0-105-039)
-ID: SWHJ9-R-0490
-Recovered from: LDG-L0-105-039
-The system SHALL declare an `option` tag with JSP body content and no documentation (FIXME).
-
-#### Scenario: LDG-L0-105-039 behaviour
-- **GIVEN** the situation described by record LDG-L0-105-039
-- **WHEN** the situation arises in the data model
-- **THEN** The option tag is declared without documentation.
-
 ### Requirement: require attribute value on the option tag (LDG-L0-105-040)
 ID: SWHJ9-R-1617
 Recovered from: LDG-L0-105-040
@@ -1040,16 +910,6 @@ The system SHALL require attribute `value` on the `option` tag.
 - **WHEN** the situation arises in the data model
 - **THEN** The option value is mandatory.
 
-### Requirement: declare the tag library with tlibversion 1.0 (LDG-L0-105-041)
-ID: SWHJ9-R-0491
-Recovered from: LDG-L0-105-041
-The system SHALL declare the tag library with tlibversion `1.0`, jspversion `1.1`, shortname `WafTags`, an empty uri, and info `BluePrints Web Application Framework Tags`.
-
-#### Scenario: LDG-L0-105-041 behaviour
-- **GIVEN** the situation described by record LDG-L0-105-041
-- **WHEN** the situation arises in the data model
-- **THEN** The tag library is identified as WafTags version 1.0 for JSP 1.1 with the description 'BluePrints Web Application Framework Tags'.
-
 ### Requirement: the system SHALL register a component manager (LDG-L0-106-001)
 ID: SWHJ9-R-1618
 Recovered from: LDG-L0-106-001
@@ -1059,46 +919,6 @@ WHEN the web application starts THEN the system SHALL register a component manag
 - **GIVEN** the situation described by record LDG-L0-106-001
 - **WHEN** the situation arises in the data model
 - **THEN** A component manager is notified of application lifecycle events when the web application starts.
-
-### Requirement: define the component manager implementation class through (LDG-L0-106-007)
-ID: SWHJ9-R-1619
-Recovered from: LDG-L0-106-007
-The system SHALL define the component manager implementation class through a String environment entry.
-
-#### Scenario: LDG-L0-106-007 behaviour
-- **GIVEN** the situation described by record LDG-L0-106-007
-- **WHEN** the situation arises in the data model
-- **THEN** The component manager implementation is configured by an environment entry.
-
-### Requirement: define the web controller implementation class through (LDG-L0-106-008)
-ID: SWHJ9-R-1620
-Recovered from: LDG-L0-106-008
-The system SHALL define the web controller implementation class through a String environment entry.
-
-#### Scenario: LDG-L0-106-008 behaviour
-- **GIVEN** the situation described by record LDG-L0-106-008
-- **WHEN** the situation arises in the data model
-- **THEN** The web controller implementation is configured by an environment entry.
-
-### Requirement: let the web tier reference the session (LDG-L0-106-009)
-ID: SWHJ9-R-1621
-Recovered from: LDG-L0-106-009
-The system SHALL let the web tier reference the session controller component through its local interface.
-
-#### Scenario: LDG-L0-106-009 behaviour
-- **GIVEN** the situation described by record LDG-L0-106-009
-- **WHEN** the situation arises in the data model
-- **THEN** The web tier uses the session controller through a local reference.
-
-### Requirement: Tag Libraries page (LDG-L0-109-001)
-ID: SWHJ9-R-0492
-Recovered from: LDG-L0-109-001
-The system SHALL show a page with the heading `Tag Libraries`. The page SHALL offer a section `Smart Tags` with links `Client State Tag` and `Cache Tag`. The page SHALL always show a section `Form Tags` with links `Form Tag`, `Input Tag`, `Select Tag` and `Checkbox Tag`.
-
-#### Scenario: Tag Libraries page case 1
-- **GIVEN** the Tag Libraries page is displayed
-- **WHEN** the page renders
-- **THEN** it shows the heading `Tag Libraries`, a section `Smart Tags` with links `Client State Tag` and `Cache Tag`, and always a section `Form Tags` with links `Form Tag`, `Input Tag`, `Select Tag` and `Checkbox Tag`
 
 ### Requirement: Page layout template (LDG-L0-109-002)
 ID: SWHJ9-R-2972
@@ -1120,16 +940,6 @@ The system SHALL render the second page layout as UTF-8 HTML (`text/html;charset
 - **WHEN** the page renders as UTF-8 HTML (`text/html;charset=UTF-8`)
 - **THEN** it shows the same structure as the first layout: a `25%` sidebar column and a `75%` body column, with no gray sidebar background
 
-### Requirement: run the event controller as a stateful (LDG-L0-110-005)
-ID: SWHJ9-R-1622
-Recovered from: LDG-L0-110-005
-The system SHALL run the event controller as a stateful session component with container-managed transactions.
-
-#### Scenario: LDG-L0-110-005 behaviour
-- **GIVEN** the situation described by record LDG-L0-110-005
-- **WHEN** the situation arises in the data model
-- **THEN** The event controller keeps state per client session and the container manages its transactions.
-
 ### Requirement: the system SHALL run it inside a (LDG-L0-110-006)
 ID: SWHJ9-R-0494
 Recovered from: LDG-L0-110-006
@@ -1139,46 +949,6 @@ WHEN the event processing method is invoked through the local interface with an 
 - **GIVEN** the situation described by record LDG-L0-110-006
 - **WHEN** the situation arises in the data model
 - **THEN** Processing an event always happens within a transaction, and it is only available through the local interface.
-
-### Requirement: resolve the web module's reference to the (LDG-L0-111-001)
-ID: SWHJ9-R-1623
-Recovered from: LDG-L0-111-001
-The system SHALL resolve the web module's reference to the controller bean to the JNDI name `ejb/waf/waf/EJBController`.
-
-#### Scenario: LDG-L0-111-001 behaviour
-- **GIVEN** the situation described by record LDG-L0-111-001
-- **WHEN** the situation arises in the data model
-- **THEN** The web module's reference `ejb/EJBController` is mapped to the deployed name `ejb/waf/waf/EJBController`.
-
-### Requirement: bind the EJBController enterprise bean to the (LDG-L0-111-002)
-ID: SWHJ9-R-1624
-Recovered from: LDG-L0-111-002
-The system SHALL bind the EJBController enterprise bean to the JNDI name `ejb/waf/waf/EJBController`.
-
-#### Scenario: LDG-L0-111-002 behaviour
-- **GIVEN** the situation described by record LDG-L0-111-002
-- **WHEN** the situation arises in the data model
-- **THEN** The controller bean is published under the name `ejb/waf/waf/EJBController`.
-
-### Requirement: deploy the web module opc.war with context (LDG-L0-13-010)
-ID: SWHJ9-R-0495
-Recovered from: LDG-L0-13-010
-The system SHALL deploy the web module `opc.war` with context root `opc`. The system SHALL give the enterprise beans module `opc-ejb.jar` unique-id `0` and the mailer module `mailer-ejb.jar` unique-id `0`.
-
-#### Scenario: LDG-L0-13-010 behaviour
-- **GIVEN** the situation described by record LDG-L0-13-010
-- **WHEN** the situation arises in the data model
-- **THEN** The web module is served at the context root opc, and both EJB modules have unique id 0.
-
-### Requirement: the system SHALL drop the process manager (LDG-L0-14-007)
-ID: SWHJ9-R-1625
-Recovered from: LDG-L0-14-007
-GIVEN table deletion on undeploy is enabled (`true`), WHEN the application is undeployed, THEN the system SHALL drop the process manager table.
-
-#### Scenario: LDG-L0-14-007 behaviour
-- **GIVEN** the situation described by record LDG-L0-14-007
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the manager table.
 
 ### Requirement: the system SHALL create the process manager (LDG-L0-14-009)
 ID: SWHJ9-R-1626
@@ -1190,16 +960,6 @@ GIVEN table creation on deploy is enabled, WHEN the application is deployed, THE
 - **WHEN** the situation arises in the data model
 - **THEN** Deploying creates the manager table keyed by order id.
 
-### Requirement: drop the contact info table on undeploy (LDG-L0-14-018)
-ID: SWHJ9-R-1627
-Recovered from: LDG-L0-14-018
-The system SHALL drop the contact info table on undeploy.
-
-#### Scenario: LDG-L0-14-018 behaviour
-- **GIVEN** the situation described by record LDG-L0-14-018
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the contact info table.
-
 ### Requirement: on deploy, create the contact info table (LDG-L0-14-020)
 ID: SWHJ9-R-1628
 Recovered from: LDG-L0-14-020
@@ -1210,16 +970,6 @@ The system SHALL, on deploy, create the contact info table with `__PMPrimaryKey`
 - **WHEN** the situation arises in the data model
 - **THEN** Deploying creates the contact info table with these columns.
 
-### Requirement: drop the address table on undeploy (LDG-L0-14-025)
-ID: SWHJ9-R-1629
-Recovered from: LDG-L0-14-025
-The system SHALL drop the address table on undeploy.
-
-#### Scenario: LDG-L0-14-025 behaviour
-- **GIVEN** the situation described by record LDG-L0-14-025
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the address table.
-
 ### Requirement: on deploy, create the address table with (LDG-L0-14-027)
 ID: SWHJ9-R-1630
 Recovered from: LDG-L0-14-027
@@ -1229,16 +979,6 @@ The system SHALL, on deploy, create the address table with `__PMPrimaryKey` and 
 - **GIVEN** the situation described by record LDG-L0-14-027
 - **WHEN** the situation arises in the data model
 - **THEN** Deploying creates the address table with these columns.
-
-### Requirement: drop the purchase order table on undeploy (LDG-L0-14-033)
-ID: SWHJ9-R-1631
-Recovered from: LDG-L0-14-033
-The system SHALL drop the purchase order table on undeploy.
-
-#### Scenario: LDG-L0-14-033 behaviour
-- **GIVEN** the situation described by record LDG-L0-14-033
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the purchase order table.
 
 ### Requirement: access the process manager data source jdbc/opc/OPCDB (LDG-L0-14-035)
 ID: SWHJ9-R-2973
@@ -1280,16 +1020,6 @@ The system SHALL, when a line item is created, insert a row with the key and the
 - **WHEN** the situation arises in the data model
 - **THEN** Creating a line item inserts the key and seven data columns.
 
-### Requirement: on undeploy, drop LineItemEJBTable (LDG-L0-15-005)
-ID: SWHJ9-R-1634
-Recovered from: LDG-L0-15-005
-The system SHALL, on undeploy, drop `LineItemEJBTable`.
-
-#### Scenario: LDG-L0-15-005 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-005
-- **WHEN** the situation arises in the data model
-- **THEN** The line item table is dropped on undeploy.
-
 ### Requirement: on line item find by primary key (LDG-L0-15-006)
 ID: SWHJ9-R-1635
 Recovered from: LDG-L0-15-006
@@ -1309,46 +1039,6 @@ The system SHALL, on deploy, create `LineItemEJBTable` with `__PMPrimaryKey` LON
 - **GIVEN** the situation described by record LDG-L0-15-007
 - **WHEN** the situation arises in the data model
 - **THEN** The line item table is created with the listed columns and key.
-
-### Requirement: bind the credit card bean under ejb/opc/po/CreditCard (LDG-L0-15-008)
-ID: SWHJ9-R-0096
-Recovered from: LDG-L0-15-008
-The system SHALL bind the credit card bean under `ejb/opc/po/CreditCard`, create its table on deploy and drop it on undeploy.
-
-#### Scenario: LDG-L0-15-008 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-008
-- **WHEN** the situation arises in the data model
-- **THEN** The credit card component has a fixed name; its table is created on deploy and dropped on undeploy.
-
-### Requirement: when a credit card is created, insert (LDG-L0-15-009)
-ID: SWHJ9-R-0097
-Recovered from: LDG-L0-15-009
-The system SHALL, when a credit card is created, insert a row with the key and four data columns.
-
-#### Scenario: LDG-L0-15-009 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-009
-- **WHEN** the situation arises in the data model
-- **THEN** Creating a credit card inserts key and four data columns.
-
-### Requirement: on undeploy, drop CreditCardEJBTable (LDG-L0-15-010)
-ID: SWHJ9-R-0098
-Recovered from: LDG-L0-15-010
-The system SHALL, on undeploy, drop `CreditCardEJBTable`.
-
-#### Scenario: LDG-L0-15-010 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-010
-- **WHEN** the situation arises in the data model
-- **THEN** The credit card table is dropped on undeploy.
-
-### Requirement: on credit card find by primary key (LDG-L0-15-011)
-ID: SWHJ9-R-0099
-Recovered from: LDG-L0-15-011
-The system SHALL, on credit card find by primary key, select the key where the key equals the parameter.
-
-#### Scenario: LDG-L0-15-011 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-011
-- **WHEN** the situation arises in the data model
-- **THEN** Credit cards are found by primary key.
 
 ### Requirement: on deploy, create CreditCardEJBTable with __PMPrimaryKey LONGINT (LDG-L0-15-012)
 ID: SWHJ9-R-2962
@@ -1400,36 +1090,6 @@ The system SHALL, WHEN a line item is removed, delete its row by primary key.
 - **WHEN** the situation arises in the data model
 - **THEN** Removing a line item deletes its row.
 
-### Requirement: WHEN a credit card is stored, update (LDG-L0-15-017)
-ID: SWHJ9-R-0100
-Recovered from: LDG-L0-15-017
-The system SHALL, WHEN a credit card is stored, update its purchase order reference, card number, card type and expiry date by primary key.
-
-#### Scenario: LDG-L0-15-017 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-017
-- **WHEN** the situation arises in the data model
-- **THEN** Saving a credit card updates its order link, number, type and expiry date.
-
-### Requirement: WHEN a credit card is loaded, select (LDG-L0-15-018)
-ID: SWHJ9-R-0101
-Recovered from: LDG-L0-15-018
-The system SHALL, WHEN a credit card is loaded, select its four data columns by primary key.
-
-#### Scenario: LDG-L0-15-018 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-018
-- **WHEN** the situation arises in the data model
-- **THEN** Loading a credit card reads its four data fields by key.
-
-### Requirement: WHEN a credit card is removed, delete (LDG-L0-15-019)
-ID: SWHJ9-R-0102
-Recovered from: LDG-L0-15-019
-The system SHALL, WHEN a credit card is removed, delete its row by primary key.
-
-#### Scenario: LDG-L0-15-019 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-019
-- **WHEN** the situation arises in the data model
-- **THEN** Removing a credit card deletes its row.
-
 ### Requirement: WHEN a line-item-to-purchase-order join row is stored (LDG-L0-15-020)
 ID: SWHJ9-R-1641
 Recovered from: LDG-L0-15-020
@@ -1470,16 +1130,6 @@ The system SHALL, WHEN a join row is loaded, select the purchase order id by lin
 - **WHEN** the situation arises in the data model
 - **THEN** Loading the link reads the order id by line item key.
 
-### Requirement: WHEN a join row is found by (LDG-L0-15-024)
-ID: SWHJ9-R-1645
-Recovered from: LDG-L0-15-024
-The system SHALL, WHEN a join row is found by primary key, select the line item key where it equals the given parameter.
-
-#### Scenario: LDG-L0-15-024 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-024
-- **WHEN** the situation arises in the data model
-- **THEN** Finding a link by key returns the matching line item key.
-
 ### Requirement: WHEN a join row is created, insert (LDG-L0-15-025)
 ID: SWHJ9-R-1646
 Recovered from: LDG-L0-15-025
@@ -1489,16 +1139,6 @@ The system SHALL, WHEN a join row is created, insert the line item key and the p
 - **GIVEN** the situation described by record LDG-L0-15-025
 - **WHEN** the situation arises in the data model
 - **THEN** Creating the link stores line item key and order id.
-
-### Requirement: WHEN the application is undeployed, drop the (LDG-L0-15-026)
-ID: SWHJ9-R-1647
-Recovered from: LDG-L0-15-026
-The system SHALL, WHEN the application is undeployed, drop the join table.
-
-#### Scenario: LDG-L0-15-026 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-026
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the line-item-to-order link table.
 
 ### Requirement: WHEN the application is deployed, create the (LDG-L0-15-027)
 ID: SWHJ9-R-1648
@@ -1520,36 +1160,6 @@ The system SHALL, WHEN the purchase order of a line item is sought, select the p
 - **WHEN** the situation arises in the data model
 - **THEN** Finding a line item's order returns the order id by line item key.
 
-### Requirement: include the EJB module petstore-ejb.jar in the (LDG-L0-15-029)
-ID: SWHJ9-R-1650
-Recovered from: LDG-L0-15-029
-The system SHALL include the EJB module `petstore-ejb.jar` in the application.
-
-#### Scenario: LDG-L0-15-029 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-029
-- **WHEN** the situation arises in the data model
-- **THEN** The application packages the petstore EJB module.
-
-### Requirement: include the EJB module uidgen-ejb.jar (LDG-L0-15-034)
-ID: SWHJ9-R-1651
-Recovered from: LDG-L0-15-034
-The system SHALL include the EJB module `uidgen-ejb.jar`.
-
-#### Scenario: LDG-L0-15-034 behaviour
-- **GIVEN** the situation described by record LDG-L0-15-034
-- **WHEN** the situation arises in the data model
-- **THEN** The application packages the unique id generator EJB module.
-
-### Requirement: look up the account home under java:comp/env/ejb/Account (LDG-L0-18-006)
-ID: SWHJ9-R-0496
-Recovered from: LDG-L0-18-006
-The system SHALL look up the account home under `java:comp/env/ejb/Account`.
-
-#### Scenario: LDG-L0-18-006 behaviour
-- **GIVEN** the situation described by record LDG-L0-18-006
-- **WHEN** the situation arises in the data model
-- **THEN** The account component is located under a fixed lookup name.
-
 ### Requirement: use the XML account element tag Account (LDG-L0-18-007)
 ID: SWHJ9-R-0497
 Recovered from: LDG-L0-18-007
@@ -1560,26 +1170,6 @@ The system SHALL use the XML account element tag `Account`.
 - **WHEN** the situation arises in the data model
 - **THEN** Account data in XML uses the tag Account.
 
-### Requirement: return the stored account WHEN the account (LDG-L0-18-014)
-ID: SWHJ9-R-0498
-Recovered from: LDG-L0-18-014
-The system SHALL return the stored account WHEN the account is requested, and the account is null until populated.
-
-#### Scenario: LDG-L0-18-014 behaviour
-- **GIVEN** the situation described by record LDG-L0-18-014
-- **WHEN** the situation arises in the data model
-- **THEN** The account is empty until populated.
-
-### Requirement: define the address component reference name as (LDG-L0-19-001)
-ID: SWHJ9-R-0499
-Recovered from: LDG-L0-19-001
-The system SHALL define the address component reference name as `java:comp/env/ejb/Address`; GIVEN the populator, THEN no lookup using this name is performed.
-
-#### Scenario: LDG-L0-19-001 behaviour
-- **GIVEN** the situation described by record LDG-L0-19-001
-- **WHEN** the situation arises in the data model
-- **THEN** The address data loader holds a reference name for the address component but does not use it.
-
 ### Requirement: name the address XML elements Address, StreetName0 (LDG-L0-19-002)
 ID: SWHJ9-R-1652
 Recovered from: LDG-L0-19-002
@@ -1589,16 +1179,6 @@ The system SHALL name the address XML elements `Address`, `StreetName[0]`, `Stre
 - **GIVEN** the situation described by record LDG-L0-19-002
 - **WHEN** the situation arises in the data model
 - **THEN** Address seed data uses these element names.
-
-### Requirement: store the root tag given at construction (LDG-L0-19-003)
-ID: SWHJ9-R-1653
-Recovered from: LDG-L0-19-003
-The system SHALL store the root tag given at construction of the address populator.
-
-#### Scenario: LDG-L0-19-003 behaviour
-- **GIVEN** the situation described by record LDG-L0-19-003
-- **WHEN** the situation arises in the data model
-- **THEN** The address loader remembers its root tag.
 
 ### Requirement: have the address populator check always return (LDG-L0-19-004)
 ID: SWHJ9-R-1654
@@ -1620,16 +1200,6 @@ The system SHALL name the category details XML items `CategoryDetails`, `Name`, 
 - **WHEN** the situation arises in the data model
 - **THEN** Category details seed data uses these element names, with the locale taken from the language attribute.
 
-### Requirement: store the root tag and the SQL (LDG-L0-19-006)
-ID: SWHJ9-R-1655
-Recovered from: LDG-L0-19-006
-The system SHALL store the root tag and the SQL statements map given at construction of the category details populator.
-
-#### Scenario: LDG-L0-19-006 behaviour
-- **GIVEN** the situation described by record LDG-L0-19-006
-- **WHEN** the situation arises in the data model
-- **THEN** The loader remembers its root tag and SQL statements.
-
 ### Requirement: name category XML elements Categories and Category (LDG-L0-19-007)
 ID: SWHJ9-R-1656
 Recovered from: LDG-L0-19-007
@@ -1640,36 +1210,6 @@ The system SHALL name category XML elements `Categories` and `Category`, and rea
 - **WHEN** the situation arises in the data model
 - **THEN** Category seed data uses these names and id attribute.
 
-### Requirement: define the contact info component reference name (LDG-L0-19-008)
-ID: SWHJ9-R-0501
-Recovered from: LDG-L0-19-008
-The system SHALL define the contact info component reference name as `java:comp/env/ejb/ContactInfo`; GIVEN the populator, THEN no lookup using it is performed.
-
-#### Scenario: LDG-L0-19-008 behaviour
-- **GIVEN** the situation described by record LDG-L0-19-008
-- **WHEN** the situation arises in the data model
-- **THEN** The name is held but not used.
-
-### Requirement: define the credit card component reference name (LDG-L0-19-009)
-ID: SWHJ9-R-0502
-Recovered from: LDG-L0-19-009
-The system SHALL define the credit card component reference name as `java:comp/env/ejb/CreditCard`; GIVEN the populator, THEN no lookup using it is performed.
-
-#### Scenario: LDG-L0-19-009 behaviour
-- **GIVEN** the situation described by record LDG-L0-19-009
-- **WHEN** the situation arises in the data model
-- **THEN** The name is held but not used.
-
-### Requirement: store the root tag given at construction (LDG-L0-19-010)
-ID: SWHJ9-R-1657
-Recovered from: LDG-L0-19-010
-The system SHALL store the root tag given at construction of the credit card populator.
-
-#### Scenario: LDG-L0-19-010 behaviour
-- **GIVEN** the situation described by record LDG-L0-19-010
-- **WHEN** the situation arises in the data model
-- **THEN** The loader remembers its root tag.
-
 ### Requirement: have the credit card populator check always (LDG-L0-19-011)
 ID: SWHJ9-R-1658
 Recovered from: LDG-L0-19-011
@@ -1679,16 +1219,6 @@ The system SHALL have the credit card populator check always return `true`.
 - **GIVEN** the situation described by record LDG-L0-19-011
 - **WHEN** the situation arises in the data model
 - **THEN** The credit card check always passes.
-
-### Requirement: define the customer component reference name as (LDG-L0-19-012)
-ID: SWHJ9-R-0503
-Recovered from: LDG-L0-19-012
-The system SHALL define the customer component reference name as `java:comp/env/ejb/Customer`; GIVEN the populator, THEN no lookup using it is performed.
-
-#### Scenario: LDG-L0-19-012 behaviour
-- **GIVEN** the situation described by record LDG-L0-19-012
-- **WHEN** the situation arises in the data model
-- **THEN** The name is held but not used.
 
 ### Requirement: WHEN inserting category details, THE system SHALL (LDG-L0-19-013)
 ID: SWHJ9-R-0504
@@ -2270,26 +1800,6 @@ WHEN the name is not in values, the system SHALL fall back to the context map va
 - **WHEN** the situation arises in the data model
 - **THEN** Missing values fall back to context.
 
-### Requirement: NOT allow the JNDI names class to (LDG-L0-21-020)
-ID: SWHJ9-R-1706
-Recovered from: LDG-L0-21-020
-The system SHALL NOT allow the JNDI names class to be instantiated.
-
-#### Scenario: LDG-L0-21-020 behaviour
-- **GIVEN** the situation described by record LDG-L0-21-020
-- **WHEN** the situation arises in the data model
-- **THEN** The name constants class is not instantiable.
-
-### Requirement: define the central EJB home names java:comp/env/ejb/ShoppingController (LDG-L0-21-021)
-ID: SWHJ9-R-1707
-Recovered from: LDG-L0-21-021
-The system SHALL define the central EJB home names `java:comp/env/ejb/ShoppingController`, `java:comp/env/ejb/ShoppingClientFacade`, `java:comp/env/ejb/UniqueIdGenerator`, `java:comp/env/ejb/SignOn`, `java:comp/env/ejb/Customer`, `java:comp/env/ejb/ShoppingCart` and `java:comp/env/ejb/AsyncSender`.
-
-#### Scenario: LDG-L0-21-021 behaviour
-- **GIVEN** the situation described by record LDG-L0-21-021
-- **WHEN** the situation arises in the data model
-- **THEN** Central components are found at these fixed names.
-
 ### Requirement: WHEN the XML parser reports a parse (LDG-L0-21-022)
 ID: SWHJ9-R-1708
 Recovered from: LDG-L0-21-022
@@ -2330,16 +1840,6 @@ The system SHALL bind the catalog database resource reference of the storefront 
 - **WHEN** the situation arises in the data model
 - **THEN** The storefront connects to its catalog database through the pet store data source using the user estoreuser.
 
-### Requirement: persist the credit card bean so that (LDG-L0-49-004)
-ID: SWHJ9-R-0103
-Recovered from: LDG-L0-49-004
-The system SHALL persist the credit card bean so that store updates reverse key, cardNumber, cardType and expiryDate by primary key (`UPDATE "CreditCardEJBTable"`), load selects them, delete removes the row by key, create inserts all five columns, findByPrimaryKey selects the key, and deleteTable runs `DROP TABLE "CreditCardEJBTable"`.
-
-#### Scenario: LDG-L0-49-004 behaviour
-- **GIVEN** the situation described by record LDG-L0-49-004
-- **WHEN** the situation arises in the data model
-- **THEN** Credit card records are stored, loaded, created, found and deleted by primary key in the credit card table, and the table can be dropped.
-
 ### Requirement: create the credit card table with LONGINT (LDG-L0-49-005)
 ID: SWHJ9-R-2978
 Recovered from: LDG-L0-49-005
@@ -2349,46 +1849,6 @@ The system SHALL create the credit card table with `LONGINT` columns __PMPrimary
 - **GIVEN** the situation described by record LDG-L0-49-005
 - **WHEN** the situation arises in the data model
 - **THEN** The credit card table is created at deployment and dropped at undeployment, with a numeric key and three text columns.
-
-### Requirement: persist the address bean so that store (LDG-L0-49-007)
-ID: SWHJ9-R-0104
-Recovered from: LDG-L0-49-007
-The system SHALL persist the address bean so that store, load and create handle reverse key, city, country, state, streetName1, streetName2 and zipCode; delete and find act by key; and the table can be dropped.
-
-#### Scenario: LDG-L0-49-007 behaviour
-- **GIVEN** the situation described by record LDG-L0-49-007
-- **WHEN** the situation arises in the data model
-- **THEN** Address records are stored, loaded, created, found and deleted by key.
-
-### Requirement: create AddressEJBTable with LONGINT key columns, VARCHAR(255) (LDG-L0-49-008)
-ID: SWHJ9-R-0105
-Recovered from: LDG-L0-49-008
-The system SHALL create `AddressEJBTable` with `LONGINT` key columns, `VARCHAR(255)` text columns and primary key `pk_AddressEJBTabl` on __PMPrimaryKey, created at deploy and dropped at undeploy.
-
-#### Scenario: LDG-L0-49-008 behaviour
-- **GIVEN** the situation described by record LDG-L0-49-008
-- **WHEN** the situation arises in the data model
-- **THEN** The address table is created at deployment and dropped at undeployment.
-
-### Requirement: persist the contact info bean so that (LDG-L0-49-011)
-ID: SWHJ9-R-0106
-Recovered from: LDG-L0-49-011
-The system SHALL persist the contact info bean so that store, load and create handle reverse key, address key, email, familyName, givenName and telephone; delete and find act by key; and the table can be dropped.
-
-#### Scenario: LDG-L0-49-011 behaviour
-- **GIVEN** the situation described by record LDG-L0-49-011
-- **WHEN** the situation arises in the data model
-- **THEN** Contact info records are stored, loaded, created, found and deleted by key.
-
-### Requirement: create ContactInfoEJBTable with LONGINT key columns and (LDG-L0-49-012)
-ID: SWHJ9-R-0107
-Recovered from: LDG-L0-49-012
-The system SHALL create `ContactInfoEJBTable` with `LONGINT` key columns and `VARCHAR(255)` columns email, familyName, givenName and telephone, primary key `pk_ContactInfoEJBTabl` on __PMPrimaryKey, created at deploy and dropped at undeploy.
-
-#### Scenario: LDG-L0-49-012 behaviour
-- **GIVEN** the situation described by record LDG-L0-49-012
-- **WHEN** the situation arises in the data model
-- **THEN** The contact info table is created at deployment and dropped at undeployment.
 
 ### Requirement: persist the account bean so that store (LDG-L0-49-016)
 ID: SWHJ9-R-2979
@@ -2450,26 +1910,6 @@ The system SHALL, WHEN a customer is created, insert a row holding the account k
 - **WHEN** the situation arises in the data model
 - **THEN** Creating a customer stores its account link, profile link and user id.
 
-### Requirement: on undeploy, drop table CustomerEJBTable (LDG-L0-50-008)
-ID: SWHJ9-R-1716
-Recovered from: LDG-L0-50-008
-The system SHALL, on undeploy, drop table `CustomerEJBTable`.
-
-#### Scenario: LDG-L0-50-008 behaviour
-- **GIVEN** the situation described by record LDG-L0-50-008
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the customer table.
-
-### Requirement: WHEN a customer is found by primary (LDG-L0-50-009)
-ID: SWHJ9-R-1717
-Recovered from: LDG-L0-50-009
-The system SHALL, WHEN a customer is found by primary key, select the userId where the userId matches.
-
-#### Scenario: LDG-L0-50-009 behaviour
-- **GIVEN** the situation described by record LDG-L0-50-009
-- **WHEN** the situation arises in the data model
-- **THEN** Finding a customer by key looks up its user id.
-
 ### Requirement: on deploy, create CustomerEJBTable with _account___PMPrimaryKey LONGINT (LDG-L0-50-010)
 ID: SWHJ9-R-1718
 Recovered from: LDG-L0-50-010
@@ -2529,26 +1969,6 @@ The system SHALL, WHEN a profile is created, insert a row with six columns.
 - **GIVEN** the situation described by record LDG-L0-50-016
 - **WHEN** the situation arises in the data model
 - **THEN** Creating a profile stores six column values.
-
-### Requirement: on undeploy, drop table ProfileEJBTable (LDG-L0-50-017)
-ID: SWHJ9-R-1724
-Recovered from: LDG-L0-50-017
-The system SHALL, on undeploy, drop table `ProfileEJBTable`.
-
-#### Scenario: LDG-L0-50-017 behaviour
-- **GIVEN** the situation described by record LDG-L0-50-017
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the profile table.
-
-### Requirement: WHEN a profile is found by primary (LDG-L0-50-018)
-ID: SWHJ9-R-1725
-Recovered from: LDG-L0-50-018
-The system SHALL, WHEN a profile is found by primary key, select the key where the key matches.
-
-#### Scenario: LDG-L0-50-018 behaviour
-- **GIVEN** the situation described by record LDG-L0-50-018
-- **WHEN** the situation arises in the data model
-- **THEN** Finding a profile by key looks up its key.
 
 ### Requirement: on deploy, create ProfileEJBTable with __PMPrimaryKey LONGINT (LDG-L0-50-019)
 ID: SWHJ9-R-0512
@@ -2710,16 +2130,6 @@ The system SHALL, WHEN the table is deleted and delete-table-undeploy is true, d
 - **WHEN** the situation arises in the data model
 - **THEN** On undeploy the counter table is dropped.
 
-### Requirement: WHEN finding a counter by primary key (LDG-L0-51-017)
-ID: SWHJ9-R-1731
-Recovered from: LDG-L0-51-017
-The system SHALL, WHEN finding a counter by primary key, select the name using `SELECT "name" FROM "CounterEJBTable" WHERE "name" = ?`.
-
-#### Scenario: LDG-L0-51-017 behaviour
-- **GIVEN** the situation described by record LDG-L0-51-017
-- **WHEN** the situation arises in the data model
-- **THEN** Finding a counter by key selects the matching name.
-
 ### Requirement: WHEN creating the table, define CounterEJBTable with (LDG-L0-51-018)
 ID: SWHJ9-R-1732
 Recovered from: LDG-L0-51-018
@@ -2759,46 +2169,6 @@ The system SHALL publish UniqueIdGeneratorEJB at `ejb/petstore/uidgen/UniqueIdGe
 - **GIVEN** the situation described by record LDG-L0-51-021
 - **WHEN** the situation arises in the data model
 - **THEN** The unique ID generator is published under its name.
-
-### Requirement: use parser states OFF=0, READY=1 and PARSING=2 (LDG-L0-52-011)
-ID: SWHJ9-R-1735
-Recovered from: LDG-L0-52-011
-The system SHALL use parser states OFF=`0`, READY=`1` and PARSING=`2`.
-
-#### Scenario: LDG-L0-52-011 behaviour
-- **GIVEN** the situation described by record LDG-L0-52-011
-- **WHEN** the situation arises in the data model
-- **THEN** The XML loader has three states with fixed numeric values.
-
-### Requirement: store the root element tag, the element (LDG-L0-52-012)
-ID: SWHJ9-R-1736
-Recovered from: LDG-L0-52-012
-The system SHALL store the root element tag, the element tag and the lazy instantiation flag given when the XML database handler is created.
-
-#### Scenario: LDG-L0-52-012 behaviour
-- **GIVEN** the situation described by record LDG-L0-52-012
-- **WHEN** the situation arises in the data model
-- **THEN** The handler remembers its root tag, element tag and lazy flag.
-
-### Requirement: WHEN a document starts, reset the state (LDG-L0-52-013)
-ID: SWHJ9-R-1737
-Recovered from: LDG-L0-52-013
-The system SHALL, WHEN a document starts, reset the state to OFF, clear the values, empty the buffer and then pass the event on.
-
-#### Scenario: LDG-L0-52-013 behaviour
-- **GIVEN** the situation described by record LDG-L0-52-013
-- **WHEN** the situation arises in the data model
-- **THEN** Each new document starts from a clean state.
-
-### Requirement: handle character data by state: GIVEN state (LDG-L0-52-014)
-ID: SWHJ9-R-1738
-Recovered from: LDG-L0-52-014
-The system SHALL handle character data by state: GIVEN state PARSING THEN buffer the text only; GIVEN state READY THEN buffer the text and also forward it; GIVEN any other state THEN only forward it.
-
-#### Scenario: LDG-L0-52-014 behaviour
-- **GIVEN** the situation described by record LDG-L0-52-014
-- **WHEN** the situation arises in the data model
-- **THEN** Text is buffered or forwarded depending on the loader state.
 
 ### Requirement: WHEN the parser reports an error, write (LDG-L0-52-015)
 ID: SWHJ9-R-0520
@@ -2975,16 +2345,6 @@ The system SHALL, on deployment, create the contact info table `ContactInfoEJBTa
 - **WHEN** the situation arises in the data model
 - **THEN** Deploying the supplier app creates the contact info table with its columns and primary key.
 
-### Requirement: on undeploy, drop the order-to-line-item join table (LDG-L0-57-008)
-ID: SWHJ9-R-1748
-Recovered from: LDG-L0-57-008
-The system SHALL, on undeploy, drop the order-to-line-item join table.
-
-#### Scenario: LDG-L0-57-008 behaviour
-- **GIVEN** the situation described by record LDG-L0-57-008
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the join table.
-
 ### Requirement: on deployment, create the join table with (LDG-L0-57-009)
 ID: SWHJ9-R-1749
 Recovered from: LDG-L0-57-009
@@ -2994,16 +2354,6 @@ The system SHALL, on deployment, create the join table with `_LineItemEJB___PMPr
 - **GIVEN** the situation described by record LDG-L0-57-009
 - **WHEN** the situation arises in the data model
 - **THEN** Deploying creates the order/line-item join table keyed by line item.
-
-### Requirement: on undeploy, drop the inventory table (LDG-L0-57-023)
-ID: SWHJ9-R-1750
-Recovered from: LDG-L0-57-023
-The system SHALL, on undeploy, drop the inventory table.
-
-#### Scenario: LDG-L0-57-023 behaviour
-- **GIVEN** the situation described by record LDG-L0-57-023
-- **WHEN** the situation arises in the data model
-- **THEN** Undeploying removes the inventory table.
 
 ### Requirement: on deployment, create InventoryEJBTable with itemId VARCHAR(255) (LDG-L0-57-025)
 ID: SWHJ9-R-0528
@@ -3105,16 +2455,6 @@ The system SHALL leave the table name unchanged for the US locale, append suffix
 - **WHEN** the situation arises in the data model
 - **THEN** Table names get a locale suffix: _ja for Japan, _zh for China, none otherwise. A null locale causes an error.
 
-### Requirement: NOT allow the constants class to be (LDG-L0-62-014)
-ID: SWHJ9-R-1755
-Recovered from: LDG-L0-62-014
-The system SHALL NOT allow the constants class to be instantiated.
-
-#### Scenario: LDG-L0-62-014 behaviour
-- **GIVEN** the situation described by record LDG-L0-62-014
-- **WHEN** the situation arises in the data model
-- **THEN** The constants holder cannot be instantiated.
-
 ### Requirement: persist contact information as a container-managed, non-reentrant (LDG-L0-64-001)
 ID: SWHJ9-R-2985
 Recovered from: LDG-L0-64-001
@@ -3174,16 +2514,6 @@ The system SHALL let ContactInfo reference the Address entity through a local re
 - **GIVEN** the situation described by record LDG-L0-64-006
 - **WHEN** the situation arises in the data model
 - **THEN** A contact record links to an address record.
-
-### Requirement: persist addresses as a container-managed, non-reentrant entity (LDG-L0-64-007)
-ID: SWHJ9-R-0113
-Recovered from: LDG-L0-64-007
-The system SHALL persist addresses as a container-managed, non-reentrant entity with abstract schema `Address`, using the caller's identity.
-
-#### Scenario: LDG-L0-64-007 behaviour
-- **GIVEN** the situation described by record LDG-L0-64-007
-- **WHEN** the situation arises in the data model
-- **THEN** Addresses are stored as their own business record.
 
 ### Requirement: persist the field zipCode on Address (LDG-L0-64-008)
 ID: SWHJ9-R-0114
@@ -3935,16 +3265,6 @@ The system SHALL set the target encoding on filter initialisation from the init 
 - **WHEN** the situation arises in the data model
 - **THEN** The encoding comes from the configured setting. If it is missing, the encoding becomes empty and the ASCII default is not used.
 
-### Requirement: clear the filter configuration and the target (LDG-L0-72-005)
-ID: SWHJ9-R-1816
-Recovered from: LDG-L0-72-005
-The system SHALL clear the filter configuration and the target encoding to null when the filter is destroyed.
-
-#### Scenario: LDG-L0-72-005 behaviour
-- **GIVEN** the situation described by record LDG-L0-72-005
-- **WHEN** the situation arises in the data model
-- **THEN** On shutdown the filter's settings and encoding are cleared.
-
 ### Requirement: for every request, set the request character (LDG-L0-72-006)
 ID: SWHJ9-R-2987
 Recovered from: LDG-L0-72-006
@@ -4455,16 +3775,6 @@ The system SHALL run reading a line item's quantity within a transaction.
 - **WHEN** the situation arises in the data model
 - **THEN** Reading a line item quantity happens inside a transaction.
 
-### Requirement: run reading a line item's unit price (LDG-L0-80-010)
-ID: SWHJ9-R-0133
-Recovered from: LDG-L0-80-010
-The system SHALL run reading a line item's unit price within a transaction.
-
-#### Scenario: LDG-L0-80-010 behaviour
-- **GIVEN** the situation described by record LDG-L0-80-010
-- **WHEN** the situation arises in the data model
-- **THEN** Reading a line item unit price happens inside a transaction.
-
 ### Requirement: run reading a line item's shipped quantity (LDG-L0-80-011)
 ID: SWHJ9-R-1853
 Recovered from: LDG-L0-80-011
@@ -4695,36 +4005,6 @@ The system SHALL run getUniqueId(String) within a transaction.
 - **WHEN** the situation arises in the data model
 - **THEN** Generating a unique ID happens inside a transaction.
 
-### Requirement: keep debugging off with the fixed value (LDG-L0-87-012)
-ID: SWHJ9-R-0541
-Recovered from: LDG-L0-87-012
-The system SHALL keep debugging off with the fixed value `false`. GIVEN the debugging flag is a compile-time constant `false` WHEN any Debug output is requested THEN the system SHALL produce no output and SHALL NOT allow it to be switched on at runtime.
-
-#### Scenario: LDG-L0-87-012 behaviour
-- **GIVEN** the situation described by record LDG-L0-87-012
-- **WHEN** the situation arises in the data model
-- **THEN** Debug output is permanently disabled.
-
-### Requirement: the system SHALL write the message to (LDG-L0-87-013)
-ID: SWHJ9-R-1874
-Recovered from: LDG-L0-87-013
-GIVEN debugging is on WHEN print(String) is called THEN the system SHALL write the message to standard error; otherwise the system SHALL write nothing.
-
-#### Scenario: LDG-L0-87-013 behaviour
-- **GIVEN** the situation described by record LDG-L0-87-013
-- **WHEN** the situation arises in the data model
-- **THEN** When debugging is on, messages go to standard error; otherwise nothing is written.
-
-### Requirement: the system SHALL write the message prefixed (LDG-L0-87-014)
-ID: SWHJ9-R-1875
-Recovered from: LDG-L0-87-014
-GIVEN debugging is on WHEN println(String) is called THEN the system SHALL write the message prefixed with `>>` to standard error.
-
-#### Scenario: LDG-L0-87-014 behaviour
-- **GIVEN** the situation described by record LDG-L0-87-014
-- **WHEN** the situation arises in the data model
-- **THEN** Debug lines are prefixed with `>>` on standard error when debugging is on.
-
 ### Requirement: the system SHALL write Received throwable with (LDG-L0-87-015)
 ID: SWHJ9-R-0542
 Recovered from: LDG-L0-87-015
@@ -4734,16 +4014,6 @@ GIVEN debugging is on WHEN a throwable is printed THEN the system SHALL write `R
 - **GIVEN** the situation described by record LDG-L0-87-015
 - **WHEN** the situation arises in the data model
 - **THEN** When debugging is on, an error report shows a header and message on standard output and the stack trace on standard error.
-
-### Requirement: keep diagnostic tracing to standard error disabled (LDG-L0-88-001)
-ID: SWHJ9-R-1876
-Recovered from: LDG-L0-88-001
-The system SHALL keep diagnostic tracing to standard error disabled in the entity resolver, with the tracing switch fixed at `false`.
-
-#### Scenario: LDG-L0-88-001 behaviour
-- **GIVEN** the situation described by record LDG-L0-88-001
-- **WHEN** the situation arises in the data model
-- **THEN** Entity resolver diagnostic tracing is off.
 
 ### Requirement: use /com/sun/j2ee/blueprints/xmldocuments/rsrc/EntityCatalog.properties as the default entity catalog (LDG-L0-88-002)
 ID: SWHJ9-R-1877
@@ -5695,86 +4965,6 @@ The system SHALL treat the `type` attribute of the `dateParam` tag as optional (
 - **WHEN** the situation arises in the data model
 - **THEN** The dateParam type attribute is optional and can be a runtime expression.
 
-### Requirement: provide a setDataSource tag that creates a (LDG-L0-98-021)
-ID: SWHJ9-R-1955
-Recovered from: LDG-L0-98-021
-The system SHALL provide a `setDataSource` tag that creates a simple DataSource suitable only for prototyping, and its body SHALL be empty.
-
-#### Scenario: LDG-L0-98-021 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-021
-- **WHEN** the situation arises in the data model
-- **THEN** The setDataSource tag creates a simple data source meant only for prototyping; it has no body.
-
-### Requirement: treat the var attribute of the setDataSource (LDG-L0-98-022)
-ID: SWHJ9-R-1956
-Recovered from: LDG-L0-98-022
-The system SHALL treat the `var` attribute of the `setDataSource` tag as optional.
-
-#### Scenario: LDG-L0-98-022 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-022
-- **WHEN** the situation arises in the data model
-- **THEN** setDataSource var is optional.
-
-### Requirement: treat the scope attribute of the setDataSource (LDG-L0-98-023)
-ID: SWHJ9-R-1957
-Recovered from: LDG-L0-98-023
-The system SHALL treat the `scope` attribute of the `setDataSource` tag as optional.
-
-#### Scenario: LDG-L0-98-023 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-023
-- **WHEN** the situation arises in the data model
-- **THEN** setDataSource scope is optional.
-
-### Requirement: treat the dataSource attribute of the setDataSource (LDG-L0-98-024)
-ID: SWHJ9-R-1958
-Recovered from: LDG-L0-98-024
-The system SHALL treat the `dataSource` attribute of the `setDataSource` tag as optional.
-
-#### Scenario: LDG-L0-98-024 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-024
-- **WHEN** the situation arises in the data model
-- **THEN** setDataSource dataSource is optional.
-
-### Requirement: treat the driver attribute of the setDataSource (LDG-L0-98-025)
-ID: SWHJ9-R-1959
-Recovered from: LDG-L0-98-025
-The system SHALL treat the `driver` attribute of the `setDataSource` tag as optional.
-
-#### Scenario: LDG-L0-98-025 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-025
-- **WHEN** the situation arises in the data model
-- **THEN** setDataSource driver is optional.
-
-### Requirement: treat the url attribute of the setDataSource (LDG-L0-98-026)
-ID: SWHJ9-R-1960
-Recovered from: LDG-L0-98-026
-The system SHALL treat the `url` attribute of the `setDataSource` tag as optional.
-
-#### Scenario: LDG-L0-98-026 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-026
-- **WHEN** the situation arises in the data model
-- **THEN** setDataSource url is optional.
-
-### Requirement: treat the user attribute of the setDataSource (LDG-L0-98-027)
-ID: SWHJ9-R-1961
-Recovered from: LDG-L0-98-027
-The system SHALL treat the `user` attribute of the `setDataSource` tag as optional.
-
-#### Scenario: LDG-L0-98-027 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-027
-- **WHEN** the situation arises in the data model
-- **THEN** setDataSource user is optional.
-
-### Requirement: treat the password attribute of the setDataSource (LDG-L0-98-028)
-ID: SWHJ9-R-1962
-Recovered from: LDG-L0-98-028
-The system SHALL treat the `password` attribute of the `setDataSource` tag as optional.
-
-#### Scenario: LDG-L0-98-028 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-028
-- **WHEN** the situation arises in the data model
-- **THEN** setDataSource password is optional.
-
 ### Requirement: have the library validator check the syntax (LDG-L0-98-029)
 ID: SWHJ9-R-0554
 Recovered from: LDG-L0-98-029
@@ -5925,16 +5115,6 @@ The system SHALL, WHEN a counter is created with a name, set the counter name to
 - **WHEN** the situation arises in the data model
 - **THEN** A new counter starts at 0 with the given name. Any name is accepted, even empty or missing.
 
-### Requirement: WHEN a counter has been created, take (LDG-L1-12-002)
-ID: SWHJ9-R-1972
-Recovered from: LDG-L1-12-002
-The system SHALL, WHEN a counter has been created, take no further action.
-
-#### Scenario: LDG-L1-12-002 behaviour
-- **GIVEN** the situation described by record LDG-L1-12-002
-- **WHEN** the situation arises in the data model
-- **THEN** Nothing happens after a counter is created.
-
 ### Requirement: WHEN the next value of a counter (LDG-L1-12-003)
 ID: SWHJ9-R-0560
 Recovered from: LDG-L1-12-003
@@ -5944,26 +5124,6 @@ The system SHALL, WHEN the next value of a counter is requested, increment the s
 - **GIVEN** the situation described by record LDG-L1-12-003
 - **WHEN** the situation arises in the data model
 - **THEN** Each request for the next value adds 1 to the counter and returns the name immediately followed by the new number, with no separator. Overflow is not checked.
-
-### Requirement: WHEN the entity context of a counter (LDG-L1-12-004)
-ID: SWHJ9-R-1973
-Recovered from: LDG-L1-12-004
-The system SHALL, WHEN the entity context of a counter is unset, clear the stored context reference.
-
-#### Scenario: LDG-L1-12-004 behaviour
-- **GIVEN** the situation described by record LDG-L1-12-004
-- **WHEN** the situation arises in the data model
-- **THEN** When the counter's container context is removed, the stored reference is cleared.
-
-### Requirement: take no action on remove, activate, passivate (LDG-L1-12-005)
-ID: SWHJ9-R-1974
-Recovered from: LDG-L1-12-005
-The system SHALL take no action on remove, activate, passivate, store or load of a counter, and SHALL never reject a remove.
-
-#### Scenario: LDG-L1-12-005 behaviour
-- **GIVEN** the situation described by record LDG-L1-12-005
-- **WHEN** the situation arises in the data model
-- **THEN** Removing, activating, passivating, storing or loading a counter does nothing extra, and removal is always allowed.
 
 ### Requirement: WHEN an XML document editor factory is (LDG-L1-12-006)
 ID: SWHJ9-R-1975
@@ -6004,16 +5164,6 @@ The system SHALL, WHEN instantiating an editor by class name, load the class and
 - **GIVEN** the situation described by record LDG-L1-12-009
 - **WHEN** the situation arises in the data model
 - **THEN** An editor is created from its class name. Any failure gives the error "Can''t instantiate XDE: " plus the class name.
-
-### Requirement: WHEN the entity context of a counter (LDG-L1-12-010)
-ID: SWHJ9-R-0561
-Recovered from: LDG-L1-12-010
-The system SHALL, WHEN the entity context of a counter is set, store the supplied context reference.
-
-#### Scenario: LDG-L1-12-010 behaviour
-- **GIVEN** the situation described by record LDG-L1-12-010
-- **WHEN** the situation arises in the data model
-- **THEN** The counter keeps the container context it is given.
 
 ### Requirement: use UTF-8 as the default encoding for (LDG-L1-13-001)
 ID: SWHJ9-R-1978
@@ -6215,16 +5365,6 @@ The system SHALL return the first element child when its local name and namespac
 - **WHEN** the situation arises in the data model
 - **THEN** Namespace-aware first-child check.
 
-### Requirement: prevent instantiation of the XML utility class (LDG-L1-13-021)
-ID: SWHJ9-R-1991
-Recovered from: LDG-L1-13-021
-The system SHALL prevent instantiation of the XML utility class from outside the class.
-
-#### Scenario: LDG-L1-13-021 behaviour
-- **GIVEN** the situation described by record LDG-L1-13-021
-- **WHEN** the situation arises in the data model
-- **THEN** The utility class cannot be instantiated externally.
-
 ### Requirement: return an attribute value as a string (LDG-L1-13-022)
 ID: SWHJ9-R-1992
 Recovered from: LDG-L1-13-022
@@ -6295,16 +5435,6 @@ The system SHALL create a namespace-aware document builder. GIVEN any exception 
 - **WHEN** the situation arises in the data model
 - **THEN** Document builders are namespace-aware; creation failures are reported as an XML document error.
 
-### Requirement: when creating a parser with a catalog (LDG-L1-14-004)
-ID: SWHJ9-R-1997
-Recovered from: LDG-L1-14-004
-The system SHALL, when creating a parser with a catalog URL, delegate to parser creation using a new entity resolver built from that URL.
-
-#### Scenario: LDG-L1-14-004 behaviour
-- **GIVEN** the situation described by record LDG-L1-14-004
-- **WHEN** the situation arises in the data model
-- **THEN** A parser created from a catalog URL uses an entity resolver built from that URL.
-
 ### Requirement: when XSD support is true, set the (LDG-L1-14-005)
 ID: SWHJ9-R-0571
 Recovered from: LDG-L1-14-005
@@ -6364,16 +5494,6 @@ WHEN the parser reports a warning or error during XML document parsing THEN the 
 - **GIVEN** the situation described by record LDG-L1-14-013
 - **WHEN** the situation arises in the data model
 - **THEN** Parse warnings and errors are logged and parsing continues.
-
-### Requirement: evaluate the body of the input tag (LDG-L1-17-001)
-ID: SWHJ9-R-2002
-Recovered from: LDG-L1-17-001
-The system SHALL evaluate the body of the input tag as buffered content when the tag starts.
-
-#### Scenario: LDG-L1-17-001 behaviour
-- **GIVEN** the situation described by record LDG-L1-17-001
-- **WHEN** the situation arises in the data model
-- **THEN** The body of an input tag is buffered when the tag begins.
 
 ### Requirement: at the end of an input tag (LDG-L1-17-002)
 ID: SWHJ9-R-2003
@@ -6494,16 +5614,6 @@ The system SHALL, WHEN the screen is defined and its template name is non-null a
 - **GIVEN** the situation described by record LDG-L1-17-013
 - **WHEN** the situation arises in the data model
 - **THEN** Template lookup falls back to the default; undefined screens log an error.
-
-### Requirement: produce a string form of the form (LDG-L1-17-014)
-ID: SWHJ9-R-2011
-Recovered from: LDG-L1-17-014
-The system SHALL produce a string form of the form `[Screens: defaultTemplate=<default>, screenMap=<screens>, templateMap=<templates>]`.
-
-#### Scenario: LDG-L1-17-014 behaviour
-- **GIVEN** the situation described by record LDG-L1-17-014
-- **WHEN** the situation arises in the data model
-- **THEN** String form lists default template, screen map and template map.
 
 ### Requirement: when the category details populator is constructed (LDG-L1-6-002)
 ID: SWHJ9-R-2012
@@ -6635,16 +5745,6 @@ The system SHALL return `false` from the user populator check WHEN there are no 
 - **WHEN** the situation arises in the data model
 - **THEN** User seed data counts as present only if users exist; any error counts as absent.
 
-### Requirement: default the lazy-instantiation flag to false when (LDG-L1-6-015)
-ID: SWHJ9-R-2022
-Recovered from: LDG-L1-6-015
-The system SHALL default the lazy-instantiation flag to `false` when the XML database handler is constructed with three arguments.
-
-#### Scenario: LDG-L1-6-015 behaviour
-- **GIVEN** the situation described by record LDG-L1-6-015
-- **WHEN** the situation arises in the data model
-- **THEN** The petstore data loader does not instantiate lazily by default.
-
 ### Requirement: return the supplied default string WHEN the (LDG-L1-6-016)
 ID: SWHJ9-R-2023
 Recovered from: LDG-L1-6-016
@@ -6694,26 +5794,6 @@ The system SHALL return a successful lookup result cast to the expected type, wi
 - **GIVEN** the situation described by record LDG-L1-9-002
 - **WHEN** the situation arises in the data model
 - **THEN** Every successful lookup (queue, topic, data source, URL, string and others) returns the object as the expected type. Nothing is cached, and each locator instance has its own naming context.
-
-### Requirement: return the local home lookup result cast (LDG-L1-9-003)
-ID: SWHJ9-R-0582
-Recovered from: LDG-L1-9-003
-The system SHALL return the local home lookup result cast to the local home type. GIVEN the lookup raises a naming error WHEN looking up a local home by name THEN the system SHALL fail with a lookup error wrapping it. GIVEN the lookup raises any other exception, including a wrong-type cast failure, WHEN looking up a local home THEN the system SHALL fail with a lookup error wrapping it.
-
-#### Scenario: LDG-L1-9-003 behaviour
-- **GIVEN** the situation described by record LDG-L1-9-003
-- **WHEN** the situation arises in the data model
-- **THEN** A local home lookup returns the object as a local home. Naming errors and other errors, including a wrong type, fail with a lookup error wrapping the cause.
-
-### Requirement: look up a remote home by name (LDG-L1-9-004)
-ID: SWHJ9-R-0583
-Recovered from: LDG-L1-9-004
-The system SHALL look up a remote home by name, narrow the reference to the given class and return it as a remote home. GIVEN the lookup raises a naming error WHEN looking up a remote home THEN the system SHALL fail with a lookup error wrapping it. GIVEN the lookup or narrowing raises any other exception WHEN looking up a remote home THEN the system SHALL fail with a lookup error wrapping it.
-
-#### Scenario: LDG-L1-9-004 behaviour
-- **GIVEN** the situation described by record LDG-L1-9-004
-- **WHEN** the situation arises in the data model
-- **THEN** A remote home lookup finds the object, narrows it to the requested class and returns it. Any failure becomes a lookup error wrapping the cause.
 
 ### Requirement: fail with a lookup error wrapping the (LDG-L1-9-005)
 ID: SWHJ9-R-2026
@@ -6995,16 +6075,6 @@ The system SHALL, WHEN an element ends in the ready state, switch to the off sta
 - **WHEN** the situation arises in the data model
 - **THEN** At the end of a record element the loader saves the record, creating it or, if already created lazily, updating it, then goes back to listening. Text of inner elements is kept. Failures are reported as parsing errors and the loader stays in its record state.
 
-### Requirement: pass the end event to the superclass (LDG-L10-3-004)
-ID: SWHJ9-R-0591
-Recovered from: LDG-L10-3-004
-The system SHALL pass the end event to the superclass when the state is not parsing after processing. GIVEN the state is ready and the end element is the root tag, THEN the system SHALL switch to the off state and pass the end event to the superclass.
-
-#### Scenario: LDG-L10-3-004 behaviour
-- **GIVEN** the situation described by record LDG-L10-3-004
-- **WHEN** the situation arises in the data model
-- **THEN** End events are passed on unless a record is being collected, including the end of the root element.
-
 ### Requirement: the system SHALL run no action and (LDG-L11-1-004)
 ID: SWHJ9-R-2045
 Recovered from: LDG-L11-1-004
@@ -7134,16 +6204,6 @@ The system SHALL, GIVEN no counter with the name exists, create a new counter wi
 - **GIVEN** the situation described by record LDG-L2-7-012
 - **WHEN** the situation arises in the data model
 - **THEN** Missing counters are created on demand; creation failure gives an error message, and simultaneous first requests for a new prefix can fail.
-
-### Requirement: perform no action when the container sets (LDG-L2-7-015)
-ID: SWHJ9-R-2054
-Recovered from: LDG-L2-7-015
-The system SHALL perform no action when the container sets the session context, removes, activates or passivates the unique id generator session bean.
-
-#### Scenario: LDG-L2-7-015 behaviour
-- **GIVEN** the situation described by record LDG-L2-7-015
-- **WHEN** the situation arises in the data model
-- **THEN** Lifecycle callbacks of the id generator do nothing.
 
 ### Requirement: return the first child element, scanning children (LDG-L2-8-001)
 ID: SWHJ9-R-2055
@@ -7915,26 +6975,6 @@ The system SHALL return an Address with street name 1, street name 2, city, stat
 - **WHEN** the situation arises in the data model
 - **THEN** Reading an address returns all six fields.
 
-### Requirement: clear the context when it is unset (LDG-L4-3-015)
-ID: SWHJ9-R-0141
-Recovered from: LDG-L4-3-015
-The system SHALL clear the context when it is unset, and SHALL do nothing on remove, activate, passivate, store and load callbacks.
-
-#### Scenario: LDG-L4-3-015 behaviour
-- **GIVEN** the situation described by record LDG-L4-3-015
-- **WHEN** the situation arises in the data model
-- **THEN** Address lifecycle callbacks do nothing apart from clearing context.
-
-### Requirement: WHEN the credit card entity context is (LDG-L4-5-007)
-ID: SWHJ9-R-2082
-Recovered from: LDG-L4-5-007
-The system SHALL, WHEN the credit card entity context is unset, clear the context; remove, activate, passivate, store and load SHALL do nothing.
-
-#### Scenario: LDG-L4-5-007 behaviour
-- **GIVEN** the situation described by record LDG-L4-5-007
-- **WHEN** the situation arises in the data model
-- **THEN** Credit card lifecycle callbacks do nothing, except that unsetting the context clears it.
-
 ### Requirement: for line item lifecycle callbacks, do nothing (LDG-L4-5-011)
 ID: SWHJ9-R-0633
 Recovered from: LDG-L4-5-011
@@ -7955,16 +6995,6 @@ The system SHALL, WHEN the line item entity context is set, store the context in
 - **WHEN** the situation arises in the data model
 - **THEN** The line item keeps its context once set, even after unset.
 
-### Requirement: WHEN the credit card entity context is (LDG-L4-5-013)
-ID: SWHJ9-R-0635
-Recovered from: LDG-L4-5-013
-The system SHALL, WHEN the credit card entity context is set, store the context.
-
-#### Scenario: LDG-L4-5-013 behaviour
-- **GIVEN** the situation described by record LDG-L4-5-013
-- **WHEN** the situation arises in the data model
-- **THEN** The credit card keeps the context it is given.
-
 ### Requirement: when populating an address, look up the (LDG-L5-3-005)
 ID: SWHJ9-R-2083
 Recovered from: LDG-L5-3-005
@@ -7984,16 +7014,6 @@ The system SHALL use `Catalog` as the XML root tag for catalog data.
 - **GIVEN** the situation described by record LDG-L5-3-006
 - **WHEN** the situation arises in the data model
 - **THEN** Catalog XML data starts with a Catalog element.
-
-### Requirement: use the database user estoreuser for catalog (LDG-L5-3-007)
-ID: SWHJ9-R-2085
-Recovered from: LDG-L5-3-007
-The system SHALL use the database user `estoreuser` for catalog population.
-
-#### Scenario: LDG-L5-3-007 behaviour
-- **GIVEN** the situation described by record LDG-L5-3-007
-- **WHEN** the situation arises in the data model
-- **THEN** Catalog population uses the database user estoreuser.
 
 ### Requirement: on construction of the catalog populator, create (LDG-L5-3-008)
 ID: SWHJ9-R-2086
@@ -8065,16 +7085,6 @@ The system SHALL hold the database password as a hard-coded constant alongside t
 - **WHEN** the situation arises in the data model
 - **THEN** The population database password is fixed in the code next to the user name.
 
-### Requirement: WHEN a contact info is created with (LDG-L5-5-001)
-ID: SWHJ9-R-0142
-Recovered from: LDG-L5-5-001
-The system SHALL, WHEN a contact info is created with no arguments, create it with no field values set and return null.
-
-#### Scenario: LDG-L5-5-001 behaviour
-- **GIVEN** the situation described by record LDG-L5-5-001
-- **WHEN** the situation arises in the data model
-- **THEN** Creating an empty contact record leaves all its fields unset.
-
 ### Requirement: WHEN a contact info has been created (LDG-L5-5-002)
 ID: SWHJ9-R-2091
 Recovered from: LDG-L5-5-002
@@ -8135,16 +7145,6 @@ The system SHALL, WHEN contact info data is requested, return a contact info wit
 - **WHEN** the situation arises in the data model
 - **THEN** Retrieving a contact returns its details and address; with no address linked, retrieval can fail with a null pointer error.
 
-### Requirement: WHEN the entity context is unset, clear (LDG-L5-5-008)
-ID: SWHJ9-R-2092
-Recovered from: LDG-L5-5-008
-The system SHALL, WHEN the entity context is unset, clear the context reference.
-
-#### Scenario: LDG-L5-5-008 behaviour
-- **GIVEN** the situation described by record LDG-L5-5-008
-- **WHEN** the situation arises in the data model
-- **THEN** Context reference is cleared when unset.
-
 ### Requirement: WHEN remove, activate, passivate, store or load (LDG-L5-5-009)
 ID: SWHJ9-R-3003
 Recovered from: LDG-L5-5-009
@@ -8154,16 +7154,6 @@ The system SHALL, WHEN remove, activate, passivate, store or load callbacks are 
 - **GIVEN** the situation described by record LDG-L5-5-009
 - **WHEN** the situation arises in the data model
 - **THEN** Lifecycle callbacks do nothing; removing a contact does not itself remove its address.
-
-### Requirement: WHEN the entity context is set, store (LDG-L5-5-010)
-ID: SWHJ9-R-0639
-Recovered from: LDG-L5-5-010
-The system SHALL, WHEN the entity context is set, store the context reference.
-
-#### Scenario: LDG-L5-5-010 behaviour
-- **GIVEN** the situation described by record LDG-L5-5-010
-- **WHEN** the situation arises in the data model
-- **THEN** The context reference is stored when set.
 
 ### Requirement: on setup of the address populator, return (LDG-L6-1-004)
 ID: SWHJ9-R-2093
