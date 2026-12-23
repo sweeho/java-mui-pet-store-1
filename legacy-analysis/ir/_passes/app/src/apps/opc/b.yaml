@@ -1,0 +1,254 @@
+records:
+  - record_key: OPC-NOTIF-SCREEN-0001
+    kind: screen
+    capability_key: notifications
+    requirement: >
+      The system SHALL render the order-completed notification as an HTML page titled
+      `Java Pet Store: Order Completed <OrderId>` that says "Thank you for placing an order with Java Pet Store 1.3.2",
+      states that the entire order `<OrderId>` "has been shipped and now your order is completed", and lists the entire
+      order in a table with columns `Category`, `Product #`, `Quantity`, `Unit Price`, one row per line item
+      (category id, product id, quantity, unit price formatted as `$#,##0.00`). The ja_JP variant formats the unit price as
+      `￥#,##0` (no decimals); the zh_CN variant has Chinese text but keeps the `$#,##0.00` unit price format; the en_US variant has the same text as the default.
+    confidence: medium
+    confidence_basis: >
+      One stylesheet family read in full, with its three locale variants compared; the code that selects the
+      stylesheet and sends the mail is outside my shard, so triggering is not seen.
+    risk_class: presentational
+    basis: >
+      The default stylesheet holds the text, table headings and price format; the variants differ in text and (ja_JP) price format.
+    plain_text: >
+      When a whole order has shipped, the customer gets a message thanking them, saying the order is complete,
+      and listing every item with category, product number, quantity and price. Japanese customers see prices in yen
+      without decimals; Chinese customers see translated text but dollar-style prices.
+    technical_note: >
+      XSL stylesheet CompletedOrder.xsl with _en_US, _ja_JP, _zh_CN variants, applied to a PurchaseOrder document
+      (LineItem children CategoryId, ProductId, Quantity, UnitPrice).
+    interface: true
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder.xsl
+        line_start: 12
+        line_end: 12
+        excerpt: |
+          <title>Java Pet Store: Order Completed <xsl:value-of select="//OrderId" /></title>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder.xsl
+        line_start: 22
+        line_end: 41
+        excerpt: |
+          <xsl:template match="/PurchaseOrder">
+          <b>Thank you</b> for placing an order with <b>Java Pet Store 1.3.2</b><br />
+          <p />Your entire order <font color="red"><xsl:value-of select="//OrderId" /></font>
+          has been shipped and now your order is completed.
+          <p /> Your entire order was:<br />
+          <tr><td>Category</td><td>Product #</td><td>Quantity</td><td>Unit Price</td></tr>
+          <td align="right"><xsl:value-of select="format-number(UnitPrice, '&#x24;#,##0.00')" /></td>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder_ja_JP.xsl
+        line_start: 23
+        line_end: 37
+        excerpt: |
+          <b>Java ペット屋さん 1.3.2</b> にご注文いただきまして<b>ありがとうございました。</b><br />
+          <tr><td>カテゴリ</td><td>商品#</td><td>品数</td><td>単価</td></tr>
+          <td align="right"><xsl:value-of select="format-number(UnitPrice, '￥#,##0')" /></td>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder_zh_CN.xsl
+        line_start: 23
+        line_end: 29
+        excerpt: |
+          <b>感谢您</b>订购<b>Java Pet Store 1.3.2</b>的商品<br />
+          已经完全运出，现在您的定单已经完成。
+          <tr><td>类别</td><td>产品#</td><td>数量</td><td>单价</td></tr>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder_en_US.xsl
+        line_start: 23
+        line_end: 24
+        excerpt: |
+          <b>Thank you</b> for placing an order with <b>Java Pet Store 1.3.2</b><br />
+    stack_metadata:
+      framework: XSLT 1.0
+      locale.ja_JP: "Java ペット屋さん: 注文完了 / ご注文番号 … が完了しました。"
+      locale.zh_CN: "Java 宠物店：订单完成"
+      message.locales: "3"
+  - record_key: OPC-NOTIF-SCREEN-0002
+    kind: screen
+    capability_key: notifications
+    requirement: >
+      The system SHALL render the order-approval notification as an HTML page titled `Java Pet Store: Order <OrderId>`
+      saying "Your order <OrderId> has been" followed by, WHEN the order status contains `APPROVED`,
+      "approved!" and "We will now fulfill your order.", or WHEN the status contains `DENIED`,
+      "denied unfortunately." and "Sorry we could not place your order.", and ending with "Thank you for shopping with us."
+      The en_US variant ends with "Thanks for shopping with us."; the ja_JP and zh_CN variants carry the same three outcomes in Japanese and Chinese.
+    confidence: medium
+    confidence_basis: >
+      Status matching is read in one stylesheet family and its variants; the Java that supplies the order status is not in my shard.
+    risk_class: presentational
+    basis: >
+      Two template rules match OrderStatus by substring (contains) on APPROVED and DENIED.
+    plain_text: >
+      The customer is told whether their order was approved (and will be fulfilled) or denied (and could not be placed),
+      in English, Japanese or Chinese.
+    technical_note: >
+      OrderApproval.xsl templates match OrderStatus[contains(., 'APPROVED')] and 'DENIED'. A status containing neither
+      matches no explicit template, so only XSLT default text output applies; no message is defined for it.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/OrderApproval.xsl
+        line_start: 12
+        line_end: 12
+        excerpt: |
+          <title>Java Pet Store: Order <xsl:value-of select="//OrderId" /></title>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/OrderApproval.xsl
+        line_start: 22
+        line_end: 33
+        excerpt: |
+          Your order <font color="red"><xsl:value-of select="OrderId" /></font> has been <xsl:apply-templates select="//OrderStatus" />
+          <br />Thank you for shopping with us.<br />
+          <xsl:template match="OrderStatus[contains(., 'APPROVED')]">
+          approved!<br />We will now fulfill your order.
+          <xsl:template match="OrderStatus[contains(., 'DENIED')]">
+          denied unfortunately.<br />Sorry we could not place your order.
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/OrderApproval_en_US.xsl
+        line_start: 25
+        line_end: 25
+        excerpt: |
+          <br />Thanks for shopping with us.<br />
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/OrderApproval_ja_JP.xsl
+        line_start: 12
+        line_end: 33
+        excerpt: |
+          <title>Java ペット屋さん: 注文確認</title>
+          承りました!<br /> 発送の手配をいたします。
+          受け取れません。<br />大変申し訳ございませんが、ご注文を受け付けることができませんでした。
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/OrderApproval_zh_CN.xsl
+        line_start: 12
+        line_end: 33
+        excerpt: |
+          <title>Java 宠物店：定单<xsl:value-of select="//OrderId" /></title>
+          被批准！<br />我们正在完成您的定单
+          不幸被拒绝。<br />抱歉不能接受您的定单
+    stack_metadata:
+      framework: XSLT 1.0
+      locale.ja_JP: "承りました! 発送の手配をいたします。 / 受け取れません。"
+      locale.zh_CN: "被批准！我们正在完成您的定单 / 不幸被拒绝。抱歉不能接受您的定单"
+      message.locales: "3"
+  - record_key: OPC-NOTIF-SCREEN-0003
+    kind: screen
+    capability_key: notifications
+    requirement: >
+      The system SHALL render the partial-shipment notification, for an invoice document with or without the invoice namespace,
+      as an HTML page titled `Java Pet Store: Shipped Order <OrderId>` saying "This part of your order <OrderId> has been shipped"
+      and "The contents of this shipment are:", with a table with columns `Category`, `Product #`, `Quantity`, `Unit Price`
+      and one row per invoice line item (categoryId, productId, quantity, unitPrice formatted as `$#,##0.00`).
+      The ja_JP variant formats the unit price as `￥#,##0` and omits the order id from its title; the zh_CN variant keeps the `$#,##0.00` format.
+    confidence: medium
+    confidence_basis: >
+      Read in one place (stylesheet and variants); the sender is outside my shard. The en_US variant is identical to the default.
+    risk_class: presentational
+    basis: >
+      The stylesheet matches both /Invoice and /tpai:Invoice and reads line item values from attributes.
+    plain_text: >
+      When part of an order ships, the customer gets a message saying that part of the order has shipped and listing
+      the shipped items with category, product number, quantity and price.
+    technical_note: >
+      PartialInvoice.xsl accepts plain and TPAInvoice-namespaced documents (tpai, tpali). en_US variant has no differences from the default.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/PartialInvoice.xsl
+        line_start: 15
+        line_end: 15
+        excerpt: |
+          <title>Java Pet Store: Shipped Order <xsl:value-of select="//OrderId|//tpai:OrderId" /></title>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/PartialInvoice.xsl
+        line_start: 28
+        line_end: 40
+        excerpt: |
+          <xsl:template match="/Invoice|/tpai:Invoice">
+          This part of your order <font color="red"><xsl:value-of select="//OrderId|//tpai:OrderId" /></font> has been shipped
+          <p /> The contents of this shipment are:<br />
+          <tr><td>Category</td><td>Product #</td><td>Quantity</td><td>Unit Price</td></tr>
+          <td align="right"><xsl:value-of select="format-number(@unitPrice, '&#x24;#,##0.00')" /></td>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/PartialInvoice_ja_JP.xsl
+        line_start: 15
+        line_end: 39
+        excerpt: |
+          <title>Java ペット屋さん: 発送</title>
+          <tr><td>カテゴリ</td><td>商品#</td><td>匹数</td><td>単価</td></tr>
+          <td align="right"><xsl:value-of select="format-number(@unitPrice, '￥#,##0')" /></td>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/PartialInvoice_zh_CN.xsl
+        line_start: 15
+        line_end: 30
+        excerpt: |
+          定单<font color="red"><xsl:value-of select="//OrderId|//tpai:OrderId" /></font>的部分商品已经运出
+          <tr><td>类别</td><td>产品#</td><td>数量</td><td>单价</td></tr>
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/PartialInvoice_en_US.xsl
+        line_start: 1
+        line_end: 44
+        excerpt: |
+          <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    stack_metadata:
+      framework: XSLT 1.0
+      locale.ja_JP: "Java ペット屋さん: 発送"
+      locale.zh_CN: "Java 宠物店：已发送定单"
+      message.locales: "3"
+  - record_key: OPC-SUPP-INTEG-0001
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL resolve the exchanged-document schemas for TPA line item, supplier order and invoice documents locally
+      from the web module's `/schemas/...` paths, covering the DTD public ids `TPA-LineItem 1.0`, `TPA-SupplierOrder 1.0`, `TPA-Invoice 1.0`
+      and the namespaces `http://blueprints.j2ee.sun.com/TPALineItem`, `.../TPAInvoice`, `.../TPASupplierOrder` (XSD).
+    confidence: medium
+    confidence_basis: >
+      Declared in one properties file; the code loading it as an entity catalog is not in my shard, so use is inferred from the file name.
+    risk_class: operational
+    basis: >
+      Six mappings from public ids and namespaces to schema resources (three DTD, three XSD).
+    plain_text: >
+      Order, shipment and invoice documents exchanged with suppliers are checked against bundled schemas
+      rather than fetched from the internet.
+    technical_note: >
+      EntityCatalog.properties maps publicIds/namespaces to resource paths; the Ant war target copies TPA*.dtd/xsd into the WAR.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/docroot/schemas/EntityCatalog.properties
+        line_start: 1
+        line_end: 6
+        excerpt: |
+          http\://blueprints.j2ee.sun.com/TPALineItem: /schemas/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPALineItem.xsd
+          http\://blueprints.j2ee.sun.com/TPAInvoice: /schemas/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd
+          http\://blueprints.j2ee.sun.com/TPASupplierOrder: /schemas/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.xsd
+      - path: legacy-source/app/src/apps/opc/src/build.xml
+        line_start: 183
+        line_end: 189
+        excerpt: |
+          <unjar src="${opc.xmldocuments.client}" dest="${opc.build.war}/docroot/schemas/tmp" />
+          <include name="**/rsrc/schemas/TPA*.dtd"/>
+          <include name="**/rsrc/schemas/TPA*.xsd"/>
+    stack_metadata:
+      framework: XML entity catalog
+suspected_defects:
+  - capability_key: notifications
+    record_keys: [OPC-NOTIF-SCREEN-0001, OPC-NOTIF-SCREEN-0003]
+    severity: low
+    category: other
+    title: Chinese variants show dollar-formatted prices
+    description: >
+      The ja_JP variants format prices with a yen sign and no decimals, but the zh_CN variants keep the default dollar format.
+      Also the ja_JP shipment and approval titles drop the order id that the default titles show.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder_ja_JP.xsl
+        line_start: 37
+        line_end: 37
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder_zh_CN.xsl
+        line_start: 29
+        line_end: 29
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/apps/opc/src/build.bat
+    reason: build-glue
+    note: Starts Ant on Windows.
+  - path: legacy-source/app/src/apps/opc/src/build.sh
+    reason: build-glue
+    note: Starts Ant on Unix.
+  - path: legacy-source/app/src/apps/opc/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: Jar manifest class-path only.
+  - path: legacy-source/app/src/apps/opc/src/docroot/WEB-INF/web.xml
+    reason: no-behaviour
+    note: Declares only a display name and description; no servlets, security or error pages.
