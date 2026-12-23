@@ -1,0 +1,45 @@
+records:
+  - record_key: MAILER-NOTIFICATIONS-ENT-0001
+    kind: entity
+    capability_key: notifications
+    requirement: >
+      The system SHALL represent each outgoing mail as a `Mail` document with exactly three
+      elements in this order: `Address`, `Subject` and `Content`, each holding character data.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the document type definition. No code or test was visible in this shard
+      that enforces it, and the DTD does not state which elements are optional beyond sequence.
+    risk_class: operational
+    basis: >
+      The DTD declares the Mail element as a sequence of Address, Subject and Content, each as
+      text only.
+    plain_text: >
+      An outgoing notification mail consists of a recipient address, a subject and a body, and
+      all three are always present.
+    technical_note: >
+      Mail.dtd declares the mail document exchanged with the mailer component. The three
+      elements are required in sequence with no occurrence indicator. No limits or format
+      checks (for example valid address syntax) are stated.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/rsrc/schemas/Mail.dtd
+        line_start: 38
+        line_end: 41
+        excerpt: |
+          <!ELEMENT Mail (Address, Subject, Content)>
+          <!ELEMENT Address (#PCDATA)>
+          <!ELEMENT Subject (#PCDATA)>
+          <!ELEMENT Content (#PCDATA)>
+    stack_metadata:
+      framework: DTD
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/mailer/src/build.xml
+    reason: build-glue
+    note: >
+      Ant targets that compile and package the mailer component and its javadocs; no business behaviour.
+  - path: legacy-source/app/src/components/mailer/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Jar manifest naming the class path of the packaged component; no business behaviour.
