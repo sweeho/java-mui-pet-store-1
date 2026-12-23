@@ -1,0 +1,265 @@
+records:
+  - record_key: SETUP-ORDER-PROCESSING-INTEGRATION-0001
+    kind: integration
+    capability_key: order-processing
+    requirement: >
+      The setup procedure SHALL create these JMS queue destinations for the order and supplier flows: `jms/opc/MailOrderApprovalQueue`, `jms/opc/MailCompletedOrderQueue`, `jms/opc/MailQueue`, `jms/opc/OrderApprovalQueue`, `jms/opc/OrderQueue` and `jms/supplier/PurchaseOrderQueue`, each of type queue, and one topic `jms/opc/InvoiceTopic`.
+    confidence: medium
+    confidence_basis: >
+      Stated once, in the setup build file; no second place (descriptor) was in my shard to confirm the consumers.
+    risk_class: operational
+    basis: >
+      The create_jms_queues target calls the J2EE admin tool with -addJmsDestination for each destination.
+    plain_text: >
+      Before the shop can run, the installer sets up the message channels that carry orders for approval, completed-order mails, mails, invoices and supplier purchase orders.
+    technical_note: >
+      Ant target create_jms_queues in setup.xml runs AdminTool -addJmsDestination per destination (lines 79-114, 121).
+    interface: false
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 79
+        line_end: 79
+        excerpt: |
+          <arg line="-addJmsDestination jms/opc/MailOrderApprovalQueue queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 86
+        line_end: 86
+        excerpt: |
+          <arg line="-addJmsDestination jms/opc/MailCompletedOrderQueue queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 93
+        line_end: 93
+        excerpt: |
+          <arg line="-addJmsDestination jms/opc/MailQueue queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 100
+        line_end: 100
+        excerpt: |
+          <arg line="-addJmsDestination jms/opc/OrderApprovalQueue queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 107
+        line_end: 107
+        excerpt: |
+          <arg line="-addJmsDestination jms/opc/OrderQueue queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 114
+        line_end: 114
+        excerpt: |
+          <arg line="-addJmsDestination jms/opc/InvoiceTopic topic"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 121
+        line_end: 121
+        excerpt: |
+          <arg line="-addJmsDestination jms/supplier/PurchaseOrderQueue queue"/>
+    stack_metadata:
+      framework: Ant
+      job.id: create_jms_queues
+      jms.queue: jms/opc/MailOrderApprovalQueue, jms/opc/MailCompletedOrderQueue, jms/opc/MailQueue, jms/opc/OrderApprovalQueue, jms/opc/OrderQueue, jms/opc/InvoiceTopic, jms/supplier/PurchaseOrderQueue
+  - record_key: SETUP-ORDER-PROCESSING-INTEGRATION-0002
+    kind: integration
+    capability_key: order-processing
+    requirement: >
+      The setup procedure SHALL register JMS connection factories `jms/opc/QueueConnectionFactory`, `jms/supplier/QueueConnectionFactory`, `jms/petstore/QueueConnectionFactory` and `jms/admin/QueueConnectionFactory` of type queue, and `jms/opc/TopicConnectionFactory` and `jms/supplier/TopicConnectionFactory` of type topic.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the setup build file.
+    risk_class: operational
+    basis: >
+      create_jms_queues target calls -addJmsFactory for each factory, then lists destinations.
+    plain_text: >
+      The installer also sets up the connections each application (order processing, supplier, store, admin) uses to reach the message channels.
+    technical_note: >
+      AdminTool -addJmsFactory calls in setup.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 128
+        line_end: 128
+        excerpt: |
+          <arg line="-addJmsFactory jms/opc/QueueConnectionFactory queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 135
+        line_end: 135
+        excerpt: |
+          <arg line="-addJmsFactory jms/supplier/QueueConnectionFactory queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 142
+        line_end: 142
+        excerpt: |
+          <arg line="-addJmsFactory jms/opc/TopicConnectionFactory topic"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 149
+        line_end: 149
+        excerpt: |
+          <arg line="-addJmsFactory jms/supplier/TopicConnectionFactory topic"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 156
+        line_end: 156
+        excerpt: |
+          <arg line="-addJmsFactory jms/petstore/QueueConnectionFactory queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 163
+        line_end: 163
+        excerpt: |
+          <arg line="-addJmsFactory jms/admin/QueueConnectionFactory queue"/>
+    stack_metadata:
+      framework: Ant
+      job.id: create_jms_queues
+  - record_key: SETUP-CUSTOMER-ACCOUNT-SIGNON-BUSINESS-RULE-0001
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: >
+      The setup procedure SHALL create the realm group `default` and add two realm users to it: `jps_admin` and `supplier`.
+    confidence: medium
+    confidence_basis: >
+      One place; passwords are redacted in the source view and deliberately not quoted. Which application roles map to these users is not in this shard.
+    risk_class: regulated
+    basis: >
+      create_users target runs RealmTool -addGroup default and -add for each user.
+    plain_text: >
+      The installer creates two built-in sign-in users, an administrator and a supplier, both in the same default group.
+    technical_note: >
+      Ant target create_users in setup.xml, RealmTool. Credentials are in the setup file and must not be carried into the rebuild.
+    interface: false
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 181
+        line_end: 181
+        excerpt: |
+          <arg line="-addGroup default"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 188
+        line_end: 188
+        excerpt: |
+          <arg line="-add jps_admin «REDACTED:secret-finding-1» default"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 195
+        line_end: 195
+        excerpt: |
+          <arg line="-add supplier «REDACTED:secret-finding-2» default"/>
+    stack_metadata:
+      framework: Ant
+      job.id: create_users
+      auth.roles: default
+  - record_key: SETUP-DATA-MODEL-ENTITY-0001
+    kind: entity
+    capability_key: data-model
+    requirement: >
+      The setup procedure SHALL create three XA datasources, each creating its Cloudscape database on first use: `jdbc/petstore/PetStoreDB` (database `PetStoreDB`), `jdbc/supplier/SupplierDB` (database `SupplierDB`) and `jdbc/opc/OPCDB` (database `OPCDB`).
+    confidence: medium
+    confidence_basis: >
+      One clear place; table schemas are not in my shard.
+    risk_class: operational
+    basis: >
+      Targets create_petstore_db, create_supplier_db and create_opc_db use -addJdbcXADatasource with createDatabase=create.
+    plain_text: >
+      The installer sets up three separate databases: one for the store, one for the supplier and one for order processing.
+    technical_note: >
+      AdminTool -addJdbcXADatasource with COM.cloudscape.core.RemoteXaDataSource, remoteDataSourceProtocol=rmi.
+    interface: false
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 205
+        line_end: 205
+        excerpt: |
+          <arg line="-addJdbcXADatasource jdbc/petstore/PetStoreDB COM.cloudscape.core.RemoteXaDataSource -props createDatabase=create databaseName=PetStoreDB remoteDataSourceProtocol=rmi"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 215
+        line_end: 215
+        excerpt: |
+          <arg line="-addJdbcXADatasource jdbc/supplier/SupplierDB COM.cloudscape.core.RemoteXaDataSource -props createDatabase=create databaseName=SupplierDB remoteDataSourceProtocol=rmi"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 225
+        line_end: 225
+        excerpt: |
+          <arg line="-addJdbcXADatasource jdbc/opc/OPCDB COM.cloudscape.core.RemoteXaDataSource -props createDatabase=create databaseName=OPCDB remoteDataSourceProtocol=rmi"/>
+    stack_metadata:
+      framework: Ant
+      db.object: PetStoreDB, SupplierDB, OPCDB
+      jndi.name: jdbc/petstore/PetStoreDB, jdbc/supplier/SupplierDB, jdbc/opc/OPCDB
+  - record_key: SETUP-DATA-MODEL-WORKFLOW-0001
+    kind: workflow
+    capability_key: data-model
+    requirement: >
+      The deploy step SHALL, for each of `petstore.ear`, `opc.ear`, `supplier.ear` and `petstoreadmin.ear` in that order, first generate its SQL and then deploy it to the configured server, and SHALL then tell the operator to restart the database and server and browse to `http://${j2ee.server.name}:${j2ee.server.port}/petstore`.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the deploy target; the port value comes from a properties file outside my shard.
+    risk_class: operational
+    basis: >
+      deploy target runs deploytool -generateSQL then -deploy per ear; the core target ends with restart instructions.
+    plain_text: >
+      Installing the application generates the database tables for each of the four applications and then deploys them; afterwards the operator restarts the database and server.
+    technical_note: >
+      Ant target deploy in setup.xml; setup.sh/setup.bat only launch Ant with J2EE_HOME and require J2EE_HOME (exit 1 with "Please set J2EE_HOME." in setup.sh).
+    interface: false
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 231
+        line_end: 254
+        excerpt: |
+          <exec executable="${deploytool}">
+              <arg line="-generateSQL petstore.ear ${j2ee.server.name}" />
+          </exec>
+          <exec executable="${deploytool}">
+              <arg line="-deploy petstore.ear ${j2ee.server.name}" />
+          </exec>
+      - path: legacy-source/app/setup.xml
+        line_start: 256
+        line_end: 256
+        excerpt: |
+          <echo message="Please restart your cloudscape database and the J2EE server, and then point your browser to http://${j2ee.server.name}:${j2ee.server.port}/petstore to access petstore."/>
+      - path: legacy-source/app/setup.sh
+        line_start: 55
+        line_end: 59
+        excerpt: |
+          if [ -z "$J2EE_HOME" ]
+          then
+          echo "Please set J2EE_HOME."
+          exit 1
+          fi
+    stack_metadata:
+      framework: Ant
+      job.id: deploy
+findings: []
+suspected_defects:
+  - capability_key: customer-account-signon
+    record_keys: [SETUP-CUSTOMER-ACCOUNT-SIGNON-BUSINESS-RULE-0001]
+    severity: medium
+    category: other
+    title: Default sign-in user credentials are fixed in the setup script
+    description: >
+      Setup creates the `jps_admin` and `supplier` users with credentials written in the setup file itself, so every installation shares the same known credentials.
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 188
+        line_end: 195
+files_without_records:
+  - path: legacy-source/app/setup.bat
+    reason: build-glue
+    note: >
+      Sets ANT_HOME and classpath and launches Ant on setup.xml.
+  - path: legacy-source/app/src/apps/build.xml
+    reason: build-glue
+    note: >
+      Delegates core, deploy, verify, undeploy and clean to the four apps.
+  - path: legacy-source/app/src/build.bat
+    reason: build-glue
+    note: >
+      Launches Ant with J2EE_HOME.
+  - path: legacy-source/app/src/build.sh
+    reason: build-glue
+    note: >
+      Launches Ant with J2EE_HOME.
+  - path: legacy-source/app/src/build.xml
+    reason: build-glue
+    note: >
+      Module build order and javadoc generation; no business behaviour.
+  - path: legacy-source/app/src/components/build.xml
+    reason: build-glue
+    note: >
+      Component build and clean order only.
+  - path: legacy-source/app/src/lib/base64/LICENSE
+    reason: third-party
+    note: >
+      Apache Software License text for a vendored library.
