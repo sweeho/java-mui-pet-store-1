@@ -1,0 +1,7 @@
+records: []
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/components/signon/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build script that compiles the SignOn component and packages its EJB jars and javadocs; it states no business rule.
