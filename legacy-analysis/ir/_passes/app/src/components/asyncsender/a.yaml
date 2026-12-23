@@ -4,8 +4,8 @@ files_without_records:
   - path: legacy-source/app/src/components/asyncsender/src/build.xml
     reason: build-glue
     note: >
-      Ant targets that compile, jar and document the AsyncSender component; no business rule.
+      Ant build that compiles the component and packages its EJB jar and client jar; no business rule.
   - path: legacy-source/app/src/components/asyncsender/src/ejb-jar-manifest.mf
     reason: build-glue
     note: >
-      Jar manifest naming a class-path entry only; no behaviour.
+      Jar manifest holding only the class path entry for the service locator jar; no business rule.
