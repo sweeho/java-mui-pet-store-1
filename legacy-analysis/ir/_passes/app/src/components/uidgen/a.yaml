@@ -1,7 +1,8 @@
 records: []
 findings: []
+suspected_defects: []
 files_without_records:
   - path: legacy-source/app/src/components/uidgen/src/build.xml
     reason: build-glue
     note: >
-      Ant build script that compiles, packages the EJB jar and client jar, and builds javadocs; it states no business behaviour.
+      Ant build script that compiles and packages the unique id generator component; it states no business behaviour.
