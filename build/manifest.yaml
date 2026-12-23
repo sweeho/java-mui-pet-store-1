@@ -1,0 +1,3719 @@
+schemaVersion: 1
+program:
+  key: java-pet-store
+  title: Java Pet Store 1.3.2 extraction
+  source: extraction
+  generator: vortex-spec-extraction
+  sourceRef: vortex/legacy-spec/sx-0001
+capabilities:
+  - slug: data-model
+    title: Data model and reference data
+    order: 1
+    dependsOn: []
+    priority: 0
+    change:
+      dir: openspec/changes/sx-data-model
+      specCapabilities:
+        - data-model
+    canvas:
+      problem: The Pet Store persists catalog, customer, order and supplier data across a catalog schema, EJB 2 container-managed tables and seed documents; the rebuild needs these constraints and reference data stated before anything else depends on them.
+      solution: Build the relational schema with its keys, not-null rules and checks, the status value sets, and the seed data (categories, products, items, users, customers) in the three locales.
+      userStories:
+        - As an operator, I want the schema and seed data created from one definition, so that every other capability starts from the same reference data.
+        - As a developer, I want the constraints (keys, status checks, inventory never below 0) enforced by the database, so that invalid rows cannot be stored.
+      acceptanceCriteria:
+        - "Catalog tables — Localised rows: category, product and item each have one details row per locale and the keys and foreign keys of the legacy DDL."
+        - "Status checks — Order manager status: only PENDING, APPROVED, DENIED or COMPLETED is accepted."
+        - "Inventory check — Negative stock: an inventory quantity below 0 is rejected."
+        - "Seed data — Populate: the sample categories, products, items, users and customers are loaded from the seed documents."
+        - "Line item checks — Shipped quantity: quantity_shipped greater than quantity is rejected."
+      outOfScope:
+        - Vendored JSTL tag-library records, which the recommendations suggest rejecting.
+        - Migrating production data from Cloudscape or Oracle.
+      risksAssumptions:
+        - Passwords and card numbers are stored in clear in the legacy schema; the rebuild must decide how to protect them.
+        - The code names a status SHIPPED_PART that the table check does not allow.
+      techStack: []
+      affectedCode: []
+      screens:
+        - show a page with the heading `Tag Libraries`. The page SHALL offer a section `Smart Tags` with links `Client State Tag` and `Cache Tag`. The page SHALL always show a section `Form Tags` with links `Form Tag`, `Input Tag`, `Select Tag` and `Checkbox Tag`.
+        - render the page layout as UTF-8 HTML (`text/html;charset=UTF-8`) inserting title, banner, sidebar, body and footer parameters, with the sidebar in a `25%` width column and the body in a `75%` width column. GIVEN the sidebar cell carries the misspelled attribute `bgccolor="gray"` WHEN the page renders THEN no gray background SHALL be applied, and the page body background SHALL be `white`. The system SHALL place the banner above and the footer below the table, centered, with the table `100%` wide and high and `border="0"`.
+        - render the second page layout as UTF-8 HTML (`text/html;charset=UTF-8`) inserting title, banner, sidebar, body and footer parameters, with the sidebar in a `25%` width column and the body in a `75%` width column, identical to the other template. GIVEN the sidebar cell carries the misspelled attribute `bgccolor="gray"` WHEN the page renders THEN no gray background SHALL be applied.
+        - The system SHALL, WHEN the populating page loads, refresh after `0` seconds to Populate?success_page=`//petstore/main.screen`&forcefully=<value of request parameter `forcefully`>, with the page title `Java[tm] Pet Store Demo 1.3.2`. GIVEN the parameter is absent THEN the URL carries the literal `null`. The value SHALL be printed unescaped and unvalidated, and the META tag is not closed.
+        - show the banner text `Java™ Pet Store Demo 1.3.2` (via &#153;), a link to http://java.sun.com/j2ee/blueprints/ labelled `Java BluePrints for the Enterprise`, and in red the message `Please wait while the Java Pet Store Supplier Application is being populated...`.
+    evidence:
+      irRefs:
+        - CONF-DATA-MODEL-REQ-0001
+        - DDL-DM-ENT-0009
+        - DDL2-DM-ENT-0001
+        - DDL2-DM-REQ-0006
+        - DDL3-CKQTY-0001
+        - DDL4-DATA-MODEL-ENTITY-0001
+        - LDG-L0-100-001
+        - LDG-L0-100-002
+        - LDG-L0-100-003
+        - LDG-L0-100-004
+        - LDG-L0-100-005
+        - LDG-L0-100-006
+        - LDG-L0-100-007
+        - LDG-L0-100-008
+        - LDG-L0-100-009
+        - LDG-L0-100-010
+        - LDG-L0-100-011
+        - LDG-L0-100-012
+        - LDG-L0-100-013
+        - LDG-L0-100-014
+        - LDG-L0-100-015
+        - LDG-L0-100-016
+        - LDG-L0-100-017
+        - LDG-L0-100-018
+        - LDG-L0-100-019
+        - LDG-L0-100-020
+        - LDG-L0-100-021
+        - LDG-L0-100-022
+        - LDG-L0-100-023
+        - LDG-L0-100-024
+        - LDG-L0-100-025
+        - LDG-L0-100-026
+        - LDG-L0-100-027
+        - LDG-L0-100-028
+        - LDG-L0-100-029
+        - LDG-L0-100-030
+        - LDG-L0-100-031
+        - LDG-L0-100-032
+        - LDG-L0-100-033
+        - LDG-L0-100-034
+        - LDG-L0-100-035
+        - LDG-L0-100-036
+        - LDG-L0-100-037
+        - LDG-L0-100-038
+        - LDG-L0-100-039
+        - LDG-L0-100-040
+        - LDG-L0-103-001
+        - LDG-L0-103-002
+        - LDG-L0-103-006
+        - LDG-L0-103-007
+        - LDG-L0-103-008
+        - LDG-L0-103-009
+        - LDG-L0-103-010
+        - LDG-L0-104-001
+        - LDG-L0-104-002
+        - LDG-L0-104-005
+        - LDG-L0-104-006
+        - LDG-L0-104-007
+        - LDG-L0-104-008
+        - LDG-L0-104-009
+        - LDG-L0-104-010
+        - LDG-L0-104-011
+        - LDG-L0-104-015
+        - LDG-L0-104-016
+        - LDG-L0-105-001
+        - LDG-L0-105-002
+        - LDG-L0-105-003
+        - LDG-L0-105-004
+        - LDG-L0-105-005
+        - LDG-L0-105-006
+        - LDG-L0-105-007
+        - LDG-L0-105-008
+        - LDG-L0-105-009
+        - LDG-L0-105-010
+        - LDG-L0-105-011
+        - LDG-L0-105-012
+        - LDG-L0-105-013
+        - LDG-L0-105-014
+        - LDG-L0-105-015
+        - LDG-L0-105-016
+        - LDG-L0-105-017
+        - LDG-L0-105-018
+        - LDG-L0-105-019
+        - LDG-L0-105-020
+        - LDG-L0-105-021
+        - LDG-L0-105-022
+        - LDG-L0-105-023
+        - LDG-L0-105-024
+        - LDG-L0-105-025
+        - LDG-L0-105-026
+        - LDG-L0-105-027
+        - LDG-L0-105-028
+        - LDG-L0-105-029
+        - LDG-L0-105-030
+        - LDG-L0-105-031
+        - LDG-L0-105-032
+        - LDG-L0-105-033
+        - LDG-L0-105-034
+        - LDG-L0-105-035
+        - LDG-L0-105-036
+        - LDG-L0-105-037
+        - LDG-L0-105-038
+        - LDG-L0-105-039
+        - LDG-L0-105-040
+        - LDG-L0-105-041
+        - LDG-L0-106-001
+        - LDG-L0-106-007
+        - LDG-L0-106-008
+        - LDG-L0-106-009
+        - LDG-L0-109-001
+        - LDG-L0-109-002
+        - LDG-L0-109-003
+        - LDG-L0-110-005
+        - LDG-L0-110-006
+        - LDG-L0-111-001
+        - LDG-L0-111-002
+        - LDG-L0-13-010
+        - LDG-L0-14-007
+        - LDG-L0-14-009
+        - LDG-L0-14-018
+        - LDG-L0-14-020
+        - LDG-L0-14-025
+        - LDG-L0-14-027
+        - LDG-L0-14-033
+        - LDG-L0-14-035
+        - LDG-L0-15-001
+        - LDG-L0-15-003
+        - LDG-L0-15-004
+        - LDG-L0-15-005
+        - LDG-L0-15-006
+        - LDG-L0-15-007
+        - LDG-L0-15-008
+        - LDG-L0-15-009
+        - LDG-L0-15-010
+        - LDG-L0-15-011
+        - LDG-L0-15-012
+        - LDG-L0-15-013
+        - LDG-L0-15-014
+        - LDG-L0-15-015
+        - LDG-L0-15-016
+        - LDG-L0-15-017
+        - LDG-L0-15-018
+        - LDG-L0-15-019
+        - LDG-L0-15-020
+        - LDG-L0-15-021
+        - LDG-L0-15-022
+        - LDG-L0-15-023
+        - LDG-L0-15-024
+        - LDG-L0-15-025
+        - LDG-L0-15-026
+        - LDG-L0-15-027
+        - LDG-L0-15-028
+        - LDG-L0-15-029
+        - LDG-L0-15-034
+        - LDG-L0-18-006
+        - LDG-L0-18-007
+        - LDG-L0-18-014
+        - LDG-L0-19-001
+        - LDG-L0-19-002
+        - LDG-L0-19-003
+        - LDG-L0-19-004
+        - LDG-L0-19-005
+        - LDG-L0-19-006
+        - LDG-L0-19-007
+        - LDG-L0-19-008
+        - LDG-L0-19-009
+        - LDG-L0-19-010
+        - LDG-L0-19-011
+        - LDG-L0-19-012
+        - LDG-L0-19-013
+        - LDG-L0-19-014
+        - LDG-L0-19-015
+        - LDG-L0-19-016
+        - LDG-L0-19-017
+        - LDG-L0-20-001
+        - LDG-L0-20-002
+        - LDG-L0-20-003
+        - LDG-L0-20-004
+        - LDG-L0-20-005
+        - LDG-L0-20-006
+        - LDG-L0-20-007
+        - LDG-L0-20-008
+        - LDG-L0-20-009
+        - LDG-L0-20-010
+        - LDG-L0-20-011
+        - LDG-L0-20-012
+        - LDG-L0-20-013
+        - LDG-L0-20-014
+        - LDG-L0-20-015
+        - LDG-L0-20-016
+        - LDG-L0-20-017
+        - LDG-L0-20-018
+        - LDG-L0-20-019
+        - LDG-L0-20-020
+        - LDG-L0-20-021
+        - LDG-L0-20-022
+        - LDG-L0-20-023
+        - LDG-L0-20-024
+        - LDG-L0-20-025
+        - LDG-L0-20-026
+        - LDG-L0-20-027
+        - LDG-L0-20-028
+        - LDG-L0-20-029
+        - LDG-L0-20-030
+        - LDG-L0-20-031
+        - LDG-L0-20-032
+        - LDG-L0-20-033
+        - LDG-L0-20-034
+        - LDG-L0-21-001
+        - LDG-L0-21-002
+        - LDG-L0-21-003
+        - LDG-L0-21-004
+        - LDG-L0-21-005
+        - LDG-L0-21-006
+        - LDG-L0-21-007
+        - LDG-L0-21-008
+        - LDG-L0-21-009
+        - LDG-L0-21-010
+        - LDG-L0-21-011
+        - LDG-L0-21-012
+        - LDG-L0-21-013
+        - LDG-L0-21-014
+        - LDG-L0-21-015
+        - LDG-L0-21-016
+        - LDG-L0-21-017
+        - LDG-L0-21-018
+        - LDG-L0-21-019
+        - LDG-L0-21-020
+        - LDG-L0-21-021
+        - LDG-L0-21-022
+        - LDG-L0-22-016
+        - LDG-L0-22-019
+        - LDG-L0-49-001
+        - LDG-L0-49-004
+        - LDG-L0-49-005
+        - LDG-L0-49-007
+        - LDG-L0-49-008
+        - LDG-L0-49-011
+        - LDG-L0-49-012
+        - LDG-L0-49-016
+        - LDG-L0-50-001
+        - LDG-L0-50-004
+        - LDG-L0-50-005
+        - LDG-L0-50-006
+        - LDG-L0-50-007
+        - LDG-L0-50-008
+        - LDG-L0-50-009
+        - LDG-L0-50-010
+        - LDG-L0-50-011
+        - LDG-L0-50-013
+        - LDG-L0-50-014
+        - LDG-L0-50-015
+        - LDG-L0-50-016
+        - LDG-L0-50-017
+        - LDG-L0-50-018
+        - LDG-L0-50-019
+        - LDG-L0-50-021
+        - LDG-L0-50-022
+        - LDG-L0-50-023
+        - LDG-L0-50-024
+        - LDG-L0-50-025
+        - LDG-L0-50-026
+        - LDG-L0-50-027
+        - LDG-L0-50-028
+        - LDG-L0-50-038
+        - LDG-L0-51-011
+        - LDG-L0-51-012
+        - LDG-L0-51-013
+        - LDG-L0-51-014
+        - LDG-L0-51-015
+        - LDG-L0-51-016
+        - LDG-L0-51-017
+        - LDG-L0-51-018
+        - LDG-L0-51-019
+        - LDG-L0-51-020
+        - LDG-L0-51-021
+        - LDG-L0-52-011
+        - LDG-L0-52-012
+        - LDG-L0-52-013
+        - LDG-L0-52-014
+        - LDG-L0-52-015
+        - LDG-L0-52-016
+        - LDG-L0-52-017
+        - LDG-L0-52-018
+        - LDG-L0-52-019
+        - LDG-L0-53-007
+        - LDG-L0-54-007
+        - LDG-L0-54-008
+        - LDG-L0-56-004
+        - LDG-L0-56-005
+        - LDG-L0-56-007
+        - LDG-L0-56-008
+        - LDG-L0-56-010
+        - LDG-L0-56-011
+        - LDG-L0-56-013
+        - LDG-L0-56-015
+        - LDG-L0-57-001
+        - LDG-L0-57-008
+        - LDG-L0-57-009
+        - LDG-L0-57-023
+        - LDG-L0-57-025
+        - LDG-L0-57-027
+        - LDG-L0-58-001
+        - LDG-L0-58-002
+        - LDG-L0-58-003
+        - LDG-L0-58-004
+        - LDG-L0-62-010
+        - LDG-L0-62-011
+        - LDG-L0-62-012
+        - LDG-L0-62-013
+        - LDG-L0-62-014
+        - LDG-L0-64-001
+        - LDG-L0-64-002
+        - LDG-L0-64-003
+        - LDG-L0-64-004
+        - LDG-L0-64-005
+        - LDG-L0-64-006
+        - LDG-L0-64-007
+        - LDG-L0-64-008
+        - LDG-L0-64-009
+        - LDG-L0-64-010
+        - LDG-L0-64-011
+        - LDG-L0-64-012
+        - LDG-L0-64-013
+        - LDG-L0-64-014
+        - LDG-L0-64-016
+        - LDG-L0-64-017
+        - LDG-L0-64-018
+        - LDG-L0-64-019
+        - LDG-L0-64-020
+        - LDG-L0-64-021
+        - LDG-L0-64-022
+        - LDG-L0-64-023
+        - LDG-L0-64-024
+        - LDG-L0-64-025
+        - LDG-L0-65-001
+        - LDG-L0-65-002
+        - LDG-L0-65-003
+        - LDG-L0-65-004
+        - LDG-L0-65-005
+        - LDG-L0-65-006
+        - LDG-L0-65-007
+        - LDG-L0-65-008
+        - LDG-L0-65-009
+        - LDG-L0-65-010
+        - LDG-L0-65-011
+        - LDG-L0-65-012
+        - LDG-L0-65-013
+        - LDG-L0-65-014
+        - LDG-L0-65-015
+        - LDG-L0-65-016
+        - LDG-L0-65-017
+        - LDG-L0-65-018
+        - LDG-L0-65-019
+        - LDG-L0-68-001
+        - LDG-L0-68-002
+        - LDG-L0-68-003
+        - LDG-L0-68-004
+        - LDG-L0-68-005
+        - LDG-L0-68-006
+        - LDG-L0-68-007
+        - LDG-L0-68-008
+        - LDG-L0-68-009
+        - LDG-L0-68-010
+        - LDG-L0-68-011
+        - LDG-L0-68-012
+        - LDG-L0-68-013
+        - LDG-L0-71-001
+        - LDG-L0-71-002
+        - LDG-L0-71-003
+        - LDG-L0-71-004
+        - LDG-L0-71-005
+        - LDG-L0-71-006
+        - LDG-L0-71-007
+        - LDG-L0-71-008
+        - LDG-L0-71-009
+        - LDG-L0-71-010
+        - LDG-L0-71-011
+        - LDG-L0-71-012
+        - LDG-L0-71-013
+        - LDG-L0-71-014
+        - LDG-L0-71-015
+        - LDG-L0-71-016
+        - LDG-L0-71-017
+        - LDG-L0-71-018
+        - LDG-L0-71-019
+        - LDG-L0-71-020
+        - LDG-L0-71-021
+        - LDG-L0-71-022
+        - LDG-L0-71-023
+        - LDG-L0-71-024
+        - LDG-L0-72-003
+        - LDG-L0-72-004
+        - LDG-L0-72-005
+        - LDG-L0-72-006
+        - LDG-L0-72-007
+        - LDG-L0-72-008
+        - LDG-L0-72-009
+        - LDG-L0-72-010
+        - LDG-L0-72-011
+        - LDG-L0-72-012
+        - LDG-L0-72-013
+        - LDG-L0-72-014
+        - LDG-L0-77-001
+        - LDG-L0-77-002
+        - LDG-L0-77-003
+        - LDG-L0-77-004
+        - LDG-L0-77-005
+        - LDG-L0-77-006
+        - LDG-L0-77-007
+        - LDG-L0-77-008
+        - LDG-L0-77-009
+        - LDG-L0-77-010
+        - LDG-L0-78-001
+        - LDG-L0-79-001
+        - LDG-L0-79-002
+        - LDG-L0-79-003
+        - LDG-L0-79-004
+        - LDG-L0-79-005
+        - LDG-L0-79-006
+        - LDG-L0-79-007
+        - LDG-L0-79-008
+        - LDG-L0-79-009
+        - LDG-L0-79-010
+        - LDG-L0-79-011
+        - LDG-L0-79-012
+        - LDG-L0-79-013
+        - LDG-L0-79-014
+        - LDG-L0-79-015
+        - LDG-L0-79-016
+        - LDG-L0-79-017
+        - LDG-L0-79-018
+        - LDG-L0-79-019
+        - LDG-L0-79-020
+        - LDG-L0-79-021
+        - LDG-L0-79-022
+        - LDG-L0-80-001
+        - LDG-L0-80-002
+        - LDG-L0-80-003
+        - LDG-L0-80-004
+        - LDG-L0-80-005
+        - LDG-L0-80-006
+        - LDG-L0-80-007
+        - LDG-L0-80-008
+        - LDG-L0-80-009
+        - LDG-L0-80-010
+        - LDG-L0-80-011
+        - LDG-L0-80-012
+        - LDG-L0-80-013
+        - LDG-L0-80-014
+        - LDG-L0-80-015
+        - LDG-L0-80-016
+        - LDG-L0-80-017
+        - LDG-L0-80-018
+        - LDG-L0-80-019
+        - LDG-L0-80-020
+        - LDG-L0-80-021
+        - LDG-L0-80-024
+        - LDG-L0-87-001
+        - LDG-L0-87-002
+        - LDG-L0-87-003
+        - LDG-L0-87-004
+        - LDG-L0-87-005
+        - LDG-L0-87-006
+        - LDG-L0-87-007
+        - LDG-L0-87-008
+        - LDG-L0-87-009
+        - LDG-L0-87-010
+        - LDG-L0-87-011
+        - LDG-L0-87-012
+        - LDG-L0-87-013
+        - LDG-L0-87-014
+        - LDG-L0-87-015
+        - LDG-L0-88-001
+        - LDG-L0-88-002
+        - LDG-L0-88-003
+        - LDG-L0-88-004
+        - LDG-L0-88-005
+        - LDG-L0-88-006
+        - LDG-L0-88-007
+        - LDG-L0-88-008
+        - LDG-L0-88-009
+        - LDG-L0-88-010
+        - LDG-L0-88-011
+        - LDG-L0-88-012
+        - LDG-L0-88-013
+        - LDG-L0-88-014
+        - LDG-L0-88-015
+        - LDG-L0-88-016
+        - LDG-L0-88-017
+        - LDG-L0-88-018
+        - LDG-L0-89-001
+        - LDG-L0-89-002
+        - LDG-L0-89-003
+        - LDG-L0-89-004
+        - LDG-L0-89-005
+        - LDG-L0-92-001
+        - LDG-L0-92-002
+        - LDG-L0-92-003
+        - LDG-L0-92-004
+        - LDG-L0-92-005
+        - LDG-L0-92-006
+        - LDG-L0-92-007
+        - LDG-L0-92-008
+        - LDG-L0-92-009
+        - LDG-L0-92-010
+        - LDG-L0-92-011
+        - LDG-L0-92-012
+        - LDG-L0-92-013
+        - LDG-L0-92-014
+        - LDG-L0-92-015
+        - LDG-L0-92-016
+        - LDG-L0-92-017
+        - LDG-L0-92-018
+        - LDG-L0-92-019
+        - LDG-L0-92-020
+        - LDG-L0-92-021
+        - LDG-L0-92-022
+        - LDG-L0-92-023
+        - LDG-L0-92-024
+        - LDG-L0-92-025
+        - LDG-L0-92-026
+        - LDG-L0-92-027
+        - LDG-L0-92-028
+        - LDG-L0-92-029
+        - LDG-L0-92-030
+        - LDG-L0-92-031
+        - LDG-L0-92-032
+        - LDG-L0-92-033
+        - LDG-L0-92-034
+        - LDG-L0-92-035
+        - LDG-L0-92-036
+        - LDG-L0-92-037
+        - LDG-L0-92-038
+        - LDG-L0-92-039
+        - LDG-L0-92-040
+        - LDG-L0-92-041
+        - LDG-L0-92-042
+        - LDG-L0-92-043
+        - LDG-L0-92-044
+        - LDG-L0-92-045
+        - LDG-L0-92-046
+        - LDG-L0-97-009
+        - LDG-L0-97-010
+        - LDG-L0-97-011
+        - LDG-L0-97-012
+        - LDG-L0-97-013
+        - LDG-L0-97-014
+        - LDG-L0-97-015
+        - LDG-L0-98-001
+        - LDG-L0-98-002
+        - LDG-L0-98-003
+        - LDG-L0-98-004
+        - LDG-L0-98-005
+        - LDG-L0-98-006
+        - LDG-L0-98-007
+        - LDG-L0-98-008
+        - LDG-L0-98-009
+        - LDG-L0-98-010
+        - LDG-L0-98-011
+        - LDG-L0-98-012
+        - LDG-L0-98-013
+        - LDG-L0-98-014
+        - LDG-L0-98-015
+        - LDG-L0-98-016
+        - LDG-L0-98-017
+        - LDG-L0-98-018
+        - LDG-L0-98-019
+        - LDG-L0-98-020
+        - LDG-L0-98-021
+        - LDG-L0-98-022
+        - LDG-L0-98-023
+        - LDG-L0-98-024
+        - LDG-L0-98-025
+        - LDG-L0-98-026
+        - LDG-L0-98-027
+        - LDG-L0-98-028
+        - LDG-L0-98-029
+        - LDG-L1-10-001
+        - LDG-L1-10-002
+        - LDG-L1-10-003
+        - LDG-L1-10-004
+        - LDG-L1-10-005
+        - LDG-L1-10-006
+        - LDG-L1-10-007
+        - LDG-L1-10-008
+        - LDG-L1-10-009
+        - LDG-L1-10-010
+        - LDG-L1-10-011
+        - LDG-L1-10-012
+        - LDG-L1-10-013
+        - LDG-L1-12-001
+        - LDG-L1-12-002
+        - LDG-L1-12-003
+        - LDG-L1-12-004
+        - LDG-L1-12-005
+        - LDG-L1-12-006
+        - LDG-L1-12-007
+        - LDG-L1-12-008
+        - LDG-L1-12-009
+        - LDG-L1-12-010
+        - LDG-L1-13-001
+        - LDG-L1-13-002
+        - LDG-L1-13-003
+        - LDG-L1-13-004
+        - LDG-L1-13-005
+        - LDG-L1-13-006
+        - LDG-L1-13-007
+        - LDG-L1-13-008
+        - LDG-L1-13-009
+        - LDG-L1-13-010
+        - LDG-L1-13-011
+        - LDG-L1-13-012
+        - LDG-L1-13-013
+        - LDG-L1-13-014
+        - LDG-L1-13-015
+        - LDG-L1-13-016
+        - LDG-L1-13-017
+        - LDG-L1-13-018
+        - LDG-L1-13-019
+        - LDG-L1-13-020
+        - LDG-L1-13-021
+        - LDG-L1-13-022
+        - LDG-L1-13-023
+        - LDG-L1-13-024
+        - LDG-L1-13-025
+        - LDG-L1-14-001
+        - LDG-L1-14-002
+        - LDG-L1-14-003
+        - LDG-L1-14-004
+        - LDG-L1-14-005
+        - LDG-L1-14-006
+        - LDG-L1-14-007
+        - LDG-L1-14-008
+        - LDG-L1-14-009
+        - LDG-L1-14-013
+        - LDG-L1-17-001
+        - LDG-L1-17-002
+        - LDG-L1-17-003
+        - LDG-L1-17-004
+        - LDG-L1-17-005
+        - LDG-L1-17-006
+        - LDG-L1-17-007
+        - LDG-L1-17-008
+        - LDG-L1-17-009
+        - LDG-L1-17-010
+        - LDG-L1-17-011
+        - LDG-L1-17-012
+        - LDG-L1-17-013
+        - LDG-L1-17-014
+        - LDG-L1-6-002
+        - LDG-L1-6-003
+        - LDG-L1-6-004
+        - LDG-L1-6-005
+        - LDG-L1-6-006
+        - LDG-L1-6-007
+        - LDG-L1-6-008
+        - LDG-L1-6-009
+        - LDG-L1-6-010
+        - LDG-L1-6-011
+        - LDG-L1-6-012
+        - LDG-L1-6-013
+        - LDG-L1-6-014
+        - LDG-L1-6-015
+        - LDG-L1-6-016
+        - LDG-L1-6-017
+        - LDG-L1-6-018
+        - LDG-L1-9-001
+        - LDG-L1-9-002
+        - LDG-L1-9-003
+        - LDG-L1-9-004
+        - LDG-L1-9-005
+        - LDG-L1-9-006
+        - LDG-L1-9-007
+        - LDG-L1-9-008
+        - LDG-L1-9-009
+        - LDG-L1-9-010
+        - LDG-L1-9-011
+        - LDG-L1-9-012
+        - LDG-L10-2-001
+        - LDG-L10-2-002
+        - LDG-L10-2-003
+        - LDG-L10-2-004
+        - LDG-L10-2-005
+        - LDG-L10-2-006
+        - LDG-L10-2-007
+        - LDG-L10-2-008
+        - LDG-L10-2-009
+        - LDG-L10-2-010
+        - LDG-L10-2-011
+        - LDG-L10-2-012
+        - LDG-L10-2-013
+        - LDG-L10-2-014
+        - LDG-L10-2-015
+        - LDG-L10-2-016
+        - LDG-L10-2-017
+        - LDG-L10-3-001
+        - LDG-L10-3-002
+        - LDG-L10-3-003
+        - LDG-L10-3-004
+        - LDG-L11-1-004
+        - LDG-L11-1-005
+        - LDG-L2-4-002
+        - LDG-L2-4-003
+        - LDG-L2-4-004
+        - LDG-L2-4-005
+        - LDG-L2-4-006
+        - LDG-L2-4-007
+        - LDG-L2-4-008
+        - LDG-L2-4-009
+        - LDG-L2-7-010
+        - LDG-L2-7-011
+        - LDG-L2-7-012
+        - LDG-L2-7-015
+        - LDG-L2-8-001
+        - LDG-L2-8-002
+        - LDG-L2-8-003
+        - LDG-L2-8-004
+        - LDG-L2-8-005
+        - LDG-L2-8-006
+        - LDG-L2-8-007
+        - LDG-L2-8-008
+        - LDG-L2-8-009
+        - LDG-L2-8-010
+        - LDG-L2-8-011
+        - LDG-L2-8-012
+        - LDG-L2-8-013
+        - LDG-L2-8-014
+        - LDG-L2-8-015
+        - LDG-L2-8-016
+        - LDG-L2-8-017
+        - LDG-L2-8-018
+        - LDG-L2-8-019
+        - LDG-L2-8-020
+        - LDG-L2-8-021
+        - LDG-L2-8-022
+        - LDG-L2-8-023
+        - LDG-L2-8-024
+        - LDG-L2-8-025
+        - LDG-L2-8-026
+        - LDG-L2-8-027
+        - LDG-L2-8-028
+        - LDG-L2-8-029
+        - LDG-L2-8-030
+        - LDG-L2-8-031
+        - LDG-L2-8-032
+        - LDG-L3-2-010
+        - LDG-L3-2-011
+        - LDG-L3-2-012
+        - LDG-L3-2-013
+        - LDG-L3-2-014
+        - LDG-L3-2-015
+        - LDG-L3-2-016
+        - LDG-L3-2-017
+        - LDG-L3-2-018
+        - LDG-L3-3-003
+        - LDG-L3-3-004
+        - LDG-L3-3-005
+        - LDG-L3-3-006
+        - LDG-L3-3-007
+        - LDG-L3-3-008
+        - LDG-L4-2-007
+        - LDG-L4-2-008
+        - LDG-L4-2-009
+        - LDG-L4-2-010
+        - LDG-L4-2-011
+        - LDG-L4-2-012
+        - LDG-L4-2-013
+        - LDG-L4-2-014
+        - LDG-L4-2-015
+        - LDG-L4-2-016
+        - LDG-L4-2-017
+        - LDG-L4-2-018
+        - LDG-L4-2-019
+        - LDG-L4-2-020
+        - LDG-L4-2-021
+        - LDG-L4-2-024
+        - LDG-L4-3-001
+        - LDG-L4-3-002
+        - LDG-L4-3-003
+        - LDG-L4-3-004
+        - LDG-L4-3-005
+        - LDG-L4-3-006
+        - LDG-L4-3-007
+        - LDG-L4-3-008
+        - LDG-L4-3-009
+        - LDG-L4-3-010
+        - LDG-L4-3-011
+        - LDG-L4-3-012
+        - LDG-L4-3-013
+        - LDG-L4-3-014
+        - LDG-L4-3-015
+        - LDG-L4-5-007
+        - LDG-L4-5-011
+        - LDG-L4-5-012
+        - LDG-L4-5-013
+        - LDG-L5-3-005
+        - LDG-L5-3-006
+        - LDG-L5-3-007
+        - LDG-L5-3-008
+        - LDG-L5-3-009
+        - LDG-L5-3-010
+        - LDG-L5-3-011
+        - LDG-L5-3-012
+        - LDG-L5-3-013
+        - LDG-L5-3-014
+        - LDG-L5-5-001
+        - LDG-L5-5-002
+        - LDG-L5-5-003
+        - LDG-L5-5-004
+        - LDG-L5-5-005
+        - LDG-L5-5-006
+        - LDG-L5-5-007
+        - LDG-L5-5-008
+        - LDG-L5-5-009
+        - LDG-L5-5-010
+        - LDG-L6-1-004
+        - LDG-L6-1-005
+        - LDG-L6-1-006
+        - LDG-L6-1-007
+        - LDG-L6-1-008
+        - LDG-L7-4-007
+        - LDG-L7-4-008
+        - LDG-L7-4-009
+        - LDG-L7-4-010
+        - LDG-L8-1-010
+        - LDG-L8-1-011
+        - LDG-L8-1-012
+        - LDG-L9-3-003
+        - LDG-L9-3-004
+        - LDG-L9-3-005
+        - OPC-DATA-REQ-0001
+        - PS-DATAMODE-ENTI-0001
+        - PS-DATAMODE-ENTI-0002
+        - PS-DATAMODE-ENTI-0003
+        - PS-DATAMODE-REQU-0001
+        - PS-DATAMODE-REQU-0002
+        - PS-DATAMODE-REQU-0003
+        - PS-DATAMODE-REQU-0004
+        - PS-DATAMODE-REQU-0005
+        - PS-DATAMODE-REQU-0006
+        - PS-DATAMODE-REQU-0007
+        - PS-DATAMODE-REQU-0008
+        - PS-DATAMODE-WORK-0001
+        - PS-DATAMODEL-ENT-0003
+        - PS-DATAMODEL-ENT-0005
+        - PS-DATAMODEL-REQ-0001
+        - PS-DATAMODEL-SEED-0001
+        - SETUP-DATA-MODEL-ENTITY-0001
+        - SETUP-DATA-MODEL-WORKFLOW-0001
+        - XMLD-DATAMOD-INT-0011
+      reviewedBy: null
+      reviewedAt: null
+  - slug: customer-account-signon
+    title: Customer account and sign-on
+    order: 2
+    dependsOn:
+      - data-model
+    priority: 0
+    change:
+      dir: openspec/changes/sx-customer-account-signon
+      specCapabilities:
+        - customer-account-signon
+    canvas:
+      problem: Customers must create an account, sign on, keep a profile and sign off, and the admin and supplier tools must restrict access to administrators.
+      solution: Build sign-on and sign-off with a session, account and profile creation and update, protected resources, and the administrator role for the admin and supplier tools.
+      userStories:
+        - As a shopper, I want to create an account and sign on, so that I can place orders.
+        - As a customer, I want to update my account and profile preferences, so that the store uses my language and favourite category.
+        - As an administrator, I want a login for the admin and supplier tools, so that only administrators manage orders and inventory.
+      acceptanceCriteria:
+        - "Sign-on — Valid credentials: the user is stored in the session and redirected to the originally requested protected resource."
+        - "Sign-on — Failed sign-on: the sign-on error screen is shown."
+        - "Session — Timeout: the storefront session expires after 15 minutes without activity."
+        - "Account creation — Duplicate user: the duplicate account screen is shown."
+        - "Admin access — Non-administrator: a request to the administrator-restricted processor is refused."
+      outOfScope:
+        - Password hashing and modern identity providers, which the legacy application does not have.
+        - Removal of customer accounts and profiles.
+      risksAssumptions:
+        - Passwords are handled in clear text and are not validated at creation.
+        - Removing a customer does not remove its account and profile.
+      techStack: []
+      affectedCode: []
+      screens:
+        - show a form titled `Your Account Information` that POSTs with hidden action `create`. It SHALL show `Contact Information` with `First Name` (max 30, default `Duke`), `Last Name` (max 30, default `BluesPrints`), `Street Address` (max 70, default `1234 Moon Way`), a second address line (max 70, no default), `City` (max 70, default `Sunville`), a `State/Province` select offering `California`, `New York`, `Texas`, and `Postal Code` (max 12, default `10001`).
+        - offer a `Country` select with `United States` (value `USA`), `Canada`, `Japan`, `China`. It SHALL show `Telephone Number` (default `408-555-5555`) and `E-Mail` (default `aaa@bbb.ccc`), both max 70. Under `Credit Card Information` it SHALL show `Credit Card Number` (max 30, default `0100-001-0001`) and a `Card Type` select with `Java(TM) Card`, `Duke Express`, `Meow Card` (submitted value `Meow Club`).
+        - show `Expiry Date` with a month select `01` to `12` and a year select offering only `2001`, `2002`, `2003`, `2004`, all in the past. The system SHALL perform no client-side validation on submit, mark no fields required, and give telephone and email inputs size `12`.
+        - "show `Profile Information` with `I want MyPetStore to be in` select: `English` (`en_US`, default), `Japanese` (`ja_JP`), `Chinese` (`zh_CN`); `My favorite category is` select: `Birds` (default), `Cats`, `Dogs`, `Fish`, `Reptiles`; two unchecked checkboxes: `Yes, I want to enable the MyList feature.` with `MyList makes your favorite items and categories more prominent as you shop.`, and `Yes, I want to enable the pet tips banners.` with `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.`; and a `Submit` button."
+        - show the account page titled `Your Account Information` with a read-only `Contact Information` section holding `First Name`, `Last Name`, `Street Address` (two lines), `City`, `State/Province`, `Postal Code`, `Country`, `Telephone Number` and `E-Mail` from the customer's account contact info. The system SHALL show a `Credit Card Information` section with `Card Type`, `Card Number` and `Card Expiry Date` as month / year. GIVEN the account page is displayed WHEN the credit card number is shown THEN the system SHALL show it in full, unmasked, as stored.
+        - show under `Profile Information` a non-editable language selector `I want MyPetStore to be in` with the preferred language selected and the options English (`en_US`), Japanese (`ja_JP`) and Chinese (`zh_CN`). The system SHALL show a non-editable favorite category selector `My favorite category is` with the profile's category selected and the options BIRDS, CATS, DOGS, FISH and REPTILES. GIVEN the MyList preference is true WHEN the page is shown THEN the system SHALL show a green `Yes`, otherwise a red `No`, beside `I want to enable the MyList feature.` with the explanation `MyList makes your favorite items and categories more prominent as you shop.` GIVEN the banner preference is true WHEN the page is shown THEN the system SHALL show a green `Yes`, otherwise a red `No`, beside `I want to enable the Pet Tips banners.` with the explanation `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.` The system SHALL offer the link `Edit Your Account Information` to the update customer screen.
+        - WHEN the duplicate account page is displayed THEN the system SHALL show a red `User Creation Error!` heading followed by the message `The User name you have chosen is in use. Please choose another username.` The page itself SHALL NOT check whether the username is in use.
+        - "show a page titled `Your Account Information` with a form submitted by POST with hidden action `update` and a submit button `Update`. The form SHALL prefill the contact fields: given name (size 30, max 30, validated), family name (size 30, max 30, not validated), address 1 (size 55, max 70, validated), address 2 (size 55, max 70, not validated), city (size 55, max 70, validated). The form SHALL offer a State/Province dropdown with `California`, `New York`, `Texas` with the current state selected, and a Postal Code input (size 12, max 12, validated)."
+        - offer a Country dropdown with `USA` (shown as `United States`), `Canada`, `Japan`, `China` with the current country selected. The system SHALL show telephone and email inputs, each size 12, max 70 and validated.
+        - show a `Credit Card Information` section with `Card Number` (size 30, max 30, validated, existing number prefilled in a plain text input) and `Card Type` dropdown offering `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL show `Card Expiry Date` with months `01` to `12` and years `2002`, `2003`, `2004`, `2005`, with current values preselected. GIVEN a stored expiry year outside `2002` to `2005` WHEN the page renders THEN no year option matches.
+        - show `Profile Information` with a language dropdown after `I want MyPetStore to be in` offering `en_US` English, `ja_JP` Japanese, `zh_CN` Chinese; a favorite category dropdown after `My favorite category is` offering BIRDS Birds, CATS Cats, DOGS Dogs, FISH Fish, REPTILES Reptiles; a MyList checkbox checked per profile preference with `Yes, I want to enable the MyList feature.` and `MyList makes your favorite items and categories more prominent as you shop.`; and a banner checkbox checked per profile preference with `Yes, I want to enable the pet tips banners.` and `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.`
+        - show the Japanese customer-information page titled `顧客情報` with a contact section headed `連絡先`, submitting the form by POST with the action `create`. The system SHALL offer name inputs for family name (default `三舞`) and given name (default `九郎`), each size 30 and maxlength 30. The system SHALL offer a postal code input `郵便番号` of size 12, maxlength 12, default `100-0101`. The system SHALL offer a prefecture select `都道府県名` with options `東京都`, `大阪府`, `長野県`. The system SHALL offer a city input `市町村名` (default `山村市`), an address 1 input `町名番地` (default `月町 1234`) and an unlabelled address 2 input with no default, each size 55 and maxlength 70.
+        - show a profile section `プロフィール情報` with a language select offering `en_US` 英語, `ja_JP` 日本語 (selected by default) and `zh_CN` 中国語. The system SHALL offer a favorite category select with `BIRDS` (鳥, default), `CATS`, `DOGS`, `FISH`, `REPTILES` (爬虫類). The system SHALL show a checked-by-default MyList checkbox with the text `MyList 機能を有効にすることを希望します。`. The system SHALL show a checked-by-default banner checkbox with the text `ペットの情報バナー機能を有効にすることを希望します。` and a submit button labelled `送信`. GIVEN the page is rendered, THEN the system SHALL apply no client-side validation or required fields and SHALL submit any values as-is, the email input having size `12` though maxlength `70`.
+        - display on the Japanese customer information screen the zip code (`郵便番号`) inside the same cell as its label with no separate value cell, with street 2 having no label and the other values following their labels. The system SHALL show the credit card section titled `クレジットカード情報` listing the card type (`クレジットカード種別`), the card number (`カード番号`) displayed unmasked in full, and the expiry (`有効期限`) as `月:` month and `年:` year. The system SHALL show a link `顧客情報を変更する` leading to the update-customer screen.
+        - show under the title `プロフィール情報` the preferred language (`わたしの PetStore は次の言語を希望します。`) in a non-editable select with the current profile value selected and options `en_US` shown as `英語`, `ja_JP` shown as `日本語` and `zh_CN` shown as `中国語`. The system SHALL show the favorite category (`私の好きなカテゴリは、`) in a non-editable select with the current profile value selected and options `BIRDS` shown as `鳥`, `CATS` shown as `猫`, `DOGS` shown as `犬`, `FISH` shown as `魚` and `REPTILES` shown as `爬虫類`.
+        - GIVEN the MyList preference is true, THEN the system SHALL show `はい` in green; otherwise it SHALL show `いいえ` in red, followed by `MyList 機能を有効にすることを希望します。` and the explanation `MyList は、お買い物の時に 目に付くように、お気に入りの商品やカテゴリを表示します。`. GIVEN the banner preference is true, THEN the system SHALL show `はい` in green; otherwise it SHALL show `いいえ` in red, followed by `ペットの情報バナー機能を有効にすることを希望します。` and the explanation `Java ペット屋さんは、あなたのお気に入りの商品やカテゴリをもとに、お買い物の時に、ペットの情報を表示します。`.
+        - show on the Japanese duplicate-account error page the heading `Error:` in red, in English, followed by a horizontal rule. The system SHALL tell the user `選択されたユーザ ID は、すでに使われております。ブラウザ上で 'Back' ボタンを 使用して、前の画面に戻って異なるユーザ ID を選択して下さい。`, meaning the chosen user ID is already in use and the user should go back with the browser's Back button and choose a different user ID.
+        - show the customer edit page with title `顧客情報` and section headings `連絡先`, `クレジットカード情報` and `プロフィール情報`. The system SHALL submit the form by POST with action `update` and a submit button labelled `更新`.
+        - offer a family name input and a given name input, each prefilled from the contact info, each with size `30` and maxlength `30`. GIVEN the page is shown, WHEN the customer submits, THEN the given name SHALL be validated and the family name SHALL NOT be validated. The system SHALL offer a postal code input (label `郵便番号`) in the same cell as its label, prefilled from the address zip code, with size `12` and maxlength `12`, and SHALL validate it.
+        - offer a prefecture select (label `都道府県名`) with `東京都`, `大阪府`, `長野県`, preselecting the current state. The system SHALL offer a city input (label `市町村名`) with size `55` and maxlength `70`, validated. The system SHALL offer a street input (label `町名番地`) with size `55` and maxlength `70`, validated. The system SHALL offer a second street line with size `55` and maxlength `70`, not validated. The system SHALL offer a country select (label `国名`) with `アメリカ`, `カナダ`, `日本`, `中国`.
+        - offer a telephone input (label `電話番号`) with size `12` and maxlength `70`, validated. The system SHALL offer an email input (label `E-Mail アドレス`) with size `12` and maxlength `70`, validated. GIVEN either input is shown, THEN its visible width SHALL be `12` characters while it accepts up to `70`.
+        - offer a language select with prompt `わたしの PetStore は次の言語を希望します。` and choices `英語` (`en_US`), `日本語` (`ja_JP`), `中国語` (`zh_CN`). The system SHALL offer a favorite category select with prompt `私の好きなカテゴリは、` and choices BIRDS `鳥`, CATS `猫`, DOGS `犬`, FISH `魚`, REPTILES `爬虫類`. WHEN the page is shown, THEN the system SHALL preselect the customer's current state, country, card type, expiry month, expiry year, language and favorite category.
+        - offer a MyList checkbox with text `MyList 機能を有効にすることを希望します。` and an explanation, checked per the profile's MyList preference. The system SHALL offer a banner checkbox with text `ペットの情報バナー機能を有効にすることを希望します。` and an explanation, checked per the profile's banner preference.
+        - show on the Japanese sign-off page, in green, the message `Java ペット屋さん デモ でのお買い物ありがとうございました。` and the farewell text `またのお越しをお待ちしております。`.
+        - show the Japanese sign-on page with the title `ログイン` and the prompt `お店に入りますか ?`. The system SHALL show an existing-customer form with the text `お店に入る場合はこちらからログインしてください。`, labels `ユーザ ID:` and `パスワード:`, and a submit button `ログイン`, submitted by POST to the sign-on check.
+        - show a new-customer form with the text `新規にユーザ登録する場合はこちらに必要事項を入力してください。`, labels `ユーザ ID:`, `パスワード:` and `パスワード (確認):`, fields of size `15`, and a submit button `新規ユーザ登録`, submitted by POST to the user-creation action. The system SHALL NOT check on the page that the two new-customer passwords match. Both forms use a validation setting named `validation`.
+        - GIVEN sign-on failed WHEN the failure page is shown THEN the system SHALL show the heading `ログインエラー`, the message `入力された情報で認証できませんでした。` and `ユーザ名とパスワードのご確認をお願いします。`, and a link `ログインページに戻る` to the sign-on page.
+        - display on the signed-out page `You are signed out.`, `Thank you for shopping.` and `You may sign in again.`, where `sign in` is a link to the sign-on welcome screen.
+        - show a sign-on page titled `Sign In` that asks `Are you a returning customer?` and offers an existing-customer form, sent by POST, with `Yes.`, `User Name:`, `Password:` and a `Sign In` submit button.
+        - show a new-customer form posted to the account creation action with `No. I would like to sign up for an account.`, fields `User Name:`, `Password:` and `Password (Repeat):` (size `15`) and a `Create New Account` submit button. WHEN the form is submitted THEN the page SHALL perform no required-field or password-match check and SHALL send the form to the server.
+        - GIVEN sign-in fails WHEN the error page is shown THEN the system SHALL show the title `Sign-in Error` and the message `There were errors signing you in. The user name and password you entered were not found in our records. Please try again.`
+        - show a form titled `顾客信息` that submits by POST to the create-customer action with hidden action `create`. The system SHALL show a contact section `联系信息` with family name (max 30, default `万`) and given name (max 30, default `长城`). The system SHALL show a province select `所在省份` with options including `北京市`, `上海市` and `江苏省`, default `江苏省`. The system SHALL show postal code `邮政编码` (max 12, default `123456`). The form SHALL have no client-side validation and no required fields.
+        - show city (default `南京市`), address line 1 (default `秦怀小区 1234`) and address line 2 (empty, no label or default) as text inputs with maxlength `70`; city and address inputs are size `55`. The system SHALL show a country select `国家` with options `美国`, `加拿大`, `日本`, `中国`, default `中国`. The system SHALL show phone (default `025－4316910` with full-width dash) and email (default `someone@somecompany.com`) inputs with maxlength `70` and size `12`.
+        - show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and a third option whose value is `Blue Jay Club` but shows `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options `2001`, `2002`, `2003`, `2004` and month options `01` to `12`.
+        - show a summary section `概要信息` with a language select labelled `我喜欢的 PetStore 语言界面是` with values `en_US` (`英语`), `ja_JP` (`日文`), `zh_CN` (`中文`), default `zh_CN`. The system SHALL show a favorite category select labelled `我喜欢的宠物种类是` with `BIRDS` (default), `CATS`, `DOGS`, `FISH`, `REPTILES` (`爬虫类`).
+        - show a MyList checkbox, checked by default, with text `是的，我希望使用MyList功能。` and `MyList将在你 每次购物时更明显地提供给你喜欢的商品的信息`. The system SHALL show a banner checkbox, checked by default, with text `是的，我希望使用Pet Banner的提示功能。` and `它将在你每次购物时显示你喜欢的商品或种类 的提示信息`. The system SHALL show a submit button labelled `提交`.
+        - show the customer info page titled `顾客信息` with a section `联系信息`, showing labels `名` and `姓` (first and family name) and labels `所在省份`, `邮政编码`, `所在城市`, `详细街道地址`, `国家`, `电话号码`, `E-Mail 地址`, each with the value from the customer's contact info. GIVEN a second street address line exists, THEN the system SHALL show it beneath the first street line with no label.
+        - show a credit card section `信用卡信息` with labels `信用卡种类`, `卡号` and `有效期限`, the expiry shown as year `年` and month `月`. The system SHALL display the credit card number in full, unmasked.
+        - show a summary section `概要信息` with a read-only language selector labelled `我希望我的PetStore使用以下的语言：` preselected to the profile's preferred language, offering `英语` (`en_US`), `日文` (`ja_JP`) and `中文` (`zh_CN`). The system SHALL show a read-only favorite category selector labelled `我喜欢的宠物种类是：` preselected to the profile's favorite category, offering `鸟` (BIRDS), `猫` (CATS), `狗` (DOGS), `鱼` (FISH) and `爬虫类` (REPTILES). The system SHALL NOT allow editing either selector.
+        - GIVEN myListPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用MyList功能。` and `MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`. GIVEN bannerPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用Pet Banner的提示功能。` and `它将在你每次购物时显示你喜欢的商品或种类的提示信息`. The system SHALL offer a link `更改顾客信息` to the update customer screen.
+        - GIVEN account creation is rejected as duplicate, the system SHALL show a red heading `创建用户出错！` followed by the message `你选用的用户帐户已经被使用，请按浏览器上的后退按钮回到前一个画面， 重新输入另一个用户名。`. The system SHALL NOT offer a link or redirect; the user must use the browser back button.
+        - display the Chinese customer edit page titled `顾客信息` with a section `联系地址`, posting the form with the action `update` and a submit button labelled `更新`. The system SHALL prefill the name fields from the customer contact info, with family name and given name each limited to `30` characters, validating the given name and not validating the family name. The system SHALL offer a province select labelled `所在省份`, preselected from the stored state, with options `北京市`, `上海市`, `江苏省`, and a postal code field labelled `邮政编码` of size `12`, maximum `12` characters, with validation.
+        - offer a city field labelled `所在县市` and a street field labelled `详细街道地址`, each with a maximum of `70` characters and validation, and a second street line with a maximum of `70` characters and no validation. The system SHALL offer a country select labelled `国家`, preselected from the stored country, with options `美国`, `加拿大`, `日本`, `中国`. The system SHALL offer prefilled telephone (`电话号码`) and email (`E-Mail 地址`) inputs, each with a maximum of `70` characters and validation.
+        - show a credit card section `信用卡信息` with a card type select labelled `信用卡种类`, preselected from the stored card type, with options `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL show a card number input labelled `信用卡卡号`, maximum `30` characters, with validation, prefilled with the stored card number in plain text. The system SHALL show expiry (`有效期限`) selects for year with options `2002` to `2005` (label `年`) and month `01` to `12` (label `月`), preselected from the stored values.
+        - "show a summary section `概要信息` with the language select, labelled `我希望我的PetStore使用以下的语言：`, preselected from the profile, with options `en_US` 英語, `ja_JP` 日文, `zh_CN` 中文. The system SHALL show a favorite category select preselected from the stored favorite category, with options BIRDS 鸟, CATS 猫, DOGS 狗, FISH 鱼, REPTILES 爬虫类. The system SHALL show checkboxes checked from the profile preferences: MyList `是的，我希望使用MyList功能。` (`MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`) and Pet Banner `是的，我希望使用Pet Banner的提示功能。` (`它将在你每次购物时显示你喜欢的商品或种类的提示信息`)."
+        - show on the Chinese sign-off page the texts `谢谢光临PetStore！` and `欢迎再次登录进入PetStore!`.
+        - show on the Chinese sign-on page the title `登录进入` and the question `您曾经光临过本店吗？`. The system SHALL show an existing-customer form, posted to the sign-on check, with heading `再次光临请从这里登录`, labels `用户 ID ：` and `密码：`, and submit button `登录进入`. GIVEN the `bp_signon` cookie is not null and not equal to empty string WHEN the form is shown THEN the system SHALL prefill the username field (size `15`) with the cookie value and leave the password field (size `15`) empty. The cookie test compares the cookie object, not its value, so the non-empty check has no effect. GIVEN the `bp_signon` cookie is absent WHEN the form is shown THEN the system SHALL prefill the username with `j2ee-zh` and the password with a non-empty default value, both size `15`, with label `密码：`. The system SHALL always show the checkbox `j_remember_username` labelled `保存我的用户名`, checked when the cookie expression is true. That check compares the cookie object with '' rather than its value.
+        - show a new-customer form, posted to the create-user action, with heading `首次光临请从这里登录进入`, fields `用户 ID：`, `密码：` and `密码：（确认〕` (each size `15`), and submit button `新用户登录`. The system SHALL NOT check on the page that the password equals the confirmation password. GIVEN no `bp_signon` cookie WHEN the sign-on form is shown THEN the system SHALL prefill a default username and a default password, so default credentials are offered on the page.
+        - The system SHALL, WHEN sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen.
+        - The system SHALL, WHEN supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point.
+        - display a login form titled `Please sign into Java Pet Store Supplier Module` with labels `User ID:` and `Password:`, submitted by post to the container security check with fields for user name and password, using an image submit button.
+        - prefill the User ID field (size 15) with `supplier` and prefill the password field (size 15) with a default value, so that the form can be submitted without typing a password.
+        - display a logout page titled and headed `Java Pet Store - Supplier Home Page`, WHEN loaded invalidate the user's session, and show a link `Click here to enter Supplier` leading to the supplier request processor.
+        - The system SHALL, when login fails, show heading `Login Error`, message `You could not be authenticated with the information provided.`, `Please check your Username and Password.`, and a link `Return to Sign in Page` that goes to `/admin/AdminRequestProcessor`.
+        - show the admin login page titled `Admin Login Page` with the heading `Please sign into Java Pet Store Admin Module`. It SHALL offer a text field labelled `User ID:` of size `15`, prefilled with `jps_admin`. It SHALL offer a password field labelled `Password:` of size `15`, prefilled with a non-empty default value. It SHALL offer an image submit button using the `images/button_submit.gif` image.
+        - provide a screen `update_customer` titled `Update Account` in `en_US`, `顧客情報を更新` in `ja_JP` and `更新顾客信息` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `create_customer` titled `Create Customer` in `en_US`, `Create Customer` in `ja_JP` and `创建用户` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `customer` titled `Customer` in `en_US`, `顧客情報` in `ja_JP` and `顾客信息` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `signoff` titled `Sign Off` in `en_US`, `Sign Off` in `ja_JP` and `登出` in `zh_CN`, composed of banner, sidebar, body and footer.
+        - provide a screen `signon_welcome` titled `Welcome` in `en_US`, `Welcome` in `ja_JP` and `欢迎` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `signon` titled `Sign On` in `en_US`, `Sign On` in `ja_JP` and `登入` in `zh_CN`, composed of banner, sidebar, body and footer.
+        - provide a screen `duplicate_account` titled `Duplicate Account` in `en_US`, `Duplicate Account` in `ja_JP` and `重复帐户` in `zh_CN`, composed of banner, sidebar, body and footer.
+        - provide a screen `signon_create` titled `Create Sign On` in `en_US`, `Create Sign On` in `ja_JP` and `登入：创建帐户` in `zh_CN`, composed of banner, sidebar, body and footer.
+        - provide a screen `signon_error` titled `Sign On Error` in `en_US`, `Sign On Error` in `ja_JP` and `登入错误` in `zh_CN`, composed of banner, sidebar, body and footer.
+        - "provide the screen `ACCOUNT_CREATED` with the page title `Account Created`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `ACCOUNT_UPDATED` with the page title `Account Updated`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `CREATE_ACCOUNT` with the page title `Create New Account`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `EDIT_ACCOUNT` with the page title `Edit Account`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `DUPLICATE_ACCOUNT` with the page title `Duplicate Account Error`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `SIGN_IN` with the page title `Sign In`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `SIGN_IN_SUCCESS` with the page title `Welcome`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `SIGN_IN_ERROR` with the page title `Sign In`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `SIGN_OUT` with the page title `Sign Off`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+    evidence:
+      irRefs:
+        - LDG-L0-6-008
+        - LDG-L0-6-009
+        - LDG-L0-6-010
+        - LDG-L0-6-011
+        - LDG-L0-6-014
+        - LDG-L0-7-001
+        - LDG-L0-7-002
+        - LDG-L0-7-003
+        - LDG-L0-7-008
+        - LDG-L0-13-011
+        - LDG-L0-13-012
+        - LDG-L0-15-030
+        - LDG-L0-15-033
+        - LDG-L0-16-012
+        - LDG-L0-16-013
+        - LDG-L0-16-014
+        - LDG-L0-16-015
+        - LDG-L0-16-016
+        - LDG-L0-16-017
+        - LDG-L0-16-018
+        - LDG-L0-16-019
+        - LDG-L0-16-021
+        - LDG-L0-16-022
+        - LDG-L0-17-007
+        - LDG-L0-17-008
+        - LDG-L0-17-009
+        - LDG-L0-17-010
+        - LDG-L0-17-012
+        - LDG-L0-17-016
+        - LDG-L0-18-005
+        - LDG-L0-18-011
+        - LDG-L0-18-012
+        - LDG-L0-22-004
+        - LDG-L0-22-009
+        - LDG-L0-22-011
+        - LDG-L0-22-013
+        - LDG-L0-22-020
+        - LDG-L0-22-030
+        - LDG-L0-22-031
+        - LDG-L0-22-032
+        - LDG-L0-22-033
+        - LDG-L0-22-037
+        - LDG-L0-24-004
+        - LDG-L0-24-005
+        - LDG-L0-24-006
+        - LDG-L0-24-007
+        - LDG-L0-25-001
+        - LDG-L0-25-002
+        - LDG-L0-25-003
+        - LDG-L0-26-001
+        - LDG-L0-26-002
+        - LDG-L0-26-003
+        - LDG-L0-26-004
+        - LDG-L0-26-005
+        - LDG-L0-30-001
+        - LDG-L0-30-003
+        - LDG-L0-31-001
+        - LDG-L0-31-002
+        - LDG-L0-31-003
+        - LDG-L0-31-004
+        - LDG-L0-32-001
+        - LDG-L0-32-002
+        - LDG-L0-32-003
+        - LDG-L0-32-004
+        - LDG-L0-32-006
+        - LDG-L0-32-007
+        - LDG-L0-36-003
+        - LDG-L0-36-004
+        - LDG-L0-36-005
+        - LDG-L0-36-006
+        - LDG-L0-36-007
+        - LDG-L0-39-003
+        - LDG-L0-39-004
+        - LDG-L0-39-005
+        - LDG-L0-39-006
+        - LDG-L0-39-007
+        - LDG-L0-41-004
+        - LDG-L0-41-005
+        - LDG-L0-41-006
+        - LDG-L0-41-007
+        - LDG-L0-41-008
+        - LDG-L0-42-001
+        - LDG-L0-42-002
+        - LDG-L0-42-003
+        - LDG-L0-42-004
+        - LDG-L0-42-005
+        - LDG-L0-43-001
+        - LDG-L0-43-002
+        - LDG-L0-43-003
+        - LDG-L0-43-004
+        - LDG-L0-47-002
+        - LDG-L0-47-003
+        - LDG-L0-47-004
+        - LDG-L0-47-005
+        - LDG-L0-48-004
+        - LDG-L0-48-005
+        - LDG-L0-48-008
+        - LDG-L0-48-014
+        - LDG-L0-48-016
+        - LDG-L0-48-018
+        - LDG-L0-48-019
+        - LDG-L0-48-021
+        - LDG-L0-48-022
+        - LDG-L0-48-023
+        - LDG-L0-48-024
+        - LDG-L0-49-013
+        - LDG-L0-49-014
+        - LDG-L0-49-015
+        - LDG-L0-49-017
+        - LDG-L0-50-002
+        - LDG-L0-50-003
+        - LDG-L0-50-012
+        - LDG-L0-50-020
+        - LDG-L0-50-029
+        - LDG-L0-50-030
+        - LDG-L0-50-039
+        - LDG-L0-51-004
+        - LDG-L0-51-007
+        - LDG-L0-51-025
+        - LDG-L0-53-008
+        - LDG-L0-53-010
+        - LDG-L0-53-011
+        - LDG-L0-53-012
+        - LDG-L0-54-001
+        - LDG-L0-54-004
+        - LDG-L0-54-005
+        - LDG-L0-54-006
+        - LDG-L0-56-014
+        - LDG-L0-64-015
+        - LDG-L0-66-021
+        - LDG-L0-66-022
+        - LDG-L0-66-023
+        - LDG-L0-66-024
+        - LDG-L0-66-025
+        - LDG-L0-67-001
+        - LDG-L0-67-002
+        - LDG-L0-67-003
+        - LDG-L0-67-004
+        - LDG-L0-68-014
+        - LDG-L0-69-001
+        - LDG-L0-69-003
+        - LDG-L0-69-004
+        - LDG-L0-69-005
+        - LDG-L0-69-006
+        - LDG-L0-69-007
+        - LDG-L0-69-008
+        - LDG-L0-69-009
+        - LDG-L0-69-010
+        - LDG-L0-69-011
+        - LDG-L0-69-012
+        - LDG-L0-69-013
+        - LDG-L0-69-014
+        - LDG-L0-69-015
+        - LDG-L0-70-001
+        - LDG-L0-70-002
+        - LDG-L0-70-003
+        - LDG-L0-70-004
+        - LDG-L0-70-005
+        - LDG-L0-70-006
+        - LDG-L0-70-007
+        - LDG-L0-70-008
+        - LDG-L0-71-025
+        - LDG-L0-71-026
+        - LDG-L0-71-027
+        - LDG-L0-71-028
+        - LDG-L0-71-029
+        - LDG-L0-71-030
+        - LDG-L0-71-031
+        - LDG-L0-71-032
+        - LDG-L0-71-033
+        - LDG-L0-72-001
+        - LDG-L0-72-002
+        - LDG-L0-78-002
+        - LDG-L0-80-022
+        - LDG-L0-80-023
+        - LDG-L0-81-001
+        - LDG-L0-81-002
+        - LDG-L0-81-003
+        - LDG-L0-81-004
+        - LDG-L0-81-005
+        - LDG-L0-82-001
+        - LDG-L0-82-002
+        - LDG-L0-82-003
+        - LDG-L0-82-004
+        - LDG-L0-82-005
+        - LDG-L0-82-006
+        - LDG-L0-82-007
+        - LDG-L0-82-008
+        - LDG-L0-82-009
+        - LDG-L0-82-010
+        - LDG-L0-82-011
+        - LDG-L0-82-012
+        - LDG-L0-82-013
+        - LDG-L0-82-014
+        - LDG-L0-82-015
+        - LDG-L0-82-016
+        - LDG-L0-82-017
+        - LDG-L0-82-018
+        - LDG-L0-106-006
+        - LDG-L1-6-001
+        - LDG-L1-7-021
+        - LDG-L1-7-022
+        - LDG-L1-7-023
+        - LDG-L1-11-001
+        - LDG-L1-11-002
+        - LDG-L1-11-003
+        - LDG-L1-11-004
+        - LDG-L1-11-005
+        - LDG-L1-11-006
+        - LDG-L1-11-007
+        - LDG-L1-11-008
+        - LDG-L1-11-009
+        - LDG-L1-11-010
+        - LDG-L1-11-011
+        - LDG-L10-1-009
+        - LDG-L11-1-001
+        - LDG-L13-1-002
+        - LDG-L13-1-003
+        - LDG-L13-1-004
+        - LDG-L14-1-001
+        - LDG-L14-1-002
+        - LDG-L15-1-001
+        - LDG-L15-1-002
+        - LDG-L15-1-003
+        - LDG-L15-1-004
+        - LDG-L15-1-005
+        - LDG-L15-1-006
+        - LDG-L15-1-007
+        - LDG-L15-1-008
+        - LDG-L15-1-009
+        - LDG-L15-1-010
+        - LDG-L15-1-011
+        - LDG-L2-7-007
+        - LDG-L2-7-008
+        - LDG-L2-7-009
+        - LDG-L2-7-014
+        - LDG-L2-8-033
+        - LDG-L2-8-034
+        - LDG-L3-7-015
+        - LDG-L3-7-016
+        - LDG-L3-8-001
+        - LDG-L3-8-002
+        - LDG-L3-8-003
+        - LDG-L3-8-004
+        - LDG-L3-8-005
+        - LDG-L3-8-006
+        - LDG-L3-8-007
+        - LDG-L3-8-008
+        - LDG-L5-2-001
+        - LDG-L5-2-002
+        - LDG-L5-2-003
+        - LDG-L5-2-007
+        - LDG-L5-2-008
+        - LDG-L6-2-011
+        - LDG-L6-2-012
+        - LDG-L6-2-013
+        - LDG-L6-2-014
+        - LDG-L6-2-015
+        - LDG-L6-2-017
+        - LDG-L7-5-008
+        - LDG-L7-5-009
+        - LDG-L7-5-015
+        - LDG-L7-5-016
+        - LDG-L7-5-017
+        - LDG-L7-5-018
+        - LDG-L7-5-019
+        - LDG-L7-5-020
+        - LDG-L8-1-007
+        - LDG-L8-1-008
+        - LDG-L8-1-014
+        - LDG-L9-2-001
+        - LDG-L9-2-002
+        - LDG-L9-2-003
+        - LDG-L9-3-001
+        - LDG-L9-3-002
+        - SETUP-CUSTOMER-ACCOUNT-SIGNON-BUSINESS-RULE-0001
+        - PS-CUSTOMER-BUSI-0001
+        - PS-CUSTOMER-BUSI-0002
+        - PS-SIGNON-SEC-0002
+        - CONF-SIGNON-REQ-0001
+        - PS-CUSTOMER-SCRE-0001
+        - PS-CUSTOMER-SCRE-0002
+        - PS-CUSTOMER-SCRE-0003
+        - PS-CUSTOMER-SCRE-0004
+        - PS-CUSTOMER-SCRE-0005
+        - PS-CUSTOMER-SCRE-0006
+        - PS-CUSTOMER-SCRE-0007
+        - PS-CUSTOMER-SCRE-0008
+        - PS-CUSTOMER-SCRE-0009
+        - PS-CUSTOMER-WORK-0001
+        - PS-CUSTOMER-WORK-0002
+        - PS-CUSTOMER-WORK-0003
+        - PS-CUSTOMER-WORK-0004
+        - WAF-ACC-WF-0001
+        - WAF-ACC-WF-0002
+        - WAF-ERR-REQ-0001
+        - WAF-NAV-REQ-0003
+        - WAF-NAV-REQ-0004
+        - WAF-NAV-WF-0001
+        - WAF-SCR-SCREEN-0009
+        - WAF-SCR-SCREEN-0010
+        - WAF-SCR-SCREEN-0011
+        - WAF-SCR-SCREEN-0012
+        - WAF-SCR-SCREEN-0021
+        - WAF-SCR-SCREEN-0022
+        - WAF-SCR-SCREEN-0023
+        - WAF-SCR-SCREEN-0024
+        - WAF-SCR-SCREEN-0025
+        - WAF-SGN-WF-0001
+        - WAF-SGN-WF-0002
+        - DDL-DM-ENT-0006
+        - DDL-DM-ENT-0007
+        - DDL3-SIGNON-0001
+        - DDL3-PROFILE-0001
+      reviewedBy: null
+      reviewedAt: null
+  - slug: catalog-browsing
+    title: Catalog browsing and search
+    order: 3
+    dependsOn:
+      - data-model
+    priority: 0
+    change:
+      dir: openspec/changes/sx-catalog-browsing
+      specCapabilities:
+        - catalog-browsing
+    canvas:
+      problem: Shoppers must find pets by category, product, item and keyword in en_US, ja_JP and zh_CN, through paged lists and the screen templates that compose each page.
+      solution: Build the storefront catalog pages, paged lists, keyword search, locale switching and the shared page layout (banner, sidebar, footer).
+      userStories:
+        - As a shopper, I want to browse categories, products and items, so that I can find a pet.
+        - As a shopper, I want to search by keywords, so that I can find items quickly.
+        - As a shopper, I want the pages in my language, so that I can read names and prices.
+      acceptanceCriteria:
+        - "Paging — Default page size: lists show 2 entries per page, start is zero-based and the previous start is never below 0."
+        - "Search — Keywords: the query is split on whitespace and matched case-insensitively with like."
+        - "Locale — Localised text: names, descriptions and prices are read for the session locale."
+        - "Caching — Sidebar and category page: cached for 300000 ms, one entry per page name."
+        - "Ids — Char columns: identifiers are trimmed when read."
+      outOfScope:
+        - Vendored JSTL tag-library behaviour.
+        - Cart and checkout.
+      risksAssumptions:
+        - Several records describe framework internals and may be rejected in review.
+        - Page size 2 is a default repeated in several places; whether it is intended is open.
+      techStack: []
+      affectedCode: []
+      screens:
+        - display the banner `BluePrints Web Application Framework (WAF)` in white on blue.
+        - show on the body page a monkey image, the text `Project Monkey - BluePrints 1.3 provides additional best Practices for your J2EE Development`, a link `The Web Application Framework` to the waf screen and a link `The BluePrints Web Site` to `http://java.sun.com/j2ee/blueprints`.
+        - "show a page titled `Cache Tag` stating `The cache tag implements rudimentary content caching.` and `It has three parameters:`, with a table with columns `Name` and `Purpose` listing `scope` (`The scope in which to cache the data: context, session, request, page.`), `name` (`The name identifying the cached content.`) and `duration` (length of time in miliseconds for which cached content is valid)."
+        - show a page titled `Actions` explaining that the action changes the user locale, with a form submitting to the change-locale action, a select labelled `Set Locale to:` and a button `Change Locale`. The select SHALL offer `US English`=`en_US`, `German`=`de_DE`, `Japanese`=`ja_JP`, `Simplified Chinese`=`zh_CN`. GIVEN the page is shown THEN no option SHALL be preselected and `US English` is shown first. WHEN the form is submitted THEN the request SHALL be sent with GET.
+        - show the heading `Change Locale Action` and the text `This page demonstrates an Action Which Notifies the Application of a Locale Chanage.` on the change-locale success page. GIVEN the page renders WHEN it is displayed THEN the system SHALL show the label `The locale is:` followed by the value of the session locale attribute, and SHALL print `null` if it is unset.
+        - 'show a documentation page titled `Checkbox Tag` stating that the tag displays a checkbox checked or unchecked based on application state, with one parameter in a Name/Purpose table: `name` with purpose `The name of the form element.`. The page SHALL document the sub tag `checked`, whose body decides the checked state, and give the example `waf:checkbox name="mylist_on"` using `${customer.profile.myListPreference}` so the box is selected or not based on its value.'
+        - show a documentation page `Client State Tag` explaining that state is cached in the HTML page as Base64-encoded (`encoded in Base64 format`) serializable request attributes, restored by the flow handler; that `Currenlty it is not recommended to use this tag with confidential data`; and that it scales since state is on the client but needs HTML clients and extra bandwidth. WHEN the user clicks submit THEN the system SHALL POST the hidden parameters param1=`apple`, param2=`orange`, param3=`pear`, and the submit button is also named param1, so param1 is sent twice (`apple` and `Go to the Test Page`).
+        - render the heading `Client Cache Link Tag`; the first two links share id `mytest`, the button uses id `mytest2`, and the Japanese flag link and button both use alt `Change the Locale to Japanese` (target `changeclientchachelinklocale.do`). GIVEN request attribute `mycollection` is null (first visit) WHEN the page renders THEN the system SHALL create a list containing `Entry 0`, store it as `mycollection` and store `count` = 0 in the request.
+        - GIVEN `mycollection` is already present WHEN the page renders THEN the system SHALL read `count` from the request, print the collection followed by the literal `<br/<br/>` (malformed) and then the red text `We have seen the results already ` and ` times`. GIVEN the `count` attribute is absent THEN the page SHALL fail with a NullPointerException.
+        - render the footer contact link with href `blueprints-interest@java.sun.com` without `mailto:`, so it behaves as a relative link rather than an email link.
+        - provide a documentation page titled `Form Tag` stating that the form tag implements rudimentary validation of text specified using input tags and `It has three parameters:` in a table with columns `Name` and `Purpose`. It SHALL document `method` as `The HTTP method to use for this form. This can either be POST or GET.`, `action` as `The URL that will process this form.`, and `name` as `The name identifying the form on the page.`. It SHALL show an example form (method POST, action customer.do, name customerform) with an address input, and state that the tag creates a form that validates, via generated JavaScript, that text was entered in the address_1_a field for each input with validation on.
+        - display a home page headed `Web Application Framework` with welcome text describing the WAF (tag libraries, templating servlet, front controller, EJB controller) and links (`here`) to the book `Designing Enterprise Applications with the Java 2 Platform, Enterprise Edition, Second Edition`. It SHALL offer a link `Learn More about the WAF` to the waf screen.
+        - provide a documentation page titled `Input Tag` stating the tag provides form input with validation and must be used as a sub-tag of the form tag, with a Name/Purpose table preceded by `It has five parameters:`. GIVEN the table lists six parameters (ccsClass, name, type, size, maxlength, validation), THEN the page still says `It has five parameters:`. The page SHALL document the style-sheet parameter as `ccsClass` while its example uses `cssClass`. WHEN validation is set to validation, THEN text must be entered into the field, enforced by generated JavaScript performed by the parent form tag. The page SHALL describe the value sub tag that sets application data into the field, with an example.
+        - provide a documentation page titled `Select Tag` stating `It has three parameters:` name (form name), size (number of options) and editable. WHEN editable is `true`, THEN the tag produces an HTML combo box with the item given in the selected sub tag selected. WHEN editable is `false`, THEN the tag displays only the text of the selected item in a non-combobox so users cannot change it. The example SHALL show option sub tags `English` (en_US) and `Japanese` (ja_JP).
+        - show a sidebar with four links, `Main`, `Templating`, `Actions` and `Taglibs`, going to the waf, templating, locale_action and taglibs screens respectively, displayed as white text on a gray table.
+        - display on the waf page the text `The BluePrints Web Application Framework is Designed Accordingly`, and SHALL display the image `images/waf_general.gif` centered, followed by line breaks.
+        - The system SHALL, GIVEN the customer profile banner preference equals `true`, WHEN the advice banner is rendered, set the banner category to the customer's favorite category and show the banner image from the `images/` folder in a table; otherwise the system SHALL show nothing.
+        - show on the banner a search form with a keywords text box (size 8) and a `Search` button submitting to the search screen, links `Account` and `Cart`, `Sign out` WHEN j_signon is true and otherwise `Sign in`, and the logo image with alt text `Java Pet Store Demo logo` linking to the main screen.
+        - offer language change flags for locales `en_US`, `ja_JP` and `zh_CN` with texts `Change the Language to English`, `Change the Language to Japanese` and `Change the Language to Chinese`.
+        - title the category page `Products for this Category` and list each product as a link to its product page (with product id) showing name and description. GIVEN a previous page is available WHEN the page is shown THEN the system SHALL show a `Previous` link with the previous page start and count `2`. GIVEN a next page is available WHEN the page is shown THEN the system SHALL show a `Next` link with the next page start and a count equal to the page result size.
+        - show a footer with a disclaimer that `The Java Pet Store Demo is` a fictional sample application from the Java BluePrints for the Enterprise, linking to `http://java.sun.com/blueprints/enterprise/`. The footer SHALL link `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and show the copyright `© 2003 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+        - "serve a general server error page for server errors in screens, receiving the exception. GIVEN the exception is null WHEN the page renders THEN the system SHALL substitute an exception with message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL display the title `Server Error: ` followed by the exception message, the heading `Server Error`, the exception message in red bold, the text `Oops! Your request cannot be completed. The server got the following error.`, the full stack trace, and `Please notify the administrator. Thank you.`"
+        - show a welcome page titled `Java[tm] Pet Store Demo 1.3.2` with banner `Java Pet Store Demo 1.3.2`, a link `Java BluePrints for the Enterprise`, and heading `Java Pet Store Demo 1.3.2`. The page SHALL describe the demo as a sample application (`The Java Pet Store Demo is a sample application brought to `) from the Java BluePrints for the Enterprise program at `Java Software`, `Sun Microsystems`, demonstrating J2EE capabilities. The footer SHALL show `Copyright © 2003 Sun Microsystems, Inc. All Rights Reserved.`
+        - "offer on the welcome page: an `enter the store` link (after `To start using the demo, `) with forcefully=false, noting the database is automatically populated on first use; a link `repopulate the demo's database` (after `You may also forcefully `) with forcefully=true, with the warning `(Be prepared to wait for a while as the database is populated.)`; and a link to the `administrator client` (after `You can also use the `)."
+        - show an About section `About Java BluePrints for the Enterprise`, the book `Designing Enterprise Applications with the J2EE Platform, Second Edition` with `DigitalGuru` and `Amazon.com` links, and the BluePrints website URL `http://java.sun.com/blueprints/enterprise`.
+        - set the catalog locale to `en_US`, load the item by the item_id parameter, and show the attribute and product name, image, `List Price:` as currency of the list cost and `Your Price:` as currency of the unit cost, formatted using the `en_US` locale. The system SHALL show an `Add to Cart` link to the cart with action `purchase` and the item id.
+        - show in the Japanese banner a search form with a text field `keywords` of size 8 and submit button `検索`, and links `顧客情報` and `カート`. GIVEN j_signon is true THEN the system SHALL show a `ログアウト` link; otherwise it SHALL show a `ログイン` link.
+        - offer language-change links for `en_US`, `ja_JP`, `zh_CN` with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ `, `中文版的Java 宠物商店样板 `. The logo SHALL link to `main.screen` with alt text `Java ペット屋さんデモ ロゴマーク`, and the search form SHALL submit to `search.screen`.
+        - WHEN the request parameter count is present THEN the system SHALL take start and count from the request parameters start and count, without checking that start is present. Otherwise the system SHALL use start `0` and count `2`. The system SHALL set the locale to `ja_JP`, show the title `このカテゴリの商品`, and for each product on the page show a link to the product with its name and description.
+        - WHEN a previous page is available THEN the system SHALL show a `前へ` link with the start of the previous page and count `2`, regardless of the requested count. WHEN a next page is available THEN the system SHALL show a `次へ` link with the start of the next page and count equal to the page size.
+        - show in the Japanese footer the description text `Java ペット屋さんでもは` ... `をご覧ください。` stating the pet store is a sample application of Java BluePrints for the Enterprise, with a link to `http://java.sun.com/j2ee/blueprints/`, and SHALL show a link row (`Java BluePrints for the Enterprise`, `Java Software`, `Sun Microsystems`) and the copyright notice `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+        - "serve the Japanese page as the error page for server errors. GIVEN the exception is null WHEN the page is rendered THEN the system SHALL substitute a new exception with the message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL show the heading `サーバエラー`, the exception message in red bold, the text `あなたのリクエストは正常に終了しませんでした。サーバで以下のエラーが 発生しました。`, and the stack trace, and SHALL tell the user `システム管理者にお問い合わせ下さい。`. The system SHALL show the stack trace and the exception message to the end user unescaped."
+        - look up the item by the requested item id with locale `ja_JP` and show its attribute and product name, with the page title showing the item attribute followed by the product name, and the image from `images/` plus the item's image location. The system SHALL show list cost under `定価:` and unit cost under `今日の値段:`, both formatted as Japanese currency (`ja_JP`). The system SHALL show a link `カートに追加` that triggers the purchase action with the item id.
+        - GIVEN the customer profile favorites preference equals `true` WHEN the Japanese page is displayed THEN the system SHALL show the favorites list, otherwise nothing. The system SHALL load the products of the customer's favorite category starting at `0` with a count of `10` in locale `ja_JP`, so a larger category is truncated to the first `10` products. The system SHALL show the title `お気に入りのペット` and subtitle `ここであなたのお気に入りのペットを購入できます。`, and for each product a link to the product page (`product.screen?product_id=` plus the product id) labelled with the product name.
+        - The system SHALL, on the Japanese product screen, GIVEN a request with a `count` parameter, take the catalog start and count from the request parameters `start` and `count`; WHEN the request has no `count` parameter THEN the system SHALL reset start to `0` and count to `2`. The system SHALL set the locale to `ja_JP`, take the product id from the `product_id` parameter, list the items of that product, and cache the page output for `300000` ms. The system SHALL show the page title `この商品に相当するアイテム`.
+        - The system SHALL, for each item in the page results, show a row with a link to the item page showing the attribute and product name, the description, the list cost as Japanese currency, and an add-to-cart link labeled `カートに追加` (action purchase). WHEN a previous page is available THEN the system SHALL show a link `前へ` to the product screen with the start of the previous page and count `2`. WHEN a next page is available THEN the system SHALL show a link `次へ` to the product screen with the start of the next page and count equal to the current page size.
+        - The system SHALL, on the Japanese search screen, WHEN the request has a `count` parameter THEN take start and count from the request; otherwise use start `0` and count `2`; use locale `ja_JP` and the search query from `keywords`. WHEN the keywords are empty or the result size is 0 THEN the system SHALL show `該当する商品は見つかりません。`. WHEN results exist THEN the system SHALL show the heading `検索の結果:` and a line with the keywords in bold followed by `をキーワードに検索した該当するアイテム`.
+        - The system SHALL, for each item in the search page results, show a row with an item link showing the attribute followed by the product name, the description, the unit cost (not the list cost) as Japanese currency, and an add-to-cart link `カートに追加`. WHEN a previous page is available THEN the system SHALL show a link `前へ` to the search screen with the keywords, the previous start and count `2`. WHEN a next page is available THEN the system SHALL show a link `次へ` with the next start and count equal to the page size. The system SHALL set the page locale to `ja_JP` for currency formatting only in the branch where results exist.
+        - show the Japanese sidebar with the heading `ペット`. GIVEN categories exist in the catalog WHEN the sidebar is rendered THEN the system SHALL list, one per line, a link to the category page for each category showing the category name, retrieving categories for locale `ja_JP` with count `5` starting at `0`.
+        - render the Japanese-locale page layout as a title, then a banner row, then a row with a sidebar column (20%), a body column (60%) and a mylist column, then an advicebanner row and a footer row, each filled from the page's template parameters (`title`, `banner`, `sidebar`, `body`, `mylist`, `advicebanner`, `footer`). The system SHALL serve the page as HTML in UTF-8 (`text/html;charset=UTF-8`).
+        - show a splash image with alt text `Pet Selection Map`, 350 wide by 355 high, using the image `images/splash.gif`. The system SHALL make the image a clickable map linking regions to the categories BIRDS (two regions), FISH, DOGS, REPTILES and CATS (region labels `Birds`, `Fish`, `Dogs`, `Reptiles`, `Cats`).
+        - show the My List panel with the heading `My List`. The system SHALL show, for each product returned, a link labelled with the product name that opens that product's screen by product id.
+        - The system SHALL, on the product page, take the paging start and count from the request when a count parameter is present. GIVEN no count parameter (new product listing) WHEN the page is requested THEN the system SHALL reset start to `0` and count to `2`. The system SHALL always use locale `en_US`, take the product id from the product_id parameter, list the product's items, and cache the page output for `300000` ms under the name `product_en_US`.
+        - "show the title `Items for this Product` on the product page. For each item in the page results the system SHALL show a link to the item page with the attribute and product name, the description, and the list cost formatted as currency, and an `Add to Cart` link with action `purchase` and the item id. The product page SHALL have no empty-result message: GIVEN no items WHEN the page is shown THEN it SHALL show the title and an empty table."
+        - The system SHALL, on the search page, take the paging start and count from the request when a count parameter is present, otherwise use start `0` and count `2`. The system SHALL always use locale `en_US` (also as the format locale), take the search query from the keywords parameter and fetch the search items. GIVEN keywords is empty or the result size is 0 WHEN the page is shown THEN the system SHALL show `No results were found for your search.` and SHALL NOT show the item table or the Previous and Next links.
+        - GIVEN results exist WHEN the search page is shown THEN the system SHALL show `Search Results:` and `Items matching any of:` followed by the keywords in bold. For each item the system SHALL show an item link with the attribute and product name, the description, and the unit cost as currency (not the list cost), and an `Add to Cart` link with action `purchase`.
+        - GIVEN a previous page is available WHEN the search page is shown THEN the system SHALL show a `Previous` link with the keywords, the start of the previous page and count `2`. GIVEN a next page is available THEN the system SHALL show a `Next` link with the keywords, the start of the next page and count equal to the page size.
+        - show a sidebar with the header `Pets` and, for each category in the catalog, one line holding a link to that category's page that shows the category name.
+        - lay out every storefront page with the title first, then the banner across the top, then the sidebar (20% width), the body (60% width) and the mylist in one row, then the advicebanner and the footer across the bottom, each inserted from template parameters. The system SHALL take the page title from the title parameter, render the page as UTF-8 (`text/html;charset=UTF-8`) and use a white background (`#FFFFFF`).
+        - show in the Chinese banner a search form with a keywords text field (size 8) submitted to the search screen with a submit button labelled `检索`. The system SHALL show links labelled `顾客情报` and `购物筐`. GIVEN the user is signed on, THEN the system SHALL show a sign-off link `登录出`. GIVEN the user is not signed on, THEN the system SHALL show a sign-on link `登录进入` to the sign-on welcome screen.
+        - show in the banner the logo image linking to the main screen with alt text `Java 样板宠物商店标志`. The system SHALL offer three language flag links for locales en_US, ja_JP and zh_CN, with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ ` and `中文版的Java 宠物商店样板 `. WHEN a flag is clicked, THEN the system SHALL change the locale by passing the locale parameter, encoding request parameters and attributes.
+        - The system SHALL, on the Chinese category page, take paging start and count from the request when a count parameter is present, copying them without validation (GIVEN a missing start or non-numeric value, WHEN the count parameter is present, THEN the value is passed unchanged to the catalog component). The system SHALL, WHEN no count parameter is present (new listing), reset start to `0` and count to `2`. The system SHALL set the locale to `zh_CN` and take the category id from the request before products are fetched.
+        - show the page title `这个种类的商品`. The system SHALL list each product in the page results as a link to the product page (carrying the product id), labelled with the product name and followed by the description. The system SHALL HTML-escape product name and description on output.
+        - The system SHALL, WHEN a previous page is available, show a link `前一个` carrying the category id, the start of the previous page and count `2`. The system SHALL, WHEN a next page is available, show a link `下一个` carrying the category id, the start of the next page and count equal to the current page size. GIVEN the previous link uses `2` while the next link uses the current page size, THEN the page size can change after navigating. The system SHALL keep paging state across requests in the user session.
+        - show in the Chinese page footer the notice `Java Pet Store Demo是 Java BluePrints for the Enterprise 中的一个虚构样板程序。详细情况请访问 ` followed by a link whose text is `http://java.sun.com/j2ee/blueprints/`. The system SHALL also show links `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and the copyright line `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+        - "show on the Chinese error page the heading `服务器错误`, the exception message in red, the text `你的请求无法完成！服务器端发生以下错误！`, the full stack trace, and the text `请与管理员联系，谢谢！`. GIVEN the error page is rendered and the exception is null, WHEN the page is built, THEN the system SHALL create a substitute exception with message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL output the exception message unescaped and print the stack trace into the page."
+        - The system SHALL, on every render of the Chinese item page, set the catalog locale to `zh_CN`, take the item from the item_id request parameter, and show the title as the item attribute followed by the product name, the item image, the list price labelled `价格表价格：` and the unit price labelled `给您的价格：`, both formatted as currency with locale `zh_CN`. The system SHALL show a link `加入购物筐` that adds the item to the cart with action `purchase` and the item id. GIVEN the item page is rendered, WHEN item_id is missing or the item does not exist, THEN the system SHALL perform no check.
+        - show the favorites list only WHEN the customer profile list preference equals `true`, and show nothing otherwise. The list header SHALL show the title `我喜欢的商品列表` and the subtitle `在这里您可以购买您喜欢的商品`. The system SHALL load the products of the favorite category with start `0`, count `10` and locale `zh_CN`, and list each product as a link to the product screen. GIVEN the list is displayed, THEN only the first `10` products are listed, with no paging.
+        - The system SHALL, on the Chinese product listing page, take the start and count from the request when a count parameter is present, applying them without validation. GIVEN no count parameter WHEN the page is requested THEN the system SHALL reset start to `0` and count to `2`.
+        - The system SHALL, on the Chinese product listing page, set the catalog locale to `zh_CN`, take the product id from the request product_id parameter, list the items, and show the page title `该商品对应的栏目`. The system SHALL cache the page output for `300000` ms under the single fixed name `product_zh`. GIVEN different product_id, start or count values WHEN requested within `300000` ms THEN the system SHALL serve the same cached output.
+        - show, for each item in the page list, a row with a link to the item (with the product name), its description, its list cost as currency in zh_CN, and an add-to-cart link `加入购物筐` (action purchase). WHEN a previous page is available THEN the system SHALL show a link `前一页` to the product listing with the request product_id, the previous page start and count `2`. WHEN a next page is available THEN the system SHALL show a link `后一页` with the next page start and count equal to the page size.
+        - The system SHALL, on the Chinese search page, take start and count from the request when a count parameter is present, otherwise use start `0` and count `2`, with locale `zh_CN` and the search query from keywords. The system SHALL execute the search with the keywords before checking the result. WHEN keywords are empty or the result size is `0` THEN the system SHALL show `没有发现您所搜索的商品！`. GIVEN a missing keywords parameter THEN the system SHALL not treat it as empty.
+        - The system SHALL, WHEN results exist, show the title `搜索的结果：` and the keywords in bold followed by `所有匹配的结果：`. The system SHALL show for each result a row with the item link, its description, the unit cost as currency (not the list cost) and an add-to-cart link `加入购物筐`.
+        - The system SHALL, WHEN a previous page is available, show a link `前一页` with the keywords, the previous start and count `2`. WHEN a next page is available THEN the system SHALL show a link `后一页` with the next start and count equal to the page size.
+        - show the Chinese storefront sidebar with the title `宠物` and, for each category in the catalog (locale `zh_CN`, count `5`, start `0`), a link showing the category name that leads to the category screen with the category id. The system SHALL cache the sidebar output for `300000` ms. GIVEN the sidebar is rendered uncached WHEN it renders THEN the locale, count and start settings overwrite the values held by the session-scoped catalog.
+        - render the zh storefront page template as UTF-8 HTML (`text/html;charset=UTF-8`) laying out title, banner (top), sidebar (`20%` width), body (`60%` width), mylist (right column), advicebanner and footer. The system SHALL use a white background `#FFFFFF` and define styles petstore, petstore_title, petstore_footer, petstore_listing and petstore_form with font family `Helvetica, Arial, sans-serif` and sizes `small` and `x-small`. The layout table SHALL be `100%` width and height, with a banner row of height `100` spanning 3 columns, and advicebanner and footer spanning all 3 columns.
+        - The system SHALL, WHEN the cached entity catalog is null, load properties from `/schemas/EntityCatalog.properties`, rewrite values, then cache them; a load failure (IOException) is not handled and propagates from the page. WHEN a property value starts with `/` THEN the system SHALL replace it with an absolute URL resolved against the request URL. WHEN the value starts with `//` THEN the system SHALL resolve the value minus its first character against the request URL without the context path; otherwise it SHALL prefix the context path to the value. The system SHALL always write the catalog to the response in properties format with the header comment `Entity Catalog`. GIVEN the catalog is already cached THEN the system SHALL reuse it, so URLs resolved from the first request are served to all later requests.
+        - write the catalog output with a timestamp comment line after the header `Entity Catalog`.
+        - provide a screen `main` titled `Welcome to the BluePrints Petstore` in `en_US`, `ようこそ` in `ja_JP` and `欢迎您` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist, advicebanner.
+        - provide a screen `category` titled `Items` in `en_US`, `カテゴリ` in `ja_JP` and `宠物种类` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `product` titled `Product` in `en_US`, `商品に相当するアイテム` in `ja_JP` and `产品系列` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `item` titled `Item` in `en_US`, `アイテム` in `ja_JP` and `详细产品` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `search` titled `Search` in `en_US`, `検索` in `ja_JP` and `检索` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `general_error` titled `General Error` in `en_US`, `General Error` in `ja_JP` and `一般错误` in `zh_CN`, composed of banner, sidebar, body and footer.
+        - "provide the framework demonstration screen `waf` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `locale_action` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `locale_change_success` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `taglibs` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the `special` template (`/template2.jsp`). "
+        - "provide the framework demonstration screen `templating` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `cachetag` titled `Cache Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `clientstatetag` titled `Client State Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `selecttag` titled `Select Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `inputtag` titled `Input Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `checkboxtag` titled `Checkbox Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `formtag` titled `Form Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the framework demonstration screen `clientstatetag_test` titled `Client Cache Link Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`). "
+        - "provide the screen `MAIN` with the page title `Welcome to Java Pet Store Demo`, composed from the template parts banner, body, pet footer, footer and a developer annotation panel. "
+        - "provide the screen `ERROR` with the page title `Error`, composed from the template parts banner, body, footer and a developer annotation panel. "
+        - "provide the screen `SEARCH` with the page title `Search`, composed from the template parts banner, top index, body, pet footer, footer and a developer annotation panel. "
+        - "provide the screen `CATALOG` with the page title `Catalog`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `CATEGORY` with the page title `Product Category`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `PRODUCT` with the page title `Product Category`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `PRODUCT_DETAILS` with the page title `Product Information`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `HELP` with the page title `Help`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+    evidence:
+      irRefs:
+        - LDG-L0-9-009
+        - LDG-L0-9-010
+        - LDG-L0-110-001
+        - LDG-L0-110-002
+        - LDG-L0-110-003
+        - LDG-L0-110-004
+        - LDG-L0-111-003
+        - LDG-L0-111-004
+        - LDG-L0-111-005
+        - LDG-L0-111-006
+        - LDG-L0-111-007
+        - LDG-L0-111-008
+        - LDG-L0-111-009
+        - LDG-L0-111-010
+        - LDG-L0-111-011
+        - LDG-L0-111-012
+        - LDG-L0-111-013
+        - LDG-L0-113-006
+        - LDG-L0-113-007
+        - LDG-L0-113-008
+        - LDG-L0-113-009
+        - LDG-L0-113-010
+        - LDG-L0-113-011
+        - LDG-L0-113-012
+        - LDG-L0-114-001
+        - LDG-L0-114-002
+        - LDG-L0-114-003
+        - LDG-L0-114-004
+        - LDG-L0-114-005
+        - LDG-L0-114-006
+        - LDG-L0-114-007
+        - LDG-L0-114-008
+        - LDG-L0-114-009
+        - LDG-L0-15-035
+        - LDG-L0-15-036
+        - LDG-L0-18-001
+        - LDG-L0-18-002
+        - LDG-L0-18-003
+        - LDG-L0-18-008
+        - LDG-L0-22-008
+        - LDG-L0-22-010
+        - LDG-L0-22-014
+        - LDG-L0-22-015
+        - LDG-L0-22-017
+        - LDG-L0-22-018
+        - LDG-L0-22-021
+        - LDG-L0-22-022
+        - LDG-L0-22-023
+        - LDG-L0-22-024
+        - LDG-L0-22-038
+        - LDG-L0-23-001
+        - LDG-L0-23-002
+        - LDG-L0-23-003
+        - LDG-L0-24-001
+        - LDG-L0-24-002
+        - LDG-L0-24-003
+        - LDG-L0-27-005
+        - LDG-L0-28-001
+        - LDG-L0-28-002
+        - LDG-L0-28-003
+        - LDG-L0-28-004
+        - LDG-L0-28-005
+        - LDG-L0-28-006
+        - LDG-L0-28-007
+        - LDG-L0-29-005
+        - LDG-L0-29-006
+        - LDG-L0-34-001
+        - LDG-L0-34-002
+        - LDG-L0-34-003
+        - LDG-L0-34-004
+        - LDG-L0-35-001
+        - LDG-L0-35-002
+        - LDG-L0-35-003
+        - LDG-L0-35-004
+        - LDG-L0-35-005
+        - LDG-L0-36-001
+        - LDG-L0-36-002
+        - LDG-L0-37-001
+        - LDG-L0-37-002
+        - LDG-L0-37-003
+        - LDG-L0-37-004
+        - LDG-L0-38-001
+        - LDG-L0-38-002
+        - LDG-L0-38-003
+        - LDG-L0-38-004
+        - LDG-L0-38-005
+        - LDG-L0-38-006
+        - LDG-L0-39-001
+        - LDG-L0-39-002
+        - LDG-L0-40-001
+        - LDG-L0-40-002
+        - LDG-L0-40-003
+        - LDG-L0-41-001
+        - LDG-L0-41-002
+        - LDG-L0-41-003
+        - LDG-L0-45-001
+        - LDG-L0-45-002
+        - LDG-L0-45-003
+        - LDG-L0-45-004
+        - LDG-L0-46-001
+        - LDG-L0-46-002
+        - LDG-L0-46-003
+        - LDG-L0-46-004
+        - LDG-L0-46-005
+        - LDG-L0-46-006
+        - LDG-L0-47-001
+        - LDG-L0-48-001
+        - LDG-L0-48-003
+        - LDG-L0-48-009
+        - LDG-L0-49-002
+        - LDG-L0-50-034
+        - LDG-L0-50-035
+        - LDG-L0-50-036
+        - LDG-L0-51-001
+        - LDG-L0-60-012
+        - LDG-L0-60-013
+        - LDG-L0-60-014
+        - LDG-L0-60-015
+        - LDG-L0-60-016
+        - LDG-L0-60-017
+        - LDG-L0-61-001
+        - LDG-L0-61-002
+        - LDG-L0-61-003
+        - LDG-L0-61-004
+        - LDG-L0-61-005
+        - LDG-L0-61-006
+        - LDG-L0-61-007
+        - LDG-L0-61-008
+        - LDG-L0-61-009
+        - LDG-L0-61-010
+        - LDG-L0-61-011
+        - LDG-L0-62-001
+        - LDG-L0-62-002
+        - LDG-L0-62-003
+        - LDG-L0-62-004
+        - LDG-L0-62-005
+        - LDG-L0-62-006
+        - LDG-L0-62-007
+        - LDG-L0-62-008
+        - LDG-L0-62-009
+        - LDG-L0-62-015
+        - LDG-L0-62-016
+        - LDG-L0-62-017
+        - LDG-L0-62-018
+        - LDG-L0-62-019
+        - LDG-L0-62-020
+        - LDG-L0-63-001
+        - LDG-L0-63-002
+        - LDG-L0-63-003
+        - LDG-L0-63-004
+        - LDG-L0-63-005
+        - LDG-L0-63-006
+        - LDG-L0-63-007
+        - LDG-L0-63-008
+        - LDG-L0-63-009
+        - LDG-L0-63-010
+        - LDG-L0-63-011
+        - LDG-L0-63-012
+        - LDG-L0-63-013
+        - LDG-L0-63-016
+        - LDG-L0-90-001
+        - LDG-L0-90-002
+        - LDG-L0-90-003
+        - LDG-L0-90-004
+        - LDG-L0-90-005
+        - LDG-L0-90-006
+        - LDG-L0-90-007
+        - LDG-L0-90-008
+        - LDG-L0-90-009
+        - LDG-L0-90-010
+        - LDG-L0-90-011
+        - LDG-L0-90-012
+        - LDG-L0-90-013
+        - LDG-L0-90-014
+        - LDG-L0-90-015
+        - LDG-L0-90-016
+        - LDG-L0-90-017
+        - LDG-L0-90-018
+        - LDG-L0-90-019
+        - LDG-L0-90-020
+        - LDG-L0-90-021
+        - LDG-L0-90-022
+        - LDG-L0-90-023
+        - LDG-L0-90-024
+        - LDG-L0-90-025
+        - LDG-L0-90-026
+        - LDG-L0-90-027
+        - LDG-L0-90-028
+        - LDG-L0-90-029
+        - LDG-L0-90-030
+        - LDG-L0-90-031
+        - LDG-L0-90-032
+        - LDG-L0-90-033
+        - LDG-L0-90-034
+        - LDG-L0-90-035
+        - LDG-L0-90-036
+        - LDG-L0-90-037
+        - LDG-L0-90-038
+        - LDG-L0-90-039
+        - LDG-L0-90-040
+        - LDG-L0-90-041
+        - LDG-L0-90-042
+        - LDG-L0-90-043
+        - LDG-L0-90-044
+        - LDG-L0-90-045
+        - LDG-L0-90-046
+        - LDG-L0-91-001
+        - LDG-L0-91-002
+        - LDG-L0-91-003
+        - LDG-L0-91-004
+        - LDG-L0-91-005
+        - LDG-L0-91-006
+        - LDG-L0-91-007
+        - LDG-L0-91-008
+        - LDG-L0-91-009
+        - LDG-L0-91-010
+        - LDG-L0-91-011
+        - LDG-L0-91-012
+        - LDG-L0-91-013
+        - LDG-L0-93-001
+        - LDG-L0-93-002
+        - LDG-L0-93-003
+        - LDG-L0-93-004
+        - LDG-L0-93-005
+        - LDG-L0-93-006
+        - LDG-L0-94-001
+        - LDG-L0-94-002
+        - LDG-L0-94-003
+        - LDG-L0-94-004
+        - LDG-L0-94-005
+        - LDG-L0-94-006
+        - LDG-L0-94-007
+        - LDG-L0-94-008
+        - LDG-L0-94-009
+        - LDG-L0-94-010
+        - LDG-L0-94-011
+        - LDG-L0-94-012
+        - LDG-L0-94-013
+        - LDG-L0-94-014
+        - LDG-L0-94-015
+        - LDG-L0-94-016
+        - LDG-L0-94-017
+        - LDG-L0-94-018
+        - LDG-L0-94-019
+        - LDG-L0-94-020
+        - LDG-L0-94-021
+        - LDG-L0-94-022
+        - LDG-L0-94-023
+        - LDG-L0-94-024
+        - LDG-L0-94-025
+        - LDG-L0-94-026
+        - LDG-L0-94-027
+        - LDG-L0-94-028
+        - LDG-L0-94-029
+        - LDG-L0-94-030
+        - LDG-L0-94-031
+        - LDG-L0-94-032
+        - LDG-L0-94-033
+        - LDG-L0-94-034
+        - LDG-L0-94-035
+        - LDG-L0-94-036
+        - LDG-L0-94-037
+        - LDG-L0-94-038
+        - LDG-L0-94-039
+        - LDG-L0-94-040
+        - LDG-L0-94-041
+        - LDG-L0-94-042
+        - LDG-L0-94-043
+        - LDG-L0-94-044
+        - LDG-L0-94-045
+        - LDG-L0-94-046
+        - LDG-L0-94-047
+        - LDG-L0-94-048
+        - LDG-L0-95-001
+        - LDG-L0-95-002
+        - LDG-L0-95-003
+        - LDG-L0-95-004
+        - LDG-L0-95-005
+        - LDG-L0-95-006
+        - LDG-L0-95-007
+        - LDG-L0-95-008
+        - LDG-L0-95-009
+        - LDG-L0-95-010
+        - LDG-L0-95-011
+        - LDG-L0-95-012
+        - LDG-L0-95-013
+        - LDG-L0-95-014
+        - LDG-L0-95-015
+        - LDG-L0-95-016
+        - LDG-L0-95-017
+        - LDG-L0-95-018
+        - LDG-L0-95-019
+        - LDG-L0-96-001
+        - LDG-L0-96-002
+        - LDG-L0-96-003
+        - LDG-L0-96-004
+        - LDG-L0-96-005
+        - LDG-L0-96-006
+        - LDG-L0-96-007
+        - LDG-L0-96-008
+        - LDG-L0-96-009
+        - LDG-L0-96-010
+        - LDG-L0-96-011
+        - LDG-L0-96-012
+        - LDG-L0-96-013
+        - LDG-L0-96-014
+        - LDG-L0-96-015
+        - LDG-L0-96-016
+        - LDG-L0-96-017
+        - LDG-L0-96-018
+        - LDG-L0-96-019
+        - LDG-L0-96-020
+        - LDG-L0-96-021
+        - LDG-L0-96-022
+        - LDG-L0-96-023
+        - LDG-L0-96-024
+        - LDG-L0-96-025
+        - LDG-L0-96-026
+        - LDG-L0-96-027
+        - LDG-L0-96-028
+        - LDG-L0-96-029
+        - LDG-L0-96-030
+        - LDG-L0-96-031
+        - LDG-L0-97-001
+        - LDG-L0-97-002
+        - LDG-L0-97-003
+        - LDG-L0-97-004
+        - LDG-L0-97-005
+        - LDG-L0-97-006
+        - LDG-L0-97-007
+        - LDG-L0-97-008
+        - LDG-L0-99-001
+        - LDG-L0-99-002
+        - LDG-L0-99-003
+        - LDG-L0-99-004
+        - LDG-L0-99-005
+        - LDG-L0-99-006
+        - LDG-L0-99-007
+        - LDG-L0-99-008
+        - LDG-L0-99-009
+        - LDG-L0-99-010
+        - LDG-L0-99-011
+        - LDG-L0-99-012
+        - LDG-L0-99-013
+        - LDG-L0-99-014
+        - LDG-L0-99-015
+        - LDG-L0-99-016
+        - LDG-L0-99-017
+        - LDG-L0-99-018
+        - LDG-L0-99-019
+        - LDG-L0-99-020
+        - LDG-L0-99-021
+        - LDG-L0-99-022
+        - LDG-L0-99-023
+        - LDG-L0-99-024
+        - LDG-L0-99-025
+        - LDG-L0-99-026
+        - LDG-L0-99-027
+        - LDG-L0-99-028
+        - LDG-L0-99-029
+        - LDG-L0-99-030
+        - LDG-L0-99-031
+        - LDG-L0-99-032
+        - LDG-L0-99-033
+        - LDG-L0-99-034
+        - LDG-L0-99-035
+        - LDG-L0-99-036
+        - LDG-L0-99-037
+        - LDG-L0-99-038
+        - LDG-L0-104-003
+        - LDG-L0-104-004
+        - LDG-L0-104-012
+        - LDG-L0-104-013
+        - LDG-L0-104-014
+        - LDG-L0-104-017
+        - LDG-L0-106-002
+        - LDG-L0-106-003
+        - LDG-L0-106-004
+        - LDG-L0-106-005
+        - LDG-L0-106-010
+        - LDG-L0-106-011
+        - LDG-L0-106-012
+        - LDG-L0-106-013
+        - LDG-L0-106-014
+        - LDG-L0-107-001
+        - LDG-L0-107-002
+        - LDG-L0-107-003
+        - LDG-L0-107-004
+        - LDG-L0-107-005
+        - LDG-L0-107-006
+        - LDG-L0-108-001
+        - LDG-L0-108-002
+        - LDG-L0-108-003
+        - LDG-L0-108-004
+        - LDG-L0-108-005
+        - LDG-L1-7-009
+        - LDG-L1-7-010
+        - LDG-L1-7-011
+        - LDG-L1-7-012
+        - LDG-L1-7-013
+        - LDG-L1-7-014
+        - LDG-L1-7-015
+        - LDG-L1-7-016
+        - LDG-L1-7-017
+        - LDG-L1-7-018
+        - LDG-L1-7-019
+        - LDG-L1-7-020
+        - LDG-L1-14-010
+        - LDG-L1-14-011
+        - LDG-L1-14-012
+        - LDG-L1-16-001
+        - LDG-L1-16-002
+        - LDG-L1-16-003
+        - LDG-L1-16-004
+        - LDG-L1-16-005
+        - LDG-L1-16-006
+        - LDG-L1-16-007
+        - LDG-L1-16-008
+        - LDG-L1-16-009
+        - LDG-L1-16-010
+        - LDG-L1-16-011
+        - LDG-L1-16-012
+        - LDG-L1-18-001
+        - LDG-L1-18-002
+        - LDG-L1-18-003
+        - LDG-L1-18-004
+        - LDG-L1-18-005
+        - LDG-L1-18-006
+        - LDG-L16-1-001
+        - LDG-L16-1-002
+        - LDG-L16-1-003
+        - LDG-L16-1-004
+        - LDG-L16-1-005
+        - LDG-L16-1-006
+        - LDG-L16-1-007
+        - LDG-L16-1-008
+        - LDG-L2-4-001
+        - LDG-L2-6-001
+        - LDG-L2-6-002
+        - LDG-L2-6-003
+        - LDG-L2-6-004
+        - LDG-L2-6-005
+        - LDG-L2-6-006
+        - LDG-L2-6-007
+        - LDG-L2-6-008
+        - LDG-L2-6-009
+        - LDG-L2-6-010
+        - LDG-L2-6-011
+        - LDG-L2-6-012
+        - LDG-L2-6-013
+        - LDG-L2-6-014
+        - LDG-L2-6-015
+        - LDG-L2-6-016
+        - LDG-L2-6-017
+        - LDG-L2-9-001
+        - LDG-L2-9-002
+        - LDG-L2-9-003
+        - LDG-L2-9-004
+        - LDG-L2-9-005
+        - LDG-L2-9-006
+        - LDG-L2-9-007
+        - LDG-L2-9-008
+        - LDG-L2-9-009
+        - LDG-L2-9-010
+        - LDG-L2-9-011
+        - LDG-L2-9-012
+        - LDG-L2-9-013
+        - LDG-L2-10-001
+        - LDG-L2-10-002
+        - LDG-L2-10-003
+        - LDG-L2-10-004
+        - LDG-L2-10-005
+        - LDG-L2-10-006
+        - LDG-L2-10-007
+        - LDG-L2-10-008
+        - LDG-L2-10-009
+        - LDG-L2-10-010
+        - LDG-L2-10-011
+        - LDG-L2-10-012
+        - LDG-L2-10-013
+        - LDG-L3-4-001
+        - LDG-L3-4-002
+        - LDG-L3-4-003
+        - LDG-L3-4-004
+        - LDG-L3-4-005
+        - LDG-L3-4-006
+        - LDG-L3-4-007
+        - LDG-L3-4-008
+        - LDG-L3-4-009
+        - LDG-L3-4-010
+        - LDG-L3-4-011
+        - LDG-L3-4-012
+        - LDG-L3-5-001
+        - LDG-L3-5-002
+        - LDG-L3-11-001
+        - LDG-L3-11-002
+        - LDG-L3-11-003
+        - LDG-L3-11-004
+        - LDG-L3-11-005
+        - LDG-L3-11-006
+        - LDG-L3-11-007
+        - LDG-L3-11-008
+        - LDG-L3-11-009
+        - LDG-L3-11-010
+        - LDG-L3-11-011
+        - LDG-L4-4-001
+        - LDG-L4-4-002
+        - LDG-L4-4-003
+        - LDG-L4-4-004
+        - LDG-L4-4-005
+        - LDG-L4-4-006
+        - LDG-L4-4-007
+        - LDG-L4-4-008
+        - LDG-L4-4-009
+        - LDG-L4-4-010
+        - LDG-L5-4-001
+        - LDG-L5-4-002
+        - LDG-L5-4-003
+        - LDG-L5-4-004
+        - LDG-L5-4-005
+        - LDG-L5-4-006
+        - LDG-L5-4-007
+        - LDG-L5-4-008
+        - LDG-L5-4-009
+        - LDG-L5-4-010
+        - LDG-L5-4-011
+        - LDG-L5-4-012
+        - LDG-L5-4-013
+        - LDG-L5-4-014
+        - LDG-L9-1-009
+        - PS-CATALOGB-REQU-0001
+        - PS-CATALOGB-REQU-0002
+        - PS-CATALOGB-REQU-0003
+        - PS-CATALOGB-REQU-0004
+        - PS-CATALOGB-REQU-0005
+        - PS-CATALOGB-REQU-0006
+        - PS-CATALOGB-BUSI-0001
+        - PS-CATALOGB-SCRE-0001
+        - PS-CATALOGB-SCRE-0002
+        - PS-CATALOGB-SCRE-0003
+        - PS-CATALOGB-SCRE-0004
+        - PS-CATALOGB-SCRE-0005
+        - PS-CATALOGB-SCRE-0006
+        - PS-CATALOGB-REQU-0007
+        - PS-CATALOGB-WORK-0001
+        - PS-CATALOGB-BUSI-0002
+        - WAF-SCR-SCREEN-0001
+        - WAF-SCR-SCREEN-0002
+        - WAF-SCR-SCREEN-0003
+        - WAF-SCR-SCREEN-0005
+        - WAF-SCR-SCREEN-0006
+        - WAF-SCR-SCREEN-0007
+        - WAF-SCR-SCREEN-0008
+        - WAF-SCR-SCREEN-0013
+        - WAF-DMO-SCREEN-0001
+        - WAF-DMO-SCREEN-0002
+        - WAF-DMO-SCREEN-0003
+        - WAF-DMO-SCREEN-0004
+        - WAF-DMO-SCREEN-0005
+        - WAF-DMO-SCREEN-0006
+        - WAF-DMO-SCREEN-0007
+        - WAF-DMO-SCREEN-0008
+        - WAF-DMO-SCREEN-0009
+        - WAF-DMO-SCREEN-0010
+        - WAF-DMO-SCREEN-0011
+        - WAF-DMO-SCREEN-0012
+        - WAF-TPL-REQ-0001
+        - WAF-TPL-REQ-0002
+        - WAF-NAV-REQ-0002
+        - WAF-LNG-WF-0001
+        - WAF-LOC-REQ-0001
+        - WAF-LOC-WF-0002
+        - WAF-ERR-REQ-0002
+        - CONF-CATALOG-BROWSING-REQ-0001
+        - DDL-DM-ENT-0001
+        - DDL-DM-ENT-0002
+        - DDL2-DM-ENT-0002
+        - DDL3-PRODUCT-0001
+        - DDL3-PRODDET-0001
+      reviewedBy: null
+      reviewedAt: null
+  - slug: shopping-cart
+    title: Shopping cart
+    order: 4
+    dependsOn:
+      - catalog-browsing
+    priority: 0
+    change:
+      dir: openspec/changes/sx-shopping-cart
+      specCapabilities:
+        - shopping-cart
+    canvas:
+      problem: Shoppers collect items, change quantities and move to checkout; the quantity and subtotal arithmetic must match the legacy cart.
+      solution: Build the cart with add, delete, update and empty actions, priced from the catalog in the cart locale, shown on the cart page in three locales.
+      userStories:
+        - As a shopper, I want to add an item to my cart, so that I can buy it later.
+        - As a shopper, I want to change a quantity or remove an item, so that the cart matches what I want.
+        - As a shopper, I want to see item totals and an order subtotal, so that I know the cost.
+      acceptanceCriteria:
+        - "Add item — Default quantity: adding without a quantity sets 1; an explicit quantity replaces an existing one."
+        - "Update — Zero quantity: an update to 0 or less removes the item."
+        - "Count — Distinct items: the cart count is the number of distinct items, not the sum of quantities."
+        - "Totals — Subtotal: line total is quantity times unit cost and the subtotal is not rounded."
+        - "Access — Anonymous: the cart routes need no sign-in."
+      outOfScope:
+        - Order placement and payment.
+        - Persisting the cart beyond the session.
+      risksAssumptions:
+        - A cart built from a null collection throws on iteration but returns count 0.
+      techStack: []
+      affectedCode: []
+      screens:
+        - show `Your Shopping Cart is Empty.` WHEN the cart count is 0; WHEN the cart is not empty, the system SHALL use the US locale `en_US`, show title `Shopping Cart`, list the items in a form posting to the cart with hidden action `update`, where the update button posts quantities with action `update` and the `Remove` link sends action `remove` with the itemId.
+        - show for each cart item a link to the item with attribute and name, a `Remove` link (action remove, itemId), a quantity input named `itemQuantity_<itemId>` with max length `10`, and the unit cost as currency prefixed with @; and SHALL show an `Update Cart` button, `Total:` with the subtotal formatted as currency, and a `Check Out` link to order information entry.
+        - The system SHALL, GIVEN the cart holds no items, show `ショッピングカートには何も入ってません。`. WHEN the cart is not empty THEN the system SHALL show the title `ショッピングカート`, set the page locale to `ja_JP`, and submit the cart form to the cart handler with the action `update`.
+        - The system SHALL, for each cart item, show a link to the item with its attribute and name, a remove link labelled `削除`, a quantity text input (maxlength `10`, size `3`) prefilled with the item's current quantity, then ` @` followed by the unit cost formatted as currency. The system SHALL NOT validate the quantity on the client.
+        - WHEN the cart is not empty THEN the system SHALL show an update button `カートを更新`, the label `総合計:` with the subtotal as currency, and a checkout link labelled `チェクアウトへ` leading to the order information screen.
+        - GIVEN the cart count is 0, THEN the system SHALL show `购物筐是空的。`. GIVEN the cart is not empty, THEN the system SHALL show title `购物筐` and a form posting to the cart with hidden action `update`, formatting currency with locale zh_CN. The system SHALL show for each item a row with a link to the item screen with the item id whose text is the item attribute followed by the item name, a remove link `删除` with action `remove` and the item id, a quantity text input named itemQuantity_<itemId> (maxlength `10`, size 3), and `@` with the unit cost as currency.
+        - show a footer row with an update button `更新购物筐`, the label `总计：` and the subtotal formatted as currency, and a checkout link `付款` to the order information screen. WHEN the cart form is submitted, THEN the system SHALL apply no client-side validation to the quantity inputs; the only limit is maxlength `10`.
+        - provide a screen `cart` titled `Cart` in `en_US`, `Cart` in `ja_JP` and `购物筐` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist, advicebanner.
+        - "provide the screen `CART` with the page title `Cart`, composed from the template parts banner, top index, body, pet footer, footer and a developer annotation panel. "
+    evidence:
+      irRefs:
+        - LDG-L8-1-009
+        - LDG-L8-1-013
+        - LDG-L0-15-032
+        - LDG-L0-16-001
+        - LDG-L0-16-002
+        - LDG-L0-16-003
+        - LDG-L0-16-004
+        - LDG-L0-16-005
+        - LDG-L0-16-006
+        - LDG-L0-16-007
+        - LDG-L0-16-008
+        - LDG-L0-16-009
+        - LDG-L0-16-010
+        - LDG-L0-16-011
+        - LDG-L0-16-020
+        - LDG-L0-17-011
+        - LDG-L0-17-013
+        - LDG-L0-18-009
+        - LDG-L0-18-010
+        - LDG-L0-22-001
+        - LDG-L0-22-002
+        - LDG-L0-22-003
+        - LDG-L0-22-007
+        - LDG-L0-22-012
+        - LDG-L0-22-025
+        - LDG-L0-22-026
+        - LDG-L0-22-027
+        - LDG-L0-22-028
+        - LDG-L0-22-029
+        - LDG-L0-23-004
+        - LDG-L0-23-005
+        - LDG-L10-1-010
+        - LDG-L12-1-001
+        - LDG-L12-1-002
+        - LDG-L0-40-004
+        - LDG-L0-40-005
+        - LDG-L0-48-002
+        - LDG-L0-48-007
+        - LDG-L0-48-010
+        - LDG-L0-48-011
+        - LDG-L0-48-015
+        - LDG-L0-48-017
+        - LDG-L0-48-020
+        - LDG-L0-48-025
+        - LDG-L0-48-026
+        - LDG-L0-29-001
+        - LDG-L0-29-002
+        - LDG-L0-29-003
+        - LDG-L0-50-037
+        - LDG-L0-51-002
+        - LDG-L0-51-003
+        - LDG-L0-51-006
+        - LDG-L0-51-008
+        - LDG-L0-51-009
+        - LDG-L0-51-010
+        - LDG-L0-59-008
+        - LDG-L0-59-009
+        - LDG-L0-59-010
+        - LDG-L0-60-001
+        - LDG-L0-60-002
+        - LDG-L0-60-003
+        - LDG-L0-60-004
+        - LDG-L0-60-005
+        - LDG-L0-60-006
+        - LDG-L0-60-007
+        - LDG-L0-60-008
+        - LDG-L0-60-009
+        - LDG-L0-60-010
+        - LDG-L0-60-011
+        - LDG-L0-60-018
+        - LDG-L13-1-001
+        - LDG-L1-5-012
+        - LDG-L1-5-013
+        - LDG-L1-5-014
+        - LDG-L1-7-004
+        - LDG-L1-7-005
+        - LDG-L1-7-006
+        - LDG-L1-7-007
+        - LDG-L1-7-008
+        - LDG-L1-7-024
+        - LDG-L1-7-025
+        - LDG-L11-1-002
+        - LDG-L11-1-003
+        - LDG-L0-103-003
+        - LDG-L0-103-004
+        - LDG-L0-103-005
+        - LDG-L9-1-006
+        - LDG-L9-1-007
+        - LDG-L9-1-008
+        - LDG-L6-2-001
+        - LDG-L6-2-002
+        - LDG-L6-2-003
+        - LDG-L6-2-004
+        - LDG-L6-2-005
+        - LDG-L6-2-006
+        - LDG-L6-2-007
+        - LDG-L6-2-008
+        - LDG-L6-2-009
+        - LDG-L6-2-010
+        - LDG-L6-2-016
+        - PS-SHOPPING-SCRE-0001
+        - PS-SHOPPING-WORK-0001
+        - WAF-CRT-WF-0001
+        - WAF-SCR-SCREEN-0004
+        - DDL-DM-ENT-0010
+      reviewedBy: null
+      reviewedAt: null
+  - slug: checkout-and-payment
+    title: Checkout and payment
+    order: 5
+    dependsOn:
+      - shopping-cart
+      - customer-account-signon
+    priority: 0
+    change:
+      dir: openspec/changes/sx-checkout-and-payment
+      specCapabilities:
+        - checkout-and-payment
+    canvas:
+      problem: A signed-in customer must give billing, shipping and credit card details and place the order, with an error page when data is missing.
+      solution: Build the checkout screen chain, the contact, address and credit card validation, and order submission that produces a purchase order.
+      userStories:
+        - As a customer, I want to enter shipping and billing details, so that my order can be delivered.
+        - As a customer, I want to enter a credit card, so that I can pay.
+        - As a customer, I want a confirmation page, so that I know the order was placed.
+      acceptanceCriteria:
+        - "Access — Not signed in: checkout screens require sign-on."
+        - "Validation — Missing field: a missing required contact or address field shows the Missing Address Data page."
+        - "Order placement — Success: an order id is generated, a purchase order is built from bill-to, ship-to and card, and the completion page is shown."
+        - "Empty cart — Order refused: placing an order with an empty cart shows the empty order error page."
+        - "Locale — Order pages: en_US, ja_JP and zh_CN pages carry their own labels and option sets."
+      outOfScope:
+        - Real payment authorisation, which the legacy application does not perform.
+        - Order approval and fulfilment.
+      risksAssumptions:
+        - Card numbers are stored in clear; the client-state tag sets the wrong encoding flag (legacy defect).
+      techStack: []
+      affectedCode: []
+      screens:
+        - WHEN an image URL is set THEN the system SHALL emit an input `type="image"` with alt text and src. WHEN no image URL is set THEN the system SHALL emit an input `type="submit"` with alt text and the button text as value. The default alt text SHALL be an empty string and the alt text SHALL be emitted for both.
+        - The system SHALL, WHEN an order is placed with an empty cart, show `Order Error`, `The Shopping Cart is Empty and the order could not be placed.` and `You may have arrived at this page as a result of re-submitting the same order. If this is the case your order has been placed and you should receive conformation of your order shortly.`
+        - show a page headed `Billing Information` with a form submitted by POST. The billing section SHALL offer First Name and Last Name text inputs (size `30`, maxlength `30`) and a validated Street Address line 1 (size `55`, maxlength `70`), plus an optional, unvalidated line 2, all prefilled from the customer's contact info. It SHALL offer a validated City text input (size `55`, maxlength `70`), a State/Province select preselecting the customer's state and offering `CA` (value `California`), `NY` (value `New York`) and `TX` (value `Texas`), and a validated Zip Code text input (size `12`, maxlength `12`).
+        - offer a billing Country select with `United States`, `Canada`, `Japan` and `China`, preselecting the customer's country. GIVEN the options Canada, Japan and China have no explicit label, THEN the option value SHALL be shown as its text. The system SHALL show billing Telephone and E-Mail as validated text inputs, prefilled from the customer's contact info, displayed with size `12` and accepting up to `70` characters, so the visible box is narrower than the allowed length.
+        - show a section titled `Shipping Information` with First Name and Last Name inputs (size/maxlength `30`), a validated Street Address line 1 and an optional line 2 (size `55`, maxlength `70`), a validated City (size `55`, maxlength `70`), a State/Province select offering `CA`, `NY` and `TX` (values `California`, `New York`, `Texas`), and a validated Zip Code (size `12`, maxlength `12`), all prefilled from the customer's contact info. The shipping Country select SHALL offer only `United States`, `Canada` and `Japan`, without China.
+        - show shipping Telephone and E-Mail as validated text inputs of size `12` and maxlength `70`, and a submit button labelled `Submit`. The system SHALL prefill the shipping fields with the same customer contact info as billing, so shipping defaults to the billing values. The system SHALL HTML-escape the preselected State/Province and Country values for billing and shipping.
+        - WHEN an order is placed with an empty cart THEN the system SHALL show the heading `発注エラー`, the message `ショッピングカートに何も入っていないため、発注できませんでした。`, and the note `同じ注文をすると、再度このページが表示されるかもしれません。 発注できた場合はすぐに注文内容の確認メールが届きます。`.
+        - offer a country select `国名` with options `アメリカ`, `カナダ`, `日本`, `中国`. The system SHALL offer telephone `電話番号` (default `408-111-1111`) and `E-Mail アドレス` (default `someone@somecompany.com`) inputs of size 12 and maxlength 70. The system SHALL show a credit card section `クレジットカード情報` with a type select `クレジットカード種別` offering `Java(TM) Card`, `Duke Express` and a third option displayed as `Meow Card` that submits the value `Blue Jay Club`. The system SHALL offer a card number input `カード番号` of size 30, maxlength 30, default `0100-0001-0001`. The system SHALL offer expiry `有効期限` with a month select `01` to `12` and a year select `2001`, `2002`, `2003`, `2004`.
+        - offer a card type select (label `クレジットカード種別`) with `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL offer a card number input (label `カード番号`) with size `30` and maxlength `30`, validated, prefilled in plain text from the stored card number. The system SHALL offer an expiry (label `有効期限`) with a month select (label `月:`) of `01` to `12` and a year select (label `年:`) of `2002`, `2003`, `2004`, `2005`.
+        - show the Japanese order information form with a billing section titled `請求書送付先` and a shipping section titled `商品配送先`, posted to the order action, with a submit button labelled `送信`. The system SHALL accept family name and given name up to `30` characters and postal code up to `12` characters (labels `姓`, `名`, `郵便番号`), validate them, and prefill them from the customer's contact info. GIVEN the shipping section is rendered WHEN the page is shown THEN the system SHALL prefill the shipping fields (family name, given name, zip, state, city, streets, country, telephone, email) with the same customer contact info values as billing.
+        - offer a prefecture selector (label `都道府県名`) for billing and shipping with only `東京都`, `大阪府`, `長野県`, preselecting the customer's state. The system SHALL offer a country selector (label `国名`) with `アメリカ`, `カナダ`, `日本`; billing also offers `中国`, shipping does not. GIVEN the page is rendered WHEN the selectors are shown THEN the country selector has no blank option, so a selection is always submitted.
+        - accept city (label `市町村名`), street (`町名番地`) and second address line up to `70` characters, with a visible size of `55` for city and street; city and street 1 are validated, street 2 is not validated. The system SHALL accept billing and shipping telephone and email with a maximum length of `70` and a visible size of `12`, validated, prefilled from the customer's telephone and email.
+        - show on the order-completed page the heading `注文が完了しました`, the order id between `あなたの注文 Id は` and `です。`, a statement that a confirmation email will arrive `すぐに` at the order's email address (`宛に確認メールが届きます`), and the thank-you `Java ペット屋さんデモをご利用いただきましてありがとうございました。`. The order id and email are read from the order response without a null check.
+        - show the order completion page with the heading `Your Order is Complete`, the text `Your order Id is` followed by the order id, the text `You should receive a confirmation e-mail soon at` followed by the order e-mail address, and the message `Thank you for shopping with the Java Pet Store Demo.`
+        - show the order error page with a red heading `订购错误！`, the text `您的货物筐是空的，无法完成订购。`, and an explanation beginning `产生这个错误的原因有可能是你重复发送了同一个订购信息，如果是这个原因你会很快收到` (the error may come from resubmitting the same order, in which case a confirmation arrives shortly). GIVEN the page is displayed, THEN the system SHALL show the heading and empty-cart message without testing for an empty cart or submitted order in the page; the trigger lives outside this page.
+        - display on the Chinese order information page a billing section titled `账单发送信息` in a POST form with submit button `发送信息`. The system SHALL show billing telephone and email inputs with display width `12` accepting up to `70` characters. The system SHALL offer in the billing province/city dropdown the options `北京市`, `上海市`, `江苏省`, preselecting the customer's state. The system SHALL offer in the billing country dropdown the options `美国`, `加拿大`, `日本`, `中国`, preselecting the customer's country.
+        - display a shipping section titled `商品配送信息` with name and address labels mostly the same as billing, the city label being `所在城市`, and telephone and email inputs of display width `12`; all shipping fields except street 2 are validated. The system SHALL offer in the shipping province dropdown `北京市`, `上海市`, `江苏省` and in the country dropdown `美国`, `加拿大`, `日本`, `中国`, preselecting the customer's values. GIVEN the page is displayed, THEN the system SHALL prefill shipping fields with the same customer contact info as billing, with no option to copy or toggle. The country options `加拿大`, `日本`, `中国` are declared with no body text, while `美国` has body text, so their display text may be missing.
+        - show on the Chinese order-completed page `订购完成！`, `您订购的ID是 ` followed by the order id, `您将很快收到确认E-Mail`, and `谢谢您光临 Java Pet Store Demo!`.
+        - provide a screen `order_complete` titled `Order Placed` in `en_US`, `Order Placed` in `ja_JP` and `订购完成` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+        - provide a screen `enter_order_information` titled `Enter Order Information` in `en_US`, `Enter Order Information` in `ja_JP` and `输入订购信息` in `zh_CN`, composed of banner, sidebar, body and footer.
+        - provide a screen `cart_empty_order_error` titled `Cart Empty Error` in `en_US`, `Cart Empty Error` in `ja_JP` and `错误：购物筐为空` in `zh_CN`, composed of banner, sidebar, body and footer.
+        - "provide the screen `CHECK_OUT` with the page title `Check Out`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `PLACE_ORDER` with the page title `Enter Your Information`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `ENTER_ACCOUNT_INFORMATION` with the page title `Enter Account Information`, composed from the template parts banner, top index, body and a developer annotation panel. This screen carries no footer entry, and the request mappings of the same descriptor route to no URL to it. "
+        - "provide the screen `ENTER_SHIPPING_INFORMATION` with the page title `Enter Shipping Information`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `VALIDATE_BILLING_INFORMATION` with the page title `Confirm Shipping Data`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `COMMIT_ORDER` with the page title `Order Shipped`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+        - "provide the screen `MISSING_FORM_DATA` with the page title `Missing Form Data`, composed from the template parts banner, top index, body, footer and a developer annotation panel. "
+    evidence:
+      irRefs:
+        - LDG-L0-14-012
+        - LDG-L0-14-013
+        - LDG-L0-14-014
+        - LDG-L0-14-015
+        - LDG-L0-14-016
+        - LDG-L0-14-017
+        - LDG-L0-14-019
+        - LDG-L0-14-021
+        - LDG-L0-14-022
+        - LDG-L0-14-023
+        - LDG-L0-14-024
+        - LDG-L0-14-026
+        - LDG-L0-17-001
+        - LDG-L0-17-002
+        - LDG-L0-17-003
+        - LDG-L0-17-004
+        - LDG-L0-17-005
+        - LDG-L0-17-006
+        - LDG-L0-17-014
+        - LDG-L0-17-015
+        - LDG-L0-18-004
+        - LDG-L0-18-013
+        - LDG-L0-22-005
+        - LDG-L0-22-006
+        - LDG-L0-22-034
+        - LDG-L0-22-035
+        - LDG-L0-22-036
+        - LDG-L0-23-006
+        - LDG-L4-4-011
+        - LDG-L4-4-012
+        - LDG-L4-4-013
+        - LDG-L4-4-014
+        - LDG-L4-4-015
+        - LDG-L4-4-016
+        - LDG-L4-4-017
+        - LDG-L4-5-001
+        - LDG-L4-5-002
+        - LDG-L4-5-003
+        - LDG-L4-5-004
+        - LDG-L4-5-005
+        - LDG-L4-5-006
+        - LDG-L5-2-004
+        - LDG-L5-2-005
+        - LDG-L5-2-006
+        - LDG-L5-3-001
+        - LDG-L5-3-002
+        - LDG-L5-3-003
+        - LDG-L5-3-004
+        - LDG-L3-5-003
+        - LDG-L3-5-004
+        - LDG-L3-5-005
+        - LDG-L3-5-006
+        - LDG-L3-5-007
+        - LDG-L3-5-008
+        - LDG-L0-37-005
+        - LDG-L0-40-006
+        - LDG-L0-44-001
+        - LDG-L0-44-002
+        - LDG-L0-45-005
+        - LDG-L0-27-001
+        - LDG-L0-27-002
+        - LDG-L0-27-003
+        - LDG-L0-27-004
+        - LDG-L0-29-004
+        - LDG-L0-30-002
+        - LDG-L0-32-005
+        - LDG-L0-33-001
+        - LDG-L0-33-002
+        - LDG-L0-33-003
+        - LDG-L0-34-005
+        - LDG-L0-49-003
+        - LDG-L0-49-006
+        - LDG-L0-49-009
+        - LDG-L0-49-010
+        - LDG-L0-63-014
+        - LDG-L0-63-015
+        - LDG-L0-66-001
+        - LDG-L0-66-002
+        - LDG-L0-66-003
+        - LDG-L0-66-004
+        - LDG-L0-66-005
+        - LDG-L0-66-006
+        - LDG-L0-66-007
+        - LDG-L0-66-008
+        - LDG-L0-66-009
+        - LDG-L0-66-010
+        - LDG-L0-66-011
+        - LDG-L0-66-012
+        - LDG-L0-66-013
+        - LDG-L0-66-014
+        - LDG-L0-66-015
+        - LDG-L0-66-016
+        - LDG-L0-66-017
+        - LDG-L0-66-018
+        - LDG-L0-66-019
+        - LDG-L0-66-020
+        - LDG-L0-69-002
+        - LDG-L0-70-009
+        - LDG-L0-70-010
+        - LDG-L0-70-011
+        - LDG-L0-70-012
+        - LDG-L0-70-013
+        - LDG-L0-70-014
+        - LDG-L0-70-015
+        - LDG-L0-70-016
+        - LDG-L0-70-017
+        - LDG-L0-70-018
+        - LDG-L0-70-019
+        - LDG-L0-70-020
+        - LDG-L0-70-021
+        - LDG-L0-70-022
+        - LDG-L0-70-023
+        - LDG-L0-70-024
+        - LDG-L0-70-025
+        - LDG-L0-70-026
+        - LDG-L0-70-027
+        - LDG-L0-70-028
+        - LDG-L0-70-029
+        - LDG-L0-70-030
+        - LDG-L0-70-031
+        - LDG-L0-70-032
+        - LDG-L0-70-033
+        - LDG-L0-112-001
+        - LDG-L0-112-002
+        - LDG-L0-112-003
+        - LDG-L0-112-004
+        - LDG-L0-112-005
+        - LDG-L0-112-006
+        - LDG-L0-112-007
+        - LDG-L0-113-001
+        - LDG-L0-113-002
+        - LDG-L0-113-003
+        - LDG-L0-113-004
+        - LDG-L0-113-005
+        - LDG-L0-76-001
+        - LDG-L0-76-002
+        - LDG-L0-78-005
+        - LDG-L0-79-023
+        - LDG-L0-79-024
+        - LDG-L0-79-025
+        - LDG-L0-79-026
+        - LDG-L0-79-027
+        - LDG-L0-79-028
+        - LDG-L0-79-029
+        - LDG-L0-79-030
+        - LDG-L0-79-031
+        - LDG-L0-79-032
+        - LDG-L0-79-033
+        - LDG-L9-2-004
+        - LDG-L9-2-005
+        - CC-CHK-ENT-0001
+        - DDL-DM-ENT-0003
+        - DDL-DM-ENT-0004
+        - DDL-DM-ENT-0005
+        - DDL3-PO-0001
+        - PS-CHECKOUT-WORK-0001
+        - ADDR-CHK-ENT-0001
+        - CINFO-CHK-ENT-0001
+        - PS-CHECKOUT-BUSI-0001
+        - PS-CHECKOUT-SCRE-0001
+        - PS-CHECKOUT-SCRE-0002
+        - PS-CHECKOUT-SCRE-0003
+        - WAF-CHK-WF-0001
+        - WAF-CHK-WF-0002
+        - WAF-CHK-WF-0003
+        - WAF-CHK-WF-0004
+        - WAF-SCR-SCREEN-0014
+        - WAF-SCR-SCREEN-0015
+        - WAF-SCR-SCREEN-0016
+        - WAF-SCR-SCREEN-0017
+        - WAF-SCR-SCREEN-0018
+        - WAF-SCR-SCREEN-0019
+        - WAF-SCR-SCREEN-0020
+      reviewedBy: null
+      reviewedAt: null
+  - slug: order-processing
+    title: Order processing and approval
+    order: 6
+    dependsOn:
+      - checkout-and-payment
+      - data-model
+    priority: 0
+    change:
+      dir: openspec/changes/sx-order-processing
+      specCapabilities:
+        - order-processing
+    canvas:
+      problem: Orders arrive as messages and must be recorded, approved by locale and total, tracked by status and forwarded to the supplier and for invoicing.
+      solution: "Build the order processing centre: purchase order intake, auto-approval limits, the process manager status, supplier order creation and invoice handling."
+      userStories:
+        - As the business, I want small orders approved automatically, so that only large orders wait for an administrator.
+        - As an operator, I want each order to have a status, so that I can see where it is.
+        - As the business, I want invoices to update shipped quantities and complete the order, so that fulfilment is tracked.
+      acceptanceCriteria:
+        - "Auto-approval — en_US: orders up to 500 are approved automatically."
+        - "Auto-approval — ja_JP: orders up to 50000 are approved automatically."
+        - "Status — Values: an order is PENDING, APPROVED, DENIED or COMPLETED."
+        - "Approval — Approved order: a supplier purchase order message is built and sent."
+        - "Invoice — Received: quantities shipped are updated and the completed-order notice is requested."
+      outOfScope:
+        - Any user interface; no screen records were extracted.
+        - Supplier-side stock handling.
+      risksAssumptions:
+        - The locale parser fails for strings with two or more underscores (legacy defect LDG-L0-8-003).
+        - Thresholds are literal values from configuration with no other source.
+      techStack: []
+      affectedCode: []
+    evidence:
+      irRefs:
+        - LI-ORDER-ENT-0001
+        - XMLD-OP-INT-0106
+        - XMLD-ORDPROC-INT-0001
+        - XMLD-ORDPROC-INT-0002
+        - XMLD-ORDPROC-INT-0005
+        - XMLD-ORDPROC-INT-0006
+        - XMLD-ORDPROC-INT-0007
+        - XMLD-ORDPROC-INT-0010
+        - LDG-L2-2-014
+        - LDG-L2-2-015
+        - LDG-L2-3-005
+        - LDG-L2-3-006
+        - LDG-L2-3-008
+        - LDG-L2-3-009
+        - LDG-L2-3-012
+        - LDG-L2-3-013
+        - LDG-L0-13-003
+        - LDG-L0-13-004
+        - LDG-L0-14-002
+        - LDG-L0-14-003
+        - LDG-L0-14-004
+        - LDG-L0-14-005
+        - LDG-L0-14-006
+        - LDG-L0-14-008
+        - LDG-L0-14-010
+        - LDG-L0-14-011
+        - LDG-L0-14-028
+        - LDG-L0-14-029
+        - LDG-L0-14-030
+        - LDG-L0-14-031
+        - LDG-L0-14-032
+        - LDG-L0-14-034
+        - LDG-L0-15-002
+        - LDG-L4-2-001
+        - LDG-L4-2-002
+        - LDG-L4-2-003
+        - LDG-L4-2-004
+        - LDG-L4-2-005
+        - LDG-L4-2-006
+        - LDG-L4-2-022
+        - LDG-L4-2-023
+        - LDG-L4-5-008
+        - LDG-L4-5-009
+        - LDG-L4-5-010
+        - LDG-L4-6-003
+        - LDG-L4-6-004
+        - LDG-L4-6-005
+        - LDG-L4-6-006
+        - LDG-L4-6-007
+        - LDG-L4-6-008
+        - LDG-L4-6-009
+        - LDG-L4-6-010
+        - LDG-L4-6-012
+        - LDG-L4-6-013
+        - LDG-L5-6-001
+        - LDG-L5-6-002
+        - LDG-L5-6-003
+        - LDG-L5-6-004
+        - LDG-L5-6-005
+        - LDG-L5-6-006
+        - LDG-L5-6-007
+        - LDG-L5-6-008
+        - LDG-L5-6-009
+        - LDG-L5-6-010
+        - LDG-L5-6-011
+        - LDG-L5-6-012
+        - LDG-L5-6-013
+        - LDG-L5-6-014
+        - LDG-L5-6-015
+        - LDG-L5-6-016
+        - LDG-L5-6-017
+        - LDG-L5-6-018
+        - LDG-L5-6-019
+        - LDG-L5-6-020
+        - LDG-L5-6-021
+        - LDG-L5-6-022
+        - LDG-L5-6-023
+        - LDG-L12-1-003
+        - LDG-L12-1-004
+        - LDG-L12-1-005
+        - LDG-L12-1-006
+        - LDG-L12-1-007
+        - LDG-L0-7-009
+        - LDG-L0-7-010
+        - LDG-L0-7-014
+        - LDG-L0-8-002
+        - LDG-L0-8-003
+        - LDG-L0-8-004
+        - LDG-L0-8-006
+        - LDG-L0-8-007
+        - LDG-L0-8-009
+        - LDG-L0-8-010
+        - LDG-L0-9-001
+        - LDG-L0-9-002
+        - LDG-L0-9-007
+        - LDG-L0-9-008
+        - LDG-L0-9-011
+        - LDG-L0-10-003
+        - LDG-L0-10-004
+        - LDG-L0-10-005
+        - LDG-L0-10-006
+        - LDG-L0-10-007
+        - LDG-L0-10-008
+        - LDG-L0-10-009
+        - LDG-L0-10-010
+        - LDG-L0-10-011
+        - LDG-L0-10-012
+        - LDG-L0-10-013
+        - LDG-L0-10-014
+        - LDG-L0-10-015
+        - LDG-L0-10-016
+        - LDG-L0-10-017
+        - LDG-L0-11-017
+        - LDG-L0-11-024
+        - LDG-L0-11-025
+        - LDG-L3-2-001
+        - LDG-L3-2-002
+        - LDG-L3-2-003
+        - LDG-L3-2-004
+        - LDG-L3-2-005
+        - LDG-L3-2-006
+        - LDG-L3-2-007
+        - LDG-L3-2-008
+        - LDG-L3-2-009
+        - LDG-L3-6-001
+        - LDG-L3-6-002
+        - LDG-L3-6-003
+        - LDG-L3-6-004
+        - LDG-L3-6-005
+        - LDG-L3-6-006
+        - LDG-L3-6-007
+        - LDG-L3-6-008
+        - LDG-L3-8-009
+        - LDG-L3-8-010
+        - LDG-L3-8-011
+        - LDG-L3-8-012
+        - LDG-L0-48-006
+        - LDG-L0-48-012
+        - LDG-L0-48-013
+        - LDG-L0-50-031
+        - LDG-L0-50-032
+        - LDG-L0-50-033
+        - CONF-ORDER-PROCESSING-REQ-0001
+        - CONF-ORDER-PROCESSING-REQ-0002
+        - CONF-ORDER-PROCESSING-REQ-0003
+        - LDG-L0-72-015
+        - LDG-L0-72-016
+        - LDG-L0-72-017
+        - LDG-L0-72-018
+        - LDG-L0-72-019
+        - LDG-L0-72-020
+        - LDG-L0-72-021
+        - LDG-L0-72-022
+        - LDG-L0-72-023
+        - LDG-L0-72-024
+        - LDG-L0-72-025
+        - LDG-L0-72-026
+        - SETUP-ORDER-PROCESSING-INTEGRATION-0001
+        - SETUP-ORDER-PROCESSING-INTEGRATION-0002
+        - LDG-L1-8-003
+        - LDG-L1-8-004
+        - LDG-L1-8-005
+        - LDG-L1-8-008
+        - LDG-L1-8-009
+        - LDG-L1-8-010
+        - LDG-L0-73-012
+        - LDG-L0-73-013
+        - LDG-L0-73-014
+        - LDG-L0-73-015
+        - LDG-L0-73-016
+        - LDG-L0-74-001
+        - LDG-L0-74-002
+        - LDG-L0-74-003
+        - LDG-L0-74-004
+        - LDG-L0-74-005
+        - LDG-L0-74-006
+        - LDG-L0-74-007
+        - LDG-L0-74-008
+        - LDG-L0-74-009
+        - LDG-L0-74-010
+        - LDG-L0-74-011
+        - LDG-L0-75-001
+        - LDG-L0-75-002
+        - LDG-L0-75-003
+        - LDG-L0-75-004
+        - LDG-L0-75-005
+        - LDG-L0-75-006
+        - LDG-L0-75-007
+        - LDG-L0-75-008
+        - LDG-L0-75-009
+        - LDG-L0-75-010
+        - LDG-L0-75-011
+        - LDG-L0-75-012
+        - LDG-L0-75-013
+        - LDG-L0-75-014
+        - LDG-L0-75-015
+        - LDG-L0-75-016
+        - LDG-L0-75-017
+        - LDG-L0-75-018
+        - LDG-L0-75-019
+        - LDG-L0-76-003
+        - LDG-L0-78-003
+        - LDG-L0-78-004
+        - LDG-L0-101-001
+        - LDG-L0-101-002
+        - LDG-L0-101-003
+        - LDG-L0-101-004
+        - LDG-L0-101-005
+        - LDG-L0-101-006
+        - LDG-L0-101-007
+        - LDG-L0-101-008
+        - LDG-L0-101-009
+        - LDG-L0-101-010
+        - LDG-L0-101-011
+        - LDG-L0-101-012
+        - LDG-L0-101-013
+        - LDG-L0-101-014
+        - DDL2-DM-ENT-0004
+        - DDL2-DM-RULE-0005
+        - LDG-L7-3-001
+        - LDG-L7-3-002
+        - LDG-L7-3-003
+        - LDG-L7-3-004
+        - LDG-L7-3-005
+        - LDG-L7-3-006
+        - LDG-L7-3-007
+        - LDG-L7-4-001
+        - LDG-L7-4-002
+        - LDG-L7-4-003
+        - LDG-L7-4-004
+        - LDG-L7-4-005
+        - LDG-L7-4-006
+        - LDG-L6-3-001
+        - LDG-L6-3-002
+        - LDG-L6-3-003
+        - LDG-L6-3-004
+        - LDG-L6-3-005
+        - LDG-L6-3-006
+        - LDG-L6-3-007
+      reviewedBy: null
+      reviewedAt: null
+  - slug: notifications
+    title: Customer notifications
+    order: 7
+    dependsOn:
+      - order-processing
+    priority: 0
+    change:
+      dir: openspec/changes/sx-notifications
+      specCapabilities:
+        - notifications
+    canvas:
+      problem: Customers are told by mail about order confirmation, approval, partial shipment and completion, and operators can switch each mail off.
+      solution: Build mail composition from locale-specific notices and an asynchronous mail sender controlled by three switches.
+      userStories:
+        - As a customer, I want an email when my order is approved or completed, so that I know its status.
+        - As an operator, I want to switch each mail type on or off, so that mail is only sent when intended.
+      acceptanceCriteria:
+        - "Switches — Defaults: SendConfirmationMail, SendApprovalMail and SendCompletedOrderMail default to false and no mail is sent."
+        - "Subject — Order status: the subject is `Java Pet Store Order Status: ` plus the order id."
+        - "Subject — Shipped: the subject is `Java Pet Store Order Shipped: ` plus the order id."
+        - "Subject — Completed: the subject is `Java Pet Store Order COMPLETED: ` plus the order id."
+        - "Locale — Notice text: the notice is chosen by the order locale (default, ja_JP, zh_CN)."
+      outOfScope:
+        - SMS or other channels.
+        - Deciding when an order is approved or completed.
+      risksAssumptions:
+        - Switch values are redacted in the source; defaults come from configuration.
+      techStack: []
+      affectedCode: []
+      screens:
+        - 'render the order-approval notice as an HTML page titled `Java Pet Store: Order <OrderId>`, reading "Thank you for placing an order with Java Pet Store 1.3.2", then "Your order <OrderId> has been" followed by the status text, then "Thank you for shopping with us." (the `en_US` variant ends "Thanks for shopping with us."). GIVEN the order status contains `APPROVED` THEN the status text is "approved!" followed by "We will now fulfill your order."; GIVEN it contains `DENIED` THEN it is "denied unfortunately." followed by "Sorry we could not place your order." '
+        - "render the order-approval notice for `ja_JP` with title `Java ペット屋さん: 注文確認` and, GIVEN a status containing `APPROVED`, the text `承りました!` then `発送の手配をいたします。`, and GIVEN `DENIED`, the text `受け取れません。` then `大変申し訳ございませんが、ご注文を受け付けることができませんでした。`; and for `zh_CN` with title `Java 宠物店：定单<OrderId>` and `被批准！` / `不幸被拒绝。`. "
+        - 'render the order-completed notice as an HTML page titled `Java Pet Store: Order Completed <OrderId>`, reading "Thank you for placing an order with Java Pet Store 1.3.2", "Your entire order <OrderId> has been shipped and now your order is completed.", then "Your entire order was:" and a table with columns `Category`, `Product #`, `Quantity`, `Unit Price`, one row per line item showing its category id, product id, quantity and unit price formatted `$#,##0.00`. '
+        - "render the order-completed notice for `ja_JP` with title `Java ペット屋さん: 注文完了 <OrderId>`, headers `カテゴリ`, `商品#`, `品数`, `単価` and unit price formatted `￥#,##0`; and for `zh_CN` with title `Java 宠物店：订单完成<OrderId>`, headers `类别`, `产品#`, `数量`, `单价` and unit price formatted `$#,##0.00`. "
+        - 'render the partial-shipment notice as an HTML page titled `Java Pet Store: Shipped Order <OrderId>`, reading "Thank you for placing an order with Java Pet Store 1.3.2", "This part of your order <OrderId> has been shipped", "The contents of this shipment are:" and a table with columns `Category`, `Product #`, `Quantity`, `Unit Price`, one row per line item showing category id, product id, quantity and unit price formatted `$#,##0.00`. It SHALL accept an invoice either without a namespace or in the `http://blueprints.j2ee.sun.com/TPAInvoice` namespace. '
+        - "render the partial-shipment notice for `ja_JP` with title `Java ペット屋さん: 発送`, headers `カテゴリ`, `商品#`, `匹数`, `単価` and unit price formatted `￥#,##0`; and for `zh_CN` with title `Java 宠物店：已发送定单<OrderId>`, text `定单<OrderId>的部分商品已经运出`, headers `类别`, `产品#`, `数量`, `单价` and unit price formatted `$#,##0.00`. "
+    evidence:
+      irRefs:
+        - OPC-NOTIF-REQ-0001
+        - OPC-NOTIF-REQ-0002
+        - OPC-NOTIF-REQ-0003
+        - OPC-NOTIF-REQ-0004
+        - OPC-NOTIF-REQ-0005
+        - OPC-NOTIF-REQ-0006
+        - CONF-NOTIFICATIONS-REQ-0001
+        - LDG-L0-11-001
+        - LDG-L0-11-002
+        - LDG-L0-11-003
+        - LDG-L0-11-004
+        - LDG-L0-11-005
+        - LDG-L0-11-006
+        - LDG-L0-11-007
+        - LDG-L0-11-008
+        - LDG-L0-11-009
+        - LDG-L0-11-010
+        - LDG-L0-11-011
+        - LDG-L0-11-012
+        - LDG-L0-11-013
+        - LDG-L0-11-014
+        - LDG-L0-11-015
+        - LDG-L0-11-019
+        - LDG-L0-11-020
+        - LDG-L0-11-021
+        - LDG-L0-11-022
+        - LDG-L0-11-023
+        - LDG-L0-13-006
+        - LDG-L0-13-007
+        - LDG-L0-13-008
+        - LDG-L0-13-009
+        - LDG-L0-14-001
+        - LDG-L0-14-036
+        - LDG-L0-15-031
+        - LDG-L0-51-005
+        - LDG-L0-59-001
+        - LDG-L0-59-002
+        - LDG-L0-59-003
+        - LDG-L0-59-004
+        - LDG-L0-59-005
+        - LDG-L0-59-006
+        - LDG-L0-59-007
+        - LDG-L0-7-016
+        - LDG-L0-73-001
+        - LDG-L0-73-002
+        - LDG-L0-73-003
+        - LDG-L0-73-004
+        - LDG-L0-73-005
+        - LDG-L0-73-006
+        - LDG-L0-73-007
+        - LDG-L0-73-008
+        - LDG-L0-73-009
+        - LDG-L0-73-010
+        - LDG-L0-73-011
+        - LDG-L0-73-017
+        - LDG-L0-8-005
+        - LDG-L0-9-003
+        - LDG-L0-9-004
+        - LDG-L0-9-006
+        - LDG-L1-5-001
+        - LDG-L1-5-002
+        - LDG-L1-5-003
+        - LDG-L1-5-004
+        - LDG-L1-5-005
+        - LDG-L1-5-006
+        - LDG-L1-5-007
+        - LDG-L1-5-008
+        - LDG-L1-5-009
+        - LDG-L1-5-010
+        - LDG-L1-5-011
+        - LDG-L1-8-001
+        - LDG-L1-8-002
+        - LDG-L2-2-016
+        - LDG-L2-2-017
+        - LDG-L2-3-001
+        - LDG-L2-3-002
+        - LDG-L2-3-003
+        - LDG-L2-3-004
+        - LDG-L2-3-007
+        - LDG-L2-3-010
+        - LDG-L2-3-011
+        - LDG-L2-5-001
+        - LDG-L2-5-002
+        - LDG-L2-5-003
+        - LDG-L3-7-001
+        - LDG-L3-7-002
+        - LDG-L3-7-003
+        - LDG-L3-7-004
+        - LDG-L3-7-005
+        - LDG-L3-7-006
+        - LDG-L3-7-007
+        - LDG-L3-7-008
+        - LDG-L3-7-009
+        - LDG-L3-7-010
+        - LDG-L3-7-011
+        - LDG-L3-7-012
+        - LDG-L3-7-013
+        - LDG-L3-7-014
+        - LDG-L4-1-012
+        - LDG-L4-1-013
+        - LDG-L4-1-014
+        - LDG-L4-1-015
+        - LDG-L4-1-016
+        - LDG-L4-1-017
+        - LDG-L4-1-018
+        - LDG-L4-1-019
+        - LDG-L4-1-020
+        - LDG-L4-6-001
+        - LDG-L4-6-002
+        - LDG-L5-1-007
+        - LDG-L5-1-008
+        - LDG-L5-1-009
+        - LDG-L5-1-010
+        - LDG-L5-1-011
+        - LDG-L5-1-012
+        - LDG-L5-1-013
+        - LDG-L5-1-014
+        - LDG-L7-2-001
+        - LDG-L7-2-002
+        - LDG-L7-2-003
+        - LDG-L7-2-004
+        - LDG-L7-2-005
+        - LDG-L7-2-006
+        - LDG-L7-2-007
+        - MAILER-NOTIFICATIONS-ENT-0001
+        - XMLD-NOTIF-INT-0008
+      reviewedBy: null
+      reviewedAt: null
+  - slug: supplier-fulfilment
+    title: Supplier fulfilment
+    order: 8
+    dependsOn:
+      - order-processing
+    priority: 0
+    change:
+      dir: openspec/changes/sx-supplier-fulfilment
+      specCapabilities:
+        - supplier-fulfilment
+    canvas:
+      problem: Approved orders reach a supplier who must record them, ship against inventory and return an invoice, and who can update stock levels.
+      solution: Build supplier order receipt, persistence, shipping against inventory, invoice publication and the supplier inventory pages.
+      userStories:
+        - As a supplier, I want received orders recorded, so that I can ship them.
+        - As a supplier administrator, I want to update stock quantities, so that inventory is accurate.
+        - As the business, I want an invoice published when an order ships, so that the order can complete.
+      acceptanceCriteria:
+        - "Receipt — Supplier order: a purchase order message is parsed and stored as a supplier order with its lines."
+        - "Shipping — Stock available: quantity shipped is set and inventory is reduced."
+        - "Invoice — Published: an invoice document is sent to the invoice topic."
+        - "Inventory — Update: qty_<itemId> values set new stock inside one transaction."
+        - "Access — Inventory page: restricted to the administrator role."
+      outOfScope:
+        - Order approval.
+        - Real shipment tracking.
+      risksAssumptions:
+        - Reducing inventory does not check the available quantity.
+        - The inventory servlet shares a fromDoGet flag across requests.
+      techStack: []
+      affectedCode: []
+      screens:
+        - show a page titled `>Java Pet Store - Supplier Home Page` with heading `Java Pet Store - Supplier Home Page` and message `Inventory was updated successfully !!!!!`. The system SHALL offer prompt `To view current inventory, click here :` with button `Display Inventory`; WHEN clicked, THEN it SHALL post to the request processor with currentScreen `displayinventory`. The system SHALL offer prompt `To logout of Pet Store Supplier, click here :` with button `Logout`; WHEN clicked, THEN it SHALL post with currentScreen `logout`.
+        - display the supplier home page titled and headed `Java Pet Store - Supplier Home Page`, explaining that the application enables updating inventory items, filling items marked `Back Ordered`.
+        - offer a `Display Inventory` button with the prompt `To view current inventory, click here :` that submits to the supplier request processor with screen `displayinventory`, and a `Logout` button with the prompt `To logout of Pet Store Supplier, click here :` that submits with screen `logout`.
+        - display the inventory update page titled `Update Inventory` with heading `Inventory Update Page` and instruction text `The existing inventory of all items is displayed below. Please enter the new quantity, check the adjacent box and, when all updates are done, click "submit" button`. GIVEN the user is in role `administrator` THEN the system SHALL show a post form carrying hidden fields currentScreen=`updateinventory` and action=`updateinventory`. GIVEN the user is not in role `administrator` THEN the system SHALL show `You are not authorised to update the status of orders.`
+        - GIVEN the inventory collection returned is not null THEN the system SHALL display a table with column headers `Item Id`, `Existing Quantity`, `New Quantity`, `Update`. WHEN displaying each inventory item THEN the system SHALL show a row with the item id, the existing quantity, a text input of size 6 named `qty_` plus the item id, and a checkbox named `item_` plus the item id with value `false`, and the form SHALL end with an image submit button `images/button_submit.gif`. GIVEN the inventory collection is null THEN the system SHALL show `There are no items in inventory at all !!!!!!`. WHEN an administrator submits the form THEN the checkbox value SHALL be `false`, the text inputs SHALL have no prefilled value and the page SHALL NOT validate quantities.
+        - forward to `/index.jsp` WHEN the request came via GET. WHEN a POST has currentScreen (trimmed) equal to `logout` THEN the system SHALL forward to `/logout.jsp`; GIVEN currentScreen is missing THEN a NullPointerException occurs. WHEN currentScreen equals `displayinventory` THEN the system SHALL forward to `/displayinventory.jsp`.
+        - "show a supplier entry page titled `Java Pet Store - Supplier application` with a link `Click here to enter Supplier` leading to the supplier's order processing entry point. "
+    evidence:
+      irRefs:
+        - LDG-L0-7-015
+        - LDG-L0-9-005
+        - LDG-L0-13-005
+        - LDG-L0-51-022
+        - LDG-L0-51-023
+        - LDG-L0-51-024
+        - LDG-L0-51-026
+        - LDG-L0-51-027
+        - LDG-L0-51-028
+        - LDG-L0-51-029
+        - LDG-L0-51-030
+        - LDG-L0-51-031
+        - LDG-L0-51-032
+        - LDG-L0-51-033
+        - LDG-L0-51-034
+        - LDG-L0-51-035
+        - LDG-L0-51-036
+        - LDG-L0-51-037
+        - LDG-L0-51-038
+        - LDG-L0-51-039
+        - LDG-L0-52-001
+        - LDG-L0-52-002
+        - LDG-L0-52-003
+        - LDG-L0-52-004
+        - LDG-L0-52-005
+        - LDG-L0-52-006
+        - LDG-L0-52-007
+        - LDG-L0-52-008
+        - LDG-L0-52-009
+        - LDG-L0-52-010
+        - LDG-L0-53-001
+        - LDG-L0-53-002
+        - LDG-L0-53-003
+        - LDG-L0-53-004
+        - LDG-L0-53-005
+        - LDG-L0-53-006
+        - LDG-L0-53-009
+        - LDG-L0-53-013
+        - LDG-L0-53-014
+        - LDG-L0-53-015
+        - LDG-L0-53-016
+        - LDG-L0-53-017
+        - LDG-L0-54-002
+        - LDG-L0-54-003
+        - LDG-L0-55-001
+        - LDG-L0-55-002
+        - LDG-L0-55-003
+        - LDG-L0-55-004
+        - LDG-L0-55-005
+        - LDG-L0-55-006
+        - LDG-L0-55-007
+        - LDG-L0-55-008
+        - LDG-L0-55-009
+        - LDG-L0-55-010
+        - LDG-L0-55-011
+        - LDG-L0-55-012
+        - LDG-L0-55-013
+        - LDG-L0-55-014
+        - LDG-L0-55-015
+        - LDG-L0-55-016
+        - LDG-L0-55-017
+        - LDG-L0-55-018
+        - LDG-L0-55-019
+        - LDG-L0-55-020
+        - LDG-L0-55-021
+        - LDG-L0-55-022
+        - LDG-L0-55-023
+        - LDG-L0-55-024
+        - LDG-L0-55-025
+        - LDG-L0-55-026
+        - LDG-L0-55-027
+        - LDG-L0-55-028
+        - LDG-L0-55-029
+        - LDG-L0-55-030
+        - LDG-L0-55-031
+        - LDG-L0-55-032
+        - LDG-L0-56-001
+        - LDG-L0-56-002
+        - LDG-L0-56-003
+        - LDG-L0-56-006
+        - LDG-L0-56-009
+        - LDG-L0-56-012
+        - LDG-L0-57-002
+        - LDG-L0-57-003
+        - LDG-L0-57-004
+        - LDG-L0-57-005
+        - LDG-L0-57-006
+        - LDG-L0-57-007
+        - LDG-L0-57-010
+        - LDG-L0-57-011
+        - LDG-L0-57-012
+        - LDG-L0-57-013
+        - LDG-L0-57-014
+        - LDG-L0-57-015
+        - LDG-L0-57-016
+        - LDG-L0-57-017
+        - LDG-L0-57-018
+        - LDG-L0-57-019
+        - LDG-L0-57-020
+        - LDG-L0-57-021
+        - LDG-L0-57-022
+        - LDG-L0-57-024
+        - LDG-L0-57-026
+        - LDG-L0-83-001
+        - LDG-L0-83-002
+        - LDG-L0-83-003
+        - LDG-L0-83-004
+        - LDG-L0-83-005
+        - LDG-L0-83-006
+        - LDG-L0-83-007
+        - LDG-L0-83-008
+        - LDG-L0-83-009
+        - LDG-L0-84-001
+        - LDG-L0-84-002
+        - LDG-L0-84-003
+        - LDG-L0-84-004
+        - LDG-L0-84-005
+        - LDG-L0-84-006
+        - LDG-L0-84-007
+        - LDG-L0-84-008
+        - LDG-L0-84-009
+        - LDG-L0-84-010
+        - LDG-L0-84-011
+        - LDG-L0-85-001
+        - LDG-L0-85-002
+        - LDG-L0-85-003
+        - LDG-L0-85-004
+        - LDG-L0-85-005
+        - LDG-L0-85-006
+        - LDG-L0-85-007
+        - LDG-L0-85-008
+        - LDG-L0-85-009
+        - LDG-L0-85-010
+        - LDG-L0-85-011
+        - LDG-L0-85-012
+        - LDG-L0-85-013
+        - LDG-L0-85-014
+        - LDG-L0-85-015
+        - LDG-L0-85-016
+        - LDG-L0-85-017
+        - LDG-L0-85-018
+        - LDG-L0-85-019
+        - LDG-L0-85-020
+        - LDG-L0-85-021
+        - LDG-L0-85-022
+        - LDG-L0-85-023
+        - LDG-L0-85-024
+        - LDG-L0-85-025
+        - LDG-L0-85-026
+        - LDG-L0-85-027
+        - LDG-L0-85-028
+        - LDG-L0-85-029
+        - LDG-L0-85-030
+        - LDG-L0-85-031
+        - LDG-L0-85-032
+        - LDG-L0-85-033
+        - LDG-L0-86-001
+        - LDG-L0-86-002
+        - LDG-L0-86-003
+        - LDG-L0-86-004
+        - LDG-L0-86-005
+        - LDG-L0-86-006
+        - LDG-L0-86-007
+        - LDG-L0-86-008
+        - LDG-L0-86-009
+        - LDG-L0-86-010
+        - LDG-L0-86-011
+        - LDG-L0-86-012
+        - LDG-L0-86-013
+        - LDG-L0-86-014
+        - LDG-L0-86-015
+        - LDG-L0-86-016
+        - LDG-L0-86-017
+        - LDG-L0-86-018
+        - LDG-L0-86-019
+        - LDG-L0-86-020
+        - LDG-L0-86-021
+        - LDG-L0-86-022
+        - LDG-L0-86-023
+        - LDG-L0-89-006
+        - LDG-L0-89-007
+        - LDG-L0-89-008
+        - LDG-L0-89-009
+        - LDG-L0-89-010
+        - LDG-L0-89-011
+        - LDG-L1-6-019
+        - LDG-L1-6-020
+        - LDG-L1-6-021
+        - LDG-L1-6-022
+        - LDG-L1-6-023
+        - LDG-L1-6-024
+        - LDG-L1-7-001
+        - LDG-L1-7-002
+        - LDG-L1-7-003
+        - LDG-L1-8-006
+        - LDG-L1-8-007
+        - LDG-L1-8-011
+        - LDG-L2-4-010
+        - LDG-L2-4-011
+        - LDG-L2-4-012
+        - LDG-L2-4-013
+        - LDG-L2-4-014
+        - LDG-L2-4-015
+        - LDG-L2-7-001
+        - LDG-L2-7-002
+        - LDG-L2-7-003
+        - LDG-L2-7-004
+        - LDG-L2-7-005
+        - LDG-L2-7-013
+        - LDG-L3-2-019
+        - LDG-L3-3-001
+        - LDG-L3-3-002
+        - LDG-L3-9-001
+        - LDG-L3-9-002
+        - LDG-L3-9-003
+        - LDG-L3-9-004
+        - LDG-L3-9-005
+        - LDG-L3-9-006
+        - LDG-L3-9-007
+        - LDG-L3-9-008
+        - LDG-L3-9-009
+        - LDG-L3-9-010
+        - LDG-L3-9-011
+        - LDG-L3-9-012
+        - LDG-L3-9-013
+        - LDG-L3-9-014
+        - LDG-L3-9-015
+        - LDG-L3-9-016
+        - LDG-L3-9-017
+        - LDG-L3-10-001
+        - LDG-L3-10-002
+        - LDG-L3-10-003
+        - LDG-L3-10-004
+        - LDG-L3-10-005
+        - LDG-L3-10-006
+        - LDG-L3-10-007
+        - LDG-L3-10-008
+        - LDG-L3-10-009
+        - LDG-L3-10-010
+        - LDG-L3-10-011
+        - LDG-L3-10-012
+        - LDG-L3-10-013
+        - LDG-L3-10-014
+        - LDG-L3-10-015
+        - LDG-L3-10-016
+        - LDG-L3-10-017
+        - LDG-L3-10-018
+        - LDG-L4-6-011
+        - LDG-L5-7-001
+        - LDG-L5-7-002
+        - LDG-L5-7-003
+        - LDG-L5-7-004
+        - LDG-L5-7-005
+        - LDG-L5-7-006
+        - LDG-L5-7-007
+        - LDG-L5-7-008
+        - LDG-L5-7-009
+        - LDG-L5-7-010
+        - LDG-L5-7-011
+        - LDG-L5-7-012
+        - LDG-L5-7-013
+        - LDG-L5-7-014
+        - LDG-L5-7-015
+        - LDG-L5-7-016
+        - LDG-L5-7-017
+        - LDG-L5-7-018
+        - LDG-L5-7-019
+        - LDG-L5-7-020
+        - LDG-L5-7-021
+        - LDG-L6-1-009
+        - LDG-L6-1-010
+        - LDG-L6-1-011
+        - LDG-L6-1-012
+        - LDG-L6-1-013
+        - LDG-L6-1-014
+        - LDG-L6-4-001
+        - LDG-L6-4-002
+        - LDG-L6-4-003
+        - LDG-L6-4-004
+        - LDG-L6-4-005
+        - LDG-L6-4-006
+        - LDG-L6-4-007
+        - LDG-L7-3-008
+        - LDG-L7-5-001
+        - LDG-L7-5-002
+        - LDG-L7-5-003
+        - LDG-L7-5-004
+        - LDG-L7-5-005
+        - LDG-L7-5-006
+        - LDG-L7-5-007
+        - LDG-L7-5-010
+        - LDG-L7-5-011
+        - LDG-L7-5-012
+        - LDG-L7-5-013
+        - LDG-L7-5-014
+        - LDG-L8-2-001
+        - LDG-L8-2-002
+        - LDG-L8-2-003
+        - LDG-L8-2-004
+        - LDG-L8-2-005
+        - LDG-L8-2-006
+        - LDG-L8-2-007
+        - LDG-L8-2-008
+        - LDG-L8-2-009
+        - LDG-L8-2-010
+        - LDG-L8-2-011
+        - SUP-SUPPLIER-FULFILMENT-INTEGRATION-0001
+        - SUP-SUPPLIER-FULFILMENT-INTEGRATION-0002
+        - SUP-SUPPLIER-FULFILMENT-INTEGRATION-0003
+        - SUP-SUPPLIER-FULFILMENT-INTEGRATION-0004
+        - SUP-SUPPLIER-FULFILMENT-SCREEN-0001
+        - SUP-DATA-MODEL-ENTITY-0001
+        - PO-SUPF-ENT-0001
+        - PO-SUPF-ENT-0002
+        - PO-SUPF-INT-0001
+        - SPO-SF-INT-0001
+        - SPO-SF-INT-0002
+        - XMLD-SUPPFUL-INT-0003
+        - XMLD-SUPPFUL-INT-0004
+        - XMLD-SUPPFUL-INT-0009
+        - CONF-SUPPLIER-FULFILMENT-REQ-0001
+        - DDL-DM-ENT-0008
+        - DDL2-DM-ENT-0003
+        - DDL3-SORD-0001
+        - DDL3-SLI-0001
+        - DDL3-CKSHIP-0001
+        - DDL3-CKSTAT-0001
+      reviewedBy: null
+      reviewedAt: null
+  - slug: order-administration
+    title: Order administration
+    order: 9
+    dependsOn:
+      - order-processing
+    priority: 0
+    change:
+      dir: openspec/changes/sx-order-administration
+      specCapabilities:
+        - order-administration
+    canvas:
+      problem: Administrators must review orders, approve or deny pending ones and see sales charts.
+      solution: "Build the admin entry and the admin client protocol: order list, approve, deny and commit, sales pie and bar charts, refresh and localisation."
+      userStories:
+        - As an administrator, I want to see orders and their status, so that I can review them.
+        - As an administrator, I want to approve or deny pending orders, so that they proceed or stop.
+        - As an administrator, I want sales charts, so that I can see sales.
+      acceptanceCriteria:
+        - "Access — Role: the admin entry is limited to the administrator role."
+        - "Orders — GETORDERS: the order list is returned with status for each order."
+        - "Approval — UPDATESTATUS: an approval or denial is sent asynchronously to the order approval queue."
+        - "Charts — Sales: pie and bar charts are produced from order data."
+        - "Client — Launch: manageorders returns a Java Web Start launch file."
+      outOfScope:
+        - Customer-facing screens.
+        - Order creation.
+      risksAssumptions:
+        - The XML endpoint ApplRequestProcessor has no security constraint.
+        - Many records are generic Swing plumbing.
+      techStack: []
+      affectedCode: []
+      screens:
+        - "present the admin landing page titled `Java Pet Store Admin Page`, with the heading `Java Pet Store Admin Page` and a link labelled `Click here to enter Admin` that leads to the admin request entry point `/admin/AdminRequestProcessor`. "
+        - "present the admin client with a window titled `Pet Store Administration`, a File menu with an Exit action (`Exit Pet Store Admin`), a View menu with Orders (`Show Orders Information`) and Sales (`Show Sales Information`) actions, a Refresh action (`Refresh Data`) and an About action (`About Pet Store Admin`); the About dialog is titled `About the Pet Store Admin Client` with the message `Swing/J2EE Pet Store Administration<br>Client App Demo`. "
+        - "show an orders view titled `View Non-Pending Orders` for orders already decided, and an approval panel titled `Process Pending Orders` for pending orders, with buttons `Approve`, `Deny` and `Commit`, and an orders table with columns `ID`, `User ID`, `Date`, `Amount` and `Status`. "
+        - "show a sales tab offering `Pie Chart` and `Bar Chart` representations (`Showing total % of sales per category` and `Showing total # of sales per category`), with inputs `Start Date` and `End Date`, a `Get Data` button and `from`/`to` labels; the pie chart uses indent `40`, the bar chart `5` tics, tic length `3` and empty space `3`. "
+        - show the About dialog at a fixed size of `320` by `150`, not resizable, with the display text label at the north of the content.
+        - use a background gradient end color of RGB `120`,`120`,`255`, starting from white.
+        - draw names in bold `Dialog` font at size `25`.
+        - store the names list in the panel, make the panel opaque, and give it a lowered bevel border.
+        - recreate the gradient background WHEN the size changed or no paint is cached. The system SHALL select icon 0 WHEN the icon index is >= the icon count, otherwise the icon at the index, and draw it at the left inset with its bottom `6` px above the bottom inset. WHEN fading THEN the system SHALL draw the name with an alpha composite using the fade. WHEN not fading and the name y >= height - bottom inset - `22` THEN the system SHALL start fading and reset the icon index to 0. The system SHALL draw the name `5` px right of the icon with a red-to-blue gradient.
+        - paint the label with a white background at `0.6f` opacity, then the text, antialiased.
+        - center the label and wrap its text as black Dialog HTML.
+        - show the admin page titled `Java[tm] Pet Store Admin Page` with heading `Java Pet Store Admin Page`, and descriptive text on the Admin Client and Java WebStart with a link to `http://java.sun.com/products/javawebstart/`, stating that the admin can get sales, revenue, orders by state and approve/deny pending orders.
+        - The system SHALL, on submit of the Launch button (`Launch Rich Client`, text `To launch the JAVA Web Start based Rich Client click here :`), post to the admin request processor with currentScreen `manageorders`. The system SHALL, on submit of the logout button (`logout`, text `To logout of Pet Store Admin click here :`), post with currentScreen `logout`.
+        - show orders table headers id, user id, date, amount, status, taken from localized strings.
+        - give the refresh action a localized name, tooltip and description and the icon `/resources/Refresh24.gif`.
+        - present the orders approval table as sortable by clicking column headers, with columns not reorderable, row selection allowed and an etched border, inside a scroll pane. The system SHALL give the column titled by the localized `OrdersTable.status` a combo-box cell editor and a status renderer, and SHALL set the row height to the combo box preferred height. GIVEN a status value that is not `APPROVED`, `DENIED` or `PENDING`, WHEN the status renderer is applied, THEN the system SHALL use default rendering; the renderer applies only to the status column.
+        - render a status cell in the orders approval table with a green background and the status text WHEN the status equals `APPROVED`, with a red background and the status text WHEN it equals `DENIED`, and with a yellow background and the status text WHEN it equals `PENDING`. GIVEN any other value, THEN the system SHALL use default rendering.
+        - build the orders view panel with a border layout, a lowered soft bevel border and the orders table in the center, using the table model supplied at construction.
+        - present the orders view table with a sorter, sorting by header click, columns not reorderable, row selection allowed and an etched border, inside a scroll pane. No cell editor is set on it; read-only is not enforced by this code and depends on the table model.
+        - The system SHALL, WHEN the about dialog has not yet been created, create it with the title `About.title` and message `About.message`, center it relative to the window and show it. GIVEN the about dialog already exists, WHEN about is invoked, THEN the system SHALL reuse it, re-center it and show it again. The dialog is created modal (`true`).
+        - take the exit action name, tooltip and description from the localized values for `ExitAction.name`, `ExitAction.tooltip` and `ExitAction.description`.
+        - take the orders action name, tooltip and description from the localized values for `OrdersAction.name`, `OrdersAction.tooltip` and `OrdersAction.description`, with the icon `/resources/orders.gif`.
+        - take the sales action name, tooltip and description from the localized values for `SalesAction.name`, `SalesAction.tooltip` and `SalesAction.description`, with the icon `/resources/sales.gif`.
+        - take the about action name, tooltip and description from the localized values for `AboutAction.name`, `AboutAction.tooltip` and `AboutAction.description`, with the icon `/resources/About24.gif`.
+        - show a menu bar with a File menu (name `FileAction.name`, mnemonic `FileAction.mnemonic`) containing the exit action with mnemonic `ExitAction.mnemonic`. The system SHALL set a tooltip only on the Orders item (from the orders action short description); Sales has none.
+        - WHEN the About action is performed THEN the system SHALL open the About dialog, created on first use with title `About.title` and message `About.message`, then reused.
+        - The system SHALL, WHEN the order approval button panel is created, show Approve, Deny and Commit buttons in that order in a flow layout, with labels and mnemonics taken from localized resources. No error path is shown in this code.
+        - The system SHALL, WHEN the toolbar is created, show orders and sales toggle buttons in a mutually exclusive group, icon only with text cleared and tooltips from their short descriptions, followed by a separator, with the orders button initially selected. The system SHALL add refresh and about buttons after the separator, with tooltips from their short descriptions and a mouse listener.
+        - The system SHALL, when the bar chart panel is built, show a north panel containing a label made of the `BarChart.description` text, a space and the `Chart.from` text, a start date field, a `Chart.to` label and an end date field, both date fields initialised from the model dates. The system SHALL add a submit button labelled with the `SubmitButton.text` text to that north panel (not placed separately) and place the bar chart in the center.
+        - The system SHALL, when the orders approve panel is built, offer the status options in the order `PENDING`, `APPROVED`, `DENIED`, with the table in the center and the button panel in the south.
+        - The system SHALL, when the pie chart panel is built, show a label made of the `PieChart.description` text, a space and the `Chart.from` text, a start date field, a `Chart.to` label and an end date field, both initialised from the model dates. The system SHALL add a submit button labelled `SubmitButton.text` and place the pie chart in the center.
+        - The system SHALL, when the bar chart panel is constructed, keep the given bar chart model and then build its user interface.
+        - The system SHALL, when the orders approve panel is constructed, keep the given table model and then build its user interface.
+        - The system SHALL, when the pie chart panel is constructed, create a decimal format limited to `2` fraction digits, keep the given model and then build its user interface.
+        - The system SHALL, when the admin client UI is created, show an Orders tabbed pane with two tabs titled by the texts for `OrdersViewPanel.title` and `OrdersApprovePanel.title`, and a Sales tabbed pane with two tabs titled by the texts for `PieChart.title` and `BarChart.title`. The system SHALL lay out the window in a border layout with the menu bar and toolbar at north, the orders tabbed pane at center (sales pane not initially shown) and the status bar at south.
+        - wire listeners so that the client listens to enable/disable actions; the orders view panel to order data changes; the approve panel to order data changes and enable/disable; the pie chart panel to pie data changes and enable/disable; the bar chart panel to bar data changes and enable/disable. GIVEN the admin client UI is created THEN the sales tabbed pane (pie and bar charts) is built but not added to the content pane by this creation step.
+        - The system SHALL, on constructing the admin client, show a window titled by the `PetStore.title` text, sized `640` x `480`, exiting the application on close, creating the data source, building the UI, showing it and triggering an initial refresh.
+    evidence:
+      irRefs:
+        - ADM-ORDADM-REQ-0007
+        - LDG-L0-1-006
+        - LDG-L0-10-001
+        - LDG-L0-3-025
+        - LDG-L0-4-003
+        - LDG-L0-5-020
+        - LDG-L1-1-004
+        - LDG-L1-4-018
+        - LDG-L10-1-008
+        - LDG-L2-1-002
+        - LDG-L2-1-016
+        - LDG-L2-2-001
+        - LDG-L3-1-004
+        - LDG-L3-1-009
+        - LDG-L4-1-010
+        - LDG-L7-1-009
+        - LDG-L8-1-004
+        - LDG-L0-1-008
+        - LDG-L0-11-016
+        - LDG-L0-6-006
+        - LDG-L1-2-016
+        - LDG-L2-1-004
+        - LDG-L7-1-008
+        - LDG-L9-1-002
+        - ADM-ORD-REQ-0008
+        - ADM-ORD-RULE-0010
+        - ADM-ORDADM-BR-0005
+        - ADM-ORDADM-BR-0006
+        - ADM-ORDADM-RULE-0001
+        - ADM-ORDADM-SCR-0001
+        - ADM-ORDADM-SCR-0002
+        - ADM-ORDADM-SCR-0003
+        - ADM-ORDADM-SCR-0004
+        - ADM-ORDADM-WF-0008
+        - LDG-L0-1-009
+        - LDG-L0-11-018
+        - LDG-L0-2-003
+        - LDG-L0-2-009
+        - LDG-L0-2-010
+        - LDG-L0-2-012
+        - LDG-L0-2-018
+        - LDG-L0-3-002
+        - LDG-L0-3-003
+        - LDG-L0-3-019
+        - LDG-L0-3-024
+        - LDG-L0-4-001
+        - LDG-L0-4-009
+        - LDG-L0-4-014
+        - LDG-L0-4-015
+        - LDG-L0-4-016
+        - LDG-L0-4-017
+        - LDG-L0-5-003
+        - LDG-L0-5-010
+        - LDG-L0-5-019
+        - LDG-L0-5-022
+        - LDG-L0-5-023
+        - LDG-L0-6-005
+        - LDG-L0-6-015
+        - LDG-L0-6-017
+        - LDG-L0-7-006
+        - LDG-L0-8-001
+        - LDG-L0-8-008
+        - LDG-L1-1-003
+        - LDG-L1-1-006
+        - LDG-L1-1-010
+        - LDG-L1-1-011
+        - LDG-L1-1-012
+        - LDG-L1-2-002
+        - LDG-L1-2-004
+        - LDG-L1-2-006
+        - LDG-L1-2-007
+        - LDG-L1-2-012
+        - LDG-L1-2-013
+        - LDG-L1-2-015
+        - LDG-L1-3-002
+        - LDG-L1-3-003
+        - LDG-L1-3-007
+        - LDG-L1-4-001
+        - LDG-L1-4-005
+        - LDG-L1-4-008
+        - LDG-L1-4-011
+        - LDG-L1-4-015
+        - LDG-L1-4-019
+        - LDG-L10-1-003
+        - LDG-L10-1-004
+        - LDG-L10-1-007
+        - LDG-L2-1-001
+        - LDG-L2-1-003
+        - LDG-L2-1-006
+        - LDG-L2-2-005
+        - LDG-L2-2-007
+        - LDG-L2-2-008
+        - LDG-L2-2-009
+        - LDG-L2-7-006
+        - LDG-L3-1-001
+        - LDG-L3-1-008
+        - LDG-L3-1-013
+        - LDG-L3-1-015
+        - LDG-L3-1-016
+        - LDG-L3-1-018
+        - LDG-L3-1-019
+        - LDG-L4-1-006
+        - LDG-L4-1-007
+        - LDG-L4-1-008
+        - LDG-L5-1-001
+        - LDG-L7-1-002
+        - LDG-L7-1-006
+        - LDG-L7-1-007
+        - LDG-L7-1-010
+        - LDG-L8-1-005
+        - LDG-L9-1-001
+        - LDG-L0-1-001
+        - LDG-L0-1-002
+        - LDG-L0-1-003
+        - LDG-L0-1-004
+        - LDG-L0-1-005
+        - LDG-L0-1-007
+        - LDG-L0-10-002
+        - LDG-L0-12-001
+        - LDG-L0-13-001
+        - LDG-L0-13-002
+        - LDG-L0-2-001
+        - LDG-L0-2-002
+        - LDG-L0-2-004
+        - LDG-L0-2-005
+        - LDG-L0-2-006
+        - LDG-L0-2-007
+        - LDG-L0-2-008
+        - LDG-L0-2-011
+        - LDG-L0-2-013
+        - LDG-L0-2-014
+        - LDG-L0-2-015
+        - LDG-L0-2-016
+        - LDG-L0-2-017
+        - LDG-L0-3-001
+        - LDG-L0-3-004
+        - LDG-L0-3-005
+        - LDG-L0-3-006
+        - LDG-L0-3-007
+        - LDG-L0-3-008
+        - LDG-L0-3-009
+        - LDG-L0-3-010
+        - LDG-L0-3-011
+        - LDG-L0-3-012
+        - LDG-L0-3-013
+        - LDG-L0-3-014
+        - LDG-L0-3-015
+        - LDG-L0-3-016
+        - LDG-L0-3-017
+        - LDG-L0-3-018
+        - LDG-L0-3-020
+        - LDG-L0-3-021
+        - LDG-L0-3-022
+        - LDG-L0-3-023
+        - LDG-L0-4-002
+        - LDG-L0-4-004
+        - LDG-L0-4-005
+        - LDG-L0-4-006
+        - LDG-L0-4-007
+        - LDG-L0-4-008
+        - LDG-L0-4-010
+        - LDG-L0-4-011
+        - LDG-L0-4-012
+        - LDG-L0-4-013
+        - LDG-L0-5-001
+        - LDG-L0-5-002
+        - LDG-L0-5-004
+        - LDG-L0-5-005
+        - LDG-L0-5-006
+        - LDG-L0-5-007
+        - LDG-L0-5-008
+        - LDG-L0-5-009
+        - LDG-L0-5-011
+        - LDG-L0-5-012
+        - LDG-L0-5-013
+        - LDG-L0-5-014
+        - LDG-L0-5-015
+        - LDG-L0-5-016
+        - LDG-L0-5-017
+        - LDG-L0-5-018
+        - LDG-L0-5-021
+        - LDG-L0-6-001
+        - LDG-L0-6-002
+        - LDG-L0-6-003
+        - LDG-L0-6-004
+        - LDG-L0-6-007
+        - LDG-L0-6-012
+        - LDG-L0-6-013
+        - LDG-L0-6-016
+        - LDG-L0-7-004
+        - LDG-L0-7-005
+        - LDG-L0-7-007
+        - LDG-L0-7-011
+        - LDG-L0-7-012
+        - LDG-L0-7-013
+        - LDG-L1-1-001
+        - LDG-L1-1-002
+        - LDG-L1-1-005
+        - LDG-L1-1-007
+        - LDG-L1-1-008
+        - LDG-L1-1-009
+        - LDG-L1-2-001
+        - LDG-L1-2-003
+        - LDG-L1-2-005
+        - LDG-L1-2-008
+        - LDG-L1-2-009
+        - LDG-L1-2-010
+        - LDG-L1-2-011
+        - LDG-L1-2-014
+        - LDG-L1-2-017
+        - LDG-L1-3-001
+        - LDG-L1-3-004
+        - LDG-L1-3-005
+        - LDG-L1-3-006
+        - LDG-L1-3-008
+        - LDG-L1-3-009
+        - LDG-L1-3-010
+        - LDG-L1-3-011
+        - LDG-L1-3-012
+        - LDG-L1-3-013
+        - LDG-L1-4-002
+        - LDG-L1-4-003
+        - LDG-L1-4-004
+        - LDG-L1-4-006
+        - LDG-L1-4-007
+        - LDG-L1-4-009
+        - LDG-L1-4-010
+        - LDG-L1-4-012
+        - LDG-L1-4-013
+        - LDG-L1-4-014
+        - LDG-L1-4-016
+        - LDG-L1-4-017
+        - LDG-L10-1-001
+        - LDG-L10-1-002
+        - LDG-L10-1-005
+        - LDG-L10-1-006
+        - LDG-L10-1-011
+        - LDG-L2-1-005
+        - LDG-L2-1-007
+        - LDG-L2-1-008
+        - LDG-L2-1-009
+        - LDG-L2-1-010
+        - LDG-L2-1-011
+        - LDG-L2-1-012
+        - LDG-L2-1-013
+        - LDG-L2-1-014
+        - LDG-L2-1-015
+        - LDG-L2-1-017
+        - LDG-L2-1-018
+        - LDG-L2-2-002
+        - LDG-L2-2-003
+        - LDG-L2-2-004
+        - LDG-L2-2-006
+        - LDG-L2-2-010
+        - LDG-L2-2-011
+        - LDG-L2-2-012
+        - LDG-L2-2-013
+        - LDG-L3-1-002
+        - LDG-L3-1-003
+        - LDG-L3-1-005
+        - LDG-L3-1-006
+        - LDG-L3-1-007
+        - LDG-L3-1-010
+        - LDG-L3-1-011
+        - LDG-L3-1-012
+        - LDG-L3-1-014
+        - LDG-L3-1-017
+        - LDG-L4-1-001
+        - LDG-L4-1-002
+        - LDG-L4-1-003
+        - LDG-L4-1-004
+        - LDG-L4-1-005
+        - LDG-L4-1-009
+        - LDG-L4-1-011
+        - LDG-L5-1-002
+        - LDG-L5-1-003
+        - LDG-L5-1-004
+        - LDG-L5-1-005
+        - LDG-L5-1-006
+        - LDG-L6-1-001
+        - LDG-L6-1-002
+        - LDG-L6-1-003
+        - LDG-L7-1-001
+        - LDG-L7-1-003
+        - LDG-L7-1-004
+        - LDG-L7-1-005
+        - LDG-L8-1-001
+        - LDG-L8-1-002
+        - LDG-L8-1-003
+        - LDG-L8-1-006
+        - LDG-L9-1-003
+        - LDG-L9-1-004
+        - LDG-L9-1-005
+      reviewedBy: null
+      reviewedAt: null
+  - slug: nightly-batch-operations
+    title: Nightly batch operations
+    order: 10
+    dependsOn:
+      - data-model
+      - order-processing
+    priority: 0
+    change:
+      dir: openspec/changes/sx-nightly-batch-operations
+      specCapabilities:
+        - nightly-batch-operations
+    canvas:
+      problem: Operations rely on unattended jobs for backup, order extract, reports, purge and checks, chained by a scheduler.
+      solution: Build the seven jobs with their schedules, chaining conditions, exit codes, log messages and failure mails.
+      userStories:
+        - As an operator, I want a nightly backup and order extract, so that data is protected and Finance receives orders.
+        - As an operator, I want a weekly purge with a retention period, so that old orders are removed.
+        - As an operator, I want a health and catalog check, so that failures raise a mail.
+      acceptanceCriteria:
+        - "Chaining — Backup then extract: the order extract runs only after PS_DB_BACKUP-OK."
+        - "Warnings — COMPSTAT 4: warning mails are sent."
+        - "Retention — Purge: orders older than the retention period (180 days) are deleted."
+        - "Backup — Retention: backups are kept 7 days."
+        - "Stuck orders — Aging: orders pending longer than 24 hours appear in the aging report."
+      outOfScope:
+        - Interactive screens, other than the populating page.
+        - Replacing the scheduler product.
+      risksAssumptions:
+        - The purge deletes shared contact, address and card rows; orders without a contact_info row are never selected.
+        - Several records are WAF loader code whose reachability from the batch jobs is not established.
+      techStack: []
+      affectedCode: []
+      screens:
+        - show the title and header `Java™ Pet Store Demo 1.3.2`. The system SHALL show a link labelled `Java BluePrints for the Enterprise` to `http://java.sun.com/j2ee/blueprints/`. The system SHALL show a red message `Please wait while the Java Pet Store Application is being populated...`
+    evidence:
+      irRefs:
+        - BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0001
+        - BATCH-NBO-REQ-0002
+        - DBB-NBO-REQ-0008
+        - CTM-BATCH-BKP-0002
+        - PSB-NBO-WF-0001
+        - BATCH-NIGHTLY-BATCH-OPERATIONS-INTEGRATION-0002
+        - BATCH-NBO-REQ-0004
+        - BATCH-NBO-REQ-0005
+        - DBB-NBO-REQ-0014
+        - DBB-NBO-REQ-0015
+        - CTM-BATCH-EXT-0002
+        - PSB-NBO-WF-0002
+        - BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0003
+        - BATCH-NBO-REQ-0007
+        - DBB-NBO-BR-0011
+        - DBB-NBO-REQ-0012
+        - DBB-NBO-BR-0013
+        - CTM-BATCH-AGE-0002
+        - PSB-NBO-WF-0003
+        - BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0004
+        - BATCH-NBO-REQ-0009
+        - DBB-NBO-REQ-0009
+        - DBB-NBO-REQ-0010
+        - PSB-NBO-WF-0004
+        - BATCH-NIGHTLY-BATCH-OPERATIONS-BUSINESS-RULE-0005
+        - BATCH-NBO-REQ-0011
+        - DBB-NBO-BR-0016
+        - DBB-NBO-BR-0017
+        - DBB-NBO-BR-0018
+        - DBB-PRG-REQ-0003
+        - PSB-NBO-WF-0005
+        - BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0006
+        - BATCH-NBO-REQ-0016
+        - BATCH-NIGHTLY-BATCH-OPERATIONS-BUSINESS-RULE-0007
+        - DBB-NBO-BR-0001
+        - DBB-NBO-BR-0002
+        - DBB-NBO-BR-0003
+        - DBB-NBO-BR-0004
+        - DBB-NBO-BR-0005
+        - DBB-NBO-BR-0006
+        - DBB-NBO-REQ-0007
+        - CTM-BATCH-CAT-0002
+        - PSB-NBO-WF-0006
+        - BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0008
+        - BATCH-NBO-REQ-0013
+        - CTM-BATCH-HLT-0002
+        - PSB-NBO-WF-0007
+        - PSB-NBO-WF-0008
+        - CONF-NIGHTLY-BATCH-REQ-0001
+        - CONF-NIGHTLY-BATCH-REQ-0002
+        - CONF-NIGHTLY-BATCH-REQ-0003
+        - CONF-NIGHTLY-BATCH-REQ-0004
+        - CONF-NIGHTLY-BATCH-REQ-0005
+        - CONF-NIGHTLY-BATCH-REQ-0006
+        - CONF-NIGHTLY-BATCH-REQ-0007
+        - CONF-NIGHTLY-BATCH-REQ-0008
+        - CONF-NIGHTLY-BATCH-REQ-0009
+        - LDG-L0-37-006
+        - LDG-L1-15-001
+        - LDG-L1-15-002
+        - LDG-L1-15-003
+        - LDG-L1-15-004
+        - LDG-L1-15-005
+        - LDG-L1-15-006
+        - LDG-L1-15-007
+        - LDG-L1-15-008
+        - LDG-L1-15-009
+        - LDG-L1-15-010
+        - LDG-L1-15-011
+        - LDG-L1-15-012
+        - LDG-L0-102-001
+        - LDG-L0-102-002
+        - LDG-L0-102-003
+        - LDG-L0-102-004
+        - LDG-L0-102-005
+        - LDG-L0-102-006
+        - LDG-L0-102-007
+        - LDG-L0-102-008
+        - LDG-L0-102-009
+        - LDG-L0-102-010
+        - LDG-L0-102-011
+        - LDG-L0-102-012
+        - LDG-L0-37-007
+      reviewedBy: null
+      reviewedAt: null
+artifacts:
+  openapi: api/openapi.yaml
+  erd: architecture/erd.mermaid
+  schema: architecture/schema.sql
+  agents: architecture/rebuild-guidance.md

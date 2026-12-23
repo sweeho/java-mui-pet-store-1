@@ -1,0 +1,174 @@
+# EXTRACTED FROM LEGACY SOURCE — evidence of what exists, not a build target. Where this disagrees with a capability delta spec, the delta spec wins.
+# The legacy Pet Store is a server-rendered J2EE application: every route below returns an HTML page, not JSON,
+# except the admin client protocol (XML). Sources: petstore WEB-INF/mappings.xml, web.xml, signon-config.xml,
+# admin and supplier web.xml. Parameters not read from a JSP or servlet are not listed.
+openapi: 3.0.3
+info:
+  title: Java Pet Store 1.3.2 (legacy HTTP surface)
+  version: 1.3.2
+  description: The routes the legacy web tiers expose. JMS queues and topics (jms/opc/OrderQueue, OrderApprovalQueue, MailQueue, jms/supplier/PurchaseOrderQueue, jms/opc/InvoiceTopic) are not HTTP and are described in the capability specs.
+servers:
+  - url: http://localhost:8000/petstore
+    description: Storefront context
+  - url: http://localhost:8000/admin
+    description: Admin context
+  - url: http://localhost:8000/supplier
+    description: Supplier context
+paths:
+  /main.screen:
+    get:
+      tags: [catalog-browsing]
+      summary: Storefront home page (locale en_US, ja_JP or zh_CN screen definitions).
+      responses: { "200": { description: HTML page } }
+  /category.screen:
+    get:
+      tags: [catalog-browsing]
+      summary: Products of a category.
+      parameters:
+        - { name: category_id, in: query, schema: { type: string } }
+        - { name: start, in: query, description: Zero-based offset, schema: { type: integer } }
+        - { name: count, in: query, description: Page size, default 2, schema: { type: integer } }
+      responses: { "200": { description: HTML page } }
+  /product.screen:
+    get:
+      tags: [catalog-browsing]
+      summary: Items of a product.
+      parameters:
+        - { name: product_id, in: query, schema: { type: string } }
+        - { name: start, in: query, schema: { type: integer } }
+        - { name: count, in: query, schema: { type: integer } }
+      responses: { "200": { description: HTML page } }
+  /item.screen:
+    get:
+      tags: [catalog-browsing]
+      summary: One item with price and attributes.
+      parameters:
+        - { name: item_id, in: query, schema: { type: string } }
+      responses: { "200": { description: HTML page } }
+  /search.screen:
+    get:
+      tags: [catalog-browsing]
+      summary: Keyword search, whitespace-separated, case-insensitive.
+      parameters:
+        - { name: keywords, in: query, schema: { type: string } }
+        - { name: start, in: query, schema: { type: integer } }
+        - { name: count, in: query, schema: { type: integer } }
+      responses: { "200": { description: HTML page } }
+  /changelocale.do:
+    get:
+      tags: [catalog-browsing]
+      summary: Change the session locale, then return to the current screen.
+      responses: { "200": { description: HTML page } }
+  /cart.do:
+    get:
+      tags: [shopping-cart]
+      summary: Show or change the cart. Needs no sign-in.
+      parameters:
+        - { name: action, in: query, description: purchase (add), remove or update; any other value is ignored, schema: { type: string, enum: [purchase, remove, update] } }
+        - { name: itemId, in: query, schema: { type: string } }
+        - { name: "itemQuantity_{itemId}", in: query, description: New quantity; 0 or less removes the item, schema: { type: integer } }
+      responses: { "200": { description: cart.screen } }
+  /signon.screen:
+    get:
+      tags: [customer-account-signon]
+      summary: Sign-on form; signon_error.screen is shown on failure.
+      responses: { "200": { description: HTML page } }
+  /j_signon_check:
+    post:
+      tags: [customer-account-signon]
+      summary: Sign-on filter check. Stores the user in the session and redirects to the original URL; sets cookie bp_signon.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties: { j_username: { type: string }, j_password: { type: string } }
+      responses: { "302": { description: Redirect to the protected resource or signon_error.screen } }
+  /signoff.do:
+    get:
+      tags: [customer-account-signon]
+      summary: Sign off and show signoff.screen.
+      responses: { "200": { description: HTML page } }
+  /createuser.do:
+    get:
+      tags: [customer-account-signon]
+      summary: Show the create-customer form (create_customer.screen).
+      responses: { "200": { description: HTML page } }
+  /createcustomer.do:
+    post:
+      tags: [customer-account-signon]
+      summary: Create user, customer, account and profile; flow handler returns main.screen. A duplicate shows duplicate_account.screen.
+      responses: { "200": { description: main.screen } }
+  /customer.do:
+    get:
+      tags: [customer-account-signon]
+      summary: Show or update the signed-in customer's account and profile. Requires sign-in.
+      security: [ { signon: [] } ]
+      responses: { "200": { description: customer.screen } }
+  /enter_order_information.screen:
+    get:
+      tags: [checkout-and-payment]
+      summary: Billing, shipping and credit card entry. Requires sign-in.
+      security: [ { signon: [] } ]
+      responses: { "200": { description: HTML page } }
+  /order.do:
+    post:
+      tags: [checkout-and-payment]
+      summary: Place the order; shows order_complete.screen. An empty cart shows cart_empty_order_error.screen.
+      security: [ { signon: [] } ]
+      responses: { "200": { description: order_complete.screen } }
+  /Populate:
+    get:
+      tags: [data-model]
+      summary: Populate servlet; creates catalog tables and loads Populate-UTF8.xml. Also mapped in the supplier context.
+      responses: { "200": { description: HTML progress page } }
+  /AdminRequestProcessor:
+    get:
+      tags: [order-administration]
+      summary: Forwards to /index.jsp. Restricted to role administrator (form login /login.jsp).
+      security: [ { adminForm: [] } ]
+      responses: { "200": { description: HTML page } }
+    post:
+      tags: [order-administration]
+      summary: currentScreen logout, or manageorders which returns a Java Web Start JNLP launching the Swing admin client.
+      security: [ { adminForm: [] } ]
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object, properties: { currentScreen: { type: string, enum: [logout, manageorders] } } }
+      responses: { "200": { description: HTML or application/x-java-jnlp-file } }
+  /ApplRequestProcessor:
+    post:
+      tags: [order-administration]
+      summary: XML endpoint of the Swing client. The first Type element selects GETORDERS, UPDATESTATUS or a chart request. No security constraint.
+      requestBody:
+        content:
+          application/xml: { schema: { type: string } }
+      responses: { "200": { description: XML response, content: { application/xml: { schema: { type: string } } } } }
+  /RcvrRequestProcessor:
+    get:
+      tags: [supplier-fulfilment]
+      summary: Forwards to /index.jsp. Restricted to role administrator.
+      security: [ { adminForm: [] } ]
+      responses: { "200": { description: HTML page } }
+    post:
+      tags: [supplier-fulfilment]
+      summary: currentScreen logout or updateinventory; qty_<itemId> sets a new stock quantity inside a user transaction.
+      security: [ { adminForm: [] } ]
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object, properties: { currentScreen: { type: string, enum: [logout, updateinventory] } } }
+      responses: { "200": { description: HTML page } }
+components:
+  securitySchemes:
+    signon:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: Storefront sign-on filter (session, 15 minute timeout).
+    adminForm:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: Container form login with role administrator (admin and supplier contexts).
