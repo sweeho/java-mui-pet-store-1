@@ -1,0 +1,379 @@
+records:
+  - record_key: ADM-ORDADM-SCR-0001
+    kind: screen
+    capability_key: order-administration
+    requirement: >
+      The system SHALL present the admin landing page titled `Java Pet Store Admin Page`, with the heading `Java Pet Store Admin Page` and a link labelled `Click here to enter Admin` that leads to the admin request entry point `/admin/AdminRequestProcessor`.
+    confidence: medium
+    confidence_basis: >
+      One static page, read in full; the target servlet is outside my shard so its behaviour is not seen.
+    risk_class: presentational
+    basis: >
+      The page holds only a title, a heading, a rule and one link.
+    plain_text: >
+      The administration site opens on a simple welcome page with a link that takes the administrator into the admin application.
+    technical_note: >
+      Static HTML in the admin docroot; the link targets the admin request processor servlet.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/docroot/index.html
+        line_start: 5
+        line_end: 21
+        excerpt: |
+          <html>
+            <head>
+              <title>Java Pet Store Admin Page</title>
+            </head>
+            <body bgcolor="white">
+              <center>
+                <h1>Java Pet Store Admin Page</h1>
+              </center>
+              <center><hr width="100%"></center>
+              <p>
+              <p>
+              <p>
+              <a href="/admin/AdminRequestProcessor"> Click here to enter Admin</a>
+            </body>
+          </html>
+    stack_metadata:
+      url.pattern: /admin/AdminRequestProcessor
+  - record_key: ADM-ORDADM-SCR-0002
+    kind: screen
+    capability_key: order-administration
+    requirement: >
+      The system SHALL present the admin client with a window titled `Pet Store Administration`, a File menu with an Exit action (`Exit Pet Store Admin`), a View menu with Orders (`Show Orders Information`) and Sales (`Show Sales Information`) actions, a Refresh action (`Refresh Data`) and an About action (`About Pet Store Admin`); the About dialog is titled `About the Pet Store Admin Client` with the message `Swing/J2EE Pet Store Administration<br>Client App Demo`.
+    confidence: medium
+    confidence_basis: >
+      Read from the default bundle only; the client classes that use the keys are outside my shard.
+    risk_class: presentational
+    basis: >
+      Bundle keys for actions, tooltips and dialog titles.
+    plain_text: >
+      The administration desktop client offers File, View, Refresh and About commands, with views for orders and sales, and an About box describing the demo client.
+    technical_note: >
+      Swing client resource bundle petstore.properties (default locale). Mnemonics F, x, V, O, S, A.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 1
+        line_end: 24
+        excerpt: |
+          FileAction.name=File
+          FileAction.mnemonic=F
+          ExitAction.name=Exit
+          ExitAction.mnemonic=x
+          ExitAction.tooltip=Exit Pet Store Admin
+          ExitAction.description=Exit the Pet Store Administration Client
+          ViewAction.name=View
+          ViewAction.mnemonic=V
+          OrdersAction.name=Orders
+          OrdersAction.mnemonic=O
+          OrdersAction.tooltip=Show Orders Information
+          OrdersAction.description=Show the orders information
+          SalesAction.name=Sales
+          SalesAction.mnemonic=S
+          SalesAction.tooltip=Show Sales Information
+          SalesAction.description=Show the sales information in a chart representation
+          RefreshAction.name=Refresh
+          RefreshAction.tooltip=Refresh Data
+          RefreshAction.description=Refresh the application data by retrieving it from the server
+          AboutAction.name=About
+          AboutAction.mnemonic=A
+          AboutAction.tooltip=About Pet Store Admin
+          AboutAction.description=About the Pet Store Administration Client
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 37
+        line_end: 39
+        excerpt: |
+          PetStore.title=Pet Store Administration
+          About.title=About the Pet Store Admin Client
+          About.message=Swing/J2EE Pet Store Administration<br>Client App Demo
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore_de.properties
+        line_start: 38
+        line_end: 39
+        excerpt: |
+          About.title=About the Pet Store Admin Client
+          About.message=Swing/J2EE Pet Store Administration<br>Client App Demo
+    stack_metadata:
+      message.key: FileAction.name, ExitAction.name, ViewAction.name, OrdersAction.name, SalesAction.name, RefreshAction.name, AboutAction.name, PetStore.title, About.title, About.message
+      message.locales: "1"
+      locale.de: "Datei / Beenden / Sicht / Bestellungen / Verkauf / Erneuern / Haustierladen"
+  - record_key: ADM-ORDADM-SCR-0003
+    kind: screen
+    capability_key: order-administration
+    requirement: >
+      The system SHALL show an orders view titled `View Non-Pending Orders` for orders already decided, and an approval panel titled `Process Pending Orders` for pending orders, with buttons `Approve`, `Deny` and `Commit`, and an orders table with columns `ID`, `User ID`, `Date`, `Amount` and `Status`.
+    confidence: medium
+    confidence_basis: >
+      Labels only; the approval logic itself lives in client and server code outside my shard.
+    risk_class: operational
+    basis: >
+      Panel titles, button labels and column headings in the bundle.
+    plain_text: >
+      Administrators see completed orders in one view and pending orders in another, where they can approve or deny each and then commit the decisions. Orders are listed with number, customer, date, amount and status.
+    technical_note: >
+      Bundle keys OrdersViewPanel.title, OrdersApprovePanel.title, ApproveButton/DenyButton/CommitButton labels, OrdersTable.* columns. Mnemonics p, D, C.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 26
+        line_end: 34
+        excerpt: |
+          # Strings for the orders panels.
+          OrdersViewPanel.title=View Non-Pending Orders
+          OrdersApprovePanel.title=Process Pending Orders
+          ApproveButton.label=Approve
+          ApproveButton.mnemonic=p
+          DenyButton.label=Deny
+          DenyButton.mnemonic=D
+          CommitButton.label=Commit
+          CommitButton.mnemonic=C
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 56
+        line_end: 61
+        excerpt: |
+          # Orders column names.
+          OrdersTable.id=ID
+          OrdersTable.userId=User ID
+          OrdersTable.date=Date
+          OrdersTable.amount=Amount
+          OrdersTable.status=Status
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore_de.properties
+        line_start: 57
+        line_end: 61
+        excerpt: |
+          OrdersTable.id=Bestellnummer
+          OrdersTable.userId=Kunde
+          OrdersTable.date=Datum
+          OrdersTable.amount=Betrag
+          OrdersTable.status=Status
+    stack_metadata:
+      message.key: OrdersViewPanel.title, OrdersApprovePanel.title, ApproveButton.label, DenyButton.label, CommitButton.label, OrdersTable.id
+      message.locales: "1"
+      locale.de: "Erledigte Bestellungen anzeigen / Aktuelle Bestellungen bearbeiten / Annehmen / Ablehnen / Festschreiben"
+  - record_key: ADM-ORDADM-SCR-0004
+    kind: screen
+    capability_key: order-administration
+    requirement: >
+      The system SHALL show a sales tab offering `Pie Chart` and `Bar Chart` representations (`Showing total % of sales per category` and `Showing total # of sales per category`), with inputs `Start Date` and `End Date`, a `Get Data` button and `from`/`to` labels; the pie chart uses indent `40`, the bar chart `5` tics, tic length `3` and empty space `3`.
+    confidence: medium
+    confidence_basis: >
+      Labels and numeric display settings read from two bundles; chart code is outside my shard.
+    risk_class: presentational
+    basis: >
+      Bundle keys for the sales panel, chart titles and chart geometry.
+    plain_text: >
+      Administrators can see sales per category as a pie chart (share of sales) or a bar chart (number of sales) for a chosen start and end date.
+    technical_note: >
+      Keys SalesPanel*, PieChart.*, BarChart.*, Chart.from/to, SubmitButton.text. Geometry values are identical in both bundles.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 44
+        line_end: 48
+        excerpt: |
+          # Strings for the sales tab.
+          SalesPanelComboBox.pieChart=Pie Chart
+          SalesPanelComboBox.barChart=Bar Chart
+          SalesPanelStartDate.label=Start Date
+          SalesPanelEndDate.label=End Date
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 63
+        line_end: 76
+        excerpt: |
+          # Chart strings.
+          BarChart.title=Bar Chart
+          BarChart.description=Showing total # of sales per category
+          PieChart.title=Pie Chart
+          PieChart.description=Showing total % of sales per category
+          Chart.from=from
+          Chart.to=to
+          SubmitButton.text=Get Data
+
+          # Pie and bar chart data.
+          PieChart.indent=40
+          BarChart.numTics=5
+          BarChart.ticLen=3
+          BarChart.emptySpace=3
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore_de.properties
+        line_start: 45
+        line_end: 47
+        excerpt: |
+          SalesPanelComboBox.pieChart=Kuchendiagramm
+          SalesPanelComboBox.barChart=Balkendiagramm
+          SalesPanelStartDate.label=Anfangsdatum
+    stack_metadata:
+      message.key: SalesPanelComboBox.pieChart, SalesPanelComboBox.barChart, BarChart.description, PieChart.description, SubmitButton.text
+      message.locales: "1"
+      locale.de: "Kuchendiagramm / Balkendiagramm / Anfangsdatum / Enddatum / Daten holen"
+  - record_key: ADM-ORDADM-BR-0005
+    kind: business-rule
+    capability_key: order-administration
+    requirement: >
+      GIVEN a date entered in the sales tab is not in the expected format, WHEN data is requested, THEN the system SHALL show an error dialog titled `Error` with the message `Dates must be in the format of MM/dd/yyyy`.
+    confidence: medium
+    confidence_basis: >
+      The message is stated in the bundle; the code that validates is not in my shard. German text states `TT.MM.JJJJ`, a different format.
+    risk_class: operational
+    basis: >
+      Message and title keys in the bundle.
+    plain_text: >
+      If an administrator types a date in the wrong format on the sales screen, an error tells them to use month/day/year.
+    technical_note: >
+      Keys DateFormatErrorDialog.message/title; the German bundle names format TT.MM.JJJJ.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 49
+        line_end: 50
+        excerpt: |
+          DateFormatErrorDialog.message=Dates must be in the format of MM/dd/yyyy
+          DateFormatErrorDialog.title=Error
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore_de.properties
+        line_start: 49
+        line_end: 50
+        excerpt: |
+          DateFormatErrorDialog.message=Daten müssen im Format TT.MM.JJJJ eingegeben werden.
+          DateFormatErrorDialog.title=Fehler
+    stack_metadata:
+      message.key: DateFormatErrorDialog.message
+      message.locales: "1"
+      locale.de: "Daten müssen im Format TT.MM.JJJJ eingegeben werden."
+  - record_key: ADM-ORDADM-BR-0006
+    kind: business-rule
+    capability_key: order-administration
+    requirement: >
+      GIVEN uncommitted order decisions exist, WHEN the administrator chooses Refresh, THEN the system SHALL warn with a dialog titled `Warning` and the message `Data is not committed.  Are you sure you want to refresh?`; a server failure SHALL show a dialog titled `Fatal Error!`; the status bar SHALL show `Retrieving data from the server...` while reading and `Updating data on the server...` while writing.
+    confidence: medium
+    confidence_basis: >
+      Messages are in the bundle; the conditions that trigger them are inferred from the message wording, not read in code.
+    risk_class: operational
+    basis: >
+      Dialog and status message keys.
+    plain_text: >
+      Refreshing while decisions are not yet committed asks for confirmation; server failures show a fatal error; the screen says when it is reading from or saving to the server.
+    technical_note: >
+      Keys RefreshWarningDialog.*, ServerErrorDialog.title, Status.retrieve, Status.update.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 40
+        line_end: 42
+        excerpt: |
+          RefreshWarningDialog.message=Data is not committed.  Are you sure you want to refresh?
+          RefreshWarningDialog.title=Warning
+          ServerErrorDialog.title=Fatal Error!
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore.properties
+        line_start: 52
+        line_end: 54
+        excerpt: |
+          # Status bar strings
+          Status.retrieve=Retrieving data from the server...
+          Status.update=Updating data on the server...
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore_de.properties
+        line_start: 40
+        line_end: 42
+        excerpt: |
+          RefreshWarningDialog.message=Die Daten sind noch nicht festgeschrieben. Wollen Sie sie wirklich erneuern?
+          RefreshWarningDialog.title=Warnung
+          ServerErrorDialog.title=Fataler Fehler!
+    stack_metadata:
+      message.key: RefreshWarningDialog.message, ServerErrorDialog.title, Status.retrieve, Status.update
+      message.locales: "1"
+      locale.de: "Die Daten sind noch nicht festgeschrieben. Wollen Sie sie wirklich erneuern?"
+  - record_key: ADM-ORDADM-REQ-0007
+    kind: requirement
+    capability_key: order-administration
+    requirement: >
+      The system SHALL provide the admin client in English (default) and German; the German bundle does not localize the order statuses (`APPROVED=Angenommen`, `DENIED=Abgelehnt`, `PENDING=Offen`, `COMPLETED=Erledigt`) or categories (`CATS=Katzen`, `BIRDS=Vögel`, `REPTILES=Reptilien`, `FISH=Fische`, `DOGS=Hunde`) in the client app, which the bundle comment says are not currently localized.
+    confidence: medium
+    confidence_basis: >
+      The comment in the bundle states the keys are not yet used for localization; usage code not seen.
+    risk_class: presentational
+    basis: >
+      German-only keys under a comment saying they should be localized but currently are not.
+    plain_text: >
+      The administration client is available in English and German. Order statuses and product categories have German names defined but the client does not yet show them translated.
+    technical_note: >
+      petstore_de.properties lines 80-95; no English counterpart for these keys.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/resources/petstore_de.properties
+        line_start: 80
+        line_end: 95
+        excerpt: |
+          #
+          # The following should be localized in the client app but currently are not.
+          #
+
+          # Status
+          APPROVED=Angenommen
+          DENIED=Abgelehnt
+          PENDING=Offen
+          COMPLETED=Erledigt
+
+          # Categories
+          CATS=Katzen
+          BIRDS=Vögel
+          REPTILES=Reptilien
+          FISH=Fische
+          DOGS=Hunde
+    stack_metadata:
+      message.key: APPROVED, DENIED, PENDING, COMPLETED, CATS, BIRDS, REPTILES, FISH, DOGS
+      message.locales: "1"
+  - record_key: ADM-ORDADM-WF-0008
+    kind: workflow
+    capability_key: order-administration
+    requirement: >
+      The system SHALL build the admin application by compiling the OPC, async sender, service locator and XML documents components first (`components`), then compiling, packaging the web archive `petstoreadmin.war` and the enterprise archive `petstoreadmin.ear` (`core`, also `all`); it SHALL support `verify` (verifier on the ear), `deploy` (generate SQL, then deploy the ear to the configured server), `undeploy` of application `AdminEAR`, and `clean`.
+    confidence: medium
+    confidence_basis: >
+      Single Ant file read in full; build/deploy procedure, no business rule.
+    risk_class: operational
+    basis: >
+      Ant targets and their dependencies.
+    plain_text: >
+      The admin application is built and installed on the application server by a scripted procedure covering build, verify, deploy, undeploy and clean.
+    technical_note: >
+      build.xml, default target core = components, banner, compile, war, ear. Wrappers build.sh (needs J2EE_HOME, exits 1 with 'Please set J2EE_HOME.' or 'Cannot find JAVA. Please set your PATH.') and build.bat start Ant.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/build.xml
+        line_start: 165
+        line_end: 200
+        excerpt: |
+          <target name="verify" depends="init">
+            <exec executable="${verifier}">
+              <arg line="-w ${admin.ear}"/>
+            </exec>
+          </target>
+          <target name="deploy" depends="init">
+          <target name="undeploy" depends="init">
+              <arg line="-uninstall ${admin.application.name} ${j2ee.server.name}" />
+          <target name="components" depends="init">
+          <target name="core" depends="components, banner, compile, war, ear" />
+          <target name="all" depends="core" />
+      - path: legacy-source/app/src/apps/admin/src/build.xml
+        line_start: 56
+        line_end: 56
+        excerpt: |
+          <property name="admin.application.name" value="AdminEAR"/>
+      - path: legacy-source/app/src/apps/admin/src/build.sh
+        line_start: 55
+        line_end: 58
+        excerpt: |
+          if [ -z "$J2EE_HOME" ]
+          then
+          echo "Please set J2EE_HOME."
+          exit 1
+          fi
+    stack_metadata:
+      framework: Ant
+      job.id: core
+suspected_defects: []
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/apps/admin/src/build.bat
+    reason: build-glue
+    note: >
+      Windows launcher for Ant; same job as build.sh.
