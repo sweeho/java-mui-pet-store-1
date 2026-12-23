@@ -1,0 +1,63 @@
+sections:
+  - section: Summary
+    from:
+      - build/manifest.yaml
+      - openspec/changes/swhj9-i-0001-bootstrap-landing-page-and/specs/site-shell/spec.md
+  - section: Context
+    from:
+      - build/manifest.yaml
+  - section: Goals
+    from:
+      - openspec/changes/swhj9-i-0002-data-model-and-reference-da/specs/data-model/spec.md
+      - openspec/changes/swhj9-i-0003-customer-account-and-sign-o/specs/customer-account-signon/spec.md
+      - openspec/changes/swhj9-i-0004-catalog-browsing-and-search/specs/catalog-browsing/spec.md
+      - openspec/changes/swhj9-i-0005-shopping-cart/specs/shopping-cart/spec.md
+      - openspec/changes/swhj9-i-0006-checkout-and-payment/specs/checkout-and-payment/spec.md
+      - openspec/changes/swhj9-i-0007-order-processing-and-approv/specs/order-processing/spec.md
+      - openspec/changes/swhj9-i-0008-customer-notifications/specs/notifications/spec.md
+      - openspec/changes/swhj9-i-0009-supplier-fulfilment/specs/supplier-fulfilment/spec.md
+      - openspec/changes/swhj9-i-0010-order-administration/specs/order-administration/spec.md
+      - openspec/changes/swhj9-i-0011-nightly-batch-operations/specs/nightly-batch-operations/spec.md
+  - section: Non-goals
+    from:
+      - build/manifest.yaml
+  - section: Users
+    from:
+      - openspec/changes/swhj9-i-0003-customer-account-and-sign-o/specs/customer-account-signon/spec.md
+      - openspec/changes/swhj9-i-0009-supplier-fulfilment/specs/supplier-fulfilment/spec.md
+      - openspec/changes/swhj9-i-0010-order-administration/specs/order-administration/spec.md
+      - openspec/changes/swhj9-i-0011-nightly-batch-operations/specs/nightly-batch-operations/spec.md
+  - section: User journeys
+    from:
+      - openspec/changes/swhj9-i-0004-catalog-browsing-and-search/specs/catalog-browsing/spec.md
+      - openspec/changes/swhj9-i-0005-shopping-cart/specs/shopping-cart/spec.md
+      - openspec/changes/swhj9-i-0006-checkout-and-payment/specs/checkout-and-payment/spec.md
+      - openspec/changes/swhj9-i-0003-customer-account-and-sign-o/specs/customer-account-signon/spec.md
+      - openspec/changes/swhj9-i-0010-order-administration/specs/order-administration/spec.md
+      - openspec/changes/swhj9-i-0009-supplier-fulfilment/specs/supplier-fulfilment/spec.md
+  - section: Capability map
+    from:
+      - build/manifest.yaml
+      - openspec/changes/swhj9-i-0001-bootstrap-landing-page-and/specs/site-shell/spec.md
+  - section: Screens
+    from:
+      - openspec/changes/swhj9-i-0003-customer-account-and-sign-o/specs/customer-account-signon/spec.md
+      - openspec/changes/swhj9-i-0005-shopping-cart/specs/shopping-cart/spec.md
+      - openspec/changes/swhj9-i-0006-checkout-and-payment/specs/checkout-and-payment/spec.md
+      - openspec/changes/swhj9-i-0008-customer-notifications/specs/notifications/spec.md
+      - openspec/changes/swhj9-i-0009-supplier-fulfilment/specs/supplier-fulfilment/spec.md
+      - openspec/changes/swhj9-i-0010-order-administration/specs/order-administration/spec.md
+  - section: Constraints and assumptions
+    from:
+      - openspec/changes/swhj9-i-0003-customer-account-and-sign-o/specs/customer-account-signon/spec.md
+      - openspec/changes/swhj9-i-0004-catalog-browsing-and-search/specs/catalog-browsing/spec.md
+      - openspec/changes/swhj9-i-0002-data-model-and-reference-da/specs/data-model/spec.md
+      - openspec/changes/swhj9-i-0008-customer-notifications/specs/notifications/spec.md
+      - openspec/changes/swhj9-i-0011-nightly-batch-operations/specs/nightly-batch-operations/spec.md
+  - section: Open questions
+    from:
+      - build/manifest.yaml
+      - openspec/changes/swhj9-i-0001-bootstrap-landing-page-and/proposal.md
+  - section: Sources
+    from:
+      - build/manifest.yaml
