@@ -180,26 +180,6 @@ The system SHALL require attribute `name` of tag `param` (required `true`).
 - **WHEN** the situation arises in the data model
 - **THEN** name of param is mandatory.
 
-### Requirement: treat attribute value of tag param as (LDG-L0-100-015)
-ID: SWHJ9-R-2968
-Recovered from: LDG-L0-100-015
-The system SHALL treat attribute `value` of tag `param` as optional (required `false`). The system SHALL declare rtexprvalue `false` for all attributes in the library.
-
-#### Scenario: LDG-L0-100-015 behaviour
-- **GIVEN** the situation described by record LDG-L0-100-015
-- **WHEN** the situation arises in the data model
-- **THEN** value of param is optional; no attribute in the library accepts runtime expressions.
-
-### Requirement: provide tag parse that parses XML from (LDG-L0-100-016)
-ID: SWHJ9-R-2969
-Recovered from: LDG-L0-100-016
-The system SHALL provide tag `parse` that parses XML from the `xml` attribute or the body, with body content `JSP`. The system SHALL validate the `parse` tag with tei-class `org.apache.taglibs.standard.tei.XmlParseTEI`.
-
-#### Scenario: LDG-L0-100-016 behaviour
-- **GIVEN** the situation described by record LDG-L0-100-016
-- **WHEN** the situation arises in the data model
-- **THEN** parse reads XML from attribute or body and is validated by a helper class.
-
 ### Requirement: treat attribute var of tag parse as (LDG-L0-100-017)
 ID: SWHJ9-R-1550
 Recovered from: LDG-L0-100-017
@@ -309,16 +289,6 @@ The system SHALL treat attribute `scope` of tag `set` as optional.
 - **GIVEN** the situation described by record LDG-L0-100-027
 - **WHEN** the situation arises in the data model
 - **THEN** scope of set is optional.
-
-### Requirement: provide tag transform that transforms a source (LDG-L0-100-028)
-ID: SWHJ9-R-2970
-Recovered from: LDG-L0-100-028
-The system SHALL provide tag `transform` that transforms a source XML document with an XSLT stylesheet, with body content `JSP`. The system SHALL validate the `transform` tag with tei-class `org.apache.taglibs.standard.tei.XmlTransformTEI`.
-
-#### Scenario: LDG-L0-100-028 behaviour
-- **GIVEN** the situation described by record LDG-L0-100-028
-- **WHEN** the situation arises in the data model
-- **THEN** transform applies an XSLT stylesheet to XML and is validated by a helper class.
 
 ### Requirement: treat attribute var of tag transform as (LDG-L0-100-029)
 ID: SWHJ9-R-1561
@@ -2150,16 +2120,6 @@ The system SHALL create the counter table at deploy and delete it at undeploy. T
 - **WHEN** the situation arises in the data model
 - **THEN** The counter table exists between deploy and undeploy. The counter and ID generator beans support but do not require transport security, require username/password login in realm default, and persistence uses the pet store database with user estoreuser.
 
-### Requirement: leave the ejb/Counter reference of UniqueIdGeneratorEJB with (LDG-L0-51-020)
-ID: SWHJ9-R-2983
-Recovered from: LDG-L0-51-020
-The system SHALL leave the `ejb/Counter` reference of UniqueIdGeneratorEJB with an empty name, bound to no name. The system SHALL assign unique-id `0` to module `uidgen-ejb.jar` and unique-id `0` to module `cart-ejb.jar`.
-
-#### Scenario: LDG-L0-51-020 behaviour
-- **GIVEN** the situation described by record LDG-L0-51-020
-- **WHEN** the situation arises in the data model
-- **THEN** The ID generator's counter reference has no binding, and both modules carry unique id 0.
-
 ### Requirement: publish UniqueIdGeneratorEJB at ejb/petstore/uidgen/UniqueIdGenerator (LDG-L0-51-021)
 ID: SWHJ9-R-1734
 Recovered from: LDG-L0-51-021
@@ -3965,16 +3925,6 @@ GIVEN any caller WHEN the caller invokes UniqueIdGenerator methods getPrimaryKey
 - **WHEN** the situation arises in the data model
 - **THEN** Anyone can call the ID generator operations; no role is required.
 
-### Requirement: run Counter remove() within a transaction. GIVEN (LDG-L0-87-008)
-ID: SWHJ9-R-2988
-Recovered from: LDG-L0-87-008
-The system SHALL run Counter remove() within a transaction. GIVEN transaction attributes are declared only for Counter remove(), create(String), getNextValue and getUniqueId WHEN other methods such as findByPrimaryKey are called THEN the system SHALL apply no declared transaction attribute.
-
-#### Scenario: LDG-L0-87-008 behaviour
-- **GIVEN** the situation described by record LDG-L0-87-008
-- **WHEN** the situation arises in the data model
-- **THEN** Removing a counter happens inside a transaction. Other methods such as lookup by key have no declared transaction setting.
-
 ### Requirement: run Counter create(String) within a transaction (LDG-L0-87-009)
 ID: SWHJ9-R-1871
 Recovered from: LDG-L0-87-009
@@ -4345,16 +4295,6 @@ The system SHALL treat the `if` attribute `scope` as optional.
 - **WHEN** the situation arises in the data model
 - **THEN** if scope is optional.
 
-### Requirement: provide an import tag that retrieves an (LDG-L0-92-012)
-ID: SWHJ9-R-2990
-Recovered from: LDG-L0-92-012
-The system SHALL provide an `import` tag that retrieves an absolute or relative URL and exposes the contents to the page, as a String in `var` or as a Reader in `varReader`. WHEN the tag is used THEN the system SHALL check its `var` and `varReader` attributes with an attached validator.
-
-#### Scenario: LDG-L0-92-012 behaviour
-- **GIVEN** the situation described by record LDG-L0-92-012
-- **WHEN** the situation arises in the data model
-- **THEN** import fetches a URL and exposes content as text or reader; its var/varReader attributes are validated.
-
 ### Requirement: require the import attribute url (LDG-L0-92-013)
 ID: SWHJ9-R-1903
 Recovered from: LDG-L0-92-013
@@ -4414,16 +4354,6 @@ The system SHALL treat the `import` attribute `charEncoding` as optional.
 - **GIVEN** the situation described by record LDG-L0-92-018
 - **WHEN** the situation arises in the data model
 - **THEN** import charEncoding is optional.
-
-### Requirement: provide a forEach tag as the basic (LDG-L0-92-019)
-ID: SWHJ9-R-2991
-Recovered from: LDG-L0-92-019
-The system SHALL provide a `forEach` tag as the basic iteration tag, accepting many collection types with subsetting. WHEN `forEach` and `forTokens` are used THEN the system SHALL validate attribute combinations for `forEach` and `import` with extra-info classes; `forEach` has no required attribute.
-
-#### Scenario: LDG-L0-92-019 behaviour
-- **GIVEN** the situation described by record LDG-L0-92-019
-- **WHEN** the situation arises in the data model
-- **THEN** forEach iterates over many collection types with subsetting; attribute combinations are validated and no attribute is required.
 
 ### Requirement: treat the forEach attribute items as optional (LDG-L0-92-020)
 ID: SWHJ9-R-1909
@@ -4754,26 +4684,6 @@ The system SHALL provide a `setDataSource` tag that creates a simple DataSource 
 - **GIVEN** the situation described by record LDG-L0-97-014
 - **WHEN** the situation arises in the data model
 - **THEN** A setDataSource tag creates a simple data source for prototyping only.
-
-### Requirement: the system SHALL apply a validator providing (LDG-L0-97-015)
-ID: SWHJ9-R-2992
-Recovered from: LDG-L0-97-015
-GIVEN the sql taglib is validated, THEN the system SHALL apply a validator providing core validation for JSTL tags.
-
-#### Scenario: LDG-L0-97-015 behaviour
-- **GIVEN** the situation described by record LDG-L0-97-015
-- **WHEN** the situation arises in the data model
-- **THEN** The SQL tag library is checked by a JSTL validator.
-
-### Requirement: provide a transaction tag that gives nested (LDG-L0-98-001)
-ID: SWHJ9-R-2993
-Recovered from: LDG-L0-98-001
-The system SHALL provide a `transaction` tag that gives nested database actions a shared connection and runs all their statements as one transaction (all or nothing), with JSP body content. GIVEN the tags are implemented by the EL variants of the JSTL sql tag classes WHEN the library is used THEN the `transaction` tag SHALL be implemented by `org.apache.taglibs.standard.tag.el.sql.TransactionTag` and the other tags by the matching EL classes.
-
-#### Scenario: LDG-L0-98-001 behaviour
-- **GIVEN** the situation described by record LDG-L0-98-001
-- **WHEN** the situation arises in the data model
-- **THEN** The transaction tag makes all nested database statements succeed or fail together. The tags use the expression-language versions of the standard SQL tag classes.
 
 ### Requirement: treat the dataSource attribute of the transaction (LDG-L0-98-002)
 ID: SWHJ9-R-1938
@@ -7344,16 +7254,6 @@ The system SHALL hold each item as a row keyed by `itemid` (not null, `pk_item`)
 - **GIVEN** the situation described by record PS-DATAMODE-ENTI-0003
 - **WHEN** the situation arises in the data model
 - **THEN** The system SHALL hold each item as a row keyed by `itemid` (not null, `pk_item`) with `productid` required and a foreign key to `product`, and item details per locale in `item_details`, keyed by (`itemid`, `locale`), holding `listprice` and `unitcost` as decimal(10,2) not null, `image` and `descn` not null, and optional `attr1` to `attr5` of at most 80 characters.
-
-### Requirement: provide catalog table definitions for two database (PS-DATAMODE-REQU-0001)
-ID: SWHJ9-R-2105
-Recovered from: PS-DATAMODE-REQU-0001
-The system SHALL provide catalog table definitions for two database vendors, `cloudscape` and `oracle`, which differ only in that identifier columns declared char(10) in `cloudscape` are varchar(10) in `oracle` and the item image is varchar(255).
-
-#### Scenario: PS-DATAMODE-REQU-0001 behaviour
-- **GIVEN** the situation described by record PS-DATAMODE-REQU-0001
-- **WHEN** the situation arises in the data model
-- **THEN** The system SHALL provide catalog table definitions for two database vendors, `cloudscape` and `oracle`, which differ only in that identifier columns declared char(10) in `cloudscape` are varchar(10) in `oracle` and the item image is varchar(255).
 
 ### Requirement: provide seed data of 5 categories (FISH (PS-DATAMODE-REQU-0002)
 ID: SWHJ9-R-0646
