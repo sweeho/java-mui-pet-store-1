@@ -1,0 +1,49 @@
+records:
+  - record_key: LI-ORDER-ENT-0001
+    kind: entity
+    capability_key: order-processing
+    requirement: >
+      The system SHALL represent an exchanged order line item document with exactly these
+      elements, in this order: `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity`,
+      `UnitPrice`, each holding plain text.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the DTD. No usage or schema constraint beyond element order was seen
+      in this shard; element types are text only, so no numeric format is enforced.
+    risk_class: operational
+    basis: >
+      The DTD declares LineItem as a sequence of six required elements, each #PCDATA.
+    plain_text: >
+      An order line is described by its category, product, item, line number, quantity and
+      unit price, always in that order, and all six are required.
+    technical_note: >
+      LineItem.dtd defines the line item document used inside purchase order XML. Quantity
+      and UnitPrice are untyped text, so numeric validity is not enforced by the DTD.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/rsrc/schemas/LineItem.dtd
+        line_start: 38
+        line_end: 50
+        excerpt: |
+          <!ELEMENT LineItem (CategoryId, ProductId, ItemId, LineNum, Quantity, UnitPrice)>
+
+          <!ELEMENT CategoryId (#PCDATA)>
+
+          <!ELEMENT ProductId (#PCDATA)>
+
+          <!ELEMENT ItemId (#PCDATA)>
+
+          <!ELEMENT LineNum (#PCDATA)>
+
+          <!ELEMENT Quantity (#PCDATA)>
+
+          <!ELEMENT UnitPrice (#PCDATA)>
+    stack_metadata:
+      framework: DTD
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/lineitem/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build that compiles the component and copies resources; it states no business behaviour.
