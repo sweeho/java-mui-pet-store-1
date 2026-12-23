@@ -1,0 +1,130 @@
+records:
+  - record_key: LDG-L12-1-001
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: The system SHALL, when a web session is initialised, store the component manager in the session under the component manager key and store the shopping cart in the session under the cart key. GIVEN the cart lookup fails WHEN the session is initialised THEN the system SHALL propagate the exception to the caller. WHEN either session initialisation or session creation runs THEN the system SHALL store the result of a new cart lookup under the cart key, replacing any earlier cart attribute.
+    confidence: medium
+    risk_class: operational
+    plain_text: When a session is set up, the component manager and a shopping cart are placed in the session. Errors in getting the cart are passed on. Each setup or creation replaces any earlier cart with a freshly obtained one.
+    technical_note: PetstoreComponentManager.init(HttpSession) sets session attributes PetstoreKeys.COMPONENT_MANAGER (this) and PetstoreKeys.CART (getShoppingCart(session)). Exceptions from getShoppingCart propagate. init and sessionCreated each call getShoppingCart(session) anew and overwrite the CART attribute.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/PetstoreComponentManager.java
+        line_start: 95
+        line_end: 107
+        excerpt: |-
+          session.setAttribute(PetstoreKeys.COMPONENT_MANAGER, this);
+          session.setAttribute(PetstoreKeys.CART, getShoppingCart(session));
+    stack_metadata:
+      class: PetstoreComponentManager
+      method: init(HttpSession)
+      file: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/PetstoreComponentManager.java
+      session_key: PetstoreKeys.CART
+  - record_key: LDG-L12-1-002
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: The system SHALL, when an HTTP session is created, invoke the parent session-created behaviour (its effects are not shown in the evidence) and store the shopping cart in the new session under the cart key. GIVEN the cart lookup fails WHEN the session is created THEN the system SHALL propagate the exception.
+    confidence: medium
+    risk_class: operational
+    plain_text: When a session is created, the parent's session-created handling runs (what it does is not shown) and the shopping cart is stored in the new session. Cart lookup errors are passed on.
+    technical_note: PetstoreComponentManager.sessionCreated(HttpSessionEvent se) calls super.sessionCreated(se); parent behaviour (e.g. refreshing the service locator, storing the component manager) is not shown in the code. Then stores getShoppingCart result under PetstoreKeys.CART; exceptions propagate.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/PetstoreComponentManager.java
+        line_start: 106
+        line_end: 107
+        excerpt: |-
+          super.sessionCreated(se);
+          se.getSession().setAttribute(PetstoreKeys.CART, getShoppingCart(se.getSession()));
+    stack_metadata:
+      class: PetstoreComponentManager
+      method: sessionCreated(HttpSessionEvent)
+      file: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/PetstoreComponentManager.java
+      session_key: PetstoreKeys.CART
+  - record_key: LDG-L12-1-003
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL, when the controller bean is created, create a state machine bound to that bean and its session context.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating the controller sets up a state machine tied to it and its session context.
+    technical_note: EJBControllerLocalEJB.ejbCreate() instantiates the state machine with this bean and the stored SessionContext.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+        line_start: 61
+        line_end: 63
+        excerpt: sm = new StateMachine(this, sc);
+    stack_metadata:
+      class: EJBControllerLocalEJB
+      method: ejbCreate()
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+  - record_key: LDG-L12-1-004
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL, when an event is processed, delegate it to the state machine and return the state machine's response. GIVEN the event handling fails with an event exception WHEN processing THEN the system SHALL propagate the exception to the caller.
+    confidence: high
+    risk_class: operational
+    plain_text: Events are handed to the state machine and its response is returned; event errors are passed to the caller.
+    technical_note: EJBControllerLocalEJB.processEvent(Event) returns sm.processEvent(event) as an EventResponse; EventException propagates.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+        line_start: 67
+        line_end: 70
+        excerpt: return (sm.processEvent(ev));
+    stack_metadata:
+      class: EJBControllerLocalEJB
+      method: processEvent(Event)
+      exception: EventException
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+  - record_key: LDG-L12-1-005
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL, when the controller bean is removed, clear its reference to the state machine so that no further events can be processed by it.
+    confidence: medium
+    risk_class: operational
+    plain_text: Removing the controller drops its state machine, so no more events can be handled.
+    technical_note: EJBControllerLocalEJB.ejbRemove() sets sm = null.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+        line_start: 76
+        line_end: 78
+        excerpt: |-
+          public void ejbRemove() {
+                  sm = null;
+    stack_metadata:
+      class: EJBControllerLocalEJB
+      method: ejbRemove()
+      value: sm = null
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+  - record_key: LDG-L12-1-006
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL perform no action when the controller bean is constructed, activated or passivated. GIVEN the bean has been constructed and not yet created WHEN it is examined THEN the state machine reference is null, because the state machine is created only on bean creation.
+    confidence: medium
+    risk_class: operational
+    plain_text: Constructing, activating or passivating the controller does nothing; the state machine exists only after creation.
+    technical_note: The constructor, ejbActivate and ejbPassivate have empty bodies; sm is assigned only in ejbCreate, so it is null until then.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+        line_start: 80
+        line_end: 80
+        excerpt: public void ejbActivate() {}
+    stack_metadata:
+      class: EJBControllerLocalEJB
+      method: ejbPassivate()
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+  - record_key: LDG-L12-1-007
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL, when the container supplies the session context, store it in the controller bean so that bean creation later passes it to the state machine.
+    confidence: medium
+    risk_class: operational
+    plain_text: The session context given by the container is kept and later handed to the state machine at creation.
+    technical_note: EJBControllerLocalEJB.setSessionContext(SessionContext) stores the context in a field; ejbCreate passes it to the state machine.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
+        line_start: 72
+        line_end: 74
+        excerpt: this.sc = sc;
+    stack_metadata:
+      class: EJBControllerLocalEJB
+      method: setSessionContext(SessionContext)
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java
