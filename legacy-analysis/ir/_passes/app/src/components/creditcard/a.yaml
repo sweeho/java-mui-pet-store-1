@@ -1,0 +1,35 @@
+records:
+  - record_key: CC-CHK-ENT-0001
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL represent a credit card exchanged document as a `CreditCard` element containing, in order, exactly one `CardNumber`, one `CardType` and one `ExpiryDate`, each holding text.
+    plain_text: >
+      A credit card is described by three pieces of information, always in this order: the card number, the card type and the expiry date.
+    technical_note: >
+      Defined by the DTD under the creditcard component rsrc/schemas folder. All three elements are mandatory and are plain text; the DTD sets no format, length or enumeration on any of them.
+    interface: true
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the DTD. No other file of this shard confirms it, and the DTD constrains only structure.
+    risk_class: financial
+    basis: >
+      The element declarations state the required children and their order, with no occurrence indicators, so each appears exactly once.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/rsrc/schemas/CreditCard.dtd
+        line_start: 38
+        line_end: 41
+        excerpt: |
+          <!ELEMENT CreditCard (CardNumber, CardType, ExpiryDate)>
+          <!ELEMENT CardNumber (#PCDATA)>
+          <!ELEMENT CardType (#PCDATA)>
+          <!ELEMENT ExpiryDate (#PCDATA)>
+    stack_metadata:
+      framework: DTD
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/creditcard/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build of the credit card component (compile, ejb jar, client jar, javadoc); no business behaviour.
