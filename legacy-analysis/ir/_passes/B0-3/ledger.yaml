@@ -1,0 +1,1359 @@
+records:
+  - record_key: LDG-L0-25-001
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show the account page titled `Your Account Information` with a read-only `Contact Information` section holding `First Name`, `Last Name`, `Street Address` (two lines), `City`, `State/Province`, `Postal Code`, `Country`, `Telephone Number` and `E-Mail` from the customer's account contact info. The system SHALL show a `Credit Card Information` section with `Card Type`, `Card Number` and `Card Expiry Date` as month / year. GIVEN the account page is displayed WHEN the credit card number is shown THEN the system SHALL show it in full, unmasked, as stored.
+    confidence: medium
+    risk_class: regulated
+    plain_text: The account page shows the customer's contact details and credit card details read-only. The card number is shown in full, not masked.
+    technical_note: customer.jsp renders contact info and credit card fields from the stored customer account. The card number is output as stored with no masking.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/customer.jsp
+        line_start: 47
+        line_end: 143
+        excerpt: |-
+          <p class="petstore_title">Your Account Information</p>
+          <c:out value="${customer.account.creditCard.cardNumber}"/>
+    stack_metadata:
+      page: customer.jsp
+      values: Your Account Information; Contact Information; First Name; Last Name; Street Address; City; State/Province; Postal Code; Country; Telephone Number; E-Mail; Credit Card Information; Card Type; Card Number; Card Expiry Date
+  - record_key: LDG-L0-25-002
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show under `Profile Information` a non-editable language selector `I want MyPetStore to be in` with the preferred language selected and the options English (`en_US`), Japanese (`ja_JP`) and Chinese (`zh_CN`). The system SHALL show a non-editable favorite category selector `My favorite category is` with the profile's category selected and the options BIRDS, CATS, DOGS, FISH and REPTILES. GIVEN the MyList preference is true WHEN the page is shown THEN the system SHALL show a green `Yes`, otherwise a red `No`, beside `I want to enable the MyList feature.` with the explanation `MyList makes your favorite items and categories more prominent as you shop.` GIVEN the banner preference is true WHEN the page is shown THEN the system SHALL show a green `Yes`, otherwise a red `No`, beside `I want to enable the Pet Tips banners.` with the explanation `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.` The system SHALL offer the link `Edit Your Account Information` to the update customer screen.
+    confidence: high
+    risk_class: presentational
+    plain_text: The account page shows the customer's language, favorite category and the MyList and Pet Tips banner choices as read-only. It links to the screen where the account can be edited.
+    technical_note: The selectors are disabled and the options are fixed. myListPreference and bannerPreference drive the green Yes or red No display. The link targets update_customer.screen.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/customer.jsp
+        line_start: 146
+        line_end: 157
+        excerpt: <waf:select size="1" name="language" editable="false">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/customer.jsp
+        line_start: 162
+        line_end: 172
+        excerpt: <waf:select size="1" name="favorite_category" editable="false">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/customer.jsp
+        line_start: 180
+        line_end: 191
+        excerpt: <c:when test="${customer.profile.myListPreference == true}">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/customer.jsp
+        line_start: 196
+        line_end: 208
+        excerpt: <c:when test="${customer.profile.bannerPreference == true}">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/customer.jsp
+        line_start: 213
+        line_end: 214
+        excerpt: <a href="update_customer.screen">Edit Your Account
+    stack_metadata:
+      page: customer.jsp
+      link_target: update_customer.screen
+      values: Profile Information; English; Japanese; Chinese; Birds; Cats; Dogs; Fish; Reptiles
+  - record_key: LDG-L0-25-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: WHEN the duplicate account page is displayed THEN the system SHALL show a red `User Creation Error!` heading followed by the message `The User name you have chosen is in use. Please choose another username.` The page itself SHALL NOT check whether the username is in use.
+    confidence: medium
+    risk_class: operational
+    plain_text: When a chosen username is already taken, the page tells the user to choose another. The page itself does not check the username.
+    technical_note: duplicate_account.jsp displays the message unconditionally. Whatever forwards to it decides that the username is in use.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/duplicate_account.jsp
+        line_start: 44
+        line_end: 48
+        excerpt: The User name you have chosen is in use. Please choose another username.
+    stack_metadata:
+      page: duplicate_account.jsp
+  - record_key: LDG-L0-26-001
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL show a page titled `Your Account Information` with a form submitted by POST with hidden action `update` and a submit button `Update`. The form SHALL prefill the contact fields: given name (size 30, max 30, validated), family name (size 30, max 30, not validated), address 1 (size 55, max 70, validated), address 2 (size 55, max 70, not validated), city (size 55, max 70, validated). The form SHALL offer a State/Province dropdown with `California`, `New York`, `Texas` with the current state selected, and a Postal Code input (size 12, max 12, validated).'
+    confidence: medium
+    risk_class: presentational
+    plain_text: The account edit page shows the customer's contact details prefilled, with an Update button. Only first name, address 1, city and postal code are validated. State choices are California, New York, Texas.
+    technical_note: edit_customer.jsp posts to customer.do with hidden action=update. Inputs given_name_a, family_name_a, address_1_a, address_2_a, city_a, state_or_province_a, postal_code_a; validation attribute set on given_name_a, address_1_a, city_a, postal_code_a only.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 47
+        line_end: 50
+        excerpt: <input type="hidden" name="action" value="update"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 93
+        line_end: 98
+        excerpt: |-
+          name="address_1_a"
+                                          size="55"
+                               maxlength="70"
+                                validation="validation">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 132
+        line_end: 153
+        excerpt: <waf:option value="Texas" />
+    stack_metadata:
+      file: edit_customer.jsp
+      form_action: customer.do
+      fields: given_name_a, family_name_a, address_1_a, address_2_a, city_a, state_or_province_a, postal_code_a
+  - record_key: LDG-L0-26-002
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL offer a Country dropdown with `USA` (shown as `United States`), `Canada`, `Japan`, `China` with the current country selected. The system SHALL show telephone and email inputs, each size 12, max 70 and validated.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Country choices are United States, Canada, Japan, China. Telephone and email are validated, limited to 70 characters, and shown in a narrow box.
+    technical_note: Telephone and email inputs have size 12, maxlength 70 and the validation attribute.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 157
+        line_end: 167
+        excerpt: <waf:option value="USA">United States</waf:option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 177
+        line_end: 179
+        excerpt: |-
+          name="telephone_number_a"
+                                        size="12"
+                             maxlength="70"
+    stack_metadata:
+      file: edit_customer.jsp
+  - record_key: LDG-L0-26-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a `Credit Card Information` section with `Card Number` (size 30, max 30, validated, existing number prefilled in a plain text input) and `Card Type` dropdown offering `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL show `Card Expiry Date` with months `01` to `12` and years `2002`, `2003`, `2004`, `2005`, with current values preselected. GIVEN a stored expiry year outside `2002` to `2005` WHEN the page renders THEN no year option matches.
+    confidence: medium
+    risk_class: regulated
+    plain_text: Customers edit their credit card number, type and expiry. The year list is fixed from 2002 to 2005, so a stored year outside it has no matching choice. The card number is shown in plain text.
+    technical_note: Expiry year is a fixed option list; card number prefilled as plain text input.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 202
+        line_end: 233
+        excerpt: |-
+          <waf:option value="Meow Card" />
+          <waf:value><c:out value="${customer.account.creditCard.cardNumber}"/></waf:value>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 237
+        line_end: 264
+        excerpt: <waf:option value="2005" />
+    stack_metadata:
+      file: edit_customer.jsp
+  - record_key: LDG-L0-26-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show `Profile Information` with a language dropdown after `I want MyPetStore to be in` offering `en_US` English, `ja_JP` Japanese, `zh_CN` Chinese; a favorite category dropdown after `My favorite category is` offering BIRDS Birds, CATS Cats, DOGS Dogs, FISH Fish, REPTILES Reptiles; a MyList checkbox checked per profile preference with `Yes, I want to enable the MyList feature.` and `MyList makes your favorite items and categories more prominent as you shop.`; and a banner checkbox checked per profile preference with `Yes, I want to enable the pet tips banners.` and `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.`
+    confidence: high
+    risk_class: presentational
+    plain_text: Customers set language, favorite category, and whether MyList and pet tips banners are enabled.
+    technical_note: Checkboxes mylist_on and banners_on are checked from profile preference.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 269
+        line_end: 281
+        excerpt: <waf:option value="zh_CN">Chinese</waf:option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 287
+        line_end: 296
+        excerpt: <waf:option value="REPTILES">Reptiles</waf:option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 301
+        line_end: 309
+        excerpt: <waf:checkbox name="mylist_on">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 313
+        line_end: 321
+        excerpt: <waf:checkbox name="banners_on">
+    stack_metadata:
+      file: edit_customer.jsp
+      fields: mylist_on, banners_on
+  - record_key: LDG-L0-26-005
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL HTML-escape customer values when prefilling the form. The page SHALL apply no client-side required or format rules beyond the validation attribute and SHALL show no validation messages.
+    confidence: low
+    risk_class: operational
+    plain_text: Prefilled values are escaped for safe display. The page shows no validation messages itself.
+    technical_note: Values rendered via c:out; no messages in the page.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 49
+        line_end: 49
+        excerpt: <waf:form method="POST" action="customer.do" name="customerform">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/edit_customer.jsp
+        line_start: 70
+        line_end: 70
+        excerpt: <waf:value><c:out value="${customer.account.contactInfo.givenName}"/></waf:value>
+    stack_metadata:
+      file: edit_customer.jsp
+  - record_key: LDG-L0-27-001
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL show a page headed `Billing Information` with a form submitted by POST. The billing section SHALL offer First Name and Last Name text inputs (size `30`, maxlength `30`) and a validated Street Address line 1 (size `55`, maxlength `70`), plus an optional, unvalidated line 2, all prefilled from the customer's contact info. It SHALL offer a validated City text input (size `55`, maxlength `70`), a State/Province select preselecting the customer's state and offering `CA` (value `California`), `NY` (value `New York`) and `TX` (value `Texas`), and a validated Zip Code text input (size `12`, maxlength `12`).
+    confidence: high
+    risk_class: presentational
+    plain_text: The billing form is headed Billing Information and asks for name, street address (second line optional), city, state (CA, NY, TX), and zip code, prefilled from the customer's contact info.
+    technical_note: enter_order_information.jsp posts to order.do. Fields given_name_a, family_name_a, address_1_a, address_2_a, city_a, state_or_province_a, postal_code_a. Prefilled from customer.account.contactInfo.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 48
+        line_end: 50
+        excerpt: <waf:form name="order_ino" method="POST" action="order.do">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 54
+        line_end: 104
+        excerpt: name="given_name_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 109
+        line_end: 142
+        excerpt: <waf:option value="California">CA</waf:option>
+    stack_metadata:
+      page: enter_order_information.jsp
+      form_action: order.do
+      form_name: order_ino
+      fields: given_name_a, family_name_a, address_1_a, address_2_a, city_a, state_or_province_a, postal_code_a
+  - record_key: LDG-L0-27-002
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL offer a billing Country select with `United States`, `Canada`, `Japan` and `China`, preselecting the customer's country. GIVEN the options Canada, Japan and China have no explicit label, THEN the option value SHALL be shown as its text. The system SHALL show billing Telephone and E-Mail as validated text inputs, prefilled from the customer's contact info, displayed with size `12` and accepting up to `70` characters, so the visible box is narrower than the allowed length.
+    confidence: low
+    risk_class: presentational
+    plain_text: Billing country offers United States, Canada, Japan, China. Telephone and e-mail are validated, prefilled, and accept up to 70 characters in a box showing 12.
+    technical_note: Country select preselects the customer's country. Telephone telephone_number_a and E-Mail email_a use size 12, maxlength 70.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 152
+        line_end: 155
+        excerpt: <waf:option value="Canada" />
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 161
+        line_end: 186
+        excerpt: |-
+          name="email_a"
+          size="12"
+                               maxlength="70"
+    stack_metadata:
+      fields: telephone_number_a, email_a
+  - record_key: LDG-L0-27-003
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL show a section titled `Shipping Information` with First Name and Last Name inputs (size/maxlength `30`), a validated Street Address line 1 and an optional line 2 (size `55`, maxlength `70`), a validated City (size `55`, maxlength `70`), a State/Province select offering `CA`, `NY` and `TX` (values `California`, `New York`, `Texas`), and a validated Zip Code (size `12`, maxlength `12`), all prefilled from the customer's contact info. The shipping Country select SHALL offer only `United States`, `Canada` and `Japan`, without China.
+    confidence: high
+    risk_class: presentational
+    plain_text: Shipping section has name, address, city, state, zip, and a country list without China.
+    technical_note: Fields given_name_b, family_name_b, address_1_b, address_2_b, city_b, state_or_province_b, postal_code_b, country_b.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 191
+        line_end: 247
+        excerpt: <p class="petstore_title">Shipping Information</p>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 251
+        line_end: 284
+        excerpt: name="postal_code_b"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 289
+        line_end: 297
+        excerpt: <waf:select size="1" name="country_b">
+    stack_metadata:
+      fields: given_name_b, family_name_b, address_1_b, address_2_b, city_b, state_or_province_b, postal_code_b, country_b
+  - record_key: LDG-L0-27-004
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL show shipping Telephone and E-Mail as validated text inputs of size `12` and maxlength `70`, and a submit button labelled `Submit`. The system SHALL prefill the shipping fields with the same customer contact info as billing, so shipping defaults to the billing values. The system SHALL HTML-escape the preselected State/Province and Country values for billing and shipping.
+    confidence: low
+    risk_class: presentational
+    plain_text: Shipping phone and e-mail are validated, shipping defaults to the billing values, selected values are escaped, and the form has a Submit button.
+    technical_note: Fields telephone_number_b, email_b. Both sections are prefilled from customer.account.contactInfo. Preselected values are written with c:out, which escapes HTML.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 129
+        line_end: 129
+        excerpt: <waf:selected><c:out value="${customer.account.contactInfo.address.state}"/></waf:selected>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 205
+        line_end: 205
+        excerpt: <waf:value><c:out value="${customer.account.contactInfo.givenName}"/></waf:value>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/enter_order_information.jsp
+        line_start: 302
+        line_end: 331
+        excerpt: <input class="petstore_form" type="submit" value="Submit">
+    stack_metadata:
+      fields: telephone_number_b, email_b
+      prefill_source: customer.account.contactInfo
+  - record_key: LDG-L0-27-005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show a footer with a disclaimer that `The Java Pet Store Demo is` a fictional sample application from the Java BluePrints for the Enterprise, linking to `http://java.sun.com/blueprints/enterprise/`. The footer SHALL link `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and show the copyright `© 2003 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+    confidence: high
+    risk_class: presentational
+    plain_text: Every page footer carries a demo disclaimer, links to Sun sites, and a copyright notice.
+    technical_note: footer.jsp links to http://java.sun.com/blueprints/enterprise/, http://java.sun.com and http://sun.com.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/footer.jsp
+        line_start: 49
+        line_end: 52
+        excerpt: a fictional sample application from the Java BluePrints for the Enterprise.
+      - path: legacy-source/app/src/apps/petstore/src/docroot/footer.jsp
+        line_start: 59
+        line_end: 63
+        excerpt: <a href="http://java.sun.com">Java Software</a>
+    stack_metadata:
+      page: footer.jsp
+      links: http://java.sun.com/blueprints/enterprise/, http://java.sun.com, http://sun.com
+  - record_key: LDG-L0-28-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL serve a general server error page for server errors in screens, receiving the exception. GIVEN the exception is null WHEN the page renders THEN the system SHALL substitute an exception with message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL display the title `Server Error: ` followed by the exception message, the heading `Server Error`, the exception message in red bold, the text `Oops! Your request cannot be completed.  The server got the following error.`, the full stack trace, and `Please notify the administrator. Thank you.`'
+    confidence: high
+    risk_class: presentational
+    plain_text: When a server error happens, the user sees an error page with the message, the stack trace and a request to notify the administrator.
+    technical_note: general_error.jsp is the error page (isErrorPage) and receives the exception; a null exception is replaced by a new Exception with the placeholder message.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/general_error.jsp
+        line_start: 51
+        line_end: 54
+        excerpt: |-
+          <%@ page isErrorPage="true" %>
+          exception = new Exception("Exception UNAVAILABLE: Tracing Stack...");
+      - path: legacy-source/app/src/apps/petstore/src/docroot/general_error.jsp
+        line_start: 59
+        line_end: 76
+        excerpt: <% exception.printStackTrace(new java.io.PrintWriter(out)); %>
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/general_error.jsp
+      placeholder: 'Exception UNAVAILABLE: Tracing Stack...'
+  - record_key: LDG-L0-28-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show a welcome page titled `Java[tm] Pet Store Demo 1.3.2` with banner `Java Pet Store Demo 1.3.2`, a link `Java BluePrints for the Enterprise`, and heading `Java Pet Store Demo 1.3.2`. The page SHALL describe the demo as a sample application (`The Java Pet Store Demo is a sample application brought to `) from the Java BluePrints for the Enterprise program at `Java Software`, `Sun Microsystems`, demonstrating J2EE capabilities. The footer SHALL show `Copyright © 2003 Sun Microsystems, Inc. All Rights Reserved.`
+    confidence: high
+    risk_class: presentational
+    plain_text: The welcome page presents the demo, its origin and a copyright footer.
+    technical_note: Static index.jsp content.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/index.jsp
+        line_start: 46
+        line_end: 75
+        excerpt: |-
+          <h1>Java Pet Store Demo 1.3.2</h1>
+          This sample application demonstrates how to use the capabilities of
+      - path: legacy-source/app/src/apps/petstore/src/docroot/index.jsp
+        line_start: 108
+        line_end: 109
+        excerpt: Inc. All Rights Reserved.
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/index.jsp
+  - record_key: LDG-L0-28-003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL offer on the welcome page: an `enter the store` link (after `To start using the demo, `) with forcefully=false, noting the database is automatically populated on first use; a link `repopulate the demo''s database` (after `You may also forcefully `) with forcefully=true, with the warning `(Be prepared to wait for a while as the database is populated.)`; and a link to the `administrator client` (after `You can also use the `).'
+    confidence: high
+    risk_class: operational
+    plain_text: The welcome page lets the user enter the store, force a database repopulation (with a wait warning), or open the administrator client.
+    technical_note: Links go to populating.jsp?forcefully=false and forcefully=true.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/index.jsp
+        line_start: 77
+        line_end: 86
+        excerpt: |-
+          <a href="populating.jsp?forcefully=false">enter the
+          <a href="populating.jsp?forcefully=true">
+          <a href="/admin/">administrator
+    stack_metadata:
+      link: populating.jsp?forcefully=false
+  - record_key: LDG-L0-28-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show an About section `About Java BluePrints for the Enterprise`, the book `Designing Enterprise Applications with the J2EE Platform, Second Edition` with `DigitalGuru` and `Amazon.com` links, and the BluePrints website URL `http://java.sun.com/blueprints/enterprise`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The welcome page has an About section with the book and website links.
+    technical_note: Static content in index.jsp.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/index.jsp
+        line_start: 88
+        line_end: 106
+        excerpt: <h2>About Java BluePrints for the Enterprise</h2>
+    stack_metadata: {}
+  - record_key: LDG-L0-28-005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL set the catalog locale to `en_US`, load the item by the item_id parameter, and show the attribute and product name, image, `List Price:` as currency of the list cost and `Your Price:` as currency of the unit cost, formatted using the `en_US` locale. The system SHALL show an `Add to Cart` link to the cart with action `purchase` and the item id.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The item page shows item details with US-formatted prices and an Add to Cart link.
+    technical_note: item.jsp reads item_id, formats listCost and unitCost with en_US; cart link carries action=purchase and itemId.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/item.jsp
+        line_start: 54
+        line_end: 78
+        excerpt: |-
+          <fmt:formatNumber value="${item.unitCost}" type="currency" />
+          <fmt:setLocale value="en_US" />
+          <c:param name="action" value="purchase"/>
+    stack_metadata:
+      locale: en_US
+      action: purchase
+  - record_key: LDG-L0-28-006
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show in the Japanese banner a search form with a text field `keywords` of size 8 and submit button `検索`, and links `顧客情報` and `カート`. GIVEN j_signon is true THEN the system SHALL show a `ログアウト` link; otherwise it SHALL show a `ログイン` link.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Japanese banner offers search, customer info, cart and sign-in or sign-out links.
+    technical_note: ja/banner.jsp tests j_signon == true.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/banner.jsp
+        line_start: 57
+        line_end: 69
+        excerpt: |-
+          <form action="search.screen">
+          <a href="customer.do">顧客情報</a>
+          <c:when test="${j_signon == true}"><a href="signoff.do">ログアウト</a></c:when>
+    stack_metadata:
+      locale: ja
+      field: keywords
+  - record_key: LDG-L0-28-007
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL offer language-change links for `en_US`, `ja_JP`, `zh_CN` with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ `, `中文版的Java 宠物商店样板 `. The logo SHALL link to `main.screen` with alt text `Java ペット屋さんデモ ロゴマーク`, and the search form SHALL submit to `search.screen`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Japanese banner has language links, a logo link to the main screen and a search form posting to the search screen.
+    technical_note: Targets main.screen and search.screen.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/banner.jsp
+        line_start: 52
+        line_end: 57
+        excerpt: <a href="main.screen">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/banner.jsp
+        line_start: 77
+        line_end: 106
+        excerpt: |-
+          <waf:param name="locale" value="ja_JP"/>
+          alt="Change the Language to English"
+    stack_metadata:
+      target: search.screen
+  - record_key: LDG-L0-29-001
+    kind: screen
+    capability_key: shopping-cart
+    requirement: The system SHALL, GIVEN the cart holds no items, show `ショッピングカートには何も入ってません。`. WHEN the cart is not empty THEN the system SHALL show the title `ショッピングカート`, set the page locale to `ja_JP`, and submit the cart form to the cart handler with the action `update`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Japanese cart page shows an empty-cart message when there are no items; otherwise it shows the cart title and a form that updates the cart.
+    technical_note: cart.count == 0 shows the message. Otherwise the page sets locale ja_JP and posts the form to cart.do with hidden action=update.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/cart.jsp
+        line_start: 44
+        line_end: 51
+        excerpt: |-
+          <c:when test="${cart.count == 0}">
+          <fmt:setLocale value="ja_JP" />
+          <input type="hidden" name="action" value="update">
+    stack_metadata:
+      page: ja/cart.jsp
+      locale: ja_JP
+      form_action: cart.do action=update
+      empty_message: ショッピングカートには何も入ってません。
+      title: ショッピングカート
+  - record_key: LDG-L0-29-002
+    kind: screen
+    capability_key: shopping-cart
+    requirement: The system SHALL, for each cart item, show a link to the item with its attribute and name, a remove link labelled `削除`, a quantity text input (maxlength `10`, size `3`) prefilled with the item's current quantity, then ` @` followed by the unit cost formatted as currency. The system SHALL NOT validate the quantity on the client.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Each cart line shows the item link, a remove link, an editable quantity prefilled with the current quantity, and the unit price. The browser does not check the quantity.
+    technical_note: Item link to item.screen with item_id. Remove link /cart.do with action=remove and itemId. Input named itemQuantity_<itemId>. Currency formatting uses fmt, and fmt:setLocale sets ja_JP only. There is no client-side validation.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/cart.jsp
+        line_start: 81
+        line_end: 86
+        excerpt: |-
+          <waf:input type="text" maxlength="10" size="3">
+          <waf:value><c:out value="${item.quantity}" /></waf:value></waf:input>
+    stack_metadata:
+      remove_label: 削除
+      input_name: itemQuantity_<itemId>
+      maxlength: '10'
+      size: '3'
+      separator: '@'
+      remove_link: /cart.do?action=remove&itemId
+  - record_key: LDG-L0-29-003
+    kind: screen
+    capability_key: shopping-cart
+    requirement: WHEN the cart is not empty THEN the system SHALL show an update button `カートを更新`, the label `総合計:` with the subtotal as currency, and a checkout link labelled `チェクアウトへ` leading to the order information screen.
+    confidence: high
+    risk_class: presentational
+    plain_text: A non-empty cart shows an update button, the subtotal, and a checkout link to the order information step.
+    technical_note: Checkout link targets enter_order_information.screen.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/cart.jsp
+        line_start: 90
+        line_end: 100
+        excerpt: <b>総合計:</b>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/cart.jsp
+        line_start: 108
+        line_end: 110
+        excerpt: <a href="enter_order_information.screen">
+    stack_metadata:
+      update_button: カートを更新
+      total_label: '総合計:'
+      checkout_label: チェクアウトへ
+      checkout_target: enter_order_information.screen
+  - record_key: LDG-L0-29-004
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: WHEN an order is placed with an empty cart THEN the system SHALL show the heading `発注エラー`, the message `ショッピングカートに何も入っていないため、発注できませんでした。`, and the note `同じ注文をすると、再度このページが表示されるかもしれません。 発注できた場合はすぐに注文内容の確認メールが届きます。`.
+    confidence: high
+    risk_class: operational
+    plain_text: Placing an order with an empty cart shows an error page saying the order could not be placed, that repeating it may show this page again, and that a confirmation email arrives promptly on success.
+    technical_note: Static Japanese error page.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/cart_empty_order_error.jsp
+        line_start: 39
+        line_end: 47
+        excerpt: ショッピングカートに何も入っていないため、発注できませんでした。
+    stack_metadata:
+      page: ja/cart_empty_order_error.jsp
+      heading: 発注エラー
+  - record_key: LDG-L0-29-005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: WHEN the request parameter count is present THEN the system SHALL take start and count from the request parameters start and count, without checking that start is present. Otherwise the system SHALL use start `0` and count `2`. The system SHALL set the locale to `ja_JP`, show the title `このカテゴリの商品`, and for each product on the page show a link to the product with its name and description.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The category page pages through products. It defaults to starting at 0 with 2 per page, and lists each product with its name and description.
+    technical_note: Paging uses count non-null; start is not checked and may be absent. Locale ja_JP is set with the category id.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/category.jsp
+        line_start: 64
+        line_end: 104
+        excerpt: |-
+          <c:when test="${param.count != null}">
+          <p class="petstore_title">このカテゴリの商品</p>
+    stack_metadata:
+      page: ja/category.jsp
+      default_start: '0'
+      default_count: '2'
+      locale: ja_JP
+      title: このカテゴリの商品
+  - record_key: LDG-L0-29-006
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: WHEN a previous page is available THEN the system SHALL show a `前へ` link with the start of the previous page and count `2`, regardless of the requested count. WHEN a next page is available THEN the system SHALL show a `次へ` link with the start of the next page and count equal to the page size.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Previous and next links page through the products. The previous link always uses a count of 2. The next link uses the current page size.
+    technical_note: Previous link hardcodes count=2. Next link uses the page size.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/category.jsp
+        line_start: 116
+        line_end: 136
+        excerpt: |-
+          <c:if test="${pageResults.previousPageAvailable == true}">
+          <c:param name="count" value="2"/>
+          <c:if test="${pageResults.nextPageAvailable == true}">
+    stack_metadata:
+      prev_label: 前へ
+      next_label: 次へ
+      prev_count: '2'
+  - record_key: LDG-L0-30-001
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show the Japanese customer-information page titled `顧客情報` with a contact section headed `連絡先`, submitting the form by POST with the action `create`. The system SHALL offer name inputs for family name (default `三舞`) and given name (default `九郎`), each size 30 and maxlength 30. The system SHALL offer a postal code input `郵便番号` of size 12, maxlength 12, default `100-0101`. The system SHALL offer a prefecture select `都道府県名` with options `東京都`, `大阪府`, `長野県`. The system SHALL offer a city input `市町村名` (default `山村市`), an address 1 input `町名番地` (default `月町 1234`) and an unlabelled address 2 input with no default, each size 55 and maxlength 70.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Japanese customer form shows a contact section with prefilled name, postal code, prefecture choice, city and address fields.
+    technical_note: Static JSP form posting hidden action=create to the create-customer handler; fields family_name_a, given_name_a, postal_code_a with prefilled defaults.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 46
+        line_end: 50
+        excerpt: <form method="POST" action="createcustomer.do">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 56
+        line_end: 64
+        excerpt: name="family_name_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 68
+        line_end: 69
+        excerpt: name="postal_code_a" size="12" maxlength="12" value="100-0101"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 73
+        line_end: 78
+        excerpt: name="state_or_province_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 96
+        line_end: 99
+        excerpt: <td>&nbsp;</td>
+    stack_metadata:
+      page: ja/create_customer.jsp
+      fields: family_name_a, given_name_a, postal_code_a
+      method: POST
+      hidden_action: create
+  - record_key: LDG-L0-30-002
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL offer a country select `国名` with options `アメリカ`, `カナダ`, `日本`, `中国`. The system SHALL offer telephone `電話番号` (default `408-111-1111`) and `E-Mail アドレス` (default `someone@somecompany.com`) inputs of size 12 and maxlength 70. The system SHALL show a credit card section `クレジットカード情報` with a type select `クレジットカード種別` offering `Java(TM) Card`, `Duke Express` and a third option displayed as `Meow Card` that submits the value `Blue Jay Club`. The system SHALL offer a card number input `カード番号` of size 30, maxlength 30, default `0100-0001-0001`. The system SHALL offer expiry `有効期限` with a month select `01` to `12` and a year select `2001`, `2002`, `2003`, `2004`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The form collects country, phone, email and credit card details with prefilled defaults and fixed choice lists.
+    technical_note: Static select/option lists in JSP; third card option label differs from its submitted value.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 103
+        line_end: 109
+        excerpt: name="country_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 113
+        line_end: 124
+        excerpt: name="email_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 132
+        line_end: 138
+        excerpt: <option value="Blue Jay Club">Meow Card</option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 142
+        line_end: 169
+        excerpt: |-
+          name="credit_card_number"
+          name="credit_card_expiry_year"
+    stack_metadata:
+      page: ja/create_customer.jsp
+      card_option_value: Blue Jay Club
+      card_option_label: Meow Card
+  - record_key: LDG-L0-30-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a profile section `プロフィール情報` with a language select offering `en_US` 英語, `ja_JP` 日本語 (selected by default) and `zh_CN` 中国語. The system SHALL offer a favorite category select with `BIRDS` (鳥, default), `CATS`, `DOGS`, `FISH`, `REPTILES` (爬虫類). The system SHALL show a checked-by-default MyList checkbox with the text `MyList 機能を有効にすることを希望します。`. The system SHALL show a checked-by-default banner checkbox with the text `ペットの情報バナー機能を有効にすることを希望します。` and a submit button labelled `送信`. GIVEN the page is rendered, THEN the system SHALL apply no client-side validation or required fields and SHALL submit any values as-is, the email input having size `12` though maxlength `70`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The profile section sets language, favorite category and MyList and banner preferences, all prefilled. The page checks nothing before submission.
+    technical_note: Checkboxes mylist_on and banners_on checked by default; no JavaScript validation.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 122
+        line_end: 124
+        excerpt: name="email_a" size="12" maxlength="70"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 174
+        line_end: 186
+        excerpt: <option value="ja_JP" selected>日本語</option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 192
+        line_end: 199
+        excerpt: <option value="BIRDS" selected>鳥</option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 206
+        line_end: 210
+        excerpt: <input type=checkbox name="mylist_on" checked >
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/create_customer.jsp
+        line_start: 216
+        line_end: 226
+        excerpt: <input type=checkbox name="banners_on" checked >
+    stack_metadata:
+      page: ja/create_customer.jsp
+      fields: mylist_on, banners_on
+      default_language: ja_JP
+      default_category: BIRDS
+  - record_key: LDG-L0-31-001
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL display on the Japanese customer information screen the zip code (`郵便番号`) inside the same cell as its label with no separate value cell, with street 2 having no label and the other values following their labels. The system SHALL show the credit card section titled `クレジットカード情報` listing the card type (`クレジットカード種別`), the card number (`カード番号`) displayed unmasked in full, and the expiry (`有効期限`) as `月:` month and `年:` year. The system SHALL show a link `顧客情報を変更する` leading to the update-customer screen.
+    confidence: medium
+    risk_class: regulated
+    plain_text: The Japanese customer details page shows the zip code beside its label, the credit card details with the full unmasked card number and expiry month and year, and a link to change the customer information.
+    technical_note: customer.jsp renders zip code in the label cell; street 2 has no label; card number printed unmasked; link targets update_customer.screen.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+        line_start: 63
+        line_end: 65
+        excerpt: |-
+          <td class="petstore_form"><b>郵便番号</b>
+             <c:out value="${customer.account.contactInfo.address.zipCode}"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+        line_start: 123
+        line_end: 148
+        excerpt: <c:out value="${customer.account.creditCard.cardNumber}"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+        line_start: 226
+        line_end: 226
+        excerpt: <a href="update_customer.screen">顧客情報を変更する</a>
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+      link_target: update_customer.screen
+      ja_text: '郵便番号 ; クレジットカード情報 ; クレジットカード種別 ; カード番号 ; 有効期限 ; 月: ; 年: ; 顧客情報を変更する'
+  - record_key: LDG-L0-31-002
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show under the title `プロフィール情報` the preferred language (`わたしの PetStore は次の言語を希望します。`) in a non-editable select with the current profile value selected and options `en_US` shown as `英語`, `ja_JP` shown as `日本語` and `zh_CN` shown as `中国語`. The system SHALL show the favorite category (`私の好きなカテゴリは、`) in a non-editable select with the current profile value selected and options `BIRDS` shown as `鳥`, `CATS` shown as `猫`, `DOGS` shown as `犬`, `FISH` shown as `魚` and `REPTILES` shown as `爬虫類`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The profile section shows the customer's language and favorite category in read-only dropdowns with the current value selected.
+    technical_note: Disabled select elements with selected option from profile.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+        line_start: 151
+        line_end: 163
+        excerpt: <waf:select size="1" name="language" editable="false">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+        line_start: 169
+        line_end: 179
+        excerpt: <waf:select size="1" name="favorite_category" editable="false">
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+      language_values: en_US ; ja_JP ; zh_CN
+      category_values: BIRDS ; CATS ; DOGS ; FISH ; REPTILES
+      ja_text: プロフィール情報 ; 英語 ; 日本語 ; 中国語 ; 鳥 ; 猫 ; 犬 ; 魚 ; 爬虫類
+  - record_key: LDG-L0-31-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: GIVEN the MyList preference is true, THEN the system SHALL show `はい` in green; otherwise it SHALL show `いいえ` in red, followed by `MyList 機能を有効にすることを希望します。` and the explanation `MyList は、お買い物の時に 目に付くように、お気に入りの商品やカテゴリを表示します。`. GIVEN the banner preference is true, THEN the system SHALL show `はい` in green; otherwise it SHALL show `いいえ` in red, followed by `ペットの情報バナー機能を有効にすることを希望します。` and the explanation `Java ペット屋さんは、あなたのお気に入りの商品やカテゴリをもとに、お買い物の時に、ペットの情報を表示します。`.
+    confidence: high
+    risk_class: presentational
+    plain_text: MyList and banner preferences show yes in green or no in red with an explanation.
+    technical_note: Conditional on myListPreference and bannerPreference == true.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+        line_start: 187
+        line_end: 201
+        excerpt: <c:when test="${customer.profile.myListPreference == true}">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+        line_start: 207
+        line_end: 222
+        excerpt: <c:when test="${customer.profile.bannerPreference == true}">
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/customer.jsp
+      fields: myListPreference ; bannerPreference
+  - record_key: LDG-L0-31-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show on the Japanese duplicate-account error page the heading `Error:` in red, in English, followed by a horizontal rule. The system SHALL tell the user `選択されたユーザ ID は、すでに使われております。ブラウザ上で 'Back' ボタンを 使用して、前の画面に戻って異なるユーザ ID を選択して下さい。`, meaning the chosen user ID is already in use and the user should go back with the browser's Back button and choose a different user ID.
+    confidence: low
+    risk_class: operational
+    plain_text: When the chosen user ID is taken, the Japanese error page says so and asks the user to go back and choose another.
+    technical_note: duplicate_account.jsp; heading not localized.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/duplicate_account.jsp
+        line_start: 45
+        line_end: 50
+        excerpt: |-
+          <font size="+3" color ="red"> Error:</font>
+          選択されたユーザ ID は、すでに使われております。
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/duplicate_account.jsp
+  - record_key: LDG-L0-32-001
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show the customer edit page with title `顧客情報` and section headings `連絡先`, `クレジットカード情報` and `プロフィール情報`. The system SHALL submit the form by POST with action `update` and a submit button labelled `更新`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Japanese customer edit page is titled `顧客情報`, has three sections, and saves changes with the `更新` button.
+    technical_note: The Japanese edit_customer page posts form customerform to customer.do with hidden field action=update.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 48
+        line_end: 273
+        excerpt: |-
+          <p class="petstore_title">顧客情報</p>
+          <waf:form method="POST" action="customer.do" name="customerform">
+    stack_metadata:
+      page: ja/edit_customer.jsp
+      form: customerform
+      method: POST
+      target: customer.do
+      hidden_field: action=update
+  - record_key: LDG-L0-32-002
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL offer a family name input and a given name input, each prefilled from the contact info, each with size `30` and maxlength `30`. GIVEN the page is shown, WHEN the customer submits, THEN the given name SHALL be validated and the family name SHALL NOT be validated. The system SHALL offer a postal code input (label `郵便番号`) in the same cell as its label, prefilled from the address zip code, with size `12` and maxlength `12`, and SHALL validate it.
+    confidence: medium
+    risk_class: operational
+    plain_text: Family name and given name accept up to 30 characters; only the given name is checked. The postal code accepts up to 12 characters, is prefilled and is checked.
+    technical_note: family_name_a has no validation attribute; given_name_a has one. The postal code input postal_code_a is in the same cell as its label and prefilled from address zipCode.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 65
+        line_end: 69
+        excerpt: name="family_name_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 79
+        line_end: 84
+        excerpt: name="given_name_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 98
+        line_end: 98
+        excerpt: <waf:value><c:out value="${customer.account.contactInfo.address.zipCode}"/></waf:value>
+    stack_metadata:
+      field: postal_code_a
+      label: 郵便番号
+  - record_key: LDG-L0-32-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL offer a prefecture select (label `都道府県名`) with `東京都`, `大阪府`, `長野県`, preselecting the current state. The system SHALL offer a city input (label `市町村名`) with size `55` and maxlength `70`, validated. The system SHALL offer a street input (label `町名番地`) with size `55` and maxlength `70`, validated. The system SHALL offer a second street line with size `55` and maxlength `70`, not validated. The system SHALL offer a country select (label `国名`) with `アメリカ`, `カナダ`, `日本`, `中国`.
+    confidence: high
+    risk_class: operational
+    plain_text: The address section has prefecture, city, street, optional second street line and country, with the listed choices and limits.
+    technical_note: Selects state_or_province_a and country_a; inputs city_a, address_1_a (validated) and address_2_a (no validation).
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 104
+        line_end: 113
+        excerpt: <waf:option value="東京都" />
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 118
+        line_end: 128
+        excerpt: name="city_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 133
+        line_end: 143
+        excerpt: name="address_1_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 149
+        line_end: 155
+        excerpt: name="address_2_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 160
+        line_end: 170
+        excerpt: <waf:option value="アメリカ">アメリカ</waf:option>
+    stack_metadata:
+      field: country_a
+  - record_key: LDG-L0-32-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL offer a telephone input (label `電話番号`) with size `12` and maxlength `70`, validated. The system SHALL offer an email input (label `E-Mail アドレス`) with size `12` and maxlength `70`, validated. GIVEN either input is shown, THEN its visible width SHALL be `12` characters while it accepts up to `70`.
+    confidence: low
+    risk_class: operational
+    plain_text: Telephone and email boxes look short (12) but accept up to 70 characters, and both are checked.
+    technical_note: telephone_number_a and email_a have size 12, maxlength 70, with validation.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 175
+        line_end: 185
+        excerpt: |-
+          name="telephone_number_a"
+          size="12"
+                             maxlength="70"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 190
+        line_end: 200
+        excerpt: name="email_a"
+    stack_metadata:
+      field: email_a
+  - record_key: LDG-L0-32-005
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL offer a card type select (label `クレジットカード種別`) with `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL offer a card number input (label `カード番号`) with size `30` and maxlength `30`, validated, prefilled in plain text from the stored card number. The system SHALL offer an expiry (label `有効期限`) with a month select (label `月:`) of `01` to `12` and a year select (label `年:`) of `2002`, `2003`, `2004`, `2005`.
+    confidence: medium
+    risk_class: regulated
+    plain_text: The card section shows card type, card number (shown unmasked), and expiry month and year with the listed choices.
+    technical_note: credit_card_type, credit_card_number, credit_card_expiry_month, credit_card_expiry_year; the number is rendered as plain text from the stored value.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 212
+        line_end: 221
+        excerpt: <waf:option value="Meow Card" />
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 225
+        line_end: 235
+        excerpt: |-
+          name="credit_card_number"
+          <waf:value><c:out value="${customer.account.creditCard.cardNumber}"/></waf:value>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 240
+        line_end: 268
+        excerpt: <waf:option value="2005" />
+    stack_metadata:
+      field: credit_card_expiry_year
+  - record_key: LDG-L0-32-006
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL offer a language select with prompt `わたしの PetStore は次の言語を希望します。` and choices `英語` (`en_US`), `日本語` (`ja_JP`), `中国語` (`zh_CN`). The system SHALL offer a favorite category select with prompt `私の好きなカテゴリは、` and choices BIRDS `鳥`, CATS `猫`, DOGS `犬`, FISH `魚`, REPTILES `爬虫類`. WHEN the page is shown, THEN the system SHALL preselect the customer's current state, country, card type, expiry month, expiry year, language and favorite category.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Language and favorite category are chosen from fixed lists, and the page opens with the customer's current choices selected.
+    technical_note: Selects language and favorite_category; current values from the customer profile preselect options.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 109
+        line_end: 109
+        excerpt: <waf:selected><c:out value="${customer.account.contactInfo.address.state}"/></waf:selected>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 279
+        line_end: 286
+        excerpt: <waf:option value="ja_JP">日本語</waf:option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 292
+        line_end: 301
+        excerpt: <waf:option value="REPTILES">爬虫類</waf:option>
+    stack_metadata:
+      field: favorite_category
+      values: en_US, ja_JP, zh_CN, BIRDS, CATS, DOGS, FISH, REPTILES
+  - record_key: LDG-L0-32-007
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL offer a MyList checkbox with text `MyList 機能を有効にすることを希望します。` and an explanation, checked per the profile's MyList preference. The system SHALL offer a banner checkbox with text `ペットの情報バナー機能を有効にすることを希望します。` and an explanation, checked per the profile's banner preference.
+    confidence: high
+    risk_class: presentational
+    plain_text: Two opt-in checkboxes, for MyList and pet information banners, show the customer's saved choices.
+    technical_note: Checkboxes mylist_on and banners_on are checked from the profile preferences.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 306
+        line_end: 312
+        excerpt: <waf:checkbox name="mylist_on">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/edit_customer.jsp
+        line_start: 317
+        line_end: 323
+        excerpt: <waf:checkbox name="banners_on">
+    stack_metadata:
+      field: banners_on
+  - record_key: LDG-L0-33-001
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL show the Japanese order information form with a billing section titled `請求書送付先` and a shipping section titled `商品配送先`, posted to the order action, with a submit button labelled `送信`. The system SHALL accept family name and given name up to `30` characters and postal code up to `12` characters (labels `姓`, `名`, `郵便番号`), validate them, and prefill them from the customer's contact info. GIVEN the shipping section is rendered WHEN the page is shown THEN the system SHALL prefill the shipping fields (family name, given name, zip, state, city, streets, country, telephone, email) with the same customer contact info values as billing.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Japanese order form has billing and shipping sections, name and postal code fields with length limits, prefilled from the customer's contact info (shipping prefilled the same as billing), and a submit button.
+    technical_note: Form posts via POST to order.do. Fields family_name_a/b, given_name_a/b, postal_code_a/b with maxlength 30/30/12, validated. Shipping (_b) fields prefilled from the same contact info as billing (_a).
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/enter_order_information.jsp
+        line_start: 49
+        line_end: 51
+        excerpt: <waf:form name="order_ino" method="POST" action="order.do">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/enter_order_information.jsp
+        line_start: 58
+        line_end: 91
+        excerpt: name="family_name_a"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/enter_order_information.jsp
+        line_start: 205
+        line_end: 339
+        excerpt: <waf:value><c:out value="${customer.account.contactInfo.familyName}"/></waf:value>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/enter_order_information.jsp
+        line_start: 343
+        line_end: 343
+        excerpt: <input class="petstore_form" type="submit" value="送信">
+    stack_metadata:
+      page: ja/enter_order_information.jsp
+      method: POST
+      action: order.do
+      fields: family_name_a, given_name_a, postal_code_a, family_name_b, given_name_b, postal_code_b
+      ja_text: 請求書送付先; 商品配送先; 姓; 名; 郵便番号; 送信
+  - record_key: LDG-L0-33-002
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL offer a prefecture selector (label `都道府県名`) for billing and shipping with only `東京都`, `大阪府`, `長野県`, preselecting the customer's state. The system SHALL offer a country selector (label `国名`) with `アメリカ`, `カナダ`, `日本`; billing also offers `中国`, shipping does not. GIVEN the page is rendered WHEN the selectors are shown THEN the country selector has no blank option, so a selection is always submitted.
+    confidence: low
+    risk_class: presentational
+    plain_text: Prefecture and country dropdowns offer fixed choices; billing has an extra country, China; no blank option exists so a value is always submitted.
+    technical_note: Select fields state_or_province_a/b preselected from customer state; country selectors have no explicit blank option.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/enter_order_information.jsp
+        line_start: 99
+        line_end: 105
+        excerpt: |-
+          <waf:option value="東京都">東京都</waf:option>
+          <waf:option value="長野県">長野県</waf:option>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/enter_order_information.jsp
+        line_start: 155
+        line_end: 161
+        excerpt: <waf:option value="中国" />
+    stack_metadata:
+      fields: state_or_province_a, state_or_province_b
+      ja_text: 都道府県名; 東京都; 大阪府; 長野県; 国名; アメリカ; カナダ; 日本; 中国
+  - record_key: LDG-L0-33-003
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL accept city (label `市町村名`), street (`町名番地`) and second address line up to `70` characters, with a visible size of `55` for city and street; city and street 1 are validated, street 2 is not validated. The system SHALL accept billing and shipping telephone and email with a maximum length of `70` and a visible size of `12`, validated, prefilled from the customer's telephone and email.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Address, phone and email fields allow 70 characters; city and street are shown 55 wide, phone and email only 12 wide; second address line is not validated.
+    technical_note: Fields city_a/b, address_1_a/b, address_2_a/b, telephone_number_a/b, email_a/b; maxlength 70; size 55 for city/street, 12 for telephone/email. The 12-character visible width is narrow for 70 characters.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/enter_order_information.jsp
+        line_start: 113
+        line_end: 147
+        excerpt: |-
+          name="address_2_a"
+          size="55"
+                              maxlength="70"
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/enter_order_information.jsp
+        line_start: 184
+        line_end: 189
+        excerpt: |-
+          name="email_a"
+                                         size="12"
+                              maxlength="70"
+    stack_metadata:
+      fields: city_a, address_1_a, address_2_a, city_b, address_1_b, address_2_b, telephone_number_a, email_a, telephone_number_b, email_b
+      ja_text: 市町村名; 町名番地
+  - record_key: LDG-L0-34-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show in the Japanese footer the description text `Java ペット屋さんでもは` ... `をご覧ください。` stating the pet store is a sample application of Java BluePrints for the Enterprise, with a link to `http://java.sun.com/j2ee/blueprints/`, and SHALL show a link row (`Java BluePrints for the Enterprise`, `Java Software`, `Sun Microsystems`) and the copyright notice `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+    confidence: high
+    risk_class: presentational
+    plain_text: The Japanese footer describes the pet store as a Java BluePrints sample, links to the website, and shows a link row and copyright notice.
+    technical_note: Static JSP footer in the ja docroot.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/footer.jsp
+        line_start: 51
+        line_end: 54
+        excerpt: Java BluePrints for the Enterpriseのウェブサイト
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/footer.jsp
+        line_start: 61
+        line_end: 65
+        excerpt: <a href="http://java.sun.com">Java Software</a>
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/footer.jsp
+      locale: ja
+  - record_key: LDG-L0-34-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL serve the Japanese page as the error page for server errors. GIVEN the exception is null WHEN the page is rendered THEN the system SHALL substitute a new exception with the message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL show the heading `サーバエラー`, the exception message in red bold, the text `あなたのリクエストは正常に終了しませんでした。サーバで以下のエラーが 発生しました。`, and the stack trace, and SHALL tell the user `システム管理者にお問い合わせ下さい。`. The system SHALL show the stack trace and the exception message to the end user unescaped.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Server errors show a Japanese error page with heading, red bold message, explanation, stack trace and an instruction to contact the administrator. A default message is used if there is no exception. Message and trace are output unescaped.
+    technical_note: JSP with isErrorPage=true; creates new Exception when null; prints message and stack trace without escaping.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/general_error.jsp
+        line_start: 53
+        line_end: 56
+        excerpt: |-
+          <%@ page isErrorPage="true" %>
+          exception = new Exception("Exception UNAVAILABLE: Tracing Stack...");
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/general_error.jsp
+        line_start: 60
+        line_end: 74
+        excerpt: |-
+          <h2>サーバエラー </h2>
+          <% exception.printStackTrace(new java.io.PrintWriter(out)); %>
+          <p> システム管理者にお問い合わせ下さい。 </p>
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/general_error.jsp
+      isErrorPage: 'true'
+  - record_key: LDG-L0-34-003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL look up the item by the requested item id with locale `ja_JP` and show its attribute and product name, with the page title showing the item attribute followed by the product name, and the image from `images/` plus the item's image location. The system SHALL show list cost under `定価:` and unit cost under `今日の値段:`, both formatted as Japanese currency (`ja_JP`). The system SHALL show a link `カートに追加` that triggers the purchase action with the item id.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Japanese item page shows the item with name, image, list and unit prices in yen, and an add-to-cart link.
+    technical_note: JSP item page; item looked up with item_id and ja_JP; link uses purchase action.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/item.jsp
+        line_start: 55
+        line_end: 82
+        excerpt: |-
+          <c:set value="${param.item_id}" target="${catalog}" property="itemId"/>
+          <img src='images/<c:out value="${item.imageLocation}"/>'>
+          <b>今日の値段:</b>
+          <c:param name="action" value="purchase"/>
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/item.jsp
+      locale: ja_JP
+      action: purchase
+      image_prefix: images/
+  - record_key: LDG-L0-34-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: GIVEN the customer profile favorites preference equals `true` WHEN the Japanese page is displayed THEN the system SHALL show the favorites list, otherwise nothing. The system SHALL load the products of the customer's favorite category starting at `0` with a count of `10` in locale `ja_JP`, so a larger category is truncated to the first `10` products. The system SHALL show the title `お気に入りのペット` and subtitle `ここであなたのお気に入りのペットを購入できます。`, and for each product a link to the product page (`product.screen?product_id=` plus the product id) labelled with the product name.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Customers who enabled the favorites preference see up to 10 products of their favorite category with links to each.
+    technical_note: JSP checks myListPreference == 'true'; fetches products with start 0, count 10.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/mylist.jsp
+        line_start: 60
+        line_end: 72
+        excerpt: |-
+          <c:if test="${customer.profile.myListPreference =='true'}">
+          <c:set value="10" target="${catalog}" property="count"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/mylist.jsp
+        line_start: 80
+        line_end: 81
+        excerpt: <font color="#FFFFFF">お気に入りのペット</font>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/mylist.jsp
+        line_start: 92
+        line_end: 94
+        excerpt: <c:forEach var="item" items="${pageResults.list}" >
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/mylist.jsp
+      field: myListPreference
+      link: product.screen?product_id=
+  - record_key: LDG-L0-34-005
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: The system SHALL show on the order-completed page the heading `注文が完了しました`, the order id between `あなたの注文 Id は` and `です。`, a statement that a confirmation email will arrive `すぐに` at the order's email address (`宛に確認メールが届きます`), and the thank-you `Java ペット屋さんデモをご利用いただきましてありがとうございました。`. The order id and email are read from the order response without a null check.
+    confidence: low
+    risk_class: presentational
+    plain_text: After ordering, the Japanese page confirms completion, shows the order id, tells the customer a confirmation email will be sent, and thanks them.
+    technical_note: JSP reads order id and email from the order response with no null check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/order_completed.jsp
+        line_start: 47
+        line_end: 47
+        excerpt: <p class="petstore">注文が完了しました</p>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/order_completed.jsp
+        line_start: 51
+        line_end: 58
+        excerpt: |-
+          あなたの注文 Id は <c:out value="${orderresponse.orderId}"/> です。
+          <c:out value="${orderresponse.orderId}"/>
+          宛に確認メールが届きます
+          Java ペット屋さんデモをご利用いただきましてありがとうございました。
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/order_completed.jsp
+      locale: ja
+  - record_key: LDG-L0-35-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on the Japanese product screen, GIVEN a request with a `count` parameter, take the catalog start and count from the request parameters `start` and `count`; WHEN the request has no `count` parameter THEN the system SHALL reset start to `0` and count to `2`. The system SHALL set the locale to `ja_JP`, take the product id from the `product_id` parameter, list the items of that product, and cache the page output for `300000` ms. The system SHALL show the page title `この商品に相当するアイテム`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Japanese product page pages through items of a product, defaulting to the first page with 2 items, in the Japanese locale, with output cached for 5 minutes and the title shown.
+    technical_note: product.jsp reads start/count from request if count present, else start=0,count=2. Sets locale ja_JP, product_id param, cache tag in application context scope with timeout 300000 ms under name product_ja.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/product.jsp
+        line_start: 49
+        line_end: 80
+        excerpt: |-
+          <waf:cache name="product_ja" scope="context" duration="300000">
+          <c:set value="2" target="${catalog}" property="count"/>
+          この商品に相当するアイテム
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/product.jsp
+      locale: ja_JP
+      cache_name: product_ja
+      title_ja: この商品に相当するアイテム
+  - record_key: LDG-L0-35-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, for each item in the page results, show a row with a link to the item page showing the attribute and product name, the description, the list cost as Japanese currency, and an add-to-cart link labeled `カートに追加` (action purchase). WHEN a previous page is available THEN the system SHALL show a link `前へ` to the product screen with the start of the previous page and count `2`. WHEN a next page is available THEN the system SHALL show a link `次へ` to the product screen with the start of the next page and count equal to the current page size.
+    confidence: high
+    risk_class: presentational
+    plain_text: Each item row shows name, description, list price in yen and an add-to-cart link; previous and next links page through results.
+    technical_note: Loop over page results; the purchase action link; previous link hard-codes count 2; next link uses current page size.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/product.jsp
+        line_start: 95
+        line_end: 119
+        excerpt: <fmt:formatNumber value="${item.listCost}" type="currency" />
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/product.jsp
+        line_start: 132
+        line_end: 151
+        excerpt: |-
+          <c:if test="${pageResults.previousPageAvailable == true}">
+          <c:if test="${pageResults.nextPageAvailable == true}">
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/product.jsp
+      add_to_cart_ja: カートに追加
+      prev_ja: 前へ
+      next_ja: 次へ
+  - record_key: LDG-L0-35-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL store the cached page fragment under one name regardless of the product id, start or count parameters, GIVEN which cached content MAY be served for a different product or page for `300000` ms. The system SHALL copy start and count from the request without validation; WHEN no items exist THEN the system SHALL show only the title and an empty table, with no empty-result message.
+    confidence: low
+    risk_class: operational
+    plain_text: The cache ignores product and page, so the wrong content can show for 5 minutes. Paging values are not validated and empty results show an empty table.
+    technical_note: Cache key is the fixed name product_ja, not varying with product_id/start/count. No validation of start/count; no empty message.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/product.jsp
+        line_start: 49
+        line_end: 49
+        excerpt: <waf:cache name="product_ja" scope="context" duration="300000">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/product.jsp
+        line_start: 67
+        line_end: 69
+        excerpt: <c:set value="${param.start}" target="${catalog}" property="start"/>
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/product.jsp
+      cache_name: product_ja
+      timeout_ms: '300000'
+  - record_key: LDG-L0-35-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on the Japanese search screen, WHEN the request has a `count` parameter THEN take start and count from the request; otherwise use start `0` and count `2`; use locale `ja_JP` and the search query from `keywords`. WHEN the keywords are empty or the result size is 0 THEN the system SHALL show `該当する商品は見つかりません。`. WHEN results exist THEN the system SHALL show the heading `検索の結果:` and a line with the keywords in bold followed by `をキーワードに検索した該当するアイテム`.
+    confidence: high
+    risk_class: presentational
+    plain_text: Japanese search pages through results, defaulting to the first 2, shows a no-match message when nothing is found, and a heading with the bold keywords otherwise.
+    technical_note: search.jsp reads start/count if count present, else 0/2; query from keywords param; no-match when keywords empty or size 0.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/search.jsp
+        line_start: 64
+        line_end: 83
+        excerpt: |-
+          <c:set value="${param.keywords}" target="${catalog}" property="searchQuery"/>
+          <c:when test="${param.keywords == '' || pageResults.size == 0}">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/search.jsp
+        line_start: 87
+        line_end: 92
+        excerpt: をキーワードに検索した該当するアイテム
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/search.jsp
+      no_match_ja: 該当する商品は見つかりません。
+      heading_ja: '検索の結果:'
+      suffix_ja: をキーワードに検索した該当するアイテム
+  - record_key: LDG-L0-35-005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL, for each item in the search page results, show a row with an item link showing the attribute followed by the product name, the description, the unit cost (not the list cost) as Japanese currency, and an add-to-cart link `カートに追加`. WHEN a previous page is available THEN the system SHALL show a link `前へ` to the search screen with the keywords, the previous start and count `2`. WHEN a next page is available THEN the system SHALL show a link `次へ` with the next start and count equal to the page size. The system SHALL set the page locale to `ja_JP` for currency formatting only in the branch where results exist.
+    confidence: low
+    risk_class: presentational
+    plain_text: Search rows show name, description, unit price in yen and add-to-cart; previous and next links keep the keywords. The yen locale is applied only when results exist.
+    technical_note: Item rows use unit cost, not list cost. Previous link hard-codes count 2; next uses page size. Locale ja_JP set only in results branch.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/search.jsp
+        line_start: 86
+        line_end: 86
+        excerpt: <fmt:setLocale value="ja_JP" />
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/search.jsp
+        line_start: 117
+        line_end: 117
+        excerpt: <fmt:formatNumber value="${item.unitCost}" type="currency" />
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/search.jsp
+        line_start: 138
+        line_end: 158
+        excerpt: |-
+          <c:if test="${pageResults.previousPageAvailable == true}">
+          <c:if test="${pageResults.nextPageAvailable == true}">
+    stack_metadata:
+      file: legacy-source/app/src/apps/petstore/src/docroot/ja/search.jsp
+      add_to_cart_ja: カートに追加
+      prev_ja: 前へ
+      next_ja: 次へ
+      locale: ja_JP
+  - record_key: LDG-L0-36-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show the Japanese sidebar with the heading `ペット`. GIVEN categories exist in the catalog WHEN the sidebar is rendered THEN the system SHALL list, one per line, a link to the category page for each category showing the category name, retrieving categories for locale `ja_JP` with count `5` starting at `0`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Japanese sidebar shows the heading ペット and one link per category (up to 5 from the start, Japanese locale), each showing the category name.
+    technical_note: sidebar.jsp links to category.screen?category_id=<id>; catalog helper called with locale ja_JP, count 5, start 0.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/sidebar.jsp
+        line_start: 56
+        line_end: 76
+        excerpt: |-
+          <c:forEach var="item" items="${catalog.categories.list}" >
+          <font color="#FFFFFF">ペット</font>
+    stack_metadata:
+      file: ja/sidebar.jsp
+      heading: ペット
+      link: category.screen?category_id=
+      locale: ja_JP
+      count: '5'
+      start: '0'
+  - record_key: LDG-L0-36-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL cache the Japanese sidebar output for `300000` ms. GIVEN the cache is application-wide with no per-user key WHEN any user requests the sidebar THEN the system SHALL serve the same cached sidebar to all users.
+    confidence: medium
+    risk_class: operational
+    plain_text: The Japanese sidebar is cached for 300000 ms and the cached copy is shared by all users.
+    technical_note: Cache tag scope context, name sidebar_ja, timeout 300000 ms, no per-user key.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/sidebar.jsp
+        line_start: 48
+        line_end: 48
+        excerpt: <waf:cache name="sidebar_ja" scope="context" duration="300000">
+    stack_metadata:
+      cache_name: sidebar_ja
+      scope: context
+      timeout_ms: '300000'
+  - record_key: LDG-L0-36-003
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show on the Japanese sign-off page, in green, the message `Java ペット屋さん デモ でのお買い物ありがとうございました。` and the farewell text `またのお越しをお待ちしております。`.
+    confidence: high
+    risk_class: presentational
+    plain_text: After sign-off the Japanese page thanks the customer in green and shows a farewell.
+    technical_note: signoff.jsp static text; thanks message styled green.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/signoff.jsp
+        line_start: 46
+        line_end: 49
+        excerpt: |-
+          Java ペット屋さん デモ でのお買い物ありがとうございました。
+          またのお越しをお待ちしております。
+    stack_metadata:
+      file: ja/signoff.jsp
+  - record_key: LDG-L0-36-004
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show the Japanese sign-on page with the title `ログイン` and the prompt `お店に入りますか ?`. The system SHALL show an existing-customer form with the text `お店に入る場合はこちらからログインしてください。`, labels `ユーザ ID:` and `パスワード:`, and a submit button `ログイン`, submitted by POST to the sign-on check.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Japanese sign-on page has a title, a prompt and an existing-customer login form posted to the sign-on check.
+    technical_note: Form method POST action j_signon_check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/signon.jsp
+        line_start: 48
+        line_end: 49
+        excerpt: <p class="petstore_title">ログイン</p>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/signon.jsp
+        line_start: 54
+        line_end: 58
+        excerpt: <waf:form  name="existingcustomer" action="j_signon_check" method="POST">
+    stack_metadata:
+      file: ja/signon.jsp
+      action: j_signon_check
+  - record_key: LDG-L0-36-005
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: GIVEN the cookie `bp_signon` is present and not equal to '' WHEN the sign-on page is shown THEN the system SHALL prefill the user ID field (size `15`) with the cookie's value, leave the password field (size `15`) empty, and check the checkbox `ユーザ IDを保存する`. GIVEN the cookie is absent or equal to '' THEN the system SHALL default the user ID to `j2ee-ja`, prefill the password field (size `15`) with a non-empty default value, and leave the checkbox unchecked. The system SHALL offer the checkbox `ユーザ IDを保存する`.
+    confidence: medium
+    plain_text: A remembered user ID is prefilled with an empty password and the remember box ticked; otherwise a default user ID and default password are prefilled and the box is unticked.
+    technical_note: Test compares the cookie object, not its value; password row rendered inside the cookie branch. Fields j_username, j_password, checkbox j_remember_username.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/signon.jsp
+        line_start: 67
+        line_end: 87
+        excerpt: <c:when  test="${cookie['bp_signon'] != null && cookie['bp_signon'] !=''}">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/signon.jsp
+        line_start: 91
+        line_end: 110
+        excerpt: value="j2ee-ja"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/signon.jsp
+        line_start: 122
+        line_end: 125
+        excerpt: <waf:checked><c:out value="${cookie['bp_signon'] != null && cookie['bp_signon'] !=''}"/></waf:checked>
+    stack_metadata:
+      cookie: bp_signon
+      fields: j_username, j_password, j_remember_username
+      default_user: j2ee-ja
+  - record_key: LDG-L0-36-006
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: The system SHALL show a new-customer form with the text `新規にユーザ登録する場合はこちらに必要事項を入力してください。`, labels `ユーザ ID:`, `パスワード:` and `パスワード (確認):`, fields of size `15`, and a submit button `新規ユーザ登録`, submitted by POST to the user-creation action. The system SHALL NOT check on the page that the two new-customer passwords match. Both forms use a validation setting named `validation`.
+    confidence: low
+    plain_text: New customers register with a user ID, password and confirmation; the page does not check that the passwords match.
+    technical_note: POST createuser.do; fields j_password_2 for confirmation; forms use validation setting `validation`; no client-side check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/signon.jsp
+        line_start: 132
+        line_end: 180
+        excerpt: |-
+          <waf:form name="newcustomer" action="createuser.do" method="POST">
+          validation="validation"
+    stack_metadata:
+      action: createuser.do
+      field: j_password_2
+      setting: validation
+  - record_key: LDG-L0-36-007
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: GIVEN sign-on failed WHEN the failure page is shown THEN the system SHALL show the heading `ログインエラー`, the message `入力された情報で認証できませんでした。` and `ユーザ名とパスワードのご確認をお願いします。`, and a link `ログインページに戻る` to the sign-on page.
+    confidence: high
+    risk_class: presentational
+    plain_text: A failed login shows an error and a link back to the sign-on page.
+    technical_note: Link target signon.screen.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/ja/signon_failed.jsp
+        line_start: 47
+        line_end: 52
+        excerpt: <p><a href="signon.screen">ログインページに戻る</a></p>
+    stack_metadata:
+      file: ja/signon_failed.jsp
+      link: signon.screen
