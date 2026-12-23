@@ -1,0 +1,1186 @@
+recommendations:
+  - record_key: LI-ORDER-ENT-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/rsrc/schemas/LineItem.dtd:38; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: XMLD-OP-INT-0106
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/LineItem.dtd:38; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: XMLD-ORDPROC-INT-0001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd:11; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: XMLD-ORDPROC-INT-0002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd:18; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: XMLD-ORDPROC-INT-0005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPALineItem.xsd:10; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: XMLD-ORDPROC-INT-0006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/PurchaseOrder.dtd:38; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: XMLD-ORDPROC-INT-0007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/OrderApproval.dtd:38; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: XMLD-ORDPROC-INT-0010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/Invoice.dtd:41; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L2-2-014
+    recommendation: accept
+    confidence: low
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/InvoiceTD.java:63; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L2-2-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L2-3-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/OrderApprovalTD.java:66; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L2-3-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L2-3-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/PurchaseOrderTD.java:63; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L2-3-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L2-3-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/OrderApprovalTD.java:64; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L2-3-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/PurchaseOrderTD.java:58; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-13-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:129; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-13-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:135; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:432; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:445; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:449; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:453; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:457; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:465; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:473; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-011
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:507; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-028
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:609; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-029
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:627; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-030
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:631; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-031
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:635; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-032
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:639; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-14-034
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:647; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-15-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/sun-j2ee-ri.xml:655; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-2-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java:85; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-2-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java:97; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-2-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java:122; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-2-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java:122; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-2-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L4-2-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L4-2-022
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java:82; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-2-023
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/InvoiceMDB.java:145; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-5-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItemEJB.java:141; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-5-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItemEJB.java:158; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-5-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItemEJB.java:171; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:67; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:78; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:98; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:107; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:134; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:140; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-009
+    recommendation: accept
+    confidence: low
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:156; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:172; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:71; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L4-6-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/OrderApproval.java:118; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:59; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:60; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:61; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:62; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:63; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:73; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:74; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:134; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:139; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:144; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:184; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:194; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:207; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:212; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:225; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-016
+    recommendation: accept
+    confidence: low
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L5-6-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:249; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-018
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:256; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-019
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:278; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-020
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:282; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-021
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:322; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-022
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:332; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L5-6-023
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrder.java:128; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L12-1-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java:61; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L12-1-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java:67; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L12-1-005
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java:76; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L12-1-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java:80; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L12-1-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/EJBControllerLocalEJB.java:72; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-7-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/application.xml:47; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-7-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/application.xml:60; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-7-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/application.xml:47; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-8-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/LocaleUtil.java:49; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-8-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L0-8-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/JNDINames.java:50; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-8-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/JNDINames.java:74; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-8-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/JNDINames.java:50; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-8-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/customerrelations/ejb/JNDINames.java:48; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-8-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/JNDINames.java:48; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-9-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java:49; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-9-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java:52; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-9-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/QueueHelper.java:55; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-9-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L0-9-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/JNDINames.java:47; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-003
+    recommendation: accept
+    confidence: low
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:120; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:120; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:127; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:185; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:290; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:212; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:217; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:224; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:277; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-012
+    recommendation: accept
+    confidence: low
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:312; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:307; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-014
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:312; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-015
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:317; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:324; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-10-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:377; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-11-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:708; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-11-024
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:665; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-11-025
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/ejb-jar.xml:719; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-2-001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java:58; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-2-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java:63; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-2-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java:89; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-2-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java:93; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-2-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java:103; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-2-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java:108; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-2-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L3-2-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java:142; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-2-009
+    recommendation: accept
+    confidence: low
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java:145; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-6-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java:54; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-6-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java:55; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-6-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java:56; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-6-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java:71; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-6-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java:107; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-6-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java:139; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-6-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java:150; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-6-008
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java:71; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-8-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/ChangedOrder.java:45; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-8-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/ChangedOrder.java:51; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-8-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/ChangedOrder.java:66; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L3-8-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/ChangedOrder.java:89; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-48-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/petstore/src/ejb-jar.xml:72; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-48-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/petstore/src/ejb-jar.xml:111; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-48-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/petstore/src/ejb-jar.xml:121; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-50-031
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/petstore/src/sun-j2ee-ri.xml:471; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-50-032
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/petstore/src/sun-j2ee-ri.xml:488; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-50-033
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/petstore/src/sun-j2ee-ri.xml:496; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: CONF-ORDER-PROCESSING-REQ-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Threshold literals appear in code and configuration; accept, and confirm with Intent that the limits are still the policy.
+  - record_key: CONF-ORDER-PROCESSING-REQ-0002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/conf/petstore.properties:85; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: CONF-ORDER-PROCESSING-REQ-0003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/conf/petstore.properties:93; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:86; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:93; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:102; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-018
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:111; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-019
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:120; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-020
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:129; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-021
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:138; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-022
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:147; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-023
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:156; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-024
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:167; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-025
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:184; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-72-026
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/lineitem/src/ejb-jar.xml:196; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: SETUP-ORDER-PROCESSING-INTEGRATION-0001
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/setup.xml:79; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: SETUP-ORDER-PROCESSING-INTEGRATION-0002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/setup.xml:128; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L1-8-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/manager/ejb/ManagerEJB.java:61; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L1-8-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/manager/ejb/ManagerEJB.java:75; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L1-8-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionDelegateFactory.java:48; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L1-8-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/manager/ejb/ManagerEJB.java:67; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L1-8-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/manager/ejb/ManagerEJB.java:78; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L1-8-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionDelegateFactory.java:46; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-73-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java:51; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-73-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java:54; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-73-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java:57; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-73-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java:61; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-73-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/OrderStatusNames.java:65; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java:53; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java:63; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java:72; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java:92; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java:99; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java:51; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java:55; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java:59; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionException.java:82; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java:65; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-74-011
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/transitions/TransitionInfo.java:69; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:46; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:57; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:70; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:81; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:89; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-006
+    recommendation: accept
+    confidence: low
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:103; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:185; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:262; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:274; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:283; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:294; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:303; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:314; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:325; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:336; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:345; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:357; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-018
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:369; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-75-019
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/processmanager/src/ejb-jar.xml:380; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-76-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/JNDINames.java:52; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-78-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml:439; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-78-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/ejb-jar.xml:571; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java:85; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java:118; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java:122; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/action/EJBActionSupport.java:52; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/action/EJBActionSupport.java:54; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultWebController.java:68; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultWebController.java:75; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/EventMapping.java:51; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-009
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/EventMapping.java:67; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-010
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/action/EJBActionSupport.java:48; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-011
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java:126; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-012
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java:130; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-013
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/EventMapping.java:57; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L0-101-014
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/EventMapping.java:61; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-3-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java:105; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-3-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java:114; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-3-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java:146; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-3-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java:171; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-3-005
+    recommendation: accept
+    confidence: low
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java:191; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-3-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java:216; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-3-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/OrderApprovalMDB.java:237; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-4-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java:85; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-4-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L7-4-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java:142; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-4-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Threshold literals appear in code and configuration; accept, and confirm with Intent that the limits are still the policy.
+  - record_key: LDG-L7-4-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/PurchaseOrderMDB.java:172; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L7-4-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Threshold literals appear in code and configuration; accept, and confirm with Intent that the limits are still the policy.
+  - record_key: LDG-L6-3-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java:188; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L6-3-002
+    recommendation: accept
+    confidence: medium
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L6-3-003
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java:213; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L6-3-004
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java:225; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L6-3-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java:247; the statement matches the cited code or descriptor, so accept it as written.
+  - record_key: LDG-L6-3-006
+    recommendation: accept
+    confidence: medium
+    reason: >
+      The statement describes what the code does on a malformed input, which looks like a legacy defect; confirm the behaviour and let the Business Owner decide in the defect register whether it is right.
+  - record_key: LDG-L6-3-007
+    recommendation: accept
+    confidence: medium
+    reason: >
+      Single pass record read from legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/ejb/PurchaseOrderEJB.java:281; the statement matches the cited code or descriptor, so accept it as written.
