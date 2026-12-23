@@ -1,0 +1,1849 @@
+records:
+  - record_key: WAF-SCR-SCREEN-0001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the screen `MAIN` with the page title `Welcome to Java Pet Store Demo`, composed from the template parts banner, body, pet footer, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Welcome to Java Pet Store Demo" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /index.jsp; annotation /estore/annotation/ann_overview_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 45
+        line_end: 53
+        excerpt: |
+          <screen>
+          <screen-name>MAIN</screen-name>
+          <parameter key="HtmlTitle" value="Welcome to Java Pet Store Demo" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/index.jsp" direct="false"/>
+          <parameter key="HtmlPetFooter" value="/petfooter.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_overview_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "MAIN"
+      jsp.page: "/index.jsp"
+  - record_key: WAF-SCR-SCREEN-0002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the screen `ERROR` with the page title `Error`, composed from the template parts banner, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Error" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /errorpage.jsp; annotation /estore/annotation/ann_all.html (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 56
+        line_end: 63
+        excerpt: |
+          <screen>
+          <screen-name>ERROR</screen-name>
+          <parameter key="HtmlTitle" value="Error" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/errorpage.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_all.html" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "ERROR"
+      jsp.page: "/errorpage.jsp"
+  - record_key: WAF-SCR-SCREEN-0003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the screen `SEARCH` with the page title `Search`, composed from the template parts banner, top index, body, pet footer, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Search" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /search.jsp; annotation /estore/annotation/ann_jsp_bigpicture.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 65
+        line_end: 74
+        excerpt: |
+          <screen>
+          <screen-name>SEARCH</screen-name>
+          <parameter key="HtmlTitle" value="Search" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/search.jsp" direct="false"/>
+          <parameter key="HtmlPetFooter" value="/petfooter.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_jsp_bigpicture.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "SEARCH"
+      jsp.page: "/search.jsp"
+  - record_key: WAF-SCR-SCREEN-0004
+    kind: screen
+    capability_key: shopping-cart
+    requirement: >
+      The system SHALL provide the screen `CART` with the page title `Cart`, composed from the template parts banner, top index, body, pet footer, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Cart" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /cart.jsp; annotation /estore/annotation/ann_ejb_components.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 76
+        line_end: 85
+        excerpt: |
+          <screen>
+          <screen-name>CART</screen-name>
+          <parameter key="HtmlTitle" value="Cart" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/cart.jsp" direct="false"/>
+          <parameter key="HtmlPetFooter" value="/petfooter.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_ejb_components.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "CART"
+      jsp.page: "/cart.jsp"
+  - record_key: WAF-SCR-SCREEN-0005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the screen `CATALOG` with the page title `Catalog`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Catalog" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /splash.jsp; annotation /estore/annotation/ann_database_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 87
+        line_end: 95
+        excerpt: |
+          <screen>
+          <screen-name>CATALOG</screen-name>
+          <parameter key="HtmlTitle" value="Catalog" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/splash.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_database_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "CATALOG"
+      jsp.page: "/splash.jsp"
+  - record_key: WAF-SCR-SCREEN-0006
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the screen `CATEGORY` with the page title `Product Category`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Product Category" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /productcategory.jsp; annotation /estore/annotation/ann_dynamic_generation_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 97
+        line_end: 105
+        excerpt: |
+          <screen>
+          <screen-name>CATEGORY</screen-name>
+          <parameter key="HtmlTitle" value="Product Category" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/productcategory.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_dynamic_generation_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "CATEGORY"
+      jsp.page: "/productcategory.jsp"
+  - record_key: WAF-SCR-SCREEN-0007
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the screen `PRODUCT` with the page title `Product Category`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Product Category" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /product.jsp; annotation /estore/annotation/ann_jsp_bigpicture.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 107
+        line_end: 115
+        excerpt: |
+          <screen>
+          <screen-name>PRODUCT</screen-name>
+          <parameter key="HtmlTitle" value="Product Category" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/product.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_jsp_bigpicture.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "PRODUCT"
+      jsp.page: "/product.jsp"
+  - record_key: WAF-SCR-SCREEN-0008
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the screen `PRODUCT_DETAILS` with the page title `Product Information`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Product Information" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /productdetails.jsp; annotation /estore/annotation/ann_jsp_components_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 117
+        line_end: 125
+        excerpt: |
+          <screen>
+          <screen-name>PRODUCT_DETAILS</screen-name>
+          <parameter key="HtmlTitle" value="Product Information" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/productdetails.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_jsp_components_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "PRODUCT_DETAILS"
+      jsp.page: "/productdetails.jsp"
+  - record_key: WAF-SCR-SCREEN-0009
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `ACCOUNT_CREATED` with the page title `Account Created`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Account Created" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /accountcreationsuccess.jsp; annotation /estore/annotation/ann_account_ejb.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 127
+        line_end: 135
+        excerpt: |
+          <screen>
+          <screen-name>ACCOUNT_CREATED</screen-name>
+          <parameter key="HtmlTitle" value="Account Created" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/accountcreationsuccess.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_account_ejb.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "ACCOUNT_CREATED"
+      jsp.page: "/accountcreationsuccess.jsp"
+  - record_key: WAF-SCR-SCREEN-0010
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `ACCOUNT_UPDATED` with the page title `Account Updated`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Account Updated" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /accountupdatesuccess.jsp; annotation /estore/annotation/ann_account_ejb.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 137
+        line_end: 145
+        excerpt: |
+          <screen>
+          <screen-name>ACCOUNT_UPDATED</screen-name>
+          <parameter key="HtmlTitle" value="Account Updated" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/accountupdatesuccess.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_account_ejb.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "ACCOUNT_UPDATED"
+      jsp.page: "/accountupdatesuccess.jsp"
+  - record_key: WAF-SCR-SCREEN-0011
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `CREATE_ACCOUNT` with the page title `Create New Account`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Create New Account" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /createnewaccount.jsp; annotation /estore/annotation/ann_account_ejb.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 147
+        line_end: 155
+        excerpt: |
+          <screen>
+          <screen-name>CREATE_ACCOUNT</screen-name>
+          <parameter key="HtmlTitle" value="Create New Account" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/createnewaccount.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_account_ejb.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "CREATE_ACCOUNT"
+      jsp.page: "/createnewaccount.jsp"
+  - record_key: WAF-SCR-SCREEN-0012
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `EDIT_ACCOUNT` with the page title `Edit Account`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Edit Account" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /editaccount.jsp; annotation /estore/annotation/ann_account_ejb.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 157
+        line_end: 165
+        excerpt: |
+          <screen>
+          <screen-name>EDIT_ACCOUNT</screen-name>
+          <parameter key="HtmlTitle" value="Edit Account" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/editaccount.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_account_ejb.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "EDIT_ACCOUNT"
+      jsp.page: "/editaccount.jsp"
+  - record_key: WAF-SCR-SCREEN-0013
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the screen `HELP` with the page title `Help`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Help" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /help.jsp; annotation /estore/annotation/ann_ejb_bigpicture.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 167
+        line_end: 175
+        excerpt: |
+          <screen>
+          <screen-name>HELP</screen-name>
+          <parameter key="HtmlTitle" value="Help" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/help.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_ejb_bigpicture.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "HELP"
+      jsp.page: "/help.jsp"
+  - record_key: WAF-SCR-SCREEN-0014
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL provide the screen `CHECK_OUT` with the page title `Check Out`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Check Out" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /checkout.jsp; annotation /estore/annotation/ann_security_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 177
+        line_end: 185
+        excerpt: |
+          <screen>
+          <screen-name>CHECK_OUT</screen-name>
+          <parameter key="HtmlTitle" value="Check Out" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/checkout.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_security_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "CHECK_OUT"
+      jsp.page: "/checkout.jsp"
+  - record_key: WAF-SCR-SCREEN-0015
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL provide the screen `PLACE_ORDER` with the page title `Enter Your Information`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Enter Your Information" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /enteruserdata.jsp; annotation /estore/annotation/ann_security_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 187
+        line_end: 195
+        excerpt: |
+          <screen>
+          <screen-name>PLACE_ORDER</screen-name>
+          <parameter key="HtmlTitle" value="Enter Your Information" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/enteruserdata.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_security_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "PLACE_ORDER"
+      jsp.page: "/enteruserdata.jsp"
+  - record_key: WAF-SCR-SCREEN-0016
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL provide the screen `ENTER_ACCOUNT_INFORMATION` with the page title `Enter Account Information`, composed from the template parts banner, top index, body and a developer annotation panel. This screen carries no footer entry, and the request mappings of the same descriptor route to no URL to it.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Enter Account Information" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it. No page address leads to it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /entershippingaddress.jsp; annotation /estore/annotation/ann_security_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 197
+        line_end: 204
+        excerpt: |
+          <screen>
+          <screen-name>ENTER_ACCOUNT_INFORMATION</screen-name>
+          <parameter key="HtmlTitle" value="Enter Account Information" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/entershippingaddress.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_security_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "ENTER_ACCOUNT_INFORMATION"
+      jsp.page: "/entershippingaddress.jsp"
+  - record_key: WAF-SCR-SCREEN-0017
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL provide the screen `ENTER_SHIPPING_INFORMATION` with the page title `Enter Shipping Information`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Enter Shipping Information" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /entershippingaddress.jsp; annotation /estore/annotation/ann_security_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 206
+        line_end: 214
+        excerpt: |
+          <screen>
+          <screen-name>ENTER_SHIPPING_INFORMATION</screen-name>
+          <parameter key="HtmlTitle" value="Enter Shipping Information" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/entershippingaddress.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_security_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "ENTER_SHIPPING_INFORMATION"
+      jsp.page: "/entershippingaddress.jsp"
+  - record_key: WAF-SCR-SCREEN-0018
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL provide the screen `VALIDATE_BILLING_INFORMATION` with the page title `Confirm Shipping Data`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Confirm Shipping Data" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /confirmshippingdata.jsp; annotation /estore/annotation/ann_database_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 216
+        line_end: 224
+        excerpt: |
+          <screen>
+          <screen-name>VALIDATE_BILLING_INFORMATION</screen-name>
+          <parameter key="HtmlTitle" value="Confirm Shipping Data" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/confirmshippingdata.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_database_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "VALIDATE_BILLING_INFORMATION"
+      jsp.page: "/confirmshippingdata.jsp"
+  - record_key: WAF-SCR-SCREEN-0019
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL provide the screen `COMMIT_ORDER` with the page title `Order Shipped`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Order Shipped" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /shiporder.jsp; annotation /estore/annotation/ann_order_commit.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 226
+        line_end: 234
+        excerpt: |
+          <screen>
+          <screen-name>COMMIT_ORDER</screen-name>
+          <parameter key="HtmlTitle" value="Order Shipped" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/shiporder.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_order_commit.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "COMMIT_ORDER"
+      jsp.page: "/shiporder.jsp"
+  - record_key: WAF-SCR-SCREEN-0020
+    kind: screen
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL provide the screen `MISSING_FORM_DATA` with the page title `Missing Form Data`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Missing Form Data" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /missingformdata.jsp; annotation /estore/annotation/ann_overview_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 236
+        line_end: 244
+        excerpt: |
+          <screen>
+          <screen-name>MISSING_FORM_DATA</screen-name>
+          <parameter key="HtmlTitle" value="Missing Form Data" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/missingformdata.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_overview_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "MISSING_FORM_DATA"
+      jsp.page: "/missingformdata.jsp"
+  - record_key: WAF-SCR-SCREEN-0021
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `DUPLICATE_ACCOUNT` with the page title `Duplicate Account Error`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Duplicate Account Error" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /duplicateaccount.jsp; annotation /estore/annotation/ann_overview_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 246
+        line_end: 254
+        excerpt: |
+          <screen>
+          <screen-name>DUPLICATE_ACCOUNT</screen-name>
+          <parameter key="HtmlTitle" value="Duplicate Account Error" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/duplicateaccount.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_overview_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "DUPLICATE_ACCOUNT"
+      jsp.page: "/duplicateaccount.jsp"
+  - record_key: WAF-SCR-SCREEN-0022
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `SIGN_IN` with the page title `Sign In`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Sign In" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /signin.jsp; annotation /estore/annotation/ann_security_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 256
+        line_end: 264
+        excerpt: |
+          <screen>
+          <screen-name>SIGN_IN</screen-name>
+          <parameter key="HtmlTitle" value="Sign In" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/signin.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_security_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "SIGN_IN"
+      jsp.page: "/signin.jsp"
+  - record_key: WAF-SCR-SCREEN-0023
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `SIGN_IN_SUCCESS` with the page title `Welcome`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Welcome" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /signinsuccess.jsp; annotation /estore/annotation/ann_security_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 266
+        line_end: 274
+        excerpt: |
+          <screen>
+          <screen-name>SIGN_IN_SUCCESS</screen-name>
+          <parameter key="HtmlTitle" value="Welcome" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/signinsuccess.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_security_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "SIGN_IN_SUCCESS"
+      jsp.page: "/signinsuccess.jsp"
+  - record_key: WAF-SCR-SCREEN-0024
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `SIGN_IN_ERROR` with the page title `Sign In`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Sign In" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /error.jsp; annotation /estore/annotation/ann_security_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 276
+        line_end: 284
+        excerpt: |
+          <screen>
+          <screen-name>SIGN_IN_ERROR</screen-name>
+          <parameter key="HtmlTitle" value="Sign In" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/error.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_security_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "SIGN_IN_ERROR"
+      jsp.page: "/error.jsp"
+  - record_key: WAF-SCR-SCREEN-0025
+    kind: screen
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL provide the screen `SIGN_OUT` with the page title `Sign Off`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+    confidence: medium
+    confidence_basis: >
+      One clear declaration in the en_US screen definitions; the ja_JP variant is in another shard and was not read, and which URL reaches the screen is stated in the request mappings, not here.
+    risk_class: presentational
+    basis: >
+      The screen definition names the title and the page fragments filling the template.
+    plain_text: >
+      A page titled "Sign Off" is shown to the shopper, made up of the standard banner, the page content and the footer parts listed for it.
+    technical_note: >
+      Declared in the English screen definitions with template /template.jsp. Body fragment /signoff.jsp; annotation /estore/annotation/ann_security_j2ee.jsp (direct). Locale variant for ja_JP is declared by request mappings as a separate file.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 286
+        line_end: 294
+        excerpt: |
+          <screen>
+          <screen-name>SIGN_OUT</screen-name>
+          <parameter key="HtmlTitle" value="Sign Off" direct="true"/>
+          <parameter key="HtmlBanner" value="/banner.jsp" direct="false"/>
+          <parameter key="HtmlTopIndex" value="/topindex.jsp" direct="false"/>
+          <parameter key="HtmlBody" value="/signoff.jsp" direct="false"/>
+          <parameter key="HtmlFooter" value="/footer.jsp" direct="false"/>
+          <parameter key="Annotation" value="/estore/annotation/ann_security_j2ee.jsp" direct="true"/>
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      url_pattern_screen: "SIGN_OUT"
+      jsp.page: "/signoff.jsp"
+  - record_key: WAF-DMO-SCREEN-0001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `waf` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Welcome to the WAF" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen waf in the en_US definitions; body fragment /body.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 49
+        line_end: 55
+        excerpt: |
+          <screen name="waf">
+          <parameter key="title" value="Welcome to the WAF" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/body.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/body.jsp"
+  - record_key: WAF-DMO-SCREEN-0002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `locale_action` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Welcome to the WAF" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen locale_action in the en_US definitions; body fragment /changelocale.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 57
+        line_end: 63
+        excerpt: |
+          <screen name="locale_action">
+          <parameter key="title" value="Welcome to the WAF" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/changelocale.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/changelocale.jsp"
+  - record_key: WAF-DMO-SCREEN-0003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `locale_change_success` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Welcome to the WAF" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen locale_change_success in the en_US definitions; body fragment /changelocalesuccess.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 65
+        line_end: 71
+        excerpt: |
+          <screen name="locale_change_success">
+          <parameter key="title" value="Welcome to the WAF" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/changelocalesuccess.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/changelocalesuccess.jsp"
+  - record_key: WAF-DMO-SCREEN-0004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `taglibs` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the `special` template (`/template2.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Welcome to the WAF" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen taglibs in the en_US definitions; body fragment /taglibs.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 73
+        line_end: 79
+        excerpt: |
+          <screen name="taglibs" template="special">
+          <parameter key="title" value="Welcome to the WAF" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/taglibs.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/taglibs.jsp"
+  - record_key: WAF-DMO-SCREEN-0005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `templating` titled `Welcome to the WAF`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Welcome to the WAF" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen templating in the en_US definitions; body fragment /templating.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 81
+        line_end: 87
+        excerpt: |
+          <screen name="templating">
+          <parameter key="title" value="Welcome to the WAF" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/templating.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/templating.jsp"
+  - record_key: WAF-DMO-SCREEN-0006
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `cachetag` titled `Cache Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Cache Tag" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen cachetag in the en_US definitions; body fragment /cachetag.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 89
+        line_end: 95
+        excerpt: |
+          <screen name="cachetag">
+          <parameter key="title" value="Cache Tag" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/cachetag.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/cachetag.jsp"
+  - record_key: WAF-DMO-SCREEN-0007
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `clientstatetag` titled `Client State Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Client State Tag" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen clientstatetag in the en_US definitions; body fragment /clientstatetag.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 97
+        line_end: 103
+        excerpt: |
+          <screen name="clientstatetag">
+          <parameter key="title" value="Client State Tag" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/clientstatetag.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/clientstatetag.jsp"
+  - record_key: WAF-DMO-SCREEN-0008
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `selecttag` titled `Select Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Select Tag" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen selecttag in the en_US definitions; body fragment /selecttag.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 105
+        line_end: 111
+        excerpt: |
+          <screen name="selecttag">
+          <parameter key="title" value="Select Tag" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/selecttag.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/selecttag.jsp"
+  - record_key: WAF-DMO-SCREEN-0009
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `inputtag` titled `Input Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Input Tag" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen inputtag in the en_US definitions; body fragment /inputtag.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 113
+        line_end: 119
+        excerpt: |
+          <screen name="inputtag">
+          <parameter key="title" value="Input Tag" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/inputtag.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/inputtag.jsp"
+  - record_key: WAF-DMO-SCREEN-0010
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `checkboxtag` titled `Checkbox Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Checkbox Tag" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen checkboxtag in the en_US definitions; body fragment /checkboxtag.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 121
+        line_end: 127
+        excerpt: |
+          <screen name="checkboxtag">
+          <parameter key="title" value="Checkbox Tag" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/checkboxtag.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/checkboxtag.jsp"
+  - record_key: WAF-DMO-SCREEN-0011
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `formtag` titled `Form Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Form Tag" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen formtag in the en_US definitions; body fragment /formtag.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 129
+        line_end: 135
+        excerpt: |
+          <screen name="formtag">
+          <parameter key="title" value="Form Tag" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/formtag.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/formtag.jsp"
+  - record_key: WAF-DMO-SCREEN-0012
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL provide the framework demonstration screen `clientstatetag_test` titled `Client Cache Link Tag`, composed of banner, sidebar, body and footer parts on the default template (`/template.jsp`).
+    confidence: low
+    confidence_basis: >
+      Declaration is clear, but this file is the framework sample set; no capability fits and no caller was seen in this shard, so whether it is reachable in the shipped application is unknown.
+    risk_class: presentational
+    basis: >
+      Screen definition of the framework sample application (WAF demo). Filed under catalog-browsing as the closest listed capability; it fits no capability well.
+    plain_text: >
+      A framework sample page titled "Client Cache Link Tag" made of banner, sidebar, body and footer.
+    technical_note: >
+      Screen clientstatetag_test in the en_US definitions; body fragment /clientstatetag_test.jsp. Only the locale-change screens are referenced by mappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 137
+        line_end: 143
+        excerpt: |
+          <screen name="clientstatetag_test">
+          <parameter key="title" value="Client Cache Link Tag" direct="true"/>
+          <parameter key="banner" value="/banner.jsp" />
+          <parameter key="sidebar" value="/sidebar.jsp" />
+          <parameter key="body" value="/clientstatetag_test.jsp" />
+          <parameter key="footer" value="/footer.jsp" />
+          </screen>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/clientstatetag_test.jsp"
+  - record_key: WAF-TPL-REQ-0001
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL render every storefront screen in one common page template, composed from the screen's named parts.
+    confidence: medium
+    confidence_basis: >
+      Single declaration; the template itself is outside my shard.
+    risk_class: presentational
+    basis: >
+      The screen definitions declare one template for all screens.
+    plain_text: >
+      All storefront pages share one common page layout.
+    technical_note: >
+      <template>/template.jsp</template> in the en_US screen definitions.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 43
+        line_end: 43
+        excerpt: |
+          <template>/template.jsp</template>
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/template.jsp"
+  - record_key: WAF-TPL-REQ-0002
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL render the demonstration screens in `/template.jsp` by default, and the screen `taglibs` in the alternative template named `special` (`/template2.jsp`).
+    confidence: low
+    confidence_basis: >
+      One declaration, in the sample screen definitions only.
+    risk_class: presentational
+    basis: >
+      Default template and one named template declared; only taglibs selects it.
+    plain_text: >
+      Framework sample pages use the standard layout; one sample page uses an alternative layout.
+    technical_note: >
+      default-template and template name="special" in screendefinitions_en_US.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 43
+        line_end: 47
+        excerpt: |
+          <default-template>/template.jsp</default-template>
+          
+          <template name="special">
+          <url>/template2.jsp</url>
+          </template>
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 73
+        line_end: 73
+        excerpt: |
+          <screen name="taglibs" template="special">
+    stack_metadata:
+      framework: "WAF"
+      jsp.page: "/template2.jsp"
+  - record_key: WAF-NAV-WF-0001
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL show the screen `MAIN` as the default screen, the screen `SIGN_IN` as the sign-in screen and the screen `SIGN_IN_ERROR` as the sign-in error screen.
+    confidence: medium
+    confidence_basis: >
+      Three explicit declarations; how the controller consumes them is in another shard.
+    risk_class: presentational
+    basis: >
+      Request mappings name default, sign-in and sign-in-error screens.
+    plain_text: >
+      The shop opens on its main page; shoppers who must sign in are sent to the sign-in page, and a failed sign-in shows the sign-in error page.
+    technical_note: >
+      default-screen, signin-screen, signin-error-screen in requestmappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 45
+        line_end: 47
+        excerpt: |
+          <default-screen>MAIN</default-screen>
+          <signin-screen>SIGN_IN</signin-screen>
+          <signin-error-screen>SIGN_IN_ERROR</signin-error-screen>
+    stack_metadata:
+      framework: "WAF"
+  - record_key: WAF-NAV-REQ-0002
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL show the screens `MAIN`, `SEARCH`, `CATEGORY`, `PRODUCT`, `CATALOG`, `ERROR`, `HELP` and `PRODUCT_DETAILS` at the addresses `/main`, `/search`, `/category`, `/product`, `/catalog`, `/error`, `/help` and `/productdetails` respectively, without requiring sign-in.
+    confidence: medium
+    confidence_basis: >
+      Direct declarative URL mapping; absence of a requiresSignin attribute read as not required.
+    risk_class: presentational
+    basis: >
+      URL to screen mappings with no requiresSignin attribute.
+    plain_text: >
+      Shoppers can open the main, search, category, product, catalog, error, help and product detail pages without signing in.
+    technical_note: >
+      url-mapping entries in requestmappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 48
+        line_end: 53
+        excerpt: |
+          <url-mapping url="/main" screen="MAIN"/>
+          <url-mapping url="/search" screen="SEARCH"/>
+          <url-mapping url="/category" screen="CATEGORY"/>
+          <url-mapping url="/product" screen="PRODUCT"/>
+          <url-mapping url="/catalog" screen="CATALOG"/>
+          <url-mapping url="/error" screen="ERROR"/>
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 70
+        line_end: 70
+        excerpt: |
+          <url-mapping url="/help" screen="HELP"/>
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 73
+        line_end: 73
+        excerpt: |
+          <url-mapping url="/productdetails" screen="PRODUCT_DETAILS"/>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/main,/search,/category,/product,/catalog,/error,/help,/productdetails"
+  - record_key: WAF-NAV-REQ-0003
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL show the screens `CREATE_ACCOUNT`, `ACCOUNT_CREATED` and `ACCOUNT_UPDATED` at `/createnewaccount`, `/accountcreated` and `/accountedited` without requiring sign-in, and SHALL require sign-in for `EDIT_ACCOUNT` at `/editaccount`.
+    confidence: medium
+    confidence_basis: >
+      Declarative; the sign-in check itself is enforced by code in another shard.
+    risk_class: presentational
+    basis: >
+      requiresSignin="true" only on /editaccount among the account addresses.
+    plain_text: >
+      Anyone can open the create-account page and its confirmations; only a signed-in customer can open the edit-account page.
+    technical_note: >
+      url-mapping requiresSignin attribute.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 54
+        line_end: 57
+        excerpt: |
+          <url-mapping url="/accountcreated" screen="ACCOUNT_CREATED"/>
+          <url-mapping url="/createnewaccount" screen="CREATE_ACCOUNT"/>
+          <url-mapping url="/editaccount" screen="EDIT_ACCOUNT" requiresSignin="true"/>
+          <url-mapping url="/accountedited" screen="ACCOUNT_UPDATED"/>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/createnewaccount,/accountcreated,/editaccount,/accountedited"
+      auth.roles: "any signed-in user"
+  - record_key: WAF-NAV-REQ-0004
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL require sign-in at `/signin` and show the screen `SIGN_IN_SUCCESS` once signed in.
+    confidence: medium
+    confidence_basis: >
+      Single mapping.
+    risk_class: presentational
+    basis: >
+      url-mapping with requiresSignin true.
+    plain_text: >
+      Opening the sign-in address makes the shopper sign in, and then shows the welcome page.
+    technical_note: >
+      url-mapping /signin requiresSignin=true.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 59
+        line_end: 59
+        excerpt: |
+          <url-mapping url="/signin" screen ="SIGN_IN_SUCCESS" requiresSignin="true"/>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/signin"
+  - record_key: WAF-SGN-WF-0001
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: >
+      GIVEN a sign-out request at `/signout` WHEN it is processed THEN the system SHALL run a sign-out handler and show the screen `SIGN_OUT`.
+    confidence: medium
+    confidence_basis: >
+      Handler class is declared; its behaviour is in another shard.
+    risk_class: presentational
+    basis: >
+      Mapping with request handler.
+    plain_text: >
+      Signing out ends the shopper's session and shows a sign-off page.
+    technical_note: >
+      url-mapping /signout useRequestHandler with SignoutHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 62
+        line_end: 64
+        excerpt: |
+          <url-mapping url="/signout" screen="SIGN_OUT" useRequestHandler="true" >
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.SignoutHandler</request-handler-class>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/signout"
+  - record_key: WAF-LNG-WF-0001
+    kind: workflow
+    capability_key: catalog-browsing
+    requirement: >
+      GIVEN a request at `/language` WHEN it is processed THEN the system SHALL run a language handler and show the screen `MAIN`.
+    confidence: medium
+    confidence_basis: >
+      Handler behaviour is not in my shard.
+    risk_class: presentational
+    basis: >
+      Mapping with request handler and target MAIN.
+    plain_text: >
+      Choosing a language returns the shopper to the main page.
+    technical_note: >
+      url-mapping /language with LanguageHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 66
+        line_end: 68
+        excerpt: |
+          <url-mapping url="/language" screen="MAIN" useRequestHandler="true" >
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.LanguageHandler</request-handler-class>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/language"
+  - record_key: WAF-SGN-WF-0002
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: >
+      GIVEN a request at `/verifysignin` WHEN the sign-in handler returns result `1` THEN the system SHALL show `SIGN_IN_SUCCESS`, and WHEN it returns result `2` THEN it SHALL show `SIGN_IN_ERROR`.
+    confidence: medium
+    confidence_basis: >
+      Declarative result mapping; the meaning of results 1 and 2 is in the handler code of another shard.
+    risk_class: presentational
+    basis: >
+      Flow handler result-to-screen table; the default screen of the mapping is SIGN_IN_SUCCESS.
+    plain_text: >
+      After the shopper submits sign-in details, a successful check shows the welcome page and a failed one shows the sign-in error page.
+    technical_note: >
+      url-mapping /verifysignin, SigninHandler, SigninFlowHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 74
+        line_end: 80
+        excerpt: |
+          <url-mapping url="/verifysignin" screen="SIGN_IN_SUCCESS" useRequestHandler="true" useFlowHandler="true">
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.SigninHandler</request-handler-class>
+          <flow-handler class="com.sun.j2ee.blueprints.petstore.control.web.handlers.SigninFlowHandler">
+          <handler-result result="2" screen="SIGN_IN_ERROR"/>
+          <handler-result result="1" screen="SIGN_IN_SUCCESS"/>
+          </flow-handler>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/verifysignin"
+  - record_key: WAF-CHK-WF-0001
+    kind: workflow
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL require sign-in at `/validateshippinginformation`, and WHEN the shipping-information handler returns result `1` THEN it SHALL show `VALIDATE_BILLING_INFORMATION`, and WHEN it returns result `2` THEN it SHALL show `MISSING_FORM_DATA`.
+    confidence: medium
+    confidence_basis: >
+      Declarative; result semantics are in handler code elsewhere.
+    risk_class: presentational
+    basis: >
+      Mapping with requiresSignin and a two-result flow handler.
+    plain_text: >
+      Submitting shipping details requires a signed-in customer; complete details lead to the billing confirmation page, incomplete details to a missing-data page.
+    technical_note: >
+      ExtractShippingInformationHandler, ShippingFlowHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 81
+        line_end: 87
+        excerpt: |
+          <url-mapping url="/validateshippinginformation" useRequestHandler="true" useFlowHandler="true" requiresSignin="true">
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.ExtractShippingInformationHandler</request-handler-class>
+          <flow-handler class="com.sun.j2ee.blueprints.petstore.control.web.handlers.ShippingFlowHandler">
+          <handler-result result="1" screen="VALIDATE_BILLING_INFORMATION"/>
+          <handler-result result="2" screen="MISSING_FORM_DATA"/>
+          </flow-handler>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/validateshippinginformation"
+  - record_key: WAF-CHK-WF-0002
+    kind: workflow
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL require sign-in at `/validatebillinginformation`, and the account flow result SHALL lead to `ENTER_SHIPPING_INFORMATION` for result `1`, `VALIDATE_BILLING_INFORMATION` for result `2` and `MISSING_FORM_DATA` for result `3`.
+    confidence: medium
+    confidence_basis: >
+      Declarative; result semantics not visible.
+    risk_class: presentational
+    basis: >
+      Flow handler result table.
+    plain_text: >
+      Submitting billing details requires sign-in and leads either to the shipping details page, back to the billing confirmation, or to a missing-data page.
+    technical_note: >
+      ExtractBillingInformationHandler, AccountFlowHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 89
+        line_end: 96
+        excerpt: |
+          <url-mapping url="/validatebillinginformation" screen="VALIDATE_BILLING_INFORMATION" useRequestHandler="true" useFlowHandler="true" requiresSignin="true">
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.ExtractBillingInformationHandler</request-handler-class>
+          <flow-handler class="com.sun.j2ee.blueprints.petstore.control.web.handlers.AccountFlowHandler">
+          <handler-result result="1" screen="ENTER_SHIPPING_INFORMATION"/>
+          <handler-result result="2" screen="VALIDATE_BILLING_INFORMATION"/>
+          <handler-result result="3" screen="MISSING_FORM_DATA"/>
+          </flow-handler>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/validatebillinginformation"
+  - record_key: WAF-CHK-WF-0003
+    kind: workflow
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL require sign-in at `/entershippingaddress`, and the shipping flow result SHALL lead to `ENTER_SHIPPING_INFORMATION` for result `1` and `MISSING_FORM_DATA` for result `2`.
+    confidence: medium
+    confidence_basis: >
+      Declarative.
+    risk_class: presentational
+    basis: >
+      Flow handler table.
+    plain_text: >
+      The shipping address page requires sign-in; incomplete input leads to a missing-data page.
+    technical_note: >
+      ExtractShippingInformationHandler, ShippingFlowHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 97
+        line_end: 103
+        excerpt: |
+          <url-mapping url="/entershippingaddress" useRequestHandler="true" useFlowHandler="true" requiresSignin="true">
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.ExtractShippingInformationHandler</request-handler-class>
+          <flow-handler class="com.sun.j2ee.blueprints.petstore.control.web.handlers.ShippingFlowHandler">
+          <handler-result result="1" screen="ENTER_SHIPPING_INFORMATION"/>
+          <handler-result result="2" screen="MISSING_FORM_DATA"/>
+          </flow-handler>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/entershippingaddress"
+  - record_key: WAF-ACC-WF-0001
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: >
+      GIVEN a request at `/validatenewaccount` WHEN the account handler returns result `1` or `2` THEN the system SHALL show `ACCOUNT_CREATED`, and WHEN it returns result `3` THEN it SHALL show `MISSING_FORM_DATA`.
+    confidence: low
+    confidence_basis: >
+      Results 1 and 2 map to the same screen; the intended difference between them is not visible here.
+    risk_class: presentational
+    basis: >
+      Flow handler table.
+    plain_text: >
+      Submitting the create-account form shows the account-created page, or a missing-data page when the form is incomplete.
+    technical_note: >
+      AccountHandler, AccountFlowHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 105
+        line_end: 112
+        excerpt: |
+          <url-mapping url="/validatenewaccount" screen="ACCOUNT_CREATED" useRequestHandler="true" useFlowHandler="true">
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.AccountHandler</request-handler-class>
+          <flow-handler class="com.sun.j2ee.blueprints.petstore.control.web.handlers.AccountFlowHandler">
+          <handler-result result="1" screen="ACCOUNT_CREATED"/>
+          <handler-result result="2" screen="ACCOUNT_CREATED"/>
+          <handler-result result="3" screen="MISSING_FORM_DATA"/>
+          </flow-handler>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/validatenewaccount"
+  - record_key: WAF-ACC-WF-0002
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: >
+      GIVEN a request at `/updateaccount` WHEN it is processed THEN the system SHALL run the account handler and show `ACCOUNT_UPDATED`, and SHALL show `MISSING_FORM_DATA` at `/missingformdata`.
+    confidence: medium
+    confidence_basis: >
+      Two direct declarations.
+    risk_class: presentational
+    basis: >
+      Mappings for updateaccount and missingformdata.
+    plain_text: >
+      Saving account changes shows an account-updated page.
+    technical_note: >
+      AccountHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 114
+        line_end: 118
+        excerpt: |
+          <url-mapping url="/updateaccount" screen="ACCOUNT_UPDATED" useRequestHandler="true">
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.AccountHandler</request-handler-class>
+          </url-mapping>
+          
+          <url-mapping url="/missingformdata" screen="MISSING_FORM_DATA"/>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/updateaccount,/missingformdata"
+  - record_key: WAF-CHK-WF-0004
+    kind: workflow
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL require sign-in for `/placeorder` (screen `PLACE_ORDER`) and for `/commitorder` (screen `COMMIT_ORDER`, run through an order handler), and SHALL show `CHECK_OUT` at `/checkout` without sign-in.
+    confidence: medium
+    confidence_basis: >
+      Declarative.
+    risk_class: presentational
+    basis: >
+      Mappings with requiresSignin.
+    plain_text: >
+      Starting to place an order and confirming it require a signed-in customer; the checkout page itself does not.
+    technical_note: >
+      OrderHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 71
+        line_end: 72
+        excerpt: |
+          <url-mapping url="/checkout" screen="CHECK_OUT"/>
+          <url-mapping url="/placeorder" screen="PLACE_ORDER" requiresSignin="true"/>
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 121
+        line_end: 123
+        excerpt: |
+          <url-mapping url="/commitorder" useRequestHandler="true" screen="COMMIT_ORDER" requiresSignin="true">
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.OrderHandler</request-handler-class>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/checkout,/placeorder,/commitorder"
+  - record_key: WAF-CRT-WF-0001
+    kind: workflow
+    capability_key: shopping-cart
+    requirement: >
+      GIVEN a request at `/cart` WHEN it is processed THEN the system SHALL run a cart handler and show the screen `CART`, without requiring sign-in.
+    confidence: medium
+    confidence_basis: >
+      Declarative.
+    risk_class: presentational
+    basis: >
+      Mapping with handler.
+    plain_text: >
+      Shoppers can use the cart without signing in.
+    technical_note: >
+      CartHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 125
+        line_end: 127
+        excerpt: |
+          <url-mapping url="/cart" useRequestHandler="true" screen="CART">
+          <request-handler-class>com.sun.j2ee.blueprints.petstore.control.web.handlers.CartHandler</request-handler-class>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "/cart"
+  - record_key: WAF-ERR-REQ-0001
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: >
+      GIVEN a failed sign-in WHEN the sign-in exception is raised THEN the system SHALL show `SIGN_IN_ERROR`; GIVEN a duplicate account WHEN the duplicate-account exception is raised THEN it SHALL show `DUPLICATE_ACCOUNT`; GIVEN any general failure THEN it SHALL show `ERROR`.
+    confidence: medium
+    confidence_basis: >
+      Three declarations; where exceptions are thrown is in other shards.
+    risk_class: presentational
+    basis: >
+      exception-mapping entries.
+    plain_text: >
+      A failed sign-in, an attempt to create an account that already exists, and an unexpected failure each show their own page.
+    technical_note: >
+      exception-mapping for SigninFailedException, DuplicateAccountException, GeneralFailureException.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 129
+        line_end: 131
+        excerpt: |
+          <exception-mapping exception-class="com.sun.j2ee.blueprints.petstore.control.exceptions.SigninFailedException" screen="SIGN_IN_ERROR"/>
+          <exception-mapping exception-class="com.sun.j2ee.blueprints.petstore.control.exceptions.DuplicateAccountException" screen="DUPLICATE_ACCOUNT"/>
+          <exception-mapping exception-class="com.sun.j2ee.blueprints.petstore.control.exceptions.GeneralFailureException" screen="ERROR"/>
+    stack_metadata:
+      framework: "WAF"
+  - record_key: WAF-LOC-REQ-0001
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL offer the storefront screens in `en_US` and `ja_JP`, each from its own screen definition file.
+    confidence: medium
+    confidence_basis: >
+      Two declarations; the ja_JP file is outside my shard.
+    risk_class: presentational
+    basis: >
+      screen-definition entries by language.
+    plain_text: >
+      The shop is available in English (US) and Japanese.
+    technical_note: >
+      screen-definition entries in requestmappings.xml.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 42
+        line_end: 43
+        excerpt: |
+          <screen-definition url="/WEB-INF/xml/screendefinitions.xml" language="en_US"/>
+          <screen-definition url="/WEB-INF/xml/ja/screendefinitions.xml" language="ja_JP"/>
+    stack_metadata:
+      framework: "WAF"
+      message.locales: "1"
+      locale.ja_JP: "/WEB-INF/xml/ja/screendefinitions.xml"
+  - record_key: WAF-LOC-WF-0002
+    kind: workflow
+    capability_key: catalog-browsing
+    requirement: >
+      GIVEN a request at `changelocale.do` WHEN it is processed THEN the system SHALL change the locale and show `locale_change_success.screen`; and a request at `changeclientchachelinklocale.do` SHALL use the same action and a client-state flow handler.
+    confidence: low
+    confidence_basis: >
+      Mappings are of the WAF sample; no evidence in this shard that they are used by the storefront.
+    risk_class: presentational
+    basis: >
+      url-mapping and event-mapping in the framework mappings.
+    plain_text: >
+      A locale-change request changes the shop language and shows a confirmation page.
+    technical_note: >
+      ChangeLocaleEvent, ChangeLocaleEJBAction, ChangeLocaleHTMLAction, ClientStateFlowHandler.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/mappings.xml
+        line_start: 43
+        line_end: 55
+        excerpt: |
+          <event-mapping>
+          <event-class>com.sun.j2ee.blueprints.waf.event.events.ChangeLocaleEvent</event-class>
+          <ejb-action-class>com.sun.j2ee.blueprints.waf.controller.ejb.action.actions.ChangeLocaleEJBAction</ejb-action-class>
+          </event-mapping>
+          
+          <url-mapping url="changelocale.do" screen="locale_change_success.screen" >
+          <web-action-class>com.sun.j2ee.blueprints.waf.controller.web.action.actions.ChangeLocaleHTMLAction</web-action-class>
+          </url-mapping>
+          
+          <url-mapping url="changeclientchachelinklocale.do"  useFlowHandler="true" >
+          <web-action-class>com.sun.j2ee.blueprints.waf.controller.web.action.actions.ChangeLocaleHTMLAction</web-action-class>
+          <flow-handler class="com.sun.j2ee.blueprints.waf.controller.web.flow.handlers.ClientStateFlowHandler"/>
+          </url-mapping>
+    stack_metadata:
+      framework: "WAF"
+      url.pattern: "changelocale.do,changeclientchachelinklocale.do"
+  - record_key: WAF-ERR-REQ-0002
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: >
+      GIVEN the general-failure exception of the framework WHEN raised THEN the system SHALL show `error.screen`.
+    confidence: low
+    confidence_basis: >
+      Single declaration; `error.screen` does not match any screen in the files read here (screens are named in upper case), so reachability is unclear.
+    risk_class: presentational
+    basis: >
+      exception-mapping.
+    plain_text: >
+      An unexpected failure shows an error page.
+    technical_note: >
+      exception-mapping GeneralFailureException.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/mappings.xml
+        line_start: 57
+        line_end: 57
+        excerpt: |
+          <exception-mapping exception-class="com.sun.j2ee.blueprints.petstore.controller.exceptions.GeneralFailureException" screen="error.screen"/>
+    stack_metadata:
+      framework: "WAF"
+suspected_defects:
+  - capability_key: checkout-and-payment
+    record_keys: [WAF-SCR-SCREEN-0016]
+    severity: low
+    category: unreachable-branch
+    title: Screen ENTER_ACCOUNT_INFORMATION has no URL leading to it
+    description: >
+      The screen is defined but no url-mapping or flow-handler result in requestmappings.xml names it. It duplicates the body of ENTER_SHIPPING_INFORMATION.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/screendefinitions.xml
+        line_start: 197
+        line_end: 204
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/xml/requestmappings.xml
+        line_start: 47
+        line_end: 131
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/waf/src/build.xml
+    reason: build-glue
+    note: >
+      Ant targets compile, package and deploy the WAF jars, war and ear; no business behaviour.
+  - path: legacy-source/app/src/waf/src/build.sh
+    reason: build-glue
+    note: >
+      Shell wrapper that starts Ant.
+  - path: legacy-source/app/src/waf/src/build.bat
+    reason: build-glue
+    note: >
+      Windows wrapper that starts Ant.
+  - path: legacy-source/app/src/waf/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Manifest class path for the EJB jar.
