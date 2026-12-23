@@ -1,0 +1,80 @@
+records:
+  - record_key: PO-SUPF-ENT-0001
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL represent a purchase order document with, in order, the elements `OrderId`, `UserId`, `EmailId`, `OrderDate`, `ShippingInfo`, `BillingInfo`, `TotalPrice`, `CreditCard` and one or more `LineItem`, and a `locale` attribute that defaults to `en_US`.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the DTD. The element order and cardinality are explicit, but which capability the document serves is inferred from the component name.
+    risk_class: operational
+    basis: >
+      The DTD declares the PurchaseOrder element content model and its locale attribute default.
+    plain_text: >
+      A purchase order always carries the order id, the customer id, the customer email, the order date, shipping details, billing details, the total price, the payment card and at least one order line. It is tagged with a locale, English (United States) unless stated otherwise.
+    technical_note: >
+      PurchaseOrder.dtd content model (OrderId, UserId, EmailId, OrderDate, ShippingInfo, BillingInfo, TotalPrice, CreditCard, LineItem+); attribute locale CDATA default en_US. Filed under supplier-fulfilment as the closest fit; the document may equally serve order-processing.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/rsrc/schemas/PurchaseOrder.dtd
+        line_start: 38
+        line_end: 42
+        excerpt: |
+          <!ELEMENT PurchaseOrder (OrderId, UserId, EmailId, OrderDate, ShippingInfo, BillingInfo, TotalPrice, CreditCard, LineItem+)>
+
+          <!ATTLIST PurchaseOrder
+          	locale CDATA "en_US"
+          >
+    stack_metadata:
+      framework: DTD
+  - record_key: PO-SUPF-ENT-0002
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL carry `ShippingInfo` and `BillingInfo` each as exactly one `ContactInfo`, and SHALL take the contact, line item and credit card structures from the shared ContactInfo 1.1, LineItem 1.1 and CreditCard 1.1 definitions; `OrderId`, `UserId`, `EmailId`, `OrderDate` and `TotalPrice` are plain text values.
+    confidence: medium
+    confidence_basis: >
+      One clear place. The imported definitions are in other files not read here, and no format is constrained for the text values.
+    risk_class: operational
+    basis: >
+      The DTD declares ShippingInfo and BillingInfo as a single ContactInfo and imports the other structures by public identifier.
+    plain_text: >
+      Shipping and billing each hold one set of contact details. Contact, order line and payment card layouts are shared with other parts of the system. Order id, customer id, email, date and total price are free text with no format check.
+    technical_note: >
+      Parameter entities %ContactInfo;, %LineItem;, %CreditCard; with system ids under /com/sun/j2ee/blueprints/. #PCDATA elements impose no format or numeric validation.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/purchaseorder/src/com/sun/j2ee/blueprints/purchaseorder/rsrc/schemas/PurchaseOrder.dtd
+        line_start: 44
+        line_end: 68
+        excerpt: |
+          <!ELEMENT OrderId (#PCDATA)>
+
+          <!ELEMENT UserId (#PCDATA)>
+
+          <!ELEMENT EmailId (#PCDATA)>
+
+          <!ELEMENT OrderDate (#PCDATA)>
+
+          <!ELEMENT ShippingInfo (ContactInfo)>
+
+          <!ELEMENT BillingInfo (ContactInfo)>
+
+          <!ELEMENT TotalPrice (#PCDATA)>
+
+          <!ENTITY % ContactInfo PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD ContactInfo 1.1//EN"
+           "/com/sun/j2ee/blueprints/contactinfo/rsrc/schemas/ContactInfo.dtd">
+          %ContactInfo;
+    stack_metadata:
+      framework: DTD
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/purchaseorder/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build of the component jars; no business behaviour.
+  - path: legacy-source/app/src/components/purchaseorder/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Jar manifest Class-Path only.
