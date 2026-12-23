@@ -1,0 +1,361 @@
+records:
+  - record_key: DDL-DM-ENT-0001
+    kind: entity
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL store a `category` with a unique `catid` of up to 10 characters (`char(10)`, `varchar2(10)` on Oracle), required.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: presentational
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under catalog-browsing as the closest listed capability.
+    plain_text: >
+      Every category has a unique code.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: category
+        line_start: 13
+        line_end: 15
+        excerpt: |
+          CREATE TABLE category (
+            catid char(10) not null,
+            constraint pk_category primary key (catid));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: category
+        line_start: 13
+        line_end: 15
+        excerpt: |
+          CREATE TABLE category (
+            catid varchar2(10) not null,
+            constraint pk_category primary key (catid));
+    stack_metadata:
+      db.object: category
+      db.kind: table
+  - record_key: DDL-DM-ENT-0002
+    kind: entity
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL store category details per category and locale, keyed by (`catid`, `locale`), with `name` (max 80) and `locale` (max 10) required, `image` and `descn` (max 255) optional, and `catid` referencing `category`.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: presentational
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under catalog-browsing as the closest listed capability.
+    plain_text: >
+      Each category has a name per language; image and description are optional.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: category_details
+        line_start: 19
+        line_end: 26
+        excerpt: |
+            constraint pk_category_details primary key (catid, locale),
+            constraint fk_category_details_1 foreign key (catid) references category (catid));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: category_details
+        line_start: 19
+        line_end: 26
+        excerpt: |
+            constraint pk_category_details primary key (catid, locale),
+            constraint fk_category_details_1 foreign key (catid) references category (catid));
+    stack_metadata:
+      db.object: category_details
+      db.kind: table
+  - record_key: DDL-DM-ENT-0003
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL store an address keyed by `address_id` (max 40) with `street_name1` (max 80), `city` (max 80), `state` (max 40), `zip_code` (max 20) and `country` (max 40) required, and `street_name2` (max 80) optional.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: regulated
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under checkout-and-payment as the closest listed capability.
+    plain_text: >
+      An address needs street, city, state, zip and country; a second street line is optional.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: address
+        line_start: 81
+        line_end: 89
+        excerpt: |
+            constraint pk_address primary key (address_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: address
+        line_start: 81
+        line_end: 89
+        excerpt: |
+            constraint pk_address primary key (address_id));
+    stack_metadata:
+      db.object: address
+      db.kind: table
+  - record_key: DDL-DM-ENT-0004
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL store contact information keyed by `contact_id` (max 40) with `family_name` (max 80), `given_name` (max 80), `telephone` (max 40), `email` (max 120) and `address_id` all required, `address_id` referencing `address`.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: regulated
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under checkout-and-payment as the closest listed capability.
+    plain_text: >
+      Contact details need a family name, given name, phone, email and an existing address.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: contact_info
+        line_start: 93
+        line_end: 101
+        excerpt: |
+            constraint pk_contact_info primary key (contact_id),
+            constraint fk_contact_info_1 foreign key (address_id) references address (address_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: contact_info
+        line_start: 93
+        line_end: 101
+        excerpt: |
+            constraint pk_contact_info primary key (contact_id),
+            constraint fk_contact_info_1 foreign key (address_id) references address (address_id));
+    stack_metadata:
+      db.object: contact_info
+      db.kind: table
+  - record_key: DDL-DM-ENT-0005
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL store a credit card keyed by `card_id` (max 40) with `card_number` (max 40), `card_type` (max 40) and `expiry_date` (max 10) all required, as free text with no format check.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: financial
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under checkout-and-payment as the closest listed capability.
+    plain_text: >
+      A stored card has a number, a type and an expiry date; the database does not check their format.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: credit_card
+        line_start: 105
+        line_end: 110
+        excerpt: |
+            constraint pk_credit_card primary key (card_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: credit_card
+        line_start: 105
+        line_end: 110
+        excerpt: |
+            constraint pk_credit_card primary key (card_id));
+    stack_metadata:
+      db.object: credit_card
+      db.kind: table
+  - record_key: DDL-DM-ENT-0006
+    kind: entity
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL store an account keyed by `account_id` (max 40) with `status` (max 20), `contact_id` and `card_id` all required, referencing `contact_info` and `credit_card` respectively.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: regulated
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under customer-account-signon as the closest listed capability.
+    plain_text: >
+      An account has a status, contact details and a payment card, all of which must exist.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: account
+        line_start: 114
+        line_end: 121
+        excerpt: |
+            constraint pk_account primary key (account_id),
+            constraint fk_account_1 foreign key (contact_id) references contact_info (contact_id),
+            constraint fk_account_2 foreign key (card_id) references credit_card (card_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: account
+        line_start: 114
+        line_end: 121
+        excerpt: |
+            constraint pk_account primary key (account_id),
+            constraint fk_account_1 foreign key (contact_id) references contact_info (contact_id),
+            constraint fk_account_2 foreign key (card_id) references credit_card (card_id));
+    stack_metadata:
+      db.object: account
+      db.kind: table
+  - record_key: DDL-DM-ENT-0007
+    kind: entity
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL store a customer keyed by `user_id` (max 50), requiring `account_id` and `profile_id`, with `user_id` referencing `signon_user` (`username`), `account_id` referencing `account` and `profile_id` referencing `profile`.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: regulated
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under customer-account-signon as the closest listed capability.
+    plain_text: >
+      Each customer is tied to one sign-on user, one account and one profile, all of which must exist.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: customer
+        line_start: 135
+        line_end: 142
+        excerpt: |
+            constraint pk_customer primary key (user_id),
+            constraint fk_customer_1 foreign key (user_id) references signon_user (username),
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: customer
+        line_start: 135
+        line_end: 142
+        excerpt: |
+            constraint pk_customer primary key (user_id),
+            constraint fk_customer_1 foreign key (user_id) references signon_user (username),
+    stack_metadata:
+      db.object: customer
+      db.kind: table
+  - record_key: DDL-DM-ENT-0008
+    kind: entity
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL store stock per item keyed by `item_id` (max 10), with integer `quantity` required.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under supplier-fulfilment as the closest listed capability.
+    plain_text: >
+      Each item has exactly one stock count.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: inventory
+        line_start: 206
+        line_end: 209
+        excerpt: |
+            quantity integer not null,
+            constraint pk_inventory primary key (item_id));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: inventory
+        line_start: 206
+        line_end: 209
+        excerpt: |
+            quantity integer not null,
+            constraint pk_inventory primary key (item_id));
+    stack_metadata:
+      db.object: inventory
+      db.kind: table
+  - record_key: DDL-DM-ENT-0009
+    kind: entity
+    capability_key: data-model
+    requirement: >
+      The system SHALL store named integer counters keyed by `name` (max 40), with `counter` required.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under data-model as the closest listed capability.
+    plain_text: >
+      Named counters hold a number, such as for generating ids.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: counter
+        line_start: 213
+        line_end: 216
+        excerpt: |
+            counter integer not null,
+            constraint pk_counter primary key (name));
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: counter
+        line_start: 213
+        line_end: 216
+        excerpt: |
+            counter integer not null,
+            constraint pk_counter primary key (name));
+    stack_metadata:
+      db.object: counter
+      db.kind: table
+  - record_key: DDL-DM-ENT-0010
+    kind: entity
+    capability_key: shopping-cart
+    requirement: >
+      The system SHALL refuse any write that leaves `inventory.quantity` below `0`.
+    confidence: high
+    confidence_basis: >
+      Declared identically in the Cloudscape and Oracle schema scripts; the database enforces it.
+    risk_class: operational
+    basis: >
+      Table or constraint definition in both schema scripts. Filed under shopping-cart as the closest listed capability.
+    plain_text: >
+      Stock can never go below zero; an order cannot take more than is in stock.
+    technical_note: >
+      Defined in both the Cloudscape and Oracle DDL; Oracle uses varchar2 where Cloudscape uses varchar or char.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: inventory.ck_inventory_qty
+        line_start: 236
+        line_end: 236
+        excerpt: |
+          ALTER TABLE inventory ADD CONSTRAINT ck_inventory_qty CHECK (quantity >= 0);
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: inventory.ck_inventory_qty
+        line_start: 236
+        line_end: 236
+        excerpt: |
+          ALTER TABLE inventory ADD CONSTRAINT ck_inventory_qty CHECK (quantity >= 0);
+    stack_metadata:
+      db.object: inventory.ck_inventory_qty
+      db.kind: constraint
+findings: []
+suspected_defects: []
