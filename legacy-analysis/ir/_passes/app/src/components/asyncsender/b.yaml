@@ -1,0 +1,11 @@
+records: []
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/components/asyncsender/src/build.xml
+    reason: build-glue
+    note: >
+      Ant targets that compile and package the component's EJB jar and client jar; no business behaviour.
+  - path: legacy-source/app/src/components/asyncsender/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Jar manifest with a Class-Path entry only; no business behaviour.
