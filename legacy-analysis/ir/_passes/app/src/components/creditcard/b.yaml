@@ -1,0 +1,35 @@
+records:
+  - record_key: CC-CHECKOUT-ENTITY-0001
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL exchange a credit card document consisting of exactly three child elements in this order: `CardNumber`, `CardType` and `ExpiryDate`, each holding text, under a root element `CreditCard`.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the DTD. It states structure only; no format or length rules and no code was in my shard to corroborate.
+    risk_class: financial
+    basis: >
+      The DTD declares CreditCard with a fixed sequence of three required elements, each as character data.
+    plain_text: >
+      A credit card is described by three pieces of information, always supplied together: the card number, the card type and the expiry date.
+    technical_note: >
+      DTD CreditCard.dtd, element content model (CardNumber, CardType, ExpiryDate); no occurrence indicators, so all three are required and exactly once. No format, length or enumeration is declared for any of them.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/rsrc/schemas/CreditCard.dtd
+        line_start: 38
+        line_end: 41
+        excerpt: |
+          <!ELEMENT CreditCard (CardNumber, CardType, ExpiryDate)>
+          <!ELEMENT CardNumber (#PCDATA)>
+          <!ELEMENT CardType (#PCDATA)>
+          <!ELEMENT ExpiryDate (#PCDATA)>
+    stack_metadata:
+      framework: DTD
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/creditcard/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build compiling, packaging the EJB jar and client jar and generating javadocs; no business behaviour.
