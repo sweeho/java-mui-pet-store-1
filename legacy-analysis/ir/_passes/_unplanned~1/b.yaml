@@ -1,0 +1,195 @@
+records:
+  - record_key: BLD-ORDER-PROCESSING-WORKFLOW-0001
+    kind: workflow
+    capability_key: order-processing
+    requirement: >
+      The system SHALL be set up with seven messaging destinations for order handling: queues `jms/opc/MailOrderApprovalQueue`, `jms/opc/MailCompletedOrderQueue`, `jms/opc/MailQueue`, `jms/opc/OrderApprovalQueue`, `jms/opc/OrderQueue` and `jms/supplier/PurchaseOrderQueue`, and the topic `jms/opc/InvoiceTopic`.
+    confidence: medium
+    confidence_basis: >
+      One clear place (setup.xml create_jms_queues). The queue names are stated but their use is in other shards, so purpose is inferred from names only.
+    risk_class: operational
+    basis: >
+      The setup target registers each destination with the admin tool, as queue or topic.
+    plain_text: >
+      Before the application runs, the channels that carry order approval, order completion, mail, invoice and supplier purchase order messages between the parts of the system must be created.
+    technical_note: >
+      Ant target create_jms_queues runs AdminTool -addJmsDestination for each destination, then -listJmsDestination.
+    interface: false
+    stack_metadata:
+      framework: Ant
+      job.id: create_jms_queues
+      jms.queue: jms/opc/MailOrderApprovalQueue, jms/opc/MailCompletedOrderQueue, jms/opc/MailQueue, jms/opc/OrderApprovalQueue, jms/opc/OrderQueue, jms/opc/InvoiceTopic, jms/supplier/PurchaseOrderQueue
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 79
+        line_end: 79
+        excerpt: |
+          <arg line="-addJmsDestination jms/opc/MailOrderApprovalQueue queue"/>
+      - path: legacy-source/app/setup.xml
+        line_start: 107
+        line_end: 121
+        excerpt: |
+          <arg line="-addJmsDestination jms/opc/OrderQueue queue"/>
+          <arg line="-addJmsDestination jms/opc/InvoiceTopic topic"/>
+          <arg line="-addJmsDestination jms/supplier/PurchaseOrderQueue queue"/>
+  - record_key: BLD-ORDER-PROCESSING-WORKFLOW-0002
+    kind: workflow
+    capability_key: order-processing
+    requirement: >
+      The system SHALL be set up with five messaging connection factories: queue factories `jms/opc/QueueConnectionFactory`, `jms/supplier/QueueConnectionFactory`, `jms/petstore/QueueConnectionFactory` and `jms/admin/QueueConnectionFactory`, and topic factories `jms/opc/TopicConnectionFactory` and `jms/supplier/TopicConnectionFactory`.
+    confidence: medium
+    confidence_basis: >
+      One clear place; factory use is in other shards.
+    risk_class: operational
+    basis: >
+      The setup target registers each factory with -addJmsFactory as queue or topic type.
+    plain_text: >
+      Each of the four applications needs its own connection to the messaging system, and two of them also need topic connections.
+    technical_note: >
+      Same Ant target as the destinations; six -addJmsFactory calls (four queue, two topic).
+    interface: false
+    stack_metadata:
+      framework: Ant
+      job.id: create_jms_queues
+      jndi.name: jms/opc/QueueConnectionFactory, jms/supplier/QueueConnectionFactory, jms/opc/TopicConnectionFactory, jms/supplier/TopicConnectionFactory, jms/petstore/QueueConnectionFactory, jms/admin/QueueConnectionFactory
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 128
+        line_end: 163
+        excerpt: |
+          <arg line="-addJmsFactory jms/opc/QueueConnectionFactory queue"/>
+          <arg line="-addJmsFactory jms/supplier/QueueConnectionFactory queue"/>
+          <arg line="-addJmsFactory jms/opc/TopicConnectionFactory topic"/>
+          <arg line="-addJmsFactory jms/supplier/TopicConnectionFactory topic"/>
+          <arg line="-addJmsFactory jms/petstore/QueueConnectionFactory queue"/>
+          <arg line="-addJmsFactory jms/admin/QueueConnectionFactory queue"/>
+  - record_key: BLD-CUSTOMER-ACCOUNT-SIGNON-WORKFLOW-0001
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL be set up with a user group `default` and two realm users in it, `jps_admin` and `supplier`, each created with a password supplied by the setup script.
+    confidence: medium
+    confidence_basis: >
+      One clear place (setup.xml create_users). Which application each user serves is inferred from names, not stated. Passwords are not quoted.
+    risk_class: regulated
+    basis: >
+      create_users adds group default then adds the two users to it via RealmTool.
+    plain_text: >
+      Setup creates one shared user group and two built-in accounts, an administrator and a supplier, used to sign in to the admin and supplier applications.
+    technical_note: >
+      Ant target create_users runs RealmTool -addGroup default and -add for jps_admin and supplier. The setup script ships fixed passwords for both, which a rebuild should not copy.
+    interface: false
+    stack_metadata:
+      framework: Ant
+      job.id: create_users
+      auth.roles: default
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 174
+        line_end: 196
+        excerpt: |
+          <target name="create_users" depends="init">  
+            <echo message="Creating users ...."/>
+          <arg line="-addGroup default"/>
+    dispute:
+      reason: other
+      detail: >
+        The credentials are stored in clear text in the setup file; not quoted. An owner must decide whether default accounts are required.
+  - record_key: BLD-DATA-MODEL-WORKFLOW-0001
+    kind: workflow
+    capability_key: data-model
+    requirement: >
+      The system SHALL be set up with three XA datasources backed by remote databases that are created on first use with `createDatabase=create`: `jdbc/petstore/PetStoreDB` (database `PetStoreDB`), `jdbc/supplier/SupplierDB` (database `SupplierDB`) and `jdbc/opc/OPCDB` (database `OPCDB`).
+    confidence: medium
+    confidence_basis: >
+      One clear place, three parallel targets; schema contents are out of this shard.
+    risk_class: operational
+    basis: >
+      Targets create_petstore_db, create_supplier_db and create_opc_db each register a Cloudscape remote XA datasource over RMI.
+    plain_text: >
+      The store, the supplier and the order processing parts each keep their data in their own separate database, created automatically when first needed.
+    technical_note: >
+      AdminTool -addJdbcXADatasource with COM.cloudscape.core.RemoteXaDataSource and remoteDataSourceProtocol=rmi.
+    interface: false
+    stack_metadata:
+      framework: Ant
+      job.id: create_petstore_db, create_supplier_db, create_opc_db
+      jndi.name: jdbc/petstore/PetStoreDB, jdbc/supplier/SupplierDB, jdbc/opc/OPCDB
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 205
+        line_end: 225
+        excerpt: |
+          <arg line="-addJdbcXADatasource jdbc/petstore/PetStoreDB COM.cloudscape.core.RemoteXaDataSource -props createDatabase=create databaseName=PetStoreDB remoteDataSourceProtocol=rmi"/>
+          <arg line="-addJdbcXADatasource jdbc/supplier/SupplierDB COM.cloudscape.core.RemoteXaDataSource -props createDatabase=create databaseName=SupplierDB remoteDataSourceProtocol=rmi"/>
+          <arg line="-addJdbcXADatasource jdbc/opc/OPCDB COM.cloudscape.core.RemoteXaDataSource -props createDatabase=create databaseName=OPCDB remoteDataSourceProtocol=rmi"/>
+  - record_key: BLD-DATA-MODEL-WORKFLOW-0002
+    kind: workflow
+    capability_key: data-model
+    requirement: >
+      The system SHALL be deployed by generating SQL and then deploying each of four packages in this order: `petstore.ear`, `opc.ear`, `supplier.ear`, `petstoreadmin.ear`, and on completion the store is reachable at `http://${j2ee.server.name}:${j2ee.server.port}/petstore`, with defaults `localhost` and `8000`.
+    confidence: medium
+    confidence_basis: >
+      Deploy order and defaults are in setup.xml and src/build.properties; two places for the defaults, one for the order.
+    risk_class: operational
+    basis: >
+      The deploy target runs deploytool -generateSQL then -deploy per ear; the default setup target ends by asking for a restart of the database and server first.
+    plain_text: >
+      Installation deploys the store, order processing, supplier and administration applications in that order, creating their database tables first, then the store is opened in a browser on the local server, port 8000.
+    technical_note: >
+      Ant target deploy; properties j2ee.server.name and j2ee.server.port come from src/build.properties and may be overridden by the user's petstore.properties.
+    interface: false
+    stack_metadata:
+      framework: Ant
+      job.id: deploy
+    traces:
+      - path: legacy-source/app/setup.xml
+        line_start: 229
+        line_end: 257
+        excerpt: |
+          <exec executable="${deploytool}">
+              <arg line="-generateSQL petstore.ear ${j2ee.server.name}" />
+          <arg line="-deploy supplier.ear ${j2ee.server.name}" />
+          <arg line="-deploy petstoreadmin.ear ${j2ee.server.name}" />
+          <echo message="Please restart your cloudscape database and the J2EE server, and then point your browser to http://${j2ee.server.name}:${j2ee.server.port}/petstore to access petstore."/>
+      - path: legacy-source/app/src/build.properties
+        line_start: 1
+        line_end: 2
+        excerpt: |
+          j2ee.server.name=localhost
+          j2ee.server.port=8000
+findings: []
+files_without_records:
+  - path: legacy-source/app/setup.bat
+    reason: build-glue
+    note: >
+      Windows launcher that starts Ant on setup.xml; no business behaviour.
+  - path: legacy-source/app/setup.sh
+    reason: build-glue
+    note: >
+      Unix launcher that requires J2EE_HOME and starts Ant on setup.xml.
+  - path: legacy-source/app/src/apps/build.xml
+    reason: build-glue
+    note: >
+      Delegates core, deploy, verify, undeploy and clean to the four apps.
+  - path: legacy-source/app/src/build.bat
+    reason: build-glue
+    note: >
+      Windows Ant launcher.
+  - path: legacy-source/app/src/build.sh
+    reason: build-glue
+    note: >
+      Unix Ant launcher.
+  - path: legacy-source/app/src/build.xml
+    reason: build-glue
+    note: >
+      Top-level build ordering and javadoc generation; no application behaviour.
+  - path: legacy-source/app/src/components/build.xml
+    reason: build-glue
+    note: >
+      Builds the component modules in order.
+  - path: legacy-source/app/src/lib/base64/LICENSE
+    reason: third-party
+    note: >
+      Apache Software License 1.1 text for a vendored library.
+suspected_defects: []
