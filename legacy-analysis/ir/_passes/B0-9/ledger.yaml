@@ -1,0 +1,3889 @@
+records:
+  - record_key: LDG-L0-97-001
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide a `formatDate` tag that formats a date and/or time using supplied styles and pattern, and its body SHALL be empty.
+    confidence: high
+    risk_class: presentational
+    plain_text: A date/time formatting tag formats dates and times using given styles and pattern; it takes no body content.
+    technical_note: JSTL fmt.tld declares tag formatDate with empty body content.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/fmt.tld
+        line_start: 339
+        line_end: 345
+        excerpt: <body-content>empty</body-content>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/fmt.tld
+      tag: formatDate
+      body-content: empty
+  - record_key: LDG-L0-97-002
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL require the `value` attribute on `formatDate`; `type`, `dateStyle`, `timeStyle`, `pattern`, `timeZone`, `var` and `scope` SHALL be optional. GIVEN any `formatDate` or `parseDate` attribute, WHEN a scripting expression is supplied, THEN the system SHALL NOT accept it (`rtexprvalue=false`).
+    confidence: low
+    risk_class: presentational
+    plain_text: formatDate needs a value; the other attributes are optional. No formatDate or parseDate attribute can be supplied by a scripting expression.
+    technical_note: 'fmt.tld: value required=true; all other attributes required=false; rtexprvalue=false on all formatDate and parseDate attributes.'
+    traces:
+      - path: legacy-source/app/src/lib/jstl/fmt.tld
+        line_start: 346
+        line_end: 385
+        excerpt: |-
+          <name>value</name>
+                  <required>true</required>
+          <rtexprvalue>false</rtexprvalue>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/fmt.tld
+      value: required=true
+      rtexprvalue: 'false'
+  - record_key: LDG-L0-97-003
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide a `parseDate` tag that parses the string representation of a date and/or time, and its body SHALL be JSP.
+    confidence: high
+    risk_class: presentational
+    plain_text: A date parsing tag turns text into a date/time; its body may contain JSP.
+    technical_note: fmt.tld tag parseDate with body-content JSP.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/fmt.tld
+        line_start: 388
+        line_end: 394
+        excerpt: <body-content>JSP</body-content>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/fmt.tld
+      tag: parseDate
+      body-content: JSP
+  - record_key: LDG-L0-97-004
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL treat `value`, `type`, `dateStyle`, `timeStyle`, `pattern`, `timeZone`, `parseLocale`, `var` and `scope` of `parseDate` as optional and SHALL NOT accept request-time expressions for them.
+    confidence: high
+    risk_class: presentational
+    plain_text: All parseDate attributes are optional and cannot be supplied by scripting expressions.
+    technical_note: fmt.tld parseDate attributes required=false, rtexprvalue=false.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/fmt.tld
+        line_start: 395
+        line_end: 439
+        excerpt: <name>parseLocale</name>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/fmt.tld
+      required: 'false'
+      rtexprvalue: 'false'
+  - record_key: LDG-L0-97-005
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide a placeholder `noop` tag that does nothing (`Does nothing.`) and has an empty body.
+    confidence: high
+    risk_class: presentational
+    plain_text: A placeholder tag exists that does nothing.
+    technical_note: permittedTaglibs.tld tag noop, empty body.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/permittedTaglibs.tld
+        line_start: 36
+        line_end: 41
+        excerpt: <description>Does nothing.</description>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/permittedTaglibs.tld
+      tag: noop
+  - record_key: LDG-L0-97-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN a JSP page imports a taglib, WHEN the page is validated, THEN the system SHALL restrict taglib directives to the permitted URIs `http://java.sun.com/jstl/ea/core`, `http://java.sun.com/jstl/ea/fmt`, `http://java.sun.com/jstl/ea/sql` and `http://java.sun.com/jstl/ea/xml`.
+    confidence: medium
+    risk_class: operational
+    plain_text: Pages may import only the four listed JSTL tag libraries.
+    technical_note: permittedTaglibs.tld validator restricts taglib directives to the listed URIs.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/permittedTaglibs.tld
+        line_start: 14
+        line_end: 25
+        excerpt: <param-name>permittedTaglibs</param-name>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/permittedTaglibs.tld
+  - record_key: LDG-L0-97-007
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide a placeholder `noop` tag that does nothing (`Does nothing.`) and has an empty body.
+    confidence: high
+    risk_class: presentational
+    plain_text: A placeholder tag exists that does nothing.
+    technical_note: scriptfree.tld tag noop, empty body.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/scriptfree.tld
+        line_start: 54
+        line_end: 59
+        excerpt: <description>Does nothing.</description>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/scriptfree.tld
+      tag: noop
+  - record_key: LDG-L0-97-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN a JSP page is validated, WHEN it contains declarations, scriptlets or top-level expressions, THEN the system SHALL prohibit them; request-time attribute expressions SHALL be allowed.
+    confidence: high
+    risk_class: operational
+    plain_text: Script-free pages cannot contain declarations, scriptlets or top-level expressions, but attribute expressions are allowed.
+    technical_note: 'scriptfree.tld: allowDeclarations=false, allowScriptlets=false, allowExpressions=false, allowRTExpressions=true.'
+    traces:
+      - path: legacy-source/app/src/lib/jstl/scriptfree.tld
+        line_start: 18
+        line_end: 46
+        excerpt: <param-name>allowRTExpressions</param-name>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/scriptfree.tld
+      allowRTExpressions: 'true'
+  - record_key: LDG-L0-97-009
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `transaction` tag that gives nested database actions a shared connection and executes all their statements as one transaction (all or nothing); optional `dataSource` and `isolation` SHALL accept request-time expressions.
+    confidence: high
+    risk_class: operational
+    plain_text: A transaction tag runs nested database actions together as one all-or-nothing unit.
+    technical_note: sql-rt.tld tag transaction; dataSource and isolation optional, rtexprvalue=true.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql-rt.tld
+        line_start: 22
+        line_end: 40
+        excerpt: set up to execute all statements as one transaction.
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/sql-rt.tld
+      tag: transaction
+  - record_key: LDG-L0-97-010
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `query` tag that executes SQL from its body or `sql` attribute; `var` SHALL be required and not accept request-time expressions; `scope` SHALL be optional; `sql`, `dataSource`, `startRow` and `maxRows` SHALL be optional and accept request-time expressions.
+    confidence: high
+    risk_class: operational
+    plain_text: A query tag runs SQL and stores results in a required variable.
+    technical_note: 'sql-rt.tld query: var required=true rtexprvalue=false.'
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql-rt.tld
+        line_start: 42
+        line_end: 79
+        excerpt: |-
+          <name>var</name>
+                  <required>true</required>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/sql-rt.tld
+      var: required=true
+  - record_key: LDG-L0-97-011
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide an `update` tag that executes the SQL update from its body or `sql` attribute, with JSP body; `var`, `scope`, `sql`, `dataSource` SHALL be optional; `sql` and `dataSource` SHALL accept request-time expressions, `var` and `scope` SHALL NOT.
+    confidence: medium
+    risk_class: operational
+    plain_text: An update tag runs a SQL update; all attributes are optional.
+    technical_note: 'sql-rt.tld update: var/scope required=false rtexprvalue=false; sql/dataSource required=false rtexprvalue=true; body JSP.'
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql-rt.tld
+        line_start: 100
+        line_end: 104
+        excerpt: |-
+          <name>sql</name>
+                  <required>false</required>
+                  <rtexprvalue>true</rtexprvalue>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/sql-rt.tld
+      body-content: JSP
+  - record_key: LDG-L0-97-012
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `param` tag that sets an SQL statement parameter; `value` SHALL be optional and accept a request-time expression.
+    confidence: high
+    risk_class: operational
+    plain_text: A param tag sets a parameter on a SQL statement.
+    technical_note: sql-rt.tld param; value optional rtexprvalue=true.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql-rt.tld
+        line_start: 112
+        line_end: 123
+        excerpt: Sets a parameter in an SQL statement to the specified value.
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/sql-rt.tld
+      tag: param
+  - record_key: LDG-L0-97-013
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `dateParam` tag that sets an SQL parameter to the specified `java.util.Date` value; `value` SHALL be required, `type` optional, both SHALL accept request-time expressions, and the body SHALL be JSP.
+    confidence: medium
+    risk_class: operational
+    plain_text: A dateParam tag sets a date parameter on a SQL statement.
+    technical_note: 'sql-rt.tld dateParam: value required=true rtexprvalue=true; type required=false rtexprvalue=true; body JSP.'
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql-rt.tld
+        line_start: 138
+        line_end: 142
+        excerpt: |-
+          <name>type</name>
+                  <required>false</required>
+                  <rtexprvalue>true</rtexprvalue>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/sql-rt.tld
+      body-content: JSP
+  - record_key: LDG-L0-97-014
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `setDataSource` tag that creates a simple DataSource suitable only for prototyping, with an empty body; `var` and `scope` SHALL NOT accept request-time expressions, while `dataSource`, `driver`, `url`, `user` and `password` SHALL.
+    confidence: medium
+    risk_class: operational
+    plain_text: A setDataSource tag creates a simple data source for prototyping only.
+    technical_note: 'sql-rt.tld setDataSource: empty body; var/scope rtexprvalue=false; others true.'
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql-rt.tld
+        line_start: 167
+        line_end: 171
+        excerpt: |-
+          <name>driver</name>
+                  <required>false</required>
+                  <rtexprvalue>true</rtexprvalue>
+    stack_metadata:
+      file: legacy-source/app/src/lib/jstl/sql-rt.tld
+      body-content: empty
+  - record_key: LDG-L0-97-015
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN the sql taglib is validated, THEN the system SHALL apply a validator providing core validation for JSTL tags.
+    confidence: low
+    risk_class: operational
+    plain_text: The SQL tag library is checked by a JSTL validator.
+    technical_note: sql-rt.tld validator class org.apache.taglibs.standard.tlv.JstlSqlTLV.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql-rt.tld
+        line_start: 13
+        line_end: 20
+        excerpt: org.apache.taglibs.standard.tlv.JstlSqlTLV
+    stack_metadata:
+      validator: org.apache.taglibs.standard.tlv.JstlSqlTLV
+      file: legacy-source/app/src/lib/jstl/sql-rt.tld
+  - record_key: LDG-L0-98-001
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `transaction` tag that gives nested database actions a shared connection and runs all their statements as one transaction (all or nothing), with JSP body content. GIVEN the tags are implemented by the EL variants of the JSTL sql tag classes WHEN the library is used THEN the `transaction` tag SHALL be implemented by `org.apache.taglibs.standard.tag.el.sql.TransactionTag` and the other tags by the matching EL classes.
+    confidence: low
+    risk_class: operational
+    plain_text: The transaction tag makes all nested database statements succeed or fail together. The tags use the expression-language versions of the standard SQL tag classes.
+    technical_note: sql.tld declares tag transaction with body-content JSP; tag class is the EL TransactionTag.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 46
+        line_end: 53
+        excerpt: |-
+          set up to execute all statements as one transaction.
+          <tag-class>org.apache.taglibs.standard.tag.el.sql.TransactionTag</tag-class>
+    stack_metadata:
+      tag: transaction
+      body-content: JSP
+      tag-class: org.apache.taglibs.standard.tag.el.sql.TransactionTag
+  - record_key: LDG-L0-98-002
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `dataSource` attribute of the `transaction` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The transaction tag's dataSource attribute is optional.
+    technical_note: sql.tld required=false.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 54
+        line_end: 58
+        excerpt: <name>dataSource</name>
+    stack_metadata:
+      attribute: dataSource
+      required: 'false'
+  - record_key: LDG-L0-98-003
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `isolation` attribute of the `transaction` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The transaction tag's isolation attribute is optional.
+    technical_note: sql.tld required=false.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 59
+        line_end: 63
+        excerpt: <name>isolation</name>
+    stack_metadata:
+      attribute: isolation
+      required: 'false'
+  - record_key: LDG-L0-98-004
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `query` tag that executes the SQL query given in its body or via the `sql` attribute, with JSP body content. GIVEN the attributes `var`, `scope`, `sql`, `dataSource`, `startRow`, `maxRows` WHEN they are used THEN none SHALL accept a JSP runtime expression (`false`); expression support is only through the validator's expression-attribute list.
+    confidence: medium
+    risk_class: operational
+    plain_text: The query tag runs the SQL given in its body or sql attribute. Its attributes do not accept runtime expressions directly; expressions are handled only by the library validator.
+    technical_note: rtexprvalue=false on all query attributes.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 66
+        line_end: 103
+        excerpt: |-
+          Executes the SQL query defined in its body or through the
+          <rtexprvalue>false</rtexprvalue>
+    stack_metadata:
+      tag: query
+      rtexprvalue: 'false'
+  - record_key: LDG-L0-98-005
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require the `var` attribute of the `query` tag (`required=true`).
+    confidence: high
+    risk_class: operational
+    plain_text: The query tag's var attribute is mandatory.
+    technical_note: sql.tld required=true.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 74
+        line_end: 78
+        excerpt: <required>true</required>
+    stack_metadata:
+      attribute: var
+      required: 'true'
+  - record_key: LDG-L0-98-006
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `scope` attribute of the `query` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The query tag's scope attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 79
+        line_end: 83
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-98-007
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `sql` attribute of the `query` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The query tag's sql attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 84
+        line_end: 88
+        excerpt: <name>sql</name>
+    stack_metadata:
+      attribute: sql
+  - record_key: LDG-L0-98-008
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `dataSource` attribute of the `query` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The query tag's dataSource attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 89
+        line_end: 93
+        excerpt: <name>dataSource</name>
+    stack_metadata:
+      attribute: dataSource
+  - record_key: LDG-L0-98-009
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `startRow` attribute of the `query` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The query tag's startRow attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 94
+        line_end: 98
+        excerpt: <name>startRow</name>
+    stack_metadata:
+      attribute: startRow
+  - record_key: LDG-L0-98-010
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `maxRows` attribute of the `query` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The query tag's maxRows attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 99
+        line_end: 103
+        excerpt: <name>maxRows</name>
+    stack_metadata:
+      attribute: maxRows
+  - record_key: LDG-L0-98-011
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide an `update` tag that executes the SQL update given in its body or via the `sql` attribute, with JSP body content.
+    confidence: high
+    risk_class: operational
+    plain_text: The update tag runs the SQL update given in its body or sql attribute.
+    technical_note: sql.tld body-content JSP.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 106
+        line_end: 113
+        excerpt: Executes the SQL update defined in its body or through the
+    stack_metadata:
+      tag: update
+      body-content: JSP
+  - record_key: LDG-L0-98-012
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `var` attribute of the `update` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The update tag's var attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 114
+        line_end: 118
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-98-013
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `scope` attribute of the `update` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The update tag's scope attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 119
+        line_end: 123
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-98-014
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `sql` attribute of the `update` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The update tag's sql attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 124
+        line_end: 128
+        excerpt: <name>sql</name>
+    stack_metadata:
+      attribute: sql
+  - record_key: LDG-L0-98-015
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `dataSource` attribute of the `update` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The update tag's dataSource attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 129
+        line_end: 133
+        excerpt: <name>dataSource</name>
+    stack_metadata:
+      attribute: dataSource
+  - record_key: LDG-L0-98-016
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `param` tag that sets a parameter in an SQL statement to the specified value, with JSP body content.
+    confidence: high
+    risk_class: operational
+    plain_text: The param tag sets a value for an SQL statement parameter.
+    technical_note: sql.tld body-content JSP.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 136
+        line_end: 142
+        excerpt: Sets a parameter in an SQL statement to the specified value.
+    stack_metadata:
+      tag: param
+      body-content: JSP
+  - record_key: LDG-L0-98-017
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `value` attribute of the `param` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: The param tag's value attribute is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 143
+        line_end: 147
+        excerpt: <name>value</name>
+    stack_metadata:
+      attribute: value
+  - record_key: LDG-L0-98-018
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `dateParam` tag that sets an SQL statement parameter to the specified java.util.Date value, with JSP body content. GIVEN `value` and `type` of `dateParam` are also validator expression attributes WHEN the library is used THEN they SHALL be the only attributes with runtime expressions enabled (`true`) in the library.
+    confidence: low
+    risk_class: operational
+    plain_text: The dateParam tag sets a date parameter in an SQL statement. Its value and type attributes are the only ones in the library accepting runtime expressions.
+    technical_note: rtexprvalue=true only on dateParam value and type.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 150
+        line_end: 157
+        excerpt: Sets a parameter in an SQL statement to the specified java.util.Date val
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 161
+        line_end: 166
+        excerpt: <rtexprvalue>true</rtexprvalue>
+    stack_metadata:
+      tag: dateParam
+      rtexprvalue: 'true'
+  - record_key: LDG-L0-98-019
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require the `value` attribute of the `dateParam` tag (`required=true`) and accept runtime expressions for it (`rtexprvalue=true`).
+    confidence: high
+    risk_class: operational
+    plain_text: The dateParam value attribute is mandatory and can be a runtime expression.
+    technical_note: sql.tld required=true, rtexprvalue=true.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 158
+        line_end: 162
+        excerpt: <required>true</required>
+    stack_metadata:
+      attribute: value
+      required: 'true'
+      rtexprvalue: 'true'
+  - record_key: LDG-L0-98-020
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `type` attribute of the `dateParam` tag as optional (`required=false`) and accept runtime expressions for it (`rtexprvalue=true`).
+    confidence: high
+    risk_class: operational
+    plain_text: The dateParam type attribute is optional and can be a runtime expression.
+    technical_note: sql.tld required=false, rtexprvalue=true.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 163
+        line_end: 167
+        excerpt: <name>type</name>
+    stack_metadata:
+      attribute: type
+      required: 'false'
+      rtexprvalue: 'true'
+  - record_key: LDG-L0-98-021
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `setDataSource` tag that creates a simple DataSource suitable only for prototyping, and its body SHALL be empty.
+    confidence: high
+    risk_class: operational
+    plain_text: The setDataSource tag creates a simple data source meant only for prototyping; it has no body.
+    technical_note: sql.tld body-content empty.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 170
+        line_end: 176
+        excerpt: Creates a simple DataSource suitable only for prototyping.
+    stack_metadata:
+      tag: setDataSource
+      body-content: empty
+  - record_key: LDG-L0-98-022
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `var` attribute of the `setDataSource` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: setDataSource var is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 177
+        line_end: 181
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-98-023
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `scope` attribute of the `setDataSource` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: setDataSource scope is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 182
+        line_end: 186
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-98-024
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `dataSource` attribute of the `setDataSource` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: setDataSource dataSource is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 187
+        line_end: 191
+        excerpt: <name>dataSource</name>
+    stack_metadata:
+      attribute: dataSource
+  - record_key: LDG-L0-98-025
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `driver` attribute of the `setDataSource` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: setDataSource driver is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 192
+        line_end: 196
+        excerpt: <name>driver</name>
+    stack_metadata:
+      attribute: driver
+  - record_key: LDG-L0-98-026
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `url` attribute of the `setDataSource` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: setDataSource url is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 197
+        line_end: 201
+        excerpt: <name>url</name>
+    stack_metadata:
+      attribute: url
+  - record_key: LDG-L0-98-027
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `user` attribute of the `setDataSource` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: setDataSource user is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 202
+        line_end: 206
+        excerpt: <name>user</name>
+    stack_metadata:
+      attribute: user
+  - record_key: LDG-L0-98-028
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat the `password` attribute of the `setDataSource` tag as optional.
+    confidence: high
+    risk_class: operational
+    plain_text: setDataSource password is optional.
+    technical_note: sql.tld optional.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 207
+        line_end: 211
+        excerpt: <name>password</name>
+    stack_metadata:
+      attribute: password
+  - record_key: LDG-L0-98-029
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL have the library validator check the syntax of expressions for these tag:attribute combinations: `transaction` dataSource and isolation; `query` sql, dataSource, startRow, maxRows; `update` sql, dataSource; `param` value; `dateParam` value, type; `setDataSource` dataSource, driver, url, user, password.'
+    confidence: medium
+    risk_class: operational
+    plain_text: The library validator checks expression syntax for the listed tag attributes.
+    technical_note: Validator expression-attribute list in sql.tld.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/sql.tld
+        line_start: 13
+        line_end: 43
+        excerpt: <param-name>expressionAttributes</param-name>
+    stack_metadata:
+      combinations: transaction:dataSource ; query:startRow ; dateParam:type ; setDataSource:password
+  - record_key: LDG-L0-99-001
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide an XML `choose` tag that establishes a context for mutually exclusive conditional operations (`when` / `otherwise`), with JSP body content.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The XML choose tag groups mutually exclusive conditions.
+    technical_note: x-rt.tld tag choose; body-content JSP.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 22
+        line_end: 31
+        excerpt: <tag-class>org.apache.taglibs.standard.tag.common.core.ChooseTag</tag-class>
+    stack_metadata:
+      tag: choose
+      body-content: JSP
+  - record_key: LDG-L0-99-002
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide an XML `out` tag that outputs the result of an XPath expression, with an `empty` body.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The out tag prints an XPath result and has no body.
+    technical_note: x-rt.tld tag out; body-content empty.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 33
+        line_end: 50
+        excerpt: <body-content>empty</body-content>
+    stack_metadata:
+      tag: out
+      body-content: empty
+  - record_key: LDG-L0-99-003
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `out` is used, THEN the system SHALL require attribute `select` (required `true`, runtime expression `false`).
+    confidence: medium
+    risk_class: presentational
+    plain_text: The out tag needs a select attribute, not a runtime expression.
+    technical_note: attribute select required=true rtexprvalue=false.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 40
+        line_end: 44
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-99-004
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `out` is used, THEN the system SHALL treat attribute `escapeXml` as optional and accept a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: escapeXml is optional on out and may be a runtime expression.
+    technical_note: attribute escapeXml optional, rtexprvalue true.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 45
+        line_end: 49
+        excerpt: <name>escapeXml</name>
+    stack_metadata:
+      attribute: escapeXml
+  - record_key: LDG-L0-99-005
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL evaluate the JSP body of tag `if` WHEN its XPath expression evaluates to `true` as a boolean; the body content is JSP.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The if tag runs its body when the XPath expression is true.
+    technical_note: x-rt.tld tag if; body-content JSP.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 52
+        line_end: 59
+        excerpt: |-
+          XML conditional tag, which evalutes its body if the
+          <body-content>JSP</body-content>
+    stack_metadata:
+      tag: if
+      body-content: JSP
+  - record_key: LDG-L0-99-006
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `if` is used, THEN the system SHALL require attribute `select` and not allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: if requires select, not runtime.
+    technical_note: attribute select required.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 60
+        line_end: 64
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-99-007
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `if` is used, THEN attribute `var` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: if var is optional.
+    technical_note: attribute var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 65
+        line_end: 69
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-99-008
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `if` is used, THEN attribute `scope` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: if scope is optional.
+    technical_note: attribute scope.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 70
+        line_end: 74
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-99-009
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide an XML `forEach` tag that iterates over XML nodes, with JSP body.
+    confidence: medium
+    risk_class: presentational
+    plain_text: forEach loops over XML nodes.
+    technical_note: tag forEach; body JSP.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 77
+        line_end: 83
+        excerpt: XML iteration tag.
+    stack_metadata:
+      tag: forEach
+  - record_key: LDG-L0-99-010
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `forEach` is used, THEN attribute `var` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: forEach var is optional.
+    technical_note: attribute var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 84
+        line_end: 88
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-99-011
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `forEach` is used, THEN attribute `select` SHALL be required and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: forEach select is required.
+    technical_note: attribute select.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 89
+        line_end: 93
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-99-012
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN all prior `when` conditions evaluated to `false`, THEN the system SHALL run the body of tag `otherwise`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: otherwise runs when no when matched.
+    technical_note: tag otherwise.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 96
+        line_end: 104
+        excerpt: runs only if all of the prior conditions evaluated to
+    stack_metadata:
+      tag: otherwise
+  - record_key: LDG-L0-99-013
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `param` is inside a transform tag, THEN the system SHALL add a parameter to the Transformer.
+    confidence: medium
+    risk_class: presentational
+    plain_text: param adds a transformer parameter.
+    technical_note: tag param.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 107
+        line_end: 113
+        excerpt: Adds a parameter to a containing 'transform' tag's Transformer
+    stack_metadata:
+      tag: param
+  - record_key: LDG-L0-99-014
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `param` is used, THEN attribute `name` SHALL be required and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: param name required.
+    technical_note: attribute name.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 114
+        line_end: 118
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-99-015
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `param` is used, THEN attribute `value` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: param value optional.
+    technical_note: attribute value.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 119
+        line_end: 123
+        excerpt: <name>value</name>
+    stack_metadata:
+      attribute: value
+  - record_key: LDG-L0-99-016
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL let tag `parse` parse XML supplied through the `xml` attribute (runtime expression allowed) or the body; the description mentions a 'source' attribute but no attribute named `source` is declared; body content is JSP. The system SHALL check attribute use with the tag extra info class for parse.
+    confidence: medium
+    risk_class: presentational
+    plain_text: parse reads XML from the xml attribute or body; attribute combinations are validated.
+    technical_note: Attributes xml, systemId, filter; TEI org.apache.taglibs.standard.tei.XmlParseTEI.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 129
+        line_end: 133
+        excerpt: |-
+          <tei-class>org.apache.taglibs.standard.tei.XmlParseTEI</tei-class>
+          Parses XML content from 'source' attribute or 'body'
+    stack_metadata:
+      tei: org.apache.taglibs.standard.tei.XmlParseTEI
+      attributes: xml, systemId, filter
+  - record_key: LDG-L0-99-017
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `parse` is used, THEN attribute `var` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: parse var optional.
+    technical_note: attribute var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 134
+        line_end: 138
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-99-018
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `parse` is used, THEN attribute `varDom` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: parse varDom optional.
+    technical_note: attribute varDom.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 139
+        line_end: 143
+        excerpt: <name>varDom</name>
+    stack_metadata:
+      attribute: varDom
+  - record_key: LDG-L0-99-019
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `parse` is used, THEN attribute `scope` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: parse scope optional.
+    technical_note: attribute scope.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 144
+        line_end: 148
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-99-020
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `parse` is used, THEN attribute `scopeDom` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: parse scopeDom optional.
+    technical_note: attribute scopeDom.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 149
+        line_end: 153
+        excerpt: <name>scopeDom</name>
+    stack_metadata:
+      attribute: scopeDom
+  - record_key: LDG-L0-99-021
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `parse` is used, THEN attribute `xml` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: parse xml optional.
+    technical_note: attribute xml.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 154
+        line_end: 158
+        excerpt: <name>xml</name>
+    stack_metadata:
+      attribute: xml
+  - record_key: LDG-L0-99-022
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `parse` is used, THEN attribute `systemId` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: parse systemId optional.
+    technical_note: attribute systemId.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 159
+        line_end: 163
+        excerpt: <name>systemId</name>
+    stack_metadata:
+      attribute: systemId
+  - record_key: LDG-L0-99-023
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `parse` is used, THEN attribute `filter` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: parse filter optional.
+    technical_note: attribute filter.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 164
+        line_end: 168
+        excerpt: <name>filter</name>
+    stack_metadata:
+      attribute: filter
+  - record_key: LDG-L0-99-024
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide tag `set` that saves an XPath result in a scope, with an `empty` body.
+    confidence: medium
+    risk_class: presentational
+    plain_text: set stores an XPath result.
+    technical_note: tag set; body empty.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 171
+        line_end: 177
+        excerpt: Saves the result of an XPath expression evaluation in a 'scope'
+    stack_metadata:
+      tag: set
+  - record_key: LDG-L0-99-025
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `set` is used, THEN attribute `var` SHALL be required and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: set var required.
+    technical_note: attribute var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 178
+        line_end: 182
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-99-026
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `set` is used, THEN attribute `select` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: set select optional.
+    technical_note: attribute select.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 183
+        line_end: 187
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-99-027
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `set` is used, THEN attribute `scope` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: set scope optional.
+    technical_note: attribute scope.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 188
+        line_end: 192
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-99-028
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide tag `transform` that transforms a source XML document with an XSLT stylesheet, with JSP body, and SHALL check attribute use with the tag extra info class for transform.
+    confidence: medium
+    risk_class: presentational
+    plain_text: transform applies an XSLT stylesheet to XML; attributes are validated.
+    technical_note: TEI org.apache.taglibs.standard.tei.XmlTransformTEI.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 195
+        line_end: 203
+        excerpt: |-
+          Conducts a transformation given a source XML document
+          <tei-class>org.apache.taglibs.standard.tei.XmlTransformTEI</tei-class>
+    stack_metadata:
+      tei: org.apache.taglibs.standard.tei.XmlTransformTEI
+  - record_key: LDG-L0-99-029
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `transform` is used, THEN attribute `var` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: transform var optional.
+    technical_note: attribute var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 204
+        line_end: 208
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-99-030
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `transform` is used, THEN attribute `scope` SHALL be optional and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: transform scope optional.
+    technical_note: attribute scope.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 209
+        line_end: 213
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-99-031
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `transform` is used, THEN attribute `result` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: transform result optional.
+    technical_note: attribute result.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 214
+        line_end: 218
+        excerpt: <name>result</name>
+    stack_metadata:
+      attribute: result
+  - record_key: LDG-L0-99-032
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `transform` is used, THEN attribute `xml` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: transform xml optional.
+    technical_note: attribute xml.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 219
+        line_end: 223
+        excerpt: <name>xml</name>
+    stack_metadata:
+      attribute: xml
+  - record_key: LDG-L0-99-033
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `transform` is used, THEN attribute `xmlSystemId` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: transform xmlSystemId optional.
+    technical_note: attribute xmlSystemId.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 224
+        line_end: 228
+        excerpt: <name>xmlSystemId</name>
+    stack_metadata:
+      attribute: xmlSystemId
+  - record_key: LDG-L0-99-034
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `transform` is used, THEN attribute `xslt` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: transform xslt optional.
+    technical_note: attribute xslt.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 229
+        line_end: 233
+        excerpt: <name>xslt</name>
+    stack_metadata:
+      attribute: xslt
+  - record_key: LDG-L0-99-035
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `transform` is used, THEN attribute `xsltSystemId` SHALL be optional and allow a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: transform xsltSystemId optional.
+    technical_note: attribute xsltSystemId.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 234
+        line_end: 238
+        excerpt: <name>xsltSystemId</name>
+    stack_metadata:
+      attribute: xsltSystemId
+  - record_key: LDG-L0-99-036
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN its expression evaluates to `true`, THEN tag `when` (a subtag of choose) SHALL include its body.
+    confidence: medium
+    risk_class: presentational
+    plain_text: when includes its body if true.
+    technical_note: tag when.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 241
+        line_end: 248
+        excerpt: Subtag of &lt;choose&gt; that includes its body if its
+    stack_metadata:
+      tag: when
+  - record_key: LDG-L0-99-037
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN tag `when` is used, THEN attribute `select` SHALL be required and not a runtime expression.
+    confidence: medium
+    risk_class: presentational
+    plain_text: when select required.
+    technical_note: attribute select.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 249
+        line_end: 253
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-99-038
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN any JSP page uses the x_rt tag library, THEN the system SHALL identify it by URI `http://java.sun.com/jstl/xml_rt` and short name `x_rt` as the JSTL 1.0 XML library, and SHALL validate pages with the library's tag library validator.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The XML runtime tag library is identified by its URI and short name and validated.
+    technical_note: TLV org.apache.taglibs.standard.tlv.JstlXmlTLV.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x-rt.tld
+        line_start: 8
+        line_end: 20
+        excerpt: <uri>http://java.sun.com/jstl/xml_rt</uri>
+    stack_metadata:
+      uri: http://java.sun.com/jstl/xml_rt
+      short-name: x_rt
+      tlv: org.apache.taglibs.standard.tlv.JstlXmlTLV
+  - record_key: LDG-L0-100-001
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide the XML tag `choose` that establishes a context for mutually exclusive conditional operations (`when`/`otherwise`), with body content `JSP`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The choose tag groups mutually exclusive conditions.
+    technical_note: x.tld tag choose, body-content JSP.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 39
+        line_end: 48
+        excerpt: <name>choose</name>
+    stack_metadata:
+      tag: choose
+      body-content: JSP
+  - record_key: LDG-L0-100-002
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide the XML tag `out` that outputs the value of an XPath expression, with body content `empty`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The out tag prints an XPath result.
+    technical_note: x.tld tag out, body-content empty.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 50
+        line_end: 55
+        excerpt: <body-content>empty</body-content>
+    stack_metadata:
+      tag: out
+      body-content: empty
+  - record_key: LDG-L0-100-003
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `select` of tag `out` (required `true`) and SHALL NOT accept runtime expressions for it (rtexprvalue `false`).
+    confidence: high
+    risk_class: presentational
+    plain_text: The select attribute of out is mandatory and static.
+    technical_note: x.tld out/select required true, rtexprvalue false.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 57
+        line_end: 61
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-100-004
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `escapeXml` of tag `out` as optional (required `false`) and not accepting runtime expressions (rtexprvalue `false`).
+    confidence: medium
+    risk_class: presentational
+    plain_text: escapeXml of out is optional and static.
+    technical_note: x.tld out/escapeXml.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 62
+        line_end: 66
+        excerpt: |-
+          <name>escapeXml</name>
+                  <required>false</required>
+                  <rtexprvalue>false</rtexprvalue>
+    stack_metadata:
+      attribute: escapeXml
+  - record_key: LDG-L0-100-005
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide tag `if` with body content `JSP`; GIVEN the supplied XPath expression WHEN it evaluates to `true` as a boolean THEN the body is evaluated.
+    confidence: high
+    risk_class: presentational
+    plain_text: The if tag runs its body when the XPath expression is true.
+    technical_note: x.tld tag if.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 69
+        line_end: 76
+        excerpt: <name>if</name>
+    stack_metadata:
+      tag: if
+      body-content: JSP
+  - record_key: LDG-L0-100-006
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `select` of tag `if` (required `true`) and SHALL NOT accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: select of if is mandatory and static.
+    technical_note: x.tld if/select.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 77
+        line_end: 81
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-100-007
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `var` of tag `if` as optional (required `false`).
+    confidence: high
+    risk_class: presentational
+    plain_text: var of if is optional.
+    technical_note: x.tld if/var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 82
+        line_end: 86
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-100-008
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `scope` of tag `if` as optional (required `false`).
+    confidence: high
+    risk_class: presentational
+    plain_text: scope of if is optional.
+    technical_note: x.tld if/scope.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 87
+        line_end: 91
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-100-009
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide tag `forEach` for XML iteration, with body content `JSP`.
+    confidence: high
+    risk_class: presentational
+    plain_text: forEach iterates over XML nodes.
+    technical_note: x.tld tag forEach.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 94
+        line_end: 100
+        excerpt: <name>forEach</name>
+    stack_metadata:
+      tag: forEach
+      body-content: JSP
+  - record_key: LDG-L0-100-010
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `var` of tag `forEach` as optional (required `false`).
+    confidence: high
+    risk_class: presentational
+    plain_text: var of forEach is optional.
+    technical_note: x.tld forEach/var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 101
+        line_end: 105
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-100-011
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `select` of tag `forEach` (required `true`).
+    confidence: high
+    risk_class: presentational
+    plain_text: select of forEach is mandatory.
+    technical_note: x.tld forEach/select.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 106
+        line_end: 110
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-100-012
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide tag `otherwise`, a subtag of `choose` with body content `JSP`; GIVEN all prior `when` conditions WHEN they all evaluated to `false` THEN its body runs.
+    confidence: medium
+    risk_class: presentational
+    plain_text: otherwise runs when no when matched.
+    technical_note: x.tld tag otherwise.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 116
+        line_end: 116
+        excerpt: <body-content>JSP</body-content>
+    stack_metadata:
+      tag: otherwise
+      body-content: JSP
+  - record_key: LDG-L0-100-013
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide tag `param` that adds a parameter to the Transformer of the containing `transform` tag, with body content `JSP`.
+    confidence: high
+    risk_class: presentational
+    plain_text: param passes a parameter to a transform.
+    technical_note: x.tld tag param.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 124
+        line_end: 130
+        excerpt: <name>param</name>
+    stack_metadata:
+      tag: param
+      body-content: JSP
+  - record_key: LDG-L0-100-014
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `name` of tag `param` (required `true`).
+    confidence: high
+    risk_class: presentational
+    plain_text: name of param is mandatory.
+    technical_note: x.tld param/name.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 131
+        line_end: 135
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-100-015
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `value` of tag `param` as optional (required `false`). The system SHALL declare rtexprvalue `false` for all attributes in the library.
+    confidence: low
+    risk_class: presentational
+    plain_text: value of param is optional; no attribute in the library accepts runtime expressions.
+    technical_note: x.tld param/value; all rtexprvalue false.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 136
+        line_end: 140
+        excerpt: |-
+          <name>value</name>
+          <name>value</name>
+                  <required>false</required>
+                  <rtexprvalue>false</rtexprvalue>
+    stack_metadata:
+      attribute: value
+  - record_key: LDG-L0-100-016
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide tag `parse` that parses XML from the `xml` attribute or the body, with body content `JSP`. The system SHALL validate the `parse` tag with tei-class `org.apache.taglibs.standard.tei.XmlParseTEI`.
+    confidence: low
+    risk_class: presentational
+    plain_text: parse reads XML from attribute or body and is validated by a helper class.
+    technical_note: x.tld parse with tei-class.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 143
+        line_end: 150
+        excerpt: |-
+          <name>parse</name>
+          <tei-class>org.apache.taglibs.standard.tei.XmlParseTEI</tei-class>
+    stack_metadata:
+      tei-class: org.apache.taglibs.standard.tei.XmlParseTEI
+  - record_key: LDG-L0-100-017
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `var` of tag `parse` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: var of parse is optional.
+    technical_note: x.tld parse/var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 151
+        line_end: 155
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-100-018
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `varDom` of tag `parse` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: varDom of parse is optional.
+    technical_note: x.tld parse/varDom.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 156
+        line_end: 160
+        excerpt: <name>varDom</name>
+    stack_metadata:
+      attribute: varDom
+  - record_key: LDG-L0-100-019
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `scope` of tag `parse` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: scope of parse is optional.
+    technical_note: x.tld parse/scope.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 161
+        line_end: 165
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-100-020
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `scopeDom` of tag `parse` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: scopeDom of parse is optional.
+    technical_note: x.tld parse/scopeDom.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 166
+        line_end: 170
+        excerpt: <name>scopeDom</name>
+    stack_metadata:
+      attribute: scopeDom
+  - record_key: LDG-L0-100-021
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `xml` of tag `parse` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: xml of parse is optional.
+    technical_note: x.tld parse/xml.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 171
+        line_end: 175
+        excerpt: <name>xml</name>
+    stack_metadata:
+      attribute: xml
+  - record_key: LDG-L0-100-022
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `systemId` of tag `parse` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: systemId of parse is optional.
+    technical_note: x.tld parse/systemId.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 176
+        line_end: 180
+        excerpt: <name>systemId</name>
+    stack_metadata:
+      attribute: systemId
+  - record_key: LDG-L0-100-023
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `filter` of tag `parse` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: filter of parse is optional.
+    technical_note: x.tld parse/filter.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 181
+        line_end: 185
+        excerpt: <name>filter</name>
+    stack_metadata:
+      attribute: filter
+  - record_key: LDG-L0-100-024
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide tag `set` that saves the result of an XPath expression in a scope, with body content `empty`.
+    confidence: high
+    risk_class: presentational
+    plain_text: set stores an XPath result.
+    technical_note: x.tld tag set.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 188
+        line_end: 194
+        excerpt: <name>set</name>
+    stack_metadata:
+      tag: set
+      body-content: empty
+  - record_key: LDG-L0-100-025
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `var` of tag `set` (required `true`).
+    confidence: high
+    risk_class: presentational
+    plain_text: var of set is mandatory.
+    technical_note: x.tld set/var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 195
+        line_end: 199
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-100-026
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `select` of tag `set` as optional (required `false`).
+    confidence: high
+    risk_class: presentational
+    plain_text: select of set is optional.
+    technical_note: x.tld set/select.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 200
+        line_end: 204
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-100-027
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `scope` of tag `set` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: scope of set is optional.
+    technical_note: x.tld set/scope.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 205
+        line_end: 209
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-100-028
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide tag `transform` that transforms a source XML document with an XSLT stylesheet, with body content `JSP`. The system SHALL validate the `transform` tag with tei-class `org.apache.taglibs.standard.tei.XmlTransformTEI`.
+    confidence: low
+    risk_class: presentational
+    plain_text: transform applies an XSLT stylesheet to XML and is validated by a helper class.
+    technical_note: x.tld transform with tei-class.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 212
+        line_end: 220
+        excerpt: |-
+          <name>transform</name>
+          <tei-class>org.apache.taglibs.standard.tei.XmlTransformTEI</tei-class>
+    stack_metadata:
+      tei-class: org.apache.taglibs.standard.tei.XmlTransformTEI
+  - record_key: LDG-L0-100-029
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `var` of tag `transform` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: var of transform is optional.
+    technical_note: x.tld transform/var.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 221
+        line_end: 225
+        excerpt: <name>var</name>
+    stack_metadata:
+      attribute: var
+  - record_key: LDG-L0-100-030
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `scope` of tag `transform` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: scope of transform is optional.
+    technical_note: x.tld transform/scope.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 226
+        line_end: 230
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-100-031
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `result` of tag `transform` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: result of transform is optional.
+    technical_note: x.tld transform/result.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 231
+        line_end: 235
+        excerpt: <name>result</name>
+    stack_metadata:
+      attribute: result
+  - record_key: LDG-L0-100-032
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `xml` of tag `transform` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: xml of transform is optional.
+    technical_note: x.tld transform/xml.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 236
+        line_end: 240
+        excerpt: <name>xml</name>
+    stack_metadata:
+      attribute: xml
+  - record_key: LDG-L0-100-033
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `xmlSystemId` of tag `transform` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: xmlSystemId of transform is optional.
+    technical_note: x.tld transform/xmlSystemId.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 241
+        line_end: 245
+        excerpt: <name>xmlSystemId</name>
+    stack_metadata:
+      attribute: xmlSystemId
+  - record_key: LDG-L0-100-034
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `xslt` of tag `transform` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: xslt of transform is optional.
+    technical_note: x.tld transform/xslt.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 246
+        line_end: 250
+        excerpt: <name>xslt</name>
+    stack_metadata:
+      attribute: xslt
+  - record_key: LDG-L0-100-035
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `xsltSystemId` of tag `transform` as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: xsltSystemId of transform is optional.
+    technical_note: x.tld transform/xsltSystemId.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 251
+        line_end: 255
+        excerpt: <name>xsltSystemId</name>
+    stack_metadata:
+      attribute: xsltSystemId
+  - record_key: LDG-L0-100-036
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide tag `when` with body content `JSP`; GIVEN its expression WHEN it evaluates to `true` THEN its body is included.
+    confidence: high
+    risk_class: presentational
+    plain_text: when includes its body if its expression is true.
+    technical_note: x.tld tag when.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 258
+        line_end: 265
+        excerpt: <name>when</name>
+    stack_metadata:
+      tag: when
+      body-content: JSP
+  - record_key: LDG-L0-100-037
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `select` of tag `when` (required `true`).
+    confidence: high
+    risk_class: presentational
+    plain_text: select of when is mandatory.
+    technical_note: x.tld when/select.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 266
+        line_end: 270
+        excerpt: <name>select</name>
+    stack_metadata:
+      attribute: select
+  - record_key: LDG-L0-100-038
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL include the EJB module `waf-ejb.jar` in the application.
+    confidence: high
+    risk_class: operational
+    plain_text: The application contains the EJB module waf-ejb.jar.
+    technical_note: application.xml ejb module.
+    traces:
+      - path: legacy-source/app/src/waf/src/application.xml
+        line_start: 47
+        line_end: 49
+        excerpt: <ejb>waf-ejb.jar</ejb>
+    stack_metadata:
+      module: waf-ejb.jar
+  - record_key: LDG-L0-100-039
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL include the web module `waf.war` with context root `waf` in the application.
+    confidence: high
+    risk_class: operational
+    plain_text: The application contains the web module waf.war at context root waf.
+    technical_note: application.xml web module.
+    traces:
+      - path: legacy-source/app/src/waf/src/application.xml
+        line_start: 51
+        line_end: 54
+        excerpt: <context-root>waf</context-root>
+    stack_metadata:
+      module: waf.war
+      context-root: waf
+  - record_key: LDG-L0-100-040
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL configure validator JstlXmlTLV with an expressionAttributes list naming the tag:attribute combinations that accept expressions (`out:escapeXml`, `parse:xml`, `parse:systemId`, `parse:filter`, `transform:xml`, `transform:xmlSystemId`, `transform:xslt`, `transform:xsltSystemId`, `transform:result`), which the validator uses to determine which attributes need syntax validation; GIVEN this, every attribute in the TLD still declares rtexprvalue `false`. The system SHALL declare the library with prefix `x` and URI `http://java.sun.com/jstl/xml`, where `if` has optional var/scope and `set` has required var.
+    confidence: low
+    risk_class: presentational
+    plain_text: The XML tag library validator lists attributes that accept expressions, though every attribute declares no runtime expressions.
+    technical_note: x.tld validator JstlXmlTLV expressionAttributes.
+    traces:
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 8
+        line_end: 9
+        excerpt: |-
+          <short-name>x</short-name>
+            <uri>http://java.sun.com/jstl/xml</uri>
+      - path: legacy-source/app/src/lib/jstl/x.tld
+        line_start: 31
+        line_end: 32
+        excerpt: "Whitespace-separated list of colon-separated token pairs\n\t    describing tag:attribute combinations that accept expressions."
+    stack_metadata:
+      short-name: x
+      uri: http://java.sun.com/jstl/xml
+  - record_key: LDG-L0-101-001
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when a state machine is constructed, store the given EJB controller and session context, and create an empty attribute map and an empty action map.
+    confidence: high
+    risk_class: operational
+    plain_text: A new state machine keeps its controller and session context and starts with no attributes and no actions.
+    technical_note: StateMachine constructor (EJBControllerLocalEJB, SessionContext) stores both and initialises empty attribute and action maps.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java
+        line_start: 85
+        line_end: 89
+        excerpt: |-
+          this.ccejb = ccejb;
+          actionMap = new HashMap();
+    stack_metadata:
+      class: StateMachine
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java
+  - record_key: LDG-L0-101-002
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when an attribute is set, store the value under the key in the attribute map, replacing any existing value.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting an attribute overwrites any earlier value for the same key.
+    technical_note: StateMachine.setAttribute(String,Object) puts into the attribute map.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java
+        line_start: 118
+        line_end: 120
+        excerpt: attributeMap.put(key, value);
+    stack_metadata:
+      method: StateMachine.setAttribute
+  - record_key: LDG-L0-101-003
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when an attribute is requested, return the value stored under the key, or null if none exists.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading an attribute returns its value, or nothing if it was never set.
+    technical_note: StateMachine.getAttribute(String) reads from the attribute map.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java
+        line_start: 122
+        line_end: 124
+        excerpt: return attributeMap.get(key);
+    stack_metadata:
+      method: StateMachine.getAttribute
+  - record_key: LDG-L0-101-004
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when the action start hook is called, do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: The action start hook has no effect.
+    technical_note: EJBActionSupport.doStart() is an empty method.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/action/EJBActionSupport.java
+        line_start: 52
+        line_end: 52
+        excerpt: public void doStart() {}
+    stack_metadata:
+      method: EJBActionSupport.doStart
+  - record_key: LDG-L0-101-005
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when the action end hook is called, do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: The action end hook has no effect.
+    technical_note: EJBActionSupport.doEnd() is an empty method.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/action/EJBActionSupport.java
+        line_start: 54
+        line_end: 54
+        excerpt: public void doEnd() {}
+    stack_metadata:
+      method: EJBActionSupport.doEnd
+  - record_key: LDG-L0-101-006
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, on construction of the default web controller, perform no initialisation.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating the default web controller does nothing extra.
+    technical_note: DefaultWebController() is an empty constructor.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultWebController.java
+        line_start: 68
+        line_end: 69
+        excerpt: public DefaultWebController() {
+    stack_metadata:
+      class: DefaultWebController
+  - record_key: LDG-L0-101-007
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when init is called with an HTTP session, do nothing.
+    confidence: high
+    risk_class: operational
+    plain_text: Initialising the default web controller with a session has no effect.
+    technical_note: DefaultWebController.init(HttpSession) is an empty method.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultWebController.java
+        line_start: 75
+        line_end: 77
+        excerpt: public void init(HttpSession session) {
+    stack_metadata:
+      method: DefaultWebController.init
+  - record_key: LDG-L0-101-008
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when an event mapping is created, store the event class name and the EJB action class name.
+    confidence: high
+    risk_class: operational
+    plain_text: An event mapping remembers which event class maps to which action class.
+    technical_note: EventMapping(String,String) stores both names.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/EventMapping.java
+        line_start: 51
+        line_end: 55
+        excerpt: this.eventClass = eventClassName;
+    stack_metadata:
+      class: EventMapping
+  - record_key: LDG-L0-101-009
+    kind: business-rule
+    capability_key: order-processing
+    requirement: 'The system SHALL, when text is requested for an event mapping, return `[EventMapping: eventClass=<eventClass>, ejbActionClass=<ejbActionClass>]` with the stored values, showing a null value as `null`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: An event mapping prints its event class and action class in a fixed format.
+    technical_note: EventMapping.toString() concatenates the stored fields.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/EventMapping.java
+        line_start: 67
+        line_end: 70
+        excerpt: |-
+          return "[EventMapping:" +
+                          " eventClass=" + eventClass +
+                          ", ejbActionClass=" + ejbActionClass +
+                          "]";
+    stack_metadata:
+      method: EventMapping.toString
+      format: '[EventMapping: eventClass=<eventClass>, ejbActionClass=<ejbActionClass>]'
+  - record_key: LDG-L0-101-010
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when an action is initialised with a state machine, store the given state machine for use by the action, with no null check.
+    confidence: medium
+    risk_class: operational
+    plain_text: An action keeps the state machine it is given, even if it is null.
+    technical_note: EJBActionSupport.init(StateMachine) assigns the field without validation.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/action/EJBActionSupport.java
+        line_start: 48
+        line_end: 50
+        excerpt: |-
+          public void init(StateMachine machine) {
+                this.machine = machine;
+            }
+    stack_metadata:
+      method: EJBActionSupport.init
+  - record_key: LDG-L0-101-011
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when the EJB controller is requested, return the stored EJB controller.
+    confidence: medium
+    risk_class: operational
+    plain_text: The state machine returns its controller.
+    technical_note: StateMachine.getEJBController() returns the field.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java
+        line_start: 126
+        line_end: 128
+        excerpt: |-
+          public EJBControllerLocalEJB getEJBController() {
+                  return ccejb;
+              }
+    stack_metadata:
+      method: StateMachine.getEJBController
+  - record_key: LDG-L0-101-012
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when the session context is requested, return the stored session context.
+    confidence: medium
+    risk_class: operational
+    plain_text: The state machine returns its session context.
+    technical_note: StateMachine.getSessionContext() returns the field.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/StateMachine.java
+        line_start: 130
+        line_end: 132
+        excerpt: |-
+          public SessionContext getSessionContext() {
+                  return sc;
+              }
+    stack_metadata:
+      method: StateMachine.getSessionContext
+  - record_key: LDG-L0-101-013
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when the action class name is requested, return the stored EJB action class name.
+    confidence: medium
+    risk_class: operational
+    plain_text: An event mapping returns its action class name.
+    technical_note: EventMapping.getEJBActionClassName() returns the field.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/EventMapping.java
+        line_start: 57
+        line_end: 59
+        excerpt: |-
+          public String getEJBActionClassName() {
+                  return ejbActionClass;
+              }
+    stack_metadata:
+      method: EventMapping.getEJBActionClassName
+  - record_key: LDG-L0-101-014
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, when the event class name is requested, return the stored event class name.
+    confidence: medium
+    risk_class: operational
+    plain_text: An event mapping returns its event class name.
+    technical_note: EventMapping.getEventClassName() returns the field.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/EventMapping.java
+        line_start: 61
+        line_end: 63
+        excerpt: |-
+          public String getEventClassName() {
+                  return eventClass;
+              }
+    stack_metadata:
+      method: EventMapping.getEventClassName
+  - record_key: LDG-L0-102-001
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, WHEN a URL mapping is created from a URL and a screen only, store the URL and the screen, and treat the mapping as not an action, as not using a flow handler, and as having no result mappings.
+    confidence: high
+    risk_class: operational
+    plain_text: 'A mapping created with only a URL and a screen is a plain screen mapping: no action, no flow handler, no result mappings.'
+    technical_note: URLMapping(String url, String screen) two-argument constructor.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMapping.java
+        line_start: 53
+        line_end: 56
+        excerpt: public URLMapping(String url, String screen) {
+    stack_metadata:
+      class: URLMapping
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMapping.java
+  - record_key: LDG-L0-102-002
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, WHEN a URL mapping is created in full, store the url, screen, isAction, useFlowHandler, webActionClass, flowHandler and resultMappings, and leave ejbActionClass not set, remaining `null`.
+    confidence: medium
+    risk_class: operational
+    plain_text: A fully specified mapping keeps all supplied settings; the EJB action class is never set and stays null.
+    technical_note: URLMapping 7-argument constructor does not assign ejbActionClass.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMapping.java
+        line_start: 65
+        line_end: 71
+        excerpt: this.resultMappings = resultMappings;
+    stack_metadata:
+      class: URLMapping
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMapping.java
+  - record_key: LDG-L0-102-003
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL return the screen mapped to a key when result mappings are present. GIVEN result mappings are `null` THEN the system SHALL return `null`. GIVEN the key is not in the result mappings THEN the system SHALL return `null`.
+    confidence: medium
+    risk_class: operational
+    plain_text: Looking up a result screen gives the mapped screen, or nothing if there are no result mappings or the key is unknown.
+    technical_note: URLMapping.getResultScreen(String) looks up the key in the HashMap; returns null if the map is null or the key is absent.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMapping.java
+        line_start: 94
+        line_end: 100
+        excerpt: return (String)resultMappings.get(key);
+    stack_metadata:
+      class: URLMapping.getResultScreen
+  - record_key: LDG-L0-102-004
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: 'The system SHALL render a URL mapping as text beginning `[URLMapping: url=`, followed by `, isAction=`, `, useFlowHandler=`, `, webActionClass=`, `, ejbActionClass=`, `, flowHandler=`, `, resultMappings=`, and ending with `]`.'
+    confidence: high
+    risk_class: presentational
+    plain_text: The text form of a mapping lists url, isAction, useFlowHandler, webActionClass, ejbActionClass, flowHandler and resultMappings in that order inside brackets.
+    technical_note: URLMapping.toString() concatenation.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMapping.java
+        line_start: 106
+        line_end: 115
+        excerpt: 'return "[URLMapping: url=" + url +'
+    stack_metadata:
+      class: URLMapping.toString
+  - record_key: LDG-L0-102-005
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, GIVEN a non-null node, scan its children for the first one named with the sub-tag name whose first child has a non-null value, and return that value; otherwise the system SHALL return the empty string ``. GIVEN the node is null THEN the system SHALL return the empty string ``. GIVEN a matching child has no first child THEN the lookup SHALL fail with a null pointer error.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a sub-tag value returns the first non-null text, or empty text when absent or the node is missing; a matching empty child causes a null pointer error.
+    technical_note: URLMappingsXmlDAO.getSubTagValue(Node, String).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 300
+        line_end: 313
+        excerpt: if (grandChild.getNodeValue() != null) return grandChild.getNodeValue();
+    stack_metadata:
+      class: URLMappingsXmlDAO.getSubTagValue(Node,String)
+  - record_key: LDG-L0-102-006
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, for each element named with the tag name, scan its children named with the sub-tag name and return the first non-null value of the sub-tag's first child; otherwise the system SHALL return the empty string ``. GIVEN a matching child is empty THEN the lookup SHALL fail with a null pointer error.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a nested sub-tag value returns the first non-null text, or empty text; an empty matching child causes a null pointer error.
+    technical_note: URLMappingsXmlDAO.getSubTagValue(Element, String, String).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 315
+        line_end: 332
+        excerpt: NodeList list = root.getElementsByTagName(tagName);
+    stack_metadata:
+      class: URLMappingsXmlDAO.getSubTagValue(Element,String,String)
+  - record_key: LDG-L0-102-007
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, for each element named with the tag name whose first child exists with a non-null value, return the first such value; otherwise the system SHALL return the empty string ``.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading a tag value returns the first available text, or empty text.
+    technical_note: URLMappingsXmlDAO.getTagValue(Element, String).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 334
+        line_end: 345
+        excerpt: if ((child != null) && child.getNodeValue() != null) return child.getNodeValue();
+    stack_metadata:
+      class: URLMappingsXmlDAO.getTagValue
+  - record_key: LDG-L0-102-008
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL provide a checked action exception with a no-argument form and a message form, whose documentation describes flow handler errors (copied comment) rather than action processing.
+    confidence: medium
+    risk_class: operational
+    plain_text: There is an action exception type with optional message; its documentation wrongly refers to flow handler errors.
+    technical_note: HTMLActionException checked exception, constructors () and (String).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/action/HTMLActionException.java
+        line_start: 41
+        line_end: 41
+        excerpt: '* This exception will be thrown when there is an error processing a flow handler'
+    stack_metadata:
+      class: HTMLActionException
+  - record_key: LDG-L0-102-009
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL do nothing in the default start and end processing of an HTML action.
+    confidence: high
+    risk_class: operational
+    plain_text: Default start and end hooks of an action do nothing.
+    technical_note: HTMLActionSupport.doStart(HttpServletRequest) and doEnd are empty.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/action/HTMLActionSupport.java
+        line_start: 57
+        line_end: 58
+        excerpt: public void doStart(HttpServletRequest request){}
+    stack_metadata:
+      class: HTMLActionSupport
+  - record_key: LDG-L0-102-010
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL signal errors in flow handler processing with a checked exception that carries an optional message.
+    confidence: medium
+    risk_class: operational
+    plain_text: Flow handler errors are reported through a checked exception with an optional message.
+    technical_note: FlowHandlerException checked exception.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/FlowHandlerException.java
+        line_start: 43
+        line_end: 50
+        excerpt: public class FlowHandlerException extends Exception
+    stack_metadata:
+      class: FlowHandlerException
+  - record_key: LDG-L0-102-011
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, WHEN the servlet context is set on an HTML action, store it for use by subclasses.
+    confidence: medium
+    risk_class: operational
+    plain_text: The servlet context given to an action is kept for subclasses.
+    technical_note: HTMLActionSupport.setServletContext(ServletContext).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/action/HTMLActionSupport.java
+        line_start: 53
+        line_end: 55
+        excerpt: this.context  = context;
+    stack_metadata:
+      class: HTMLActionSupport.setServletContext
+  - record_key: LDG-L0-102-012
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, WHEN a mapping is created by the two-argument constructor, set isAction and useFlowHandler to `false`, and flowHandler, webActionClass, ejbActionClass and resultMappings to `null`.
+    confidence: medium
+    risk_class: operational
+    plain_text: A two-argument mapping defaults to no action, no flow handler, and null handler, action classes and result mappings.
+    technical_note: URLMapping field defaults.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMapping.java
+        line_start: 45
+        line_end: 50
+        excerpt: private boolean isAction = false;
+    stack_metadata:
+      class: URLMapping
+  - record_key: LDG-L0-103-001
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, when screen flow data is constructed, store the exception mappings and the default screen as given.
+    confidence: high
+    risk_class: operational
+    plain_text: Screen flow data keeps the exception mappings and default screen it is created with.
+    technical_note: ScreenFlowData constructor (HashMap, String) stores both values in fields.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowData.java
+        line_start: 47
+        line_end: 51
+        excerpt: this.defaultScreen = defaultScreen;
+    stack_metadata:
+      class: ScreenFlowData
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowData.java
+  - record_key: LDG-L0-103-002
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL render screen flow data as text in the form `ScreenFlowData: {defaultScreen=` default screen `, ` then ` exceptionMappings=` mappings `}`.'
+    confidence: high
+    risk_class: presentational
+    plain_text: The text form of screen flow data lists the default screen and then the exception mappings in a fixed format.
+    technical_note: ScreenFlowData.toString() concatenates the literals with the fields.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowData.java
+        line_start: 63
+        line_end: 66
+        excerpt: 'return "ScreenFlowData: {defaultScreen=" + defaultScreen + ", " +'
+    stack_metadata:
+      class: ScreenFlowData
+      method: toString()
+      literals: 'ScreenFlowData: {defaultScreen= ; ,  ;  exceptionMappings= ; }'
+  - record_key: LDG-L0-103-003
+    kind: workflow
+    capability_key: shopping-cart
+    requirement: The system SHALL return as the screen the value of request parameter `referring_screen`, which is null if absent. GIVEN a non-empty parameter map WHEN a parameter key starts with the cache identifier followed by `_attribute_` THEN the system SHALL Base64-decode the first value and deserialize it, and SHALL ignore other parameters. GIVEN the cache identifier parameter is absent WHEN processing THEN only keys with the prefix `null_attribute_` SHALL match. GIVEN an empty parameter map THEN the system SHALL skip the loop and return the screen. WHEN deserialization succeeds THEN the system SHALL set the object as a request attribute named by the parameter name with the `cacheId_attribute_` prefix removed.
+    confidence: medium
+    risk_class: operational
+    plain_text: Client-held state sent in the request is restored as request attributes, and the referring screen is returned.
+    technical_note: ClientStateFlowHandler.processFlow iterates the parameter map, matches cacheId + "_attribute_", Base64-decodes and reads with ObjectInputStream, then setAttribute with the stripped name.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/handlers/ClientStateFlowHandler.java
+        line_start: 70
+        line_end: 70
+        excerpt: String forwardScreen = request.getParameter("referring_screen");
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/handlers/ClientStateFlowHandler.java
+        line_start: 74
+        line_end: 90
+        excerpt: |-
+          if (key.startsWith(cacheId + "_attribute_")) {
+          request.setAttribute(requestObjectKey, requestObject);
+    stack_metadata:
+      class: ClientStateFlowHandler
+      method: processFlow(HttpServletRequest)
+      parameter: referring_screen
+      prefix: _attribute_ ; null_attribute_
+  - record_key: LDG-L0-103-004
+    kind: business-rule
+    capability_key: shopping-cart
+    requirement: 'The system SHALL, WHEN deserialization throws an optional-data, class-not-found or I/O exception, print the message to the error stream with prefix `ClientCacheLinkFlowHandler caught: `, skip that attribute and continue the loop; other runtime exceptions such as class-cast SHALL NOT be caught. GIVEN the cache identifier parameter is absent while the parameter map is non-empty THEN the prefix SHALL be `null_attribute_` and no null-pointer error SHALL occur. WHEN a decoded stream deserializes successfully THEN the system SHALL deserialize any serializable object from client-supplied data without class filtering and set it as a request attribute, and a later parameter with the same attribute name SHALL overwrite an earlier one. WHEN processing ends THEN the system SHALL return the screen from `referring_screen`, even if some attributes failed.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Failures restoring an attribute are logged and skipped. Any serializable client object is accepted without filtering. The referring screen is always returned.
+    technical_note: Catches OptionalDataException, ClassNotFoundException, IOException; logs to System.err only. No class filtering on deserialization (security risk).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/handlers/ClientStateFlowHandler.java
+        line_start: 74
+        line_end: 80
+        excerpt: String cacheId= request.getParameter("cacheId");
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/handlers/ClientStateFlowHandler.java
+        line_start: 85
+        line_end: 97
+        excerpt: |-
+          Object requestObject = requestObject = ois.readObject();
+          System.err.println("ClientCacheLinkFlowHandler caught: " + ode);
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/handlers/ClientStateFlowHandler.java
+        line_start: 101
+        line_end: 101
+        excerpt: return forwardScreen;
+    stack_metadata:
+      class: ClientStateFlowHandler
+      log_prefix: 'ClientCacheLinkFlowHandler caught: '
+      prefix: null_attribute_
+  - record_key: LDG-L0-103-005
+    kind: requirement
+    capability_key: shopping-cart
+    requirement: The system SHALL perform no action in the start and end hooks of the client state flow handler.
+    confidence: high
+    risk_class: presentational
+    plain_text: The start and end hooks do nothing.
+    technical_note: ClientStateFlowHandler.doStart and doEnd are empty.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/handlers/ClientStateFlowHandler.java
+        line_start: 63
+        line_end: 64
+        excerpt: public void doStart(HttpServletRequest request){
+    stack_metadata:
+      class: ClientStateFlowHandler
+      method: doStart(HttpServletRequest)
+  - record_key: LDG-L0-103-006
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL define the web key constants, with the client controller key value `com.sun.j2ee.blueprints.waf.EJB_CLIENT_CONTROLLER ` including a trailing space.
+    confidence: medium
+    risk_class: operational
+    plain_text: Shared web key constants are defined; the client controller key value ends with a trailing space.
+    technical_note: WebKeys constructor is protected, so subclasses and same-package classes can instantiate it.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/util/WebKeys.java
+        line_start: 48
+        line_end: 48
+        excerpt: protected WebKeys() {} // prevent instanciation
+    stack_metadata:
+      class: WebKeys
+      constant: EJB_CLIENT_CONTROLLER = com.sun.j2ee.blueprints.waf.EJB_CLIENT_CONTROLLER (trailing space)
+      constructor: protected
+  - record_key: LDG-L0-103-007
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL allow an event exception to be created with no message or with a message string.
+    confidence: high
+    risk_class: operational
+    plain_text: Event exceptions may be created with or without a message.
+    technical_note: EventException has a no-arg constructor and a String constructor.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/event/EventException.java
+        line_start: 46
+        line_end: 50
+        excerpt: public EventException(String str) {
+    stack_metadata:
+      class: EventException
+  - record_key: LDG-L0-103-008
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL store the payload given when an event response is created.
+    confidence: high
+    risk_class: operational
+    plain_text: An event response keeps its payload.
+    technical_note: EventResponseSupport(Object) stores the payload.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/event/EventResponseSupport.java
+        line_start: 48
+        line_end: 50
+        excerpt: this.payload = payload;
+    stack_metadata:
+      class: EventResponseSupport
+  - record_key: LDG-L0-103-009
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL return the stored payload of an event response, which is null by default.
+    confidence: medium
+    risk_class: operational
+    plain_text: The payload is returned as stored, null if none.
+    technical_note: EventResponseSupport.getPayload returns the field.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/event/EventResponseSupport.java
+        line_start: 52
+        line_end: 54
+        excerpt: return payload;
+    stack_metadata:
+      class: EventResponseSupport
+      method: getPayload()
+  - record_key: LDG-L0-103-010
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL return the stored default screen and the stored exception mappings themselves, not a copy; the default screen is null by default.
+    confidence: medium
+    risk_class: operational
+    plain_text: Screen flow data returns its stored values directly.
+    technical_note: getDefaultScreen and getExceptionMappings return the fields; the map is shared.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowData.java
+        line_start: 53
+        line_end: 61
+        excerpt: return exceptionMappings;
+    stack_metadata:
+      class: ScreenFlowData
+      method: getExceptionMappings()
+  - record_key: LDG-L0-104-001
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL store the value given to the EJB action class name setter on an event, including `null`, and SHALL NOT process any command in the event itself.
+    confidence: medium
+    risk_class: operational
+    plain_text: An event simply remembers the action class name it is given, including no value; it does not run anything.
+    technical_note: EventSupport.setEJBActionClassName stores the value; the meaning of null is only documented in a comment.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/event/EventSupport.java
+        line_start: 60
+        line_end: 62
+        excerpt: this.ejbActionClassName = ejbActionClassName;
+    stack_metadata:
+      class: EventSupport
+      method: setEJBActionClassName(String)
+      value: 'null'
+  - record_key: LDG-L0-104-002
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return `null` as the event name WHEN a base event does not override the name.
+    confidence: high
+    risk_class: operational
+    plain_text: A base event has no name unless a specific event type supplies one.
+    technical_note: EventSupport.getEventName returns null by default.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/event/EventSupport.java
+        line_start: 68
+        line_end: 70
+        excerpt: public String getEventName() {
+    stack_metadata:
+      class: EventSupport
+      method: getEventName()
+      value: 'null'
+  - record_key: LDG-L0-104-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL hold the locale given at construction of a change-locale event and return it on request. GIVEN a `null` locale WHEN the event is constructed THEN the system SHALL accept it without validation.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A change-locale event keeps the locale it was created with and returns it; no value is accepted without checking.
+    technical_note: ChangeLocaleEvent constructor stores the Locale; getLocale returns it with no null validation.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/event/impl/ChangeLocaleEvent.java
+        line_start: 52
+        line_end: 58
+        excerpt: this.locale = locale;
+    stack_metadata:
+      class: ChangeLocaleEvent
+      method: ChangeLocaleEvent(Locale), getLocale()
+      value: 'null'
+  - record_key: LDG-L0-104-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL use `java:comp/env/param/event/ChangeLocaleEvent` as the event name of a change-locale event.
+    confidence: high
+    risk_class: presentational
+    plain_text: The change-locale event is named by a fixed lookup name.
+    technical_note: ChangeLocaleEvent.getEventName returns the JNDI lookup name.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/event/impl/ChangeLocaleEvent.java
+        line_start: 60
+        line_end: 62
+        excerpt: return "java:comp/env/param/event/ChangeLocaleEvent";
+    stack_metadata:
+      class: ChangeLocaleEvent
+      method: getEventName()
+      value: java:comp/env/param/event/ChangeLocaleEvent
+  - record_key: LDG-L0-104-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL raise an unchecked application exception carrying the given message WHEN it is constructed with a message.
+    confidence: high
+    risk_class: operational
+    plain_text: Application errors are unchecked and carry the message they were given.
+    technical_note: AppException(String) extends a runtime exception.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/exceptions/AppException.java
+        line_start: 41
+        line_end: 45
+        excerpt: public class AppException extends RuntimeException {
+    stack_metadata:
+      class: AppException
+      method: AppException(String)
+  - record_key: LDG-L0-104-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL raise an unchecked general-failure exception carrying the message and no stored cause WHEN constructed with a message only.
+    confidence: high
+    risk_class: operational
+    plain_text: A general failure created with only a message has no underlying cause.
+    technical_note: GeneralFailureException(String) stores no throwable.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/exceptions/GeneralFailureException.java
+        line_start: 48
+        line_end: 50
+        excerpt: public GeneralFailureException(String s) {
+    stack_metadata:
+      class: GeneralFailureException
+      method: GeneralFailureException(String)
+  - record_key: LDG-L0-104-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL return `Received throwable with Message: ` followed by the stored throwable''s message WHEN the throwable is requested. GIVEN no throwable was stored (message-only construction) WHEN requested THEN a null pointer failure SHALL occur.'
+    confidence: high
+    risk_class: operational
+    plain_text: The general failure reports the underlying cause's message with a fixed prefix; it fails if there is no cause.
+    technical_note: getThrowable concatenates prefix and throwable.getMessage(); NPE if throwable is null.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/exceptions/GeneralFailureException.java
+        line_start: 57
+        line_end: 59
+        excerpt: 'return ("Received throwable with Message: "+ t.getMessage());'
+    stack_metadata:
+      class: GeneralFailureException
+      method: getThrowable()
+      prefix: 'Received throwable with Message: '
+  - record_key: LDG-L0-104-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL NOT allow the JNDI names constants class to be instantiated.
+    confidence: high
+    risk_class: operational
+    plain_text: The names holder cannot be created as an object.
+    technical_note: JNDINames has a private constructor.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/JNDINames.java
+        line_start: 47
+        line_end: 47
+        excerpt: private JNDINames(){} // prevent instanciation
+    stack_metadata:
+      class: JNDINames
+  - record_key: LDG-L0-104-009
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `java:comp/env/ejb/EJBController` as the name of the EJB controller home.
+    confidence: high
+    risk_class: operational
+    plain_text: The EJB controller home is looked up by a fixed name.
+    technical_note: JNDINames.EJB_CONTROLLER_EJBHOME constant.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/JNDINames.java
+        line_start: 50
+        line_end: 51
+        excerpt: '"java:comp/env/ejb/EJBController";'
+    stack_metadata:
+      constant: EJB_CONTROLLER_EJBHOME
+      value: java:comp/env/ejb/EJBController
+  - record_key: LDG-L0-104-010
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `java:comp/env/param/ComponentManager` as the component manager name.
+    confidence: high
+    risk_class: operational
+    plain_text: The component manager is looked up by a fixed name.
+    technical_note: JNDINames.COMPONENT_MANAGER constant.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/JNDINames.java
+        line_start: 53
+        line_end: 54
+        excerpt: '"java:comp/env/param/ComponentManager";'
+    stack_metadata:
+      constant: COMPONENT_MANAGER
+      value: java:comp/env/param/ComponentManager
+  - record_key: LDG-L0-104-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `java:comp/env/param/WebController` as the default web controller name.
+    confidence: high
+    risk_class: operational
+    plain_text: The default web controller is looked up by a fixed name.
+    technical_note: JNDINames.DEFAULT_WEB_CONTROLLER constant.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/JNDINames.java
+        line_start: 56
+        line_end: 57
+        excerpt: '"java:comp/env/param/WebController";'
+    stack_metadata:
+      constant: DEFAULT_WEB_CONTROLLER
+      value: java:comp/env/param/WebController
+  - record_key: LDG-L0-104-012
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide a template tag named `insert` whose body content is `JSP`.
+    confidence: high
+    risk_class: presentational
+    plain_text: A template tag called insert is available and accepts JSP body content.
+    technical_note: template.tld maps tag insert to InsertTag with bodycontent JSP.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/template.tld
+        line_start: 19
+        line_end: 26
+        excerpt: <bodycontent>JSP</bodycontent>
+    stack_metadata:
+      tag: insert
+      class: InsertTag
+      bodycontent: JSP
+      file: template.tld
+  - record_key: LDG-L0-104-013
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL treat the `id` attribute of the insert tag as optional (`false`) and accept runtime expressions (`true`).
+    confidence: high
+    risk_class: presentational
+    plain_text: The id attribute is optional and can be computed at runtime.
+    technical_note: 'template.tld attribute id: required=false, rtexprvalue=true.'
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/template.tld
+        line_start: 28
+        line_end: 32
+        excerpt: <required>false</required>
+    stack_metadata:
+      attribute: id
+      required: 'false'
+      rtexprvalue: 'true'
+  - record_key: LDG-L0-104-014
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL treat the `parameter` attribute of the insert tag as required (`true`) and accept runtime expressions (`true`).
+    confidence: high
+    risk_class: presentational
+    plain_text: The parameter attribute must be given and can be computed at runtime.
+    technical_note: 'template.tld attribute parameter: required=true, rtexprvalue=true.'
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/template.tld
+        line_start: 33
+        line_end: 37
+        excerpt: <name>parameter</name>
+    stack_metadata:
+      attribute: parameter
+      required: 'true'
+      rtexprvalue: 'true'
+  - record_key: LDG-L0-104-015
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL set the exception message to the given string and store the given throwable as the wrapped cause WHEN a general-failure exception is constructed with a message and a throwable. GIVEN no throwable was stored WHEN the throwable is requested THEN a null reference failure SHALL occur, as with the single-argument constructor.
+    confidence: high
+    risk_class: operational
+    plain_text: A general failure built with a message and cause keeps both and reports the cause later.
+    technical_note: GeneralFailureException(String, Throwable); getThrowable NPE if none stored.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/exceptions/GeneralFailureException.java
+        line_start: 52
+        line_end: 55
+        excerpt: |-
+          super(s);
+                  this.t = t;
+    stack_metadata:
+      class: GeneralFailureException
+      method: GeneralFailureException(String, Throwable)
+  - record_key: LDG-L0-104-016
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return `null` WHEN the EJB action class name is read on a new event with none set.
+    confidence: medium
+    risk_class: operational
+    plain_text: A new event has no action class name by default.
+    technical_note: EventSupport.getEJBActionClassName default null.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/event/EventSupport.java
+        line_start: 48
+        line_end: 58
+        excerpt: private String ejbActionClassName = null;
+    stack_metadata:
+      class: EventSupport
+      method: getEJBActionClassName()
+      value: 'null'
+  - record_key: LDG-L0-104-017
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL declare the template tag library with short name `waftemplate`, version `1.0`, JSP version `1.1` and an empty uri.
+    confidence: low
+    risk_class: presentational
+    plain_text: The template tag library is identified by a fixed short name and versions.
+    technical_note: 'template.tld header: shortname waftemplate, tlibversion 1.0, jspversion 1.1, uri empty.'
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/template.tld
+        line_start: 9
+        line_end: 12
+        excerpt: <shortname>waftemplate</shortname>
+    stack_metadata:
+      shortname: waftemplate
+      tlibversion: '1.0'
+      jspversion: '1.1'
+      file: template.tld
+  - record_key: LDG-L0-105-001
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `client_cache_link` tag with JSP body content that renders a button or image link inside a form carrying the current page parameters and request attributes as hidden form variables serialized as Base 64 encoded strings, so a flow handler can forward to a page with the same attributes.
+    confidence: high
+    risk_class: presentational
+    plain_text: A link tag renders a button or image link that carries the current page's parameters and attributes as hidden encoded values so the next page keeps them.
+    technical_note: Tag declared in waftags.tld with JSP body content.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 21
+        line_end: 36
+        excerpt: <name>client_cache_link</name>
+    stack_metadata:
+      tag: client_cache_link
+      bodycontent: JSP
+  - record_key: LDG-L0-105-002
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `id` on the client cache link tag and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The id attribute is mandatory and may be computed at runtime.
+    technical_note: 'TLD attribute id: required, rtexprvalue.'
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 39
+        line_end: 43
+        excerpt: <name>id</name>
+    stack_metadata:
+      attribute: id
+  - record_key: LDG-L0-105-003
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `targetURL` on the client cache link tag and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The targetURL attribute is mandatory and may be computed at runtime.
+    technical_note: 'TLD attribute targetURL: required, rtexprvalue.'
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 45
+        line_end: 49
+        excerpt: <name>targetURL</name>
+    stack_metadata:
+      attribute: targetURL
+  - record_key: LDG-L0-105-004
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `encodeRequestParameters` as optional and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The encodeRequestParameters attribute is optional and may be computed at runtime.
+    technical_note: TLD attribute optional, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 51
+        line_end: 55
+        excerpt: <name>encodeRequestParameters</name>
+    stack_metadata:
+      attribute: encodeRequestParameters
+  - record_key: LDG-L0-105-005
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `alt` as optional and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The alt attribute is optional and may be computed at runtime.
+    technical_note: TLD attribute optional, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 57
+        line_end: 61
+        excerpt: <name>alt</name>
+    stack_metadata:
+      attribute: alt
+  - record_key: LDG-L0-105-006
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `encodeRequestAttributes` as optional and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The encodeRequestAttributes attribute is optional and may be computed at runtime.
+    technical_note: TLD attribute optional, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 63
+        line_end: 67
+        excerpt: <name>encodeRequestAttributes</name>
+    stack_metadata:
+      attribute: encodeRequestAttributes
+  - record_key: LDG-L0-105-007
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `buttonText` as optional and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The buttonText attribute is optional and may be computed at runtime.
+    technical_note: TLD attribute optional, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 69
+        line_end: 73
+        excerpt: <name>buttonText</name>
+    stack_metadata:
+      attribute: buttonText
+  - record_key: LDG-L0-105-008
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `imageURL` as optional and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The imageURL attribute is optional and may be computed at runtime.
+    technical_note: TLD attribute optional, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 75
+        line_end: 79
+        excerpt: <name>imageURL</name>
+    stack_metadata:
+      attribute: imageURL
+  - record_key: LDG-L0-105-009
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `param` tag with JSP body content that specifies a parameter used with the client cache link tag.
+    confidence: high
+    risk_class: presentational
+    plain_text: A param tag supplies a parameter for the client cache link.
+    technical_note: Tag param, bodycontent JSP.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 84
+        line_end: 91
+        excerpt: This tag is used to specify a parameter to be used along with the client cache link tag.
+    stack_metadata:
+      tag: param
+      bodycontent: JSP
+  - record_key: LDG-L0-105-010
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `name` on the `param` tag and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The param name is mandatory and may be computed at runtime.
+    technical_note: TLD attribute required, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 93
+        line_end: 97
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-105-011
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `value` on the `param` tag and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The param value is mandatory and may be computed at runtime.
+    technical_note: TLD attribute required, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 99
+        line_end: 103
+        excerpt: <name>value</name>
+    stack_metadata:
+      attribute: value
+  - record_key: LDG-L0-105-012
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `cache` tag with JSP body content that enables content to be refreshed only after a specific amount of time.
+    confidence: high
+    risk_class: presentational
+    plain_text: A cache tag keeps page content until a set time has passed before refreshing it.
+    technical_note: Tag cache, bodycontent JSP.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 108
+        line_end: 115
+        excerpt: Enables content to be refresh only after a specific amount of time.
+    stack_metadata:
+      tag: cache
+      bodycontent: JSP
+  - record_key: LDG-L0-105-013
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `scope` on the `cache` tag and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The cache scope is mandatory and may be computed at runtime.
+    technical_note: TLD attribute required, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 117
+        line_end: 121
+        excerpt: <name>scope</name>
+    stack_metadata:
+      attribute: scope
+  - record_key: LDG-L0-105-014
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `duration` of the `cache` tag as optional and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The cache duration is optional and may be computed at runtime.
+    technical_note: TLD attribute optional, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 123
+        line_end: 127
+        excerpt: <name>duration</name>
+    stack_metadata:
+      attribute: duration
+  - record_key: LDG-L0-105-015
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `name` on the `cache` tag and accept runtime expressions for it.
+    confidence: high
+    risk_class: presentational
+    plain_text: The cache name is mandatory and may be computed at runtime.
+    technical_note: TLD attribute required, rtexprvalue.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 129
+        line_end: 133
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-105-016
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `form` tag with JSP body content that provides a form whose input can be validated upon submission, and the attributes `name`, `action` and `method` of the tag SHALL accept runtime expressions.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A form tag provides a form whose input is validated on submission; its name, action and method may be computed at runtime.
+    technical_note: Tag form, bodycontent JSP; rtexprvalue on name, action, method.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 139
+        line_end: 164
+        excerpt: |-
+          Provides a form that can have input validated upon submission
+          <name>method</name>
+                <required>true</required>
+                <rtexprvalue>true</rtexprvalue>
+    stack_metadata:
+      tag: form
+      bodycontent: JSP
+      attributes: name, action, method
+  - record_key: LDG-L0-105-017
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `name` on the `form` tag.
+    confidence: high
+    risk_class: presentational
+    plain_text: The form name is mandatory.
+    technical_note: TLD attribute required.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 148
+        line_end: 152
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-105-018
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `action` on the `form` tag.
+    confidence: high
+    risk_class: presentational
+    plain_text: The form action is mandatory.
+    technical_note: TLD attribute required.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 154
+        line_end: 158
+        excerpt: <name>action</name>
+    stack_metadata:
+      attribute: action
+  - record_key: LDG-L0-105-019
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `method` on the `form` tag.
+    confidence: high
+    risk_class: presentational
+    plain_text: The form method is mandatory.
+    technical_note: TLD attribute required.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 160
+        line_end: 164
+        excerpt: <name>method</name>
+    stack_metadata:
+      attribute: method
+  - record_key: LDG-L0-105-020
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `checkbox` tag with JSP body content that is an enhanced version of the html Checkbox input tag.
+    confidence: high
+    risk_class: presentational
+    plain_text: An enhanced checkbox tag is available.
+    technical_note: Tag checkbox, bodycontent JSP.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 169
+        line_end: 176
+        excerpt: Enhanced version of the html Checkbox input tag
+    stack_metadata:
+      tag: checkbox
+      bodycontent: JSP
+  - record_key: LDG-L0-105-021
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `name` of the `checkbox` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The checkbox name is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 179
+        line_end: 183
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-105-022
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide a `checked` tag with JSP body content that is used with the checkbox to specify whether the checkbox is checked.
+    confidence: high
+    risk_class: presentational
+    plain_text: A checked tag sets whether a checkbox is checked.
+    technical_note: Tag checked, bodycontent JSP.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 189
+        line_end: 195
+        excerpt: To be used with the checkbox to specify whether or not the tag is to be checked
+    stack_metadata:
+      tag: checked
+      bodycontent: JSP
+  - record_key: LDG-L0-105-023
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `name` of the `checked` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The checked name is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 198
+        line_end: 202
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-105-024
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL provide an `input` tag with JSP body content that is an input field that can be validated, used with the form tag, and all its attributes (`type`, `size`, `name`, `validation`, `maxlength`, `cssClass`, `value`) SHALL accept runtime expressions.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A validated input field tag is used within the form tag; all its attributes may be computed at runtime.
+    technical_note: Tag input, bodycontent JSP; rtexprvalue on all attributes.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 206
+        line_end: 255
+        excerpt: |-
+          An input field that can be validated. Use with form tag.
+          <name>validation</name>
+                <required>false</required>
+                <rtexprvalue>true</rtexprvalue>
+    stack_metadata:
+      tag: input
+      bodycontent: JSP
+      attributes: type, size, name, validation, maxlength, cssClass, value
+  - record_key: LDG-L0-105-025
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `type` on the `input` tag.
+    confidence: high
+    risk_class: presentational
+    plain_text: The input type is mandatory.
+    technical_note: TLD attribute required.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 215
+        line_end: 219
+        excerpt: <name>type</name>
+    stack_metadata:
+      attribute: type
+  - record_key: LDG-L0-105-026
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `size` of the `input` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The input size is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 221
+        line_end: 225
+        excerpt: <name>size</name>
+    stack_metadata:
+      attribute: size
+  - record_key: LDG-L0-105-027
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `name` of the `input` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The input name is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 227
+        line_end: 231
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-105-028
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `validation` of the `input` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The input validation is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 233
+        line_end: 237
+        excerpt: <name>validation</name>
+    stack_metadata:
+      attribute: validation
+  - record_key: LDG-L0-105-029
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `maxlength` of the `input` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The input maxlength is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 239
+        line_end: 243
+        excerpt: <name>maxlength</name>
+    stack_metadata:
+      attribute: maxlength
+  - record_key: LDG-L0-105-030
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `cssClass` of the `input` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The input cssClass is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 245
+        line_end: 249
+        excerpt: <name>cssClass</name>
+    stack_metadata:
+      attribute: cssClass
+  - record_key: LDG-L0-105-031
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `value` of the `input` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The input value is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 251
+        line_end: 255
+        excerpt: <name>value</name>
+    stack_metadata:
+      attribute: value
+  - record_key: LDG-L0-105-032
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL declare a `name` tag with JSP body content and no documentation (FIXME), and the tags `name`, `value` and `selected` SHALL declare no attributes.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The name tag is declared without documentation; name, value and selected tags have no attributes.
+    technical_note: Tag name, bodycontent JSP, FIXME info; no attribute elements on name, value, selected.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 259
+        line_end: 318
+        excerpt: |-
+          <name>name</name>
+          <tagclass>com.sun.j2ee.blueprints.waf.view.taglibs.smart.NameTag</tagclass>
+    stack_metadata:
+      tag: name
+      bodycontent: JSP
+      tags_without_attributes: name, value, selected
+  - record_key: LDG-L0-105-033
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL declare a `value` tag with JSP body content and no documentation (FIXME).
+    confidence: medium
+    risk_class: presentational
+    plain_text: The value tag is declared without documentation.
+    technical_note: Tag value, bodycontent JSP, FIXME info.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 270
+        line_end: 278
+        excerpt: <name>value</name>
+    stack_metadata:
+      tag: value
+      bodycontent: JSP
+  - record_key: LDG-L0-105-034
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL declare a `select` tag with JSP body content and no documentation (FIXME), and the attributes of select (`name`, `size`, `editable`), option (`value`), checkbox (`name`) and checked (`name`) SHALL accept runtime expressions.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The select tag is declared without documentation; the attributes of select, option, checkbox and checked may be computed at runtime.
+    technical_note: Tag select, bodycontent JSP, FIXME info; rtexprvalue on listed attributes.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 281
+        line_end: 334
+        excerpt: |-
+          <name>select</name>
+          <name>editable</name>
+                <required>false</required>
+                <rtexprvalue>true</rtexprvalue>
+    stack_metadata:
+      tag: select
+      bodycontent: JSP
+      attributes: name, size, editable, value
+  - record_key: LDG-L0-105-035
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `name` on the `select` tag.
+    confidence: high
+    risk_class: presentational
+    plain_text: The select name is mandatory.
+    technical_note: TLD attribute required.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 290
+        line_end: 294
+        excerpt: <name>name</name>
+    stack_metadata:
+      attribute: name
+  - record_key: LDG-L0-105-036
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `size` of the `select` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The select size is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 296
+        line_end: 300
+        excerpt: <name>size</name>
+    stack_metadata:
+      attribute: size
+  - record_key: LDG-L0-105-037
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL treat attribute `editable` of the `select` tag as optional.
+    confidence: high
+    risk_class: presentational
+    plain_text: The select editable setting is optional.
+    technical_note: TLD attribute optional.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 302
+        line_end: 306
+        excerpt: <name>editable</name>
+    stack_metadata:
+      attribute: editable
+  - record_key: LDG-L0-105-038
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL declare a `selected` tag with JSP body content and no documentation (FIXME).
+    confidence: medium
+    risk_class: presentational
+    plain_text: The selected tag is declared without documentation.
+    technical_note: Tag selected, bodycontent JSP, FIXME info.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 310
+        line_end: 318
+        excerpt: <name>selected</name>
+    stack_metadata:
+      tag: selected
+      bodycontent: JSP
+  - record_key: LDG-L0-105-039
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL declare an `option` tag with JSP body content and no documentation (FIXME).
+    confidence: medium
+    risk_class: presentational
+    plain_text: The option tag is declared without documentation.
+    technical_note: Tag option, bodycontent JSP, FIXME info.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 321
+        line_end: 328
+        excerpt: <name>option</name>
+    stack_metadata:
+      tag: option
+      bodycontent: JSP
+  - record_key: LDG-L0-105-040
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL require attribute `value` on the `option` tag.
+    confidence: high
+    risk_class: presentational
+    plain_text: The option value is mandatory.
+    technical_note: TLD attribute required.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 330
+        line_end: 334
+        excerpt: <name>value</name>
+    stack_metadata:
+      attribute: value
+  - record_key: LDG-L0-105-041
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL declare the tag library with tlibversion `1.0`, jspversion `1.1`, shortname `WafTags`, an empty uri, and info `BluePrints Web Application Framework Tags`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The tag library is identified as WafTags version 1.0 for JSP 1.1 with the description 'BluePrints Web Application Framework Tags'.
+    technical_note: waftags.tld header elements.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/waftags.tld
+        line_start: 10
+        line_end: 16
+        excerpt: |-
+          <shortname>WafTags</shortname>
+            <uri></uri>
+    stack_metadata:
+      tlibversion: '1.0'
+      jspversion: '1.1'
+      shortname: WafTags
+  - record_key: LDG-L0-106-001
+    kind: requirement
+    capability_key: data-model
+    requirement: WHEN the web application starts THEN the system SHALL register a component manager to receive application lifecycle events.
+    confidence: high
+    risk_class: operational
+    plain_text: A component manager is notified of application lifecycle events when the web application starts.
+    technical_note: web.xml listener DefaultComponentManager.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 48
+        line_end: 50
+        excerpt: <listener-class>com.sun.j2ee.blueprints.waf.controller.web.DefaultComponentManager</listener-class>
+    stack_metadata:
+      listener: com.sun.j2ee.blueprints.waf.controller.web.DefaultComponentManager
+  - record_key: LDG-L0-106-002
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL define the main controller with default locale `en_US`. GIVEN the web application is deployed THEN the main controller SHALL NOT be loaded at startup.
+    confidence: low
+    risk_class: operational
+    plain_text: The main controller has default locale en_US and is not loaded at startup.
+    technical_note: Servlet webTierEntryPoint with init-param default_locale=en_US; no load-on-startup element.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 52
+        line_end: 61
+        excerpt: |-
+          <param-name>default_locale</param-name>
+          <servlet-class>com.sun.j2ee.blueprints.waf.controller.web.MainServlet</servlet-class>
+    stack_metadata:
+      servlet: webTierEntryPoint
+      init-param: default_locale=en_US
+  - record_key: LDG-L0-106-003
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL load the template servlet at startup in order `2` with locales `en_US`, default locale `en_US`, cache of previous screen attributes `false` and cache of previous screen parameters `false`.
+    confidence: high
+    risk_class: operational
+    plain_text: The template handler loads at startup with en_US locale and no caching of previous screen attributes or parameters.
+    technical_note: Servlet TemplateServlet load-on-startup 2; init-params locales, default_locale, cache_previous_screen_attributes, cache_previous_screen_parameters.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 64
+        line_end: 85
+        excerpt: <param-name>cache_previous_screen_attributes</param-name>
+    stack_metadata:
+      servlet: TemplateServlet
+      load-on-startup: '2'
+  - record_key: LDG-L0-106-004
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: WHEN a request URL matches `*.screen` THEN the system SHALL handle it with the template handler.
+    confidence: high
+    risk_class: operational
+    plain_text: Screen requests are handled by the template handler.
+    technical_note: servlet-mapping TemplateServlet to *.screen.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 89
+        line_end: 92
+        excerpt: <url-pattern>*.screen</url-pattern>
+    stack_metadata:
+      url-pattern: '*.screen'
+  - record_key: LDG-L0-106-005
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: WHEN a request URL matches `*.do` THEN the system SHALL handle it with the main controller.
+    confidence: high
+    risk_class: operational
+    plain_text: Action requests are handled by the main controller.
+    technical_note: servlet-mapping webTierEntryPoint to *.do.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 95
+        line_end: 98
+        excerpt: <url-pattern>*.do</url-pattern>
+    stack_metadata:
+      url-pattern: '*.do'
+  - record_key: LDG-L0-106-006
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL time out a session after `30` minutes.
+    confidence: high
+    risk_class: operational
+    plain_text: Sessions expire after 30 minutes.
+    technical_note: session-config session-timeout 30.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 100
+        line_end: 102
+        excerpt: <session-timeout>30</session-timeout>
+    stack_metadata:
+      session-timeout: '30'
+  - record_key: LDG-L0-106-007
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL define the component manager implementation class through a String environment entry.
+    confidence: high
+    risk_class: operational
+    plain_text: The component manager implementation is configured by an environment entry.
+    technical_note: env-entry param/ComponentManager, type java.lang.String.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 109
+        line_end: 114
+        excerpt: <env-entry-name>param/ComponentManager</env-entry-name>
+    stack_metadata:
+      env-entry: param/ComponentManager
+      type: java.lang.String
+  - record_key: LDG-L0-106-008
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL define the web controller implementation class through a String environment entry.
+    confidence: high
+    risk_class: operational
+    plain_text: The web controller implementation is configured by an environment entry.
+    technical_note: env-entry param/WebController, type java.lang.String.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 117
+        line_end: 122
+        excerpt: <env-entry-name>param/WebController</env-entry-name>
+    stack_metadata:
+      env-entry: param/WebController
+      type: java.lang.String
+  - record_key: LDG-L0-106-009
+    kind: integration
+    capability_key: data-model
+    requirement: The system SHALL let the web tier reference the session controller component through its local interface.
+    confidence: high
+    risk_class: operational
+    plain_text: The web tier uses the session controller through a local reference.
+    technical_note: ejb-local-ref ejb/EJBController linked to EJBController.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 124
+        line_end: 131
+        excerpt: <ejb-ref-name>ejb/EJBController</ejb-ref-name>
+    stack_metadata:
+      ejb-local-ref: ejb/EJBController
+      ejb-link: EJBController
+  - record_key: LDG-L0-106-010
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL display the banner `BluePrints Web Application Framework (WAF)` in white on blue.
+    confidence: high
+    risk_class: presentational
+    plain_text: The banner shows the framework title in white on blue.
+    technical_note: banner.jsp.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/banner.jsp
+        line_start: 38
+        line_end: 42
+        excerpt: BluePrints Web Application Framework (WAF)
+    stack_metadata:
+      page: banner.jsp
+  - record_key: LDG-L0-106-011
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show on the body page a monkey image, the text `Project Monkey - BluePrints 1.3 provides additional best Practices for your J2EE Development`, a link `The Web Application Framework` to the waf screen and a link `The BluePrints Web Site` to `http://java.sun.com/j2ee/blueprints`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The body shows an image, a message and two links.
+    technical_note: body.jsp; first link targets waf.screen.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/body.jsp
+        line_start: 43
+        line_end: 48
+        excerpt: <a href="http://java.sun.com/j2ee/blueprints">The BluePrints Web Site</a>
+    stack_metadata:
+      page: body.jsp
+      link: waf.screen
+  - record_key: LDG-L0-106-012
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL show a page titled `Cache Tag` stating `The cache tag implements rudimentary content caching.` and `It has three parameters:`, with a table with columns `Name` and `Purpose` listing `scope` (`The scope in which to cache the data: context, session, request, page.`), `name` (`The name identifying the cached content.`) and `duration` (length of time in miliseconds for which cached content is valid).'
+    confidence: high
+    risk_class: presentational
+    plain_text: A documentation page describes the cache tag and its three parameters.
+    technical_note: cachetag.jsp.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/cachetag.jsp
+        line_start: 43
+        line_end: 66
+        excerpt: <p>The cache tag implements rudimentary content caching.</p>
+    stack_metadata:
+      page: cachetag.jsp
+  - record_key: LDG-L0-106-013
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show a page titled `Actions` explaining that the action changes the user locale, with a form submitting to the change-locale action, a select labelled `Set Locale to:` and a button `Change Locale`. The select SHALL offer `US English`=`en_US`, `German`=`de_DE`, `Japanese`=`ja_JP`, `Simplified Chinese`=`zh_CN`. GIVEN the page is shown THEN no option SHALL be preselected and `US English` is shown first. WHEN the form is submitted THEN the request SHALL be sent with GET.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Users can pick a language from four options and submit it; the first option shows by default and submission uses GET.
+    technical_note: changelocale.jsp; form action changelocale.do, no method attribute; select name locale.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/changelocale.jsp
+        line_start: 41
+        line_end: 57
+        excerpt: |-
+          <form action="changelocale.do">
+          <select name="locale">
+          <option value="de_DE">German</option>
+    stack_metadata:
+      page: changelocale.jsp
+      action: changelocale.do
+      select: locale
+  - record_key: LDG-L0-106-014
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: WHEN a request arrives for the application root with no file named THEN the system SHALL serve the welcome page `index.jsp`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The root URL serves index.jsp.
+    technical_note: web.xml welcome-file-list index.jsp.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/WEB-INF/web.xml
+        line_start: 104
+        line_end: 106
+        excerpt: <welcome-file>index.jsp</welcome-file>
+    stack_metadata:
+      welcome-file: index.jsp
+  - record_key: LDG-L0-107-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show the heading `Change Locale Action` and the text `This page demonstrates an Action Which Notifies the Application of a Locale Chanage.` on the change-locale success page. GIVEN the page renders WHEN it is displayed THEN the system SHALL show the label `The locale is:` followed by the value of the session locale attribute, and SHALL print `null` if it is unset.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The change-locale success page shows a heading, a description, and the current locale stored in the session (or null if none).
+    technical_note: changelocalesuccess.jsp prints the session attribute com.sun.j2ee.blueprints.waf.LOCALE value (not the attribute name).
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/changelocalesuccess.jsp
+        line_start: 38
+        line_end: 47
+        excerpt: |-
+          This page demonstrates an Action Which Notifies the
+          <%=session.getAttribute("com.sun.j2ee.blueprints.waf.LOCALE") %>
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/changelocalesuccess.jsp
+      session_attribute: com.sun.j2ee.blueprints.waf.LOCALE
+  - record_key: LDG-L0-107-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL show a documentation page titled `Checkbox Tag` stating that the tag displays a checkbox checked or unchecked based on application state, with one parameter in a Name/Purpose table: `name` with purpose `The name of the form element.`. The page SHALL document the sub tag `checked`, whose body decides the checked state, and give the example `waf:checkbox name="mylist_on"` using `${customer.profile.myListPreference}` so the box is selected or not based on its value.'
+    confidence: high
+    risk_class: presentational
+    plain_text: A documentation page describes the checkbox tag, its single name parameter, the checked sub tag, and an example.
+    technical_note: checkboxtag.jsp is static documentation; example uses JSTL out of customer.profile.myListPreference.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/checkboxtag.jsp
+        line_start: 42
+        line_end: 75
+        excerpt: |-
+          <td>The name of the form element.</td>
+          the check box will be either selected or not.
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/checkboxtag.jsp
+      labels: 'It has one parameter: ; Name ; Purpose ; Example:'
+  - record_key: LDG-L0-107-003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show a documentation page `Client State Tag` explaining that state is cached in the HTML page as Base64-encoded (`encoded in Base64 format`) serializable request attributes, restored by the flow handler; that `Currenlty it is not recommended to use this tag with confidential data`; and that it scales since state is on the client but needs HTML clients and extra bandwidth. WHEN the user clicks submit THEN the system SHALL POST the hidden parameters param1=`apple`, param2=`orange`, param3=`pear`, and the submit button is also named param1, so param1 is sent twice (`apple` and `Go to the Test Page`).
+    confidence: medium
+    risk_class: presentational
+    plain_text: A documentation page describes client-side state caching and its caveats, and a test form posts three hidden values plus a same-named button.
+    technical_note: Form posts to clientstatetag_test.screen via POST.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/clientstatetag.jsp
+        line_start: 43
+        line_end: 97
+        excerpt: encoded in Base64 format.
+      - path: legacy-source/app/src/waf/src/docroot/clientstatetag.jsp
+        line_start: 102
+        line_end: 107
+        excerpt: <input type="SUBMIT" name="param1" value="Go to the Test Page">
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/clientstatetag.jsp
+      form_target: clientstatetag_test.screen
+      method: POST
+  - record_key: LDG-L0-107-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL render the heading `Client Cache Link Tag`; the first two links share id `mytest`, the button uses id `mytest2`, and the Japanese flag link and button both use alt `Change the Locale to Japanese` (target `changeclientchachelinklocale.do`). GIVEN request attribute `mycollection` is null (first visit) WHEN the page renders THEN the system SHALL create a list containing `Entry 0`, store it as `mycollection` and store `count` = 0 in the request.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The client cache link test page shows links and a button with shared ids and Japanese-locale alt text, and initialises a collection on first visit.
+    technical_note: clientstatetag_test.jsp scriptlet sets request attributes mycollection and count.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/clientstatetag_test.jsp
+        line_start: 51
+        line_end: 56
+        excerpt: myCollection.add("Entry " + count);
+      - path: legacy-source/app/src/waf/src/docroot/clientstatetag_test.jsp
+        line_start: 71
+        line_end: 97
+        excerpt: <waf:client_cache_link id="mytest"
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/clientstatetag_test.jsp
+      ids: mytest ; mytest2
+      attributes: mycollection ; count
+  - record_key: LDG-L0-107-005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: GIVEN `mycollection` is already present WHEN the page renders THEN the system SHALL read `count` from the request, print the collection followed by the literal `<br/<br/>` (malformed) and then the red text `We have seen the results already ` and ` times`. GIVEN the `count` attribute is absent THEN the page SHALL fail with a NullPointerException.
+    confidence: medium
+    risk_class: presentational
+    plain_text: On later visits the page shows the collection and a red message with the count; a missing count causes an error.
+    technical_note: count.intValue() throws NullPointerException if count is missing.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/clientstatetag_test.jsp
+        line_start: 58
+        line_end: 65
+        excerpt: out.println(request.getAttribute("mycollection") + "<br/<br/>");
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/clientstatetag_test.jsp
+      error: NullPointerException
+  - record_key: LDG-L0-107-006
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL render the footer contact link with href `blueprints-interest@java.sun.com` without `mailto:`, so it behaves as a relative link rather than an email link.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The footer contact link is not a working email link because it lacks mailto:.
+    technical_note: 'footer.jsp anchor href lacks the mailto: prefix.'
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/footer.jsp
+        line_start: 40
+        line_end: 40
+        excerpt: <a href="blueprints-interest@java.sun.com">Blueprints Team</a>
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/footer.jsp
+  - record_key: LDG-L0-108-001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide a documentation page titled `Form Tag` stating that the form tag implements rudimentary validation of text specified using input tags and `It has three parameters:` in a table with columns `Name` and `Purpose`. It SHALL document `method` as `The HTTP method to use for this form. This can either be POST or GET.`, `action` as `The URL that will process this form.`, and `name` as `The name identifying the form on the page.`. It SHALL show an example form (method POST, action customer.do, name customerform) with an address input, and state that the tag creates a form that validates, via generated JavaScript, that text was entered in the address_1_a field for each input with validation on.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Form Tag doc page explains the form tag, its three parameters (method, action, name) and an example with address validation.
+    technical_note: Static JSP documentation page formtag.jsp; example uses waf:form with ${customer.account.contactInfo.address.streetName1}.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/formtag.jsp
+        line_start: 43
+        line_end: 66
+        excerpt: |-
+          <font size="+3">Form Tag</font>
+          The HTTP method to use for this form. This can either be POST or GET.
+          The URL that will process this form.
+          The name identifying the form on the page.
+      - path: legacy-source/app/src/waf/src/docroot/formtag.jsp
+        line_start: 70
+        line_end: 90
+        excerpt: This tag will create a form with the name customer form that will validate whether or
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/formtag.jsp
+      text: 'Form Tag ; It has three parameters: ; Name ; Purpose ; method ; action ; name'
+  - record_key: LDG-L0-108-002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL display a home page headed `Web Application Framework` with welcome text describing the WAF (tag libraries, templating servlet, front controller, EJB controller) and links (`here`) to the book `Designing Enterprise Applications with the Java 2 Platform, Enterprise Edition, Second Edition`. It SHALL offer a link `Learn More about the WAF` to the waf screen.
+    confidence: high
+    risk_class: presentational
+    plain_text: The WAF home page welcomes visitors, describes the framework, links to the book and offers a Learn More link.
+    technical_note: Static JSP index.jsp; link target waf.screen.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/index.jsp
+        line_start: 3
+        line_end: 22
+        excerpt: |-
+          Welcome to the Web Application Framework (WAF) sample application.
+          <a href="waf.screen">Learn More about the WAF</a>
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/index.jsp
+      link_target: waf.screen
+  - record_key: LDG-L0-108-003
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide a documentation page titled `Input Tag` stating the tag provides form input with validation and must be used as a sub-tag of the form tag, with a Name/Purpose table preceded by `It has five parameters:`. GIVEN the table lists six parameters (ccsClass, name, type, size, maxlength, validation), THEN the page still says `It has five parameters:`. The page SHALL document the style-sheet parameter as `ccsClass` while its example uses `cssClass`. WHEN validation is set to validation, THEN text must be entered into the field, enforced by generated JavaScript performed by the parent form tag. The page SHALL describe the value sub tag that sets application data into the field, with an example.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Input Tag doc page describes the input tag's parameters, validation, and value sub tag, including count and spelling inconsistencies.
+    technical_note: Static JSP inputtag.jsp; example uses ${customer.account.contactInfo.address.streetName1}.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/inputtag.jsp
+        line_start: 43
+        line_end: 56
+        excerpt: |-
+          as a sub-tag of a <a href="formtag.screen">form tag</a>.
+          <p>It has five parameters:</p>
+          <td>ccsClass</td>
+      - path: legacy-source/app/src/waf/src/docroot/inputtag.jsp
+        line_start: 76
+        line_end: 78
+        excerpt: When validation is set to validation it requires that text be entered into the form field.
+      - path: legacy-source/app/src/waf/src/docroot/inputtag.jsp
+        line_start: 83
+        line_end: 98
+        excerpt: set into the form field when the content is specified in the body of this tag.
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/inputtag.jsp
+      text: 'Input Tag ; It has five parameters: ; ccsClass ; cssClass ; validation'
+  - record_key: LDG-L0-108-004
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL provide a documentation page titled `Select Tag` stating `It has three parameters:` name (form name), size (number of options) and editable. WHEN editable is `true`, THEN the tag produces an HTML combo box with the item given in the selected sub tag selected. WHEN editable is `false`, THEN the tag displays only the text of the selected item in a non-combobox so users cannot change it. The example SHALL show option sub tags `English` (en_US) and `Japanese` (ja_JP).
+    confidence: medium
+    risk_class: presentational
+    plain_text: The Select Tag doc page explains name, size and editable, and the combo box versus read-only display.
+    technical_note: Static JSP selecttag.jsp.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/selecttag.jsp
+        line_start: 43
+        line_end: 98
+        excerpt: |-
+          The size or number of options in the tag.
+          When <b>true</b> the tag produces a  html form combo box
+          &lt;waf:option value="en_US">English&lt;/waf:option>
+          When <b>false</> the tag simply displays the text of the selected item
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/selecttag.jsp
+      text: Select Tag ; en_US ; ja_JP ; English ; Japanese
+  - record_key: LDG-L0-108-005
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: The system SHALL show a sidebar with four links, `Main`, `Templating`, `Actions` and `Taglibs`, going to the waf, templating, locale_action and taglibs screens respectively, displayed as white text on a gray table.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The doc sidebar has four links to the main, templating, actions and taglibs pages, white on gray.
+    technical_note: Static JSP sidebar.jsp; targets waf.screen, templating.screen, locale_action.screen, taglibs.screen.
+    traces:
+      - path: legacy-source/app/src/waf/src/docroot/sidebar.jsp
+        line_start: 48
+        line_end: 48
+        excerpt: <td><a href="locale_action.screen"><font size="+2" color="white">Actions</font></a></td>
+    stack_metadata:
+      file: legacy-source/app/src/waf/src/docroot/sidebar.jsp
+      targets: waf.screen ; templating.screen ; locale_action.screen ; taglibs.screen
