@@ -1,0 +1,2466 @@
+records:
+  - record_key: LDG-L3-1-001
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL read the bar chart tic count from the setting `BarChart.numTics` as an integer; the `-1` fallback is not shown in the code.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The number of tick marks on the bar chart comes from a configuration setting.
+    technical_note: BarChartPanel.BarChart.NUM_TICS reads BarChart.numTics via getInteger; the -1 fallback is not shown in this code.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 152
+        line_end: 153
+        excerpt: PetStoreAdminClient.getInteger("BarChart.numTics");
+    stack_metadata:
+      setting: BarChart.numTics
+      source: BarChartPanel.java
+  - record_key: LDG-L3-1-002
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL read the bar chart tic length from the setting `BarChart.ticLen` as an integer.
+    confidence: high
+    risk_class: presentational
+    plain_text: The bar chart tick length comes from a configuration setting.
+    technical_note: BarChartPanel.BarChart.TIC_LEN reads BarChart.ticLen as integer.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 154
+        line_end: 155
+        excerpt: PetStoreAdminClient.getInteger("BarChart.ticLen");
+    stack_metadata:
+      setting: BarChart.ticLen
+      source: BarChartPanel.java
+  - record_key: LDG-L3-1-003
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL read the bar chart empty space from the setting `BarChart.emptySpace` as an integer.
+    confidence: high
+    risk_class: presentational
+    plain_text: The bar chart empty space comes from a configuration setting.
+    technical_note: BarChartPanel.BarChart.EMPTY_SPACE reads BarChart.emptySpace as integer.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 156
+        line_end: 157
+        excerpt: PetStoreAdminClient.getInteger("BarChart.emptySpace");
+    stack_metadata:
+      setting: BarChart.emptySpace
+      source: BarChartPanel.java
+  - record_key: LDG-L3-1-004
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL draw nothing and show no message when the chart model keys are null (a no-data message is a TODO). GIVEN keys are present WHEN the chart is drawn THEN the system SHALL compute bar y as maxHeight - barHeight + INSET_TOP, advance x by barWidth for each bar, and truncate bar width and height to integers. GIVEN maxVal is zero WHEN bar heights are computed THEN the system SHALL apply no guard against division by zero.
+    confidence: low
+    risk_class: presentational
+    plain_text: With no data the bar chart is blank with no message. Otherwise bars are placed left to right with truncated sizes, and a zero maximum value is not guarded.
+    technical_note: BarChart.renderChart(Graphics2D) returns silently when keys null; no zero guard on maxVal.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 274
+        line_end: 278
+        excerpt: '// TODO: Draw a message saying we have no data.'
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 289
+        line_end: 294
+        excerpt: |-
+          float barHeight = (chartModel.getOrders(keys[i]) * maxHeight)
+                              / maxVal;
+          bars[i] = new Rectangle((int)x, (int)(maxHeight - barHeight
+                              + INSET_TOP), (int)barWidth, (int)barHeight);
+    stack_metadata:
+      method: BarChart.renderChart(Graphics2D)
+      source: BarChartPanel.java
+  - record_key: LDG-L3-1-005
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL fetch pie chart data from the server as revenue for the pie model's start date, end date and view mode.
+    confidence: high
+    risk_class: operational
+    plain_text: Pie chart shows revenue for the chosen dates and view mode.
+    technical_note: DataSource.getServerPieChartData().
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 146
+        line_end: 149
+        excerpt: return server.getRevenue(pieChartModel.getStartDate(),
+    stack_metadata:
+      method: DataSource.getServerPieChartData()
+  - record_key: LDG-L3-1-006
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL fetch bar chart data from the server as orders for the bar model's start date, end date and view mode.
+    confidence: high
+    risk_class: operational
+    plain_text: Bar chart shows orders for the chosen dates and view mode.
+    technical_note: DataSource.getServerBarChartData().
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 151
+        line_end: 154
+        excerpt: return server.getOrders(barChartModel.getStartDate(),
+    stack_metadata:
+      method: DataSource.getServerBarChartData()
+  - record_key: LDG-L3-1-007
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL provide a new refresh action that retrieves all data from the server, updates the table models and notifies listeners.
+    confidence: high
+    risk_class: operational
+    plain_text: Refresh reloads all data and informs listeners.
+    technical_note: DataSource.getRefreshAction() returns a new action.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 195
+        line_end: 197
+        excerpt: return new RefreshAction();
+    stack_metadata:
+      method: DataSource.getRefreshAction()
+  - record_key: LDG-L3-1-008
+    kind: business-rule
+    capability_key: order-administration
+    requirement: GIVEN a refresh fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; the dialog and exit code 1 are not visible in this code.
+    confidence: medium
+    risk_class: operational
+    plain_text: A failed refresh is a fatal server error.
+    technical_note: RefreshAction.handleException prints stack trace and calls fatalServerError(e.getMessage()).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 286
+        line_end: 287
+        excerpt: |-
+          e.printStackTrace();
+                          fatalServerError(e.getMessage());
+    stack_metadata:
+      method: DataSource.RefreshAction.handleException
+  - record_key: LDG-L3-1-009
+    kind: workflow
+    capability_key: order-administration
+    requirement: WHEN committing the approve table THEN the system SHALL collect each row whose column `4` value equals APPROVED as approved and each equal to DENIED as denied, ignoring other rows. GIVEN no approved and no denied rows THEN the system SHALL return without contacting the server. GIVEN updates exist THEN the system SHALL map approved and denied row indexes through the index mapping to the underlying orders arrays and run the update as a server action. WHEN commit runs THEN after the update the system SHALL refresh orders from the server and clear the status bar message.
+    confidence: low
+    risk_class: operational
+    plain_text: Committing approvals sends only approved/denied rows, does nothing if none, then refreshes orders and clears the status message.
+    technical_note: OrdersApproveTableModel.commit() uses indexMapping.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 425
+        line_end: 454
+        excerpt: |-
+          PetStoreProxy.Order.DENIED.equals(
+          // Return if we don't have anything to update.
+          approvedOrders[i] = orders[indexMapping[row]];
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 475
+        line_end: 487
+        excerpt: return getServerOrderData();
+    stack_metadata:
+      method: DataSource.OrdersApproveTableModel.commit()
+      column: '4'
+  - record_key: LDG-L3-1-010
+    kind: workflow
+    capability_key: order-administration
+    requirement: WHEN the update action is performed THEN the system SHALL tell listeners to disable actions, show the `Status.update` text in the status bar, then queue the request.
+    confidence: high
+    risk_class: presentational
+    plain_text: Updating disables actions and shows an update status.
+    technical_note: OrdersApproveTableModel$1.actionPerformed.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 457
+        line_end: 464
+        excerpt: PetStoreAdminClient.getString("Status.update"));
+    stack_metadata:
+      key: Status.update
+  - record_key: LDG-L3-1-011
+    kind: workflow
+    capability_key: order-administration
+    requirement: WHEN the request runs THEN the system SHALL send approved orders with status APPROVED only if any exist, then denied orders with status DENIED only if any exist, then re-fetch all order data and return it.
+    confidence: high
+    risk_class: operational
+    plain_text: Approvals and denials are sent, then orders reloaded.
+    technical_note: OrdersApproveTableModel$1.request.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 466
+        line_end: 476
+        excerpt: if (approvedOrders.length > 0) {
+    stack_metadata:
+      method: OrdersApproveTableModel$1.request
+  - record_key: LDG-L3-1-012
+    kind: workflow
+    capability_key: order-administration
+    requirement: WHEN the update response is received THEN the system SHALL replace the orders, update the view and approve table models if they exist, clear the status bar and tell listeners to enable actions.
+    confidence: high
+    risk_class: operational
+    plain_text: After update, tables refresh and actions are re-enabled.
+    technical_note: OrdersApproveTableModel$1.response.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 478
+        line_end: 490
+        excerpt: orders = (PetStoreProxy.Order[])requestValue;
+    stack_metadata:
+      method: OrdersApproveTableModel$1.response
+  - record_key: LDG-L3-1-013
+    kind: business-rule
+    capability_key: order-administration
+    requirement: GIVEN an update fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; dialog and exit code 1 are not shown here.
+    confidence: medium
+    risk_class: operational
+    plain_text: A failed update is a fatal server error.
+    technical_note: handleException calls fatalServerError(e.getMessage()).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 493
+        line_end: 494
+        excerpt: |-
+          e.printStackTrace();
+                      fatalServerError(e.getMessage());
+    stack_metadata:
+      method: OrdersApproveTableModel$1.handleException
+  - record_key: LDG-L3-1-014
+    kind: workflow
+    capability_key: order-administration
+    requirement: WHEN dates are set on a chart model THEN the system SHALL store the start and end dates and then refresh the chart data from the server.
+    confidence: high
+    risk_class: operational
+    plain_text: Changing dates reloads the chart.
+    technical_note: ChartModel.setDates(Date, Date).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 602
+        line_end: 607
+        excerpt: new RefreshChartAction(this).actionPerformed(null);
+    stack_metadata:
+      method: DataSource.ChartModel.setDates
+  - record_key: LDG-L3-1-015
+    kind: business-rule
+    capability_key: order-administration
+    requirement: GIVEN a chart refresh fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; dialog and exit code 1 are not shown here.
+    confidence: medium
+    risk_class: operational
+    plain_text: A failed chart refresh is a fatal server error.
+    technical_note: RefreshChartAction.handleException calls fatalServerError(e.getMessage()).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 642
+        line_end: 643
+        excerpt: |-
+          e.printStackTrace();
+                              fatalServerError(e.getMessage());
+    stack_metadata:
+      method: ChartModel.RefreshChartAction.handleException
+  - record_key: LDG-L3-1-016
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL show a menu bar with a File menu (name `FileAction.name`, mnemonic `FileAction.mnemonic`) containing the exit action with mnemonic `ExitAction.mnemonic`. The system SHALL set a tooltip only on the Orders item (from the orders action short description); Sales has none.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Menu bar has File with Exit; only Orders has a tooltip.
+    technical_note: PetStoreAdminClient.createMenuBar().
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 172
+        line_end: 178
+        excerpt: JMenu menu = new JMenu(getString("FileAction.name"));
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 192
+        line_end: 192
+        excerpt: menuItem.setSelected(true);
+    stack_metadata:
+      name: FileAction.name
+      mnemonic: FileAction.mnemonic
+      exit mnemonic: ExitAction.mnemonic
+  - record_key: LDG-L3-1-017
+    kind: requirement
+    capability_key: order-administration
+    requirement: The system SHALL read the pie chart indent from the setting `PieChart.indent` as an integer.
+    confidence: high
+    risk_class: presentational
+    plain_text: Pie chart indent comes from a setting.
+    technical_note: PieChart.CHART_INDENT.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 161
+        line_end: 162
+        excerpt: PetStoreAdminClient.getInteger("PieChart.indent");
+    stack_metadata:
+      setting: PieChart.indent
+  - record_key: LDG-L3-1-018
+    kind: business-rule
+    capability_key: order-administration
+    requirement: GIVEN keys are null THEN the system SHALL draw nothing. GIVEN keys are present THEN the system SHALL compute each percentage as revenue / totalRevenue * `100`; a zero total gives non-finite values. GIVEN width differs from height THEN the system SHALL size the pie to the smaller dimension with offset (height-width)/2 as truncated integer division, and no offset when equal. WHEN drawing slices THEN the system SHALL start at angle `0`, give each slice extent percentage*`360`/`100`, fill with colorList[i % percentages.length], outline in black, then render the legend.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Pie chart draws slices proportional to revenue share, centered on the smaller dimension, with legend.
+    technical_note: PieChart.renderChart(Graphics2D); float literals 100f, 20f, 0f, 360f.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 199
+        line_end: 202
+        excerpt: if (keys == null) {
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 207
+        line_end: 210
+        excerpt: chartModel.getRevenue(keys[i]) / totalRevenue * 100f;
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 221
+        line_end: 221
+        excerpt: startY += (float)((height - width) / 2);
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PieChartPanel.java
+        line_start: 227
+        line_end: 245
+        excerpt: float extent = percentages[i] * 360f / 100f;
+    stack_metadata:
+      method: PieChart.renderChart(Graphics2D)
+      literals: 0f; 20f; 100f; 360f
+  - record_key: LDG-L3-1-019
+    kind: screen
+    capability_key: order-administration
+    requirement: WHEN the About action is performed THEN the system SHALL open the About dialog, created on first use with title `About.title` and message `About.message`, then reused.
+    confidence: medium
+    risk_class: presentational
+    plain_text: About opens a reusable dialog.
+    technical_note: PetStoreAdminClient.AboutAction.actionPerformed.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 446
+        line_end: 448
+        excerpt: |-
+          public void actionPerformed(ActionEvent e) {
+                      about();
+    stack_metadata:
+      title: About.title
+      message: About.message
+  - record_key: LDG-L3-2-001
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL identify the TPA invoice document with DTD public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-Invoice 1.0//EN`, XSD public id and invoice namespace `http://blueprints.j2ee.sun.com/TPAInvoice`, line item namespace `http://blueprints.j2ee.sun.com/TPALineItem`, DTD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd` and XSD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd`.
+    confidence: medium
+    risk_class: operational
+    plain_text: The invoice XML uses fixed public ids, namespaces and schema locations.
+    technical_note: Constants in TPAInvoiceXDE; the XSD public id equals the invoice namespace.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 58
+        line_end: 58
+        excerpt: public static final String XSD_PUBLIC_ID = "http://blueprints.j2ee.sun.com/TPAInvoice";
+    stack_metadata:
+      class: TPAInvoiceXDE
+      symbol: INVOICE_NS
+  - record_key: LDG-L3-2-002
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL use the invoice XML element and attribute names `Invoice`, `OrderId`, `LineItems`, `LineItem`, `itemId` and `quantity`.
+    confidence: high
+    risk_class: operational
+    plain_text: The invoice XML uses these element and attribute names.
+    technical_note: Constants in TPAInvoiceXDE.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 63
+        line_end: 68
+        excerpt: public static final String XML_LINEITEMS = "LineItems";
+    stack_metadata:
+      symbol: XML_LINEITEMS
+  - record_key: LDG-L3-2-003
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL construct the invoice document handler with an XML transformer. GIVEN construction with (URL, boolean) THEN xsd is `false`. GIVEN the no-arg constructor THEN catalog is null, validating is `true` and xsd is `false`. WHEN the transformer cannot be created THEN the document exception propagates to the caller.
+    confidence: medium
+    risk_class: operational
+    plain_text: Constructors default to DTD validation without XSD, and creation errors are passed to the caller.
+    technical_note: Transformer created by XMLDocumentUtils.createTransformer(); declares XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 89
+        line_end: 89
+        excerpt: transformer = XMLDocumentUtils.createTransformer();
+    stack_metadata:
+      method: TPAInvoiceXDE(URL, boolean, boolean)
+  - record_key: LDG-L3-2-004
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN setting an invoice document from a source, deserialize it using the XSD public id when XSD is supported and otherwise the DTD public id, reset the line item map and order id, then extract the data. GIVEN deserialization fails THEN it SHALL raise a document exception.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting a document parses it with XSD or DTD, resets state and extracts data; parse failures raise an error.
+    technical_note: setDocument(Source) throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 93
+        line_end: 101
+        excerpt: '(isSupportingXSD() ? XSD_PUBLIC_ID : DTD_PUBLIC_ID)'
+    stack_metadata:
+      method: setDocument(Source)
+  - record_key: LDG-L3-2-005
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN an invoice document is given as text, read it as a stream source and set it as the document.
+    confidence: high
+    risk_class: operational
+    plain_text: Text invoices are parsed as a stream.
+    technical_note: setDocument(String) delegates to setDocument(Source).
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 103
+        line_end: 106
+        excerpt: setDocument(new StreamSource(new StringReader(text)));
+    stack_metadata:
+      method: setDocument(String)
+  - record_key: LDG-L3-2-006
+    kind: requirement
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN an invoice document has been set, return it as a DOM source. GIVEN no document was set THEN it SHALL fail with `No document source previously set.`
+    confidence: high
+    risk_class: operational
+    plain_text: Getting the document without having set one gives an error.
+    technical_note: Throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 108
+        line_end: 113
+        excerpt: throw new XMLDocumentException("No document source previously set.");
+    stack_metadata:
+      method: getDocument()
+  - record_key: LDG-L3-2-007
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN the root has local name `Invoice` in the invoice namespace, read `OrderId` and look up `LineItem` elements in the line item namespace under the `LineItems` sibling in the invoice namespace; helper exceptions propagate. GIVEN multiple `LineItem` elements share an `itemId` THEN the later quantity overwrites the earlier. GIVEN the root is not `Invoice` in the invoice namespace THEN it SHALL fail with `Invoice element expected.`; a root with no namespace causes a null pointer error instead.
+    confidence: medium
+    risk_class: operational
+    plain_text: Invoice data is read from the root; duplicate items keep the last quantity; a wrong root is rejected.
+    technical_note: extractData(); map keyed by itemId; XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 133
+        line_end: 134
+        excerpt: lineItemIds.put(XMLDocumentUtils.getAttribute(child, XML_ITEMID, false),
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 138
+        line_end: 138
+        excerpt: throw new XMLDocumentException(XML_INVOICE + " element expected.");
+    stack_metadata:
+      method: extractData()
+  - record_key: LDG-L3-2-008
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN run with at most one argument, parse the file named by the argument (default `Invoice.xml`), print file name, order id and line item ids to stderr and exit with `0`. GIVEN an I/O or document exception while parsing THEN it SHALL print the error (root cause for document exceptions) to stderr and exit with `2`.
+    confidence: high
+    risk_class: operational
+    plain_text: The command-line tool parses an invoice file and reports; errors exit 2.
+    technical_note: main(String[]).
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 142
+        line_end: 155
+        excerpt: |-
+          String fileName = args.length > 0 ? args[0] : "Invoice.xml";
+          System.err.println(exception.getRootCause());
+    stack_metadata:
+      method: main(String[])
+  - record_key: LDG-L3-2-009
+    kind: workflow
+    capability_key: order-processing
+    requirement: 'The system SHALL, GIVEN more than one argument, print `Usage: com.sun.j2ee.blueprints.opc.ejb.TPAInvoiceXDE [file-name]` to stderr and exit with `1`. WHEN main parses a file THEN it SHALL use DTD validation with no entity catalog.'
+    confidence: low
+    risk_class: operational
+    plain_text: Too many arguments print usage and exit 1; parsing validates against the DTD without a catalog.
+    technical_note: No-arg constructor used.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 145
+        line_end: 145
+        excerpt: TPAInvoiceXDE invoiceXDE = new TPAInvoiceXDE();
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/ejb/TPAInvoiceXDE.java
+        line_start: 157
+        line_end: 158
+        excerpt: 'System.err.println("Usage: " + TPAInvoiceXDE.class.getName() + " [file-name]");'
+    stack_metadata:
+      method: main(String[])
+  - record_key: LDG-L3-2-010
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN populating `category_details` with no connection, print the insert statement; otherwise it SHALL execute it. Update SHALL do nothing. Failures raise a populate error.
+    confidence: medium
+    risk_class: operational
+    plain_text: Category details are printed or inserted; updates do nothing.
+    technical_note: CategoryDetailsPopulator anonymous create(); PopulateException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CategoryDetailsPopulator.java
+        line_start: 80
+        line_end: 84
+        excerpt: if (connection == null) {
+    stack_metadata:
+      table: category_details
+  - record_key: LDG-L3-2-011
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL run check, drop and create table statements for `category_details`, and check SHALL return the result. Failures raise a populate error.
+    confidence: high
+    risk_class: operational
+    plain_text: Table check, drop and create for category details.
+    technical_note: CategoryDetailsPopulator.check; PopulateException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CategoryDetailsPopulator.java
+        line_start: 89
+        line_end: 101
+        excerpt: PopulateUtils.CHECK_OPERATION, "category_details"
+    stack_metadata:
+      table: category_details
+  - record_key: LDG-L3-2-012
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a customer populator is constructed, store the root tag and create the account and profile populators with it.
+    confidence: high
+    risk_class: operational
+    plain_text: Customer populator passes its root tag to account and profile populators.
+    technical_note: CustomerPopulator(String).
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CustomerPopulator.java
+        line_start: 68
+        line_end: 73
+        excerpt: accountPopulator = new AccountPopulator(rootTag);
+    stack_metadata:
+      class: CustomerPopulator
+  - record_key: LDG-L3-2-013
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN populating `item_details` with no connection, print the insert; otherwise execute it. Update SHALL do nothing. Failures raise a populate error.
+    confidence: high
+    risk_class: operational
+    plain_text: Item details are printed or inserted; updates do nothing.
+    technical_note: ItemDetailsPopulator create().
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ItemDetailsPopulator.java
+        line_start: 91
+        line_end: 97
+        excerpt: if (connection == null) {
+    stack_metadata:
+      table: item_details
+  - record_key: LDG-L3-2-014
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL run check, drop and create table statements for `item_details`. Failures raise a populate error.
+    confidence: high
+    risk_class: operational
+    plain_text: Table check, drop and create for item details.
+    technical_note: ItemDetailsPopulator.check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ItemDetailsPopulator.java
+        line_start: 101
+        line_end: 113
+        excerpt: PopulateUtils.CHECK_OPERATION, "item_details"
+    stack_metadata:
+      table: item_details
+  - record_key: LDG-L3-2-015
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN populating `product_details` with no connection, print the insert; otherwise execute it. Update SHALL do nothing. Failures raise a populate error.
+    confidence: high
+    risk_class: operational
+    plain_text: Product details are printed or inserted; updates do nothing.
+    technical_note: ProductDetailsPopulator create().
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProductDetailsPopulator.java
+        line_start: 79
+        line_end: 85
+        excerpt: if (connection == null) {
+    stack_metadata:
+      table: product_details
+  - record_key: LDG-L3-2-016
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL run check, drop and create table statements for `product_details`. Failures raise a populate error.
+    confidence: high
+    risk_class: operational
+    plain_text: Table check, drop and create for product details.
+    technical_note: ProductDetailsPopulator.check.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProductDetailsPopulator.java
+        line_start: 89
+        line_end: 101
+        excerpt: PopulateUtils.CHECK_OPERATION, "product_details"
+    stack_metadata:
+      table: product_details
+  - record_key: LDG-L3-2-017
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a profile element is created, create the profile from preferred language, favorite category (required), and mylist and banner preferences (boolean). Update SHALL do nothing. Failures raise a populate error.
+    confidence: high
+    risk_class: operational
+    plain_text: Profiles are created from language, favorite category and boolean preferences.
+    technical_note: ProfilePopulator create().
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProfilePopulator.java
+        line_start: 70
+        line_end: 76
+        excerpt: getValue(XML_BANNERPREFERENCE, false));
+    stack_metadata:
+      class: ProfilePopulator
+  - record_key: LDG-L3-2-018
+    kind: workflow
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a user element is created, create the user from id and password values. Update SHALL do nothing. Failures raise a populate error.
+    confidence: high
+    risk_class: operational
+    plain_text: Users are created from id and password.
+    technical_note: UserPopulator create().
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/UserPopulator.java
+        line_start: 76
+        line_end: 79
+        excerpt: createUser(getValue(XML_ID), getValue(XML_PASSWORD));
+    stack_metadata:
+      class: UserPopulator
+  - record_key: LDG-L3-2-019
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN an inventory element is created, create inventory with id and quantity defaulting to `0`. Update SHALL do nothing. Failures raise a populate error.
+    confidence: high
+    risk_class: operational
+    plain_text: Inventory is created with quantity defaulting to 0.
+    technical_note: InventoryPopulator create().
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/InventoryPopulator.java
+        line_start: 75
+        line_end: 78
+        excerpt: createInventory(getValue(XML_ID), getValue(XML_QUANTITY, 0));
+    stack_metadata:
+      class: InventoryPopulator
+  - record_key: LDG-L3-3-001
+    kind: screen
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL display the inventory update page titled `Update Inventory` with heading `Inventory Update Page` and instruction text `The existing inventory of all items is displayed below. Please enter the new quantity, check the adjacent box and, when all updates are done, click "submit" button`. GIVEN the user is in role `administrator` THEN the system SHALL show a post form carrying hidden fields currentScreen=`updateinventory` and action=`updateinventory`. GIVEN the user is not in role `administrator` THEN the system SHALL show `You are not authorised to update the status of orders.`
+    confidence: medium
+    risk_class: operational
+    plain_text: Administrators see the inventory update form with its title, heading and instructions. Other users see a not-authorised message, which wrongly mentions orders instead of inventory.
+    technical_note: JSP displayinventory.jsp posts to the receiver request processor with hidden fields. The not-authorised text speaks of orders although the page updates inventory.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/docroot/displayinventory.jsp
+        line_start: 50
+        line_end: 56
+        excerpt: <h1>Inventory Update Page</h1>
+      - path: legacy-source/app/src/apps/supplier/src/docroot/displayinventory.jsp
+        line_start: 66
+        line_end: 71
+        excerpt: if(request.isUserInRole("administrator")) {
+      - path: legacy-source/app/src/apps/supplier/src/docroot/displayinventory.jsp
+        line_start: 121
+        line_end: 125
+        excerpt: You are not authorised to update the status of orders.
+    stack_metadata:
+      title: Update Inventory
+      heading: Inventory Update Page
+      role: administrator
+      hidden currentScreen: updateinventory
+      hidden action: updateinventory
+      processor: RcvrRequestProcessor
+      file: legacy-source/app/src/apps/supplier/src/docroot/displayinventory.jsp
+  - record_key: LDG-L3-3-002
+    kind: screen
+    capability_key: supplier-fulfilment
+    requirement: GIVEN the inventory collection returned is not null THEN the system SHALL display a table with column headers `Item Id`, `Existing Quantity`, `New Quantity`, `Update`. WHEN displaying each inventory item THEN the system SHALL show a row with the item id, the existing quantity, a text input of size 6 named `qty_` plus the item id, and a checkbox named `item_` plus the item id with value `false`, and the form SHALL end with an image submit button `images/button_submit.gif`. GIVEN the inventory collection is null THEN the system SHALL show `There are no items in inventory at all !!!!!!`. WHEN an administrator submits the form THEN the checkbox value SHALL be `false`, the text inputs SHALL have no prefilled value and the page SHALL NOT validate quantities.
+    confidence: medium
+    risk_class: operational
+    plain_text: Inventory is listed in a table with an input for the new quantity and a checkbox per item. An empty inventory shows a message. Quantities are not validated by the page.
+    technical_note: JSP iterates the inventory collection; input names are built from the item id.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/docroot/displayinventory.jsp
+        line_start: 73
+        line_end: 84
+        excerpt: <td><font color="white" size="3">Existing Quantity</font></td>
+      - path: legacy-source/app/src/apps/supplier/src/docroot/displayinventory.jsp
+        line_start: 90
+        line_end: 118
+        excerpt: "name=\"<%= \"qty_\"+ anItem.getItemId() %>\"\n<input type=checkbox \n\t\t       name=\"<%= \"item_\"+ anItem.getItemId() %>\" \n\t\t       value=\"false\">\nThere are no items in inventory at all !!!!!!"
+    stack_metadata:
+      qty input prefix: qty_
+      checkbox prefix: item_
+      checkbox value: 'false'
+      button image: images/button_submit.gif
+      file: displayinventory.jsp
+  - record_key: LDG-L3-3-003
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL represent an address in XML using public DTD id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Address 1.1//EN`, system DTD path `/com/sun/j2ee/blueprints/address/rsrc/schemas/Address.dtd` and element names `Address`, `StreetName`, `City`, `State`, `Country`, `ZipCode`.
+    confidence: high
+    plain_text: Addresses are exchanged as XML with a fixed DTD identifier and fixed element names.
+    technical_note: 'Constants in Address class: DTD_PUBLIC_ID and element name constants.'
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/Address.java
+        line_start: 54
+        line_end: 61
+        excerpt: DTD_PUBLIC_ID = "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Address 1.1//EN"
+    stack_metadata:
+      class: Address
+      file: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/Address.java
+  - record_key: LDG-L3-3-004
+    kind: entity
+    capability_key: data-model
+    requirement: The system SHALL create an address either empty or with all six fields (street name 1, street name 2, city, state, zip code, country) set from the supplied arguments.
+    confidence: high
+    plain_text: An address can be created blank or with all six fields given.
+    technical_note: 'Two constructors: no-arg and six-String-argument.'
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/Address.java
+        line_start: 71
+        line_end: 82
+        excerpt: this.streetName2 = streetName2;
+    stack_metadata:
+      class: Address
+  - record_key: LDG-L3-3-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL assign address field values through setters with no validation.
+    confidence: high
+    plain_text: Address values are stored as given without checks.
+    technical_note: Plain setters such as setZipCode assign the field.
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/Address.java
+        line_start: 112
+        line_end: 140
+        excerpt: this.zipCode = zipCode;
+    stack_metadata:
+      method: Address.setZipCode(String)
+  - record_key: LDG-L3-3-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL write an address to XML with elements in the order first StreetName, City, State, ZipCode, Country. GIVEN streetName2 is not null and not empty THEN the system SHALL write a second StreetName element. The first StreetName, City, State, ZipCode and Country SHALL be written unconditionally, even if null; only the second street is conditional.
+    confidence: medium
+    plain_text: Address XML always contains the main fields in a fixed order; the second street line appears only when filled in.
+    technical_note: Address.toDOM(Document) builds the elements.
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/Address.java
+        line_start: 144
+        line_end: 155
+        excerpt: |-
+          XMLDocumentUtils.appendChild(document, root, XML_ZIPCODE, zipCode);
+          XMLDocumentUtils.appendChild(document, root, XML_STREET_NAME, streetName1);
+          if (streetName2 != null && !streetName2.equals("")) {
+    stack_metadata:
+      method: Address.toDOM(Document)
+  - record_key: LDG-L3-3-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN a node is an element named Address WHEN parsing THEN the system SHALL read the required StreetName, an optional second StreetName, then City, State, ZipCode, Country in order. GIVEN the node is not an element named Address THEN the system SHALL fail with an XML document error with message `Address element expected.` The second StreetName is optional; other children are fetched with the required flag false, and missing ones raise errors via the utility.
+    confidence: low
+    plain_text: Parsing address XML needs an Address element; otherwise it fails with a clear message.
+    technical_note: Address.fromDOM throws XMLDocumentException with XML_ADDRESS + " element expected."
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/Address.java
+        line_start: 159
+        line_end: 179
+        excerpt: |-
+          Element optionalChild = XMLDocumentUtils.getNextSibling(child, XML_STREET_NAME, true);
+          throw new XMLDocumentException(XML_ADDRESS + " element expected.");
+    stack_metadata:
+      exception: XMLDocumentException
+      method: Address.fromDOM(Node)
+  - record_key: LDG-L3-3-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL render an address as text in the form `Address[streeName1=..., streetName2=..., city=..., state=..., zipCode=..., country=...]`.
+    confidence: high
+    risk_class: presentational
+    plain_text: An address prints as a bracketed list of its fields; the first label is spelled `streeName1`.
+    technical_note: Address.toString() concatenation.
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/ejb/Address.java
+        line_start: 182
+        line_end: 189
+        excerpt: return "Address[streeName1=" + streetName1 + ", "
+    stack_metadata:
+      method: Address.toString()
+      prefix: Address[streeName1=
+  - record_key: LDG-L3-4-001
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL split a catalog search query on whitespace into a set of keywords so that duplicate tokens collapse. GIVEN the query yields no keywords WHEN searching THEN the system SHALL return the empty page without querying. The system SHALL bind the locale string as the first parameter, then the lower-cased keywords each wrapped in `%` three times in sequence, once per section, giving a case-insensitive contains match.
+    confidence: high
+    risk_class: operational
+    plain_text: Search words are split on spaces, duplicates ignored. No words gives an empty result with no database query. Matching is case-insensitive and finds words contained anywhere in the text.
+    technical_note: 'Cloudscape DAO searchItems: tokens added to a set; returns Page.EMPTY_PAGE if empty; parameter 1 is locale, then lower-cased %kw% list bound 3 times in sequence.'
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 347
+        line_end: 354
+        excerpt: |-
+          keywords.add(st.nextToken());
+          return Page.EMPTY_PAGE;
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 387
+        line_end: 402
+        excerpt: ps.setString(i, "%" + keyword + "%");
+    stack_metadata:
+      class: CloudscapeCatalogDAO.searchItems
+      empty: Page.EMPTY_PAGE
+      wildcard: '%'
+  - record_key: LDG-L3-4-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL build the search SQL from fragments 0, 1, (2 repeated keywords-1 times), 3, (4 repeated keywords-1 times), 5, (6 repeated keywords-1 times), 7, where fragments 1, 3, 5 and 7 appear once. The keyword-count greater-than-zero test is always true once keywords exist, so the branch is redundant. The system SHALL execute the statement with a scroll-insensitive read-only result set.
+    confidence: medium
+    risk_class: operational
+    plain_text: The search query is assembled from fixed pieces, repeated per extra keyword, and read as a scrollable read-only result.
+    technical_note: Condition keywordsSize > 0 is always true; redundant branch. Result set type scroll-insensitive, read-only.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 368
+        line_end: 386
+        excerpt: |-
+          for (i = 1; i != keywordsSize; i++) {
+                      sb.append(SEARCH_ITEMS_STATEMENT_FRAGMENTS[2]);
+          ps = c.prepareStatement(sb.toString(),
+                                          ResultSet.TYPE_SCROLL_INSENSITIVE,
+                                          ResultSet.CONCUR_READ_ONLY);
+    stack_metadata:
+      fragments: 0 ; 1 ; 2 ; 3 ; 4 ; 5 ; 6 ; 7
+  - record_key: LDG-L3-4-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN start >= 0 and the row at start+1 exists WHEN searching THEN the system SHALL return a page of items with trimmed fields, with start and hasNext, reading at least one row and continuing while more rows exist and the remaining count after decrement is above 0, so a count <= 0 still returns one item; hasNext reflects whether a further row exists, and is false if count is exhausted exactly at the final row. OTHERWISE the system SHALL return the empty page. The result set, statement and connection SHALL be closed only on the success path.
+    confidence: medium
+    risk_class: operational
+    plain_text: A search returns a page of items from the start position; at least one item is returned even if the requested count is zero or negative. Otherwise it returns an empty page.
+    technical_note: rs.absolute(start+1); do-while loop with rs.next() and --count > 0; closes only on success.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 422
+        line_end: 423
+        excerpt: '} while ((hasNext = rs.next()) && (--count > 0));'
+    stack_metadata:
+      empty: Page.EMPTY_PAGE
+  - record_key: LDG-L3-4-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'WHEN a SQLException occurs during search THEN the system SHALL throw a catalog system exception with message `SQLException: ` followed by the SQL exception message. The connection, statement and result set SHALL NOT be closed on error; they are closed only on success.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'A database error during search is reported with the prefix `SQLException: `; resources are not released on failure.'
+    technical_note: Throws CatalogDAOSysException; no finally block.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 428
+        line_end: 434
+        excerpt: |-
+          rs.close();
+                  ps.close();
+                  c.close();
+                  return ret;
+          throw new CatalogDAOSysException("SQLException: " + se.getMessage());
+    stack_metadata:
+      exception: CatalogDAOSysException
+      prefix: 'SQLException: '
+  - record_key: LDG-L3-4-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN the category query returns a first row WHEN getting a category THEN the system SHALL return a category with the given id and the name and description from the row; OTHERWISE it SHALL return null. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.'
+    confidence: high
+    risk_class: operational
+    plain_text: 'A category is returned with its name and description, or nothing if not found. Database errors are reported with the prefix `SQLException: `.'
+    technical_note: GenericCatalogDAO.getCategory; throws CatalogDAOSysException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 166
+        line_end: 176
+        excerpt: |-
+          return new Category(categoryID, resultSet.getString(1), resultSet.getString(2));
+          throw new CatalogDAOSysException("SQLException: " + exception.getMessage());
+    stack_metadata:
+      exception: CatalogDAOSysException
+      prefix: 'SQLException: '
+  - record_key: LDG-L3-4-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN start >= 0 and row start+1 exists WHEN listing categories THEN the system SHALL return a page of categories (id trimmed, name, description) up to count with hasNext; OTHERWISE an empty page. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message. The connection, statement and result set SHALL always be closed when work finishes or fails.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'Categories are listed in pages; database errors are reported with prefix `SQLException: `; resources are always released.'
+    technical_note: GenericCatalogDAO.getCategories; throws CatalogDAOSysException; closes in finally.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 194
+        line_end: 209
+        excerpt: |-
+          } while ((hasNext = resultSet.next()) && (--count > 0));
+          throw new CatalogDAOSysException("SQLException: " + exception.getMessage());
+          } finally {
+                closeAll(connection, statement, resultSet);
+    stack_metadata:
+      value: '3'
+      exception: CatalogDAOSysException
+  - record_key: LDG-L3-4-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN the product query returns a first row WHEN getting a product THEN the system SHALL return a product with the given id, name and description; OTHERWISE null. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.'
+    confidence: high
+    risk_class: operational
+    plain_text: A product is returned with name and description, or nothing if not found; database errors are reported.
+    technical_note: GenericCatalogDAO.getProduct; throws CatalogDAOSysException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 224
+        line_end: 230
+        excerpt: |-
+          return new Product(productID, resultSet.getString(1), resultSet.getString(2));
+          throw new CatalogDAOSysException("SQLException: " + exception.getMessage());
+    stack_metadata:
+      exception: CatalogDAOSysException
+      prefix: 'SQLException: '
+  - record_key: LDG-L3-4-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN start >= 0 and row start+1 exists WHEN listing products of a category THEN the system SHALL return a page of products (id trimmed, name, description) up to count with hasNext; OTHERWISE an empty page. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.'
+    confidence: high
+    risk_class: operational
+    plain_text: Products are listed in pages; database errors are reported.
+    technical_note: GenericCatalogDAO.getProducts; throws CatalogDAOSysException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 248
+        line_end: 260
+        excerpt: |-
+          } while ((hasNext = resultSet.next()) && (--count > 0));
+          throw new CatalogDAOSysException("SQLException: " + exception.getMessage());
+    stack_metadata:
+      value: '3'
+      exception: CatalogDAOSysException
+  - record_key: LDG-L3-4-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN the item query returns a first row WHEN getting an item THEN the system SHALL return an item built from the row with the supplied item id; OTHERWISE null. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.'
+    confidence: high
+    risk_class: operational
+    plain_text: An item is returned or nothing if not found; database errors are reported.
+    technical_note: GenericCatalogDAO.getItem; throws CatalogDAOSysException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 278
+        line_end: 296
+        excerpt: |-
+          if (resultSet.first()) {
+          throw new CatalogDAOSysException("SQLException: " + exception.getMessage());
+    stack_metadata:
+      exception: CatalogDAOSysException
+      prefix: 'SQLException: '
+  - record_key: LDG-L3-4-010
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN start >= 0 and row start+1 exists WHEN listing items of a product THEN the system SHALL return a page of items up to count with hasNext; OTHERWISE an empty page. Each item''s product id SHALL be the supplied product id, not read from the row. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Items of a product are listed in pages, each carrying the requested product id; database errors are reported.
+    technical_note: GenericCatalogDAO.getItems; throws CatalogDAOSysException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 314
+        line_end: 337
+        excerpt: |-
+          } while ((hasNext = resultSet.next()) && (--count > 0));
+          items.add(new Item(productID,
+          throw new CatalogDAOSysException("SQLException: " + exception.getMessage());
+    stack_metadata:
+      exception: CatalogDAOSysException
+      prefix: 'SQLException: '
+  - record_key: LDG-L3-4-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL split the search query on whitespace into a set of keywords and, GIVEN none are found, return the empty page. The system SHALL bind parameter 0 as the locale string and each keyword wrapped in `%`, not lower-cased, in three consecutive slots per keyword (k1,k1,k1,k2,k2,k2), unlike the Cloudscape variant which binds the whole keyword list three times in sequence.
+    confidence: medium
+    risk_class: operational
+    plain_text: Search words are split on spaces; none gives an empty page. Each word is matched as contained text in three places, without lower-casing.
+    technical_note: GenericCatalogDAO.searchItems; Page.EMPTY_PAGE; interleaved binding.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 345
+        line_end: 352
+        excerpt: if (keywordSet.isEmpty()) {
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 362
+        line_end: 364
+        excerpt: parameterValues[(i * 3) + 1] = "%" + keywords[i] + "%";
+    stack_metadata:
+      empty: Page.EMPTY_PAGE
+      wildcard: '%'
+  - record_key: LDG-L3-4-012
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN start >= 0 and row start+1 exists WHEN searching items THEN the system SHALL return a page of matching items up to count with hasNext, always returning at least one row even when count is 0 or negative, stopping after count items otherwise; OTHERWISE an empty page. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` followed by the SQL exception message, and the connection, statement and result set SHALL be closed afterwards.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'Search results are paged, with at least one row when the start exists; database errors are reported with prefix `SQLException: ` and resources are released.'
+    technical_note: CatalogDAOSysException thrown with prefixed message; closed in finally.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 366
+        line_end: 397
+        excerpt: |-
+          } while ((hasNext = resultSet.next()) && (--count > 0));
+          throw new CatalogDAOSysException("SQLException: " + exception.getMessage());
+    stack_metadata:
+      exception: CatalogDAOSysException
+      prefix: 'SQLException: '
+  - record_key: LDG-L3-5-001
+    kind: workflow
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the catalog SQL tool is started with at most `2` command-line arguments, build the catalog data access from the first argument (file name) and second argument (database type) and print the SQL statements. It SHALL print the get-category, get-categories, get-product, get-products, get-item and get-items statements with sample parameters `FR_fr`, `Chien`, `Caniche`, `Medor`. It SHALL then print, for each keyword (`Chien`, `Chat`, `Poisson`), the search-items statement with locale `FR_fr` followed by the keyword twice, and then exit with `0`.
+    confidence: high
+    risk_class: operational
+    plain_text: The catalog SQL print tool prints all catalog queries with sample French-locale values and a search query per keyword, then exits successfully.
+    technical_note: GenericCatalogDAO.main builds DAO from args[0], args[1]; otherwise falls through to usage message.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 598
+        line_end: 621
+        excerpt: |-
+          GenericCatalogDAO catalogDAO = new GenericCatalogDAO(args[0], args[1]);
+          String[] parameterValues = new String[] { "FR_fr", "Chien" };
+          parameterValues[(i * 2) + 2] = keywords[i];
+    stack_metadata:
+      unit: GenericCatalogDAO.main(String[])
+      file: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+  - record_key: LDG-L3-5-002
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, WHEN any exception occurs, print the stack trace and exception to error output and exit with `2`. GIVEN fewer than 2 arguments (0 or 1), WHEN the second or first argument is accessed THEN the resulting index error SHALL be caught, the stack trace printed and exit be `2`, not the usage message. WHEN more than 2 arguments are given THEN the system SHALL print `Usage: ` + class name + ` [file-name] [databas-type]` to error output and exit with `1`. The search-items parameters SHALL be an array of size 1 + 2*keywords: index 0 `FR_fr`, then each keyword (`Chien`, `Chat`, `Poisson`) at positions 2i+1 and 2i+2.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Errors exit with 2; too many arguments print usage and exit 1; too few arguments cause an error exit 2 rather than usage. Search parameters are locale then each keyword twice.
+    technical_note: Usage reached when args.length > 2; with 0/1 args ArrayIndexOutOfBoundsException caught, exit 2. Usage goes to System.err.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 598
+        line_end: 629
+        excerpt: |-
+          GenericCatalogDAO catalogDAO = new GenericCatalogDAO(args[0], args[1]);
+          parameterValues = new String[1 + (keywords.length * 2)];
+          System.exit(2);
+          System.err.println("Usage: " + GenericCatalogDAO.class.getName() + " [file-name] [databas-type]");
+    stack_metadata:
+      unit: GenericCatalogDAO.main(String[])
+      exit_codes: 2 on exception; 1 usage
+  - record_key: LDG-L3-5-003
+    kind: requirement
+    capability_key: checkout-and-payment
+    requirement: The system SHALL use the DTD public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD CreditCard 1.1//EN` for credit card XML.
+    confidence: high
+    risk_class: operational
+    plain_text: Credit card XML uses a fixed DTD public id.
+    technical_note: Constant CreditCard.DTD_PUBLIC_ID.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCard.java
+        line_start: 54
+        line_end: 54
+        excerpt: DTD_PUBLIC_ID = "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD CreditCard 1.1//EN"
+    stack_metadata:
+      unit: CreditCard.DTD_PUBLIC_ID
+  - record_key: LDG-L3-5-004
+    kind: requirement
+    capability_key: checkout-and-payment
+    requirement: The system SHALL use the DTD system id `/com/sun/j2ee/blueprints/creditcard/rsrc/schemas/CreditCard.dtd` for credit card XML.
+    confidence: high
+    risk_class: operational
+    plain_text: Credit card XML uses a fixed DTD location.
+    technical_note: Constant CreditCard.DTD_SYSTEM_ID.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCard.java
+        line_start: 55
+        line_end: 55
+        excerpt: DTD_SYSTEM_ID = "/com/sun/j2ee/blueprints/creditcard/rsrc/schemas/CreditCard.dtd"
+    stack_metadata:
+      unit: CreditCard.DTD_SYSTEM_ID
+  - record_key: LDG-L3-5-005
+    kind: requirement
+    capability_key: checkout-and-payment
+    requirement: The system SHALL use the XML element names `CreditCard`, `CardNumber`, `ExpiryDate` and `CardType` for credit card XML.
+    confidence: high
+    risk_class: operational
+    plain_text: Credit card XML has fixed element names.
+    technical_note: Constants such as CreditCard.XML_EXPIRYDATE.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCard.java
+        line_start: 56
+        line_end: 59
+        excerpt: XML_EXPIRYDATE = "ExpiryDate"
+    stack_metadata:
+      unit: CreditCard.XML_EXPIRYDATE
+  - record_key: LDG-L3-5-006
+    kind: requirement
+    capability_key: checkout-and-payment
+    requirement: The system SHALL store credit card values given at construction (and via setters) as is, with no validation; WHEN created with no arguments THEN all fields SHALL be null.
+    confidence: medium
+    plain_text: Credit card data is stored without checks; an empty card has no values.
+    technical_note: Constructor and setters assign fields directly; the claim names only the 3-arg constructor.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCard.java
+        line_start: 69
+        line_end: 71
+        excerpt: this.cardNumber = cardNumber;
+    stack_metadata:
+      unit: CreditCard.CreditCard(String,String,String)
+  - record_key: LDG-L3-5-007
+    kind: requirement
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, WHEN a credit card is converted to XML, create a `CreditCard` element with children `CardNumber`, `CardType`, `ExpiryDate`, in that order.
+    confidence: medium
+    plain_text: A credit card is written to XML with number, type and expiry in that order.
+    technical_note: toDOM uses XMLDocumentUtils.appendChild; null handling delegated to that helper, not shown.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCard.java
+        line_start: 110
+        line_end: 112
+        excerpt: XMLDocumentUtils.appendChild(document, root, XML_CARD_NUMBER, cardNumber);
+    stack_metadata:
+      unit: CreditCard.toDOM(Document)
+  - record_key: LDG-L3-5-008
+    kind: requirement
+    capability_key: checkout-and-payment
+    requirement: The system SHALL, GIVEN a node that is an element named `CreditCard`, read `CardNumber`, `CardType`, `ExpiryDate` in that order. GIVEN a node that is not an element or whose tag name is not `CreditCard`, the system SHALL fail with an XML document error `CreditCard element expected.`.
+    confidence: low
+    plain_text: Reading a credit card from XML requires a CreditCard element with children in order number, type, expiry; otherwise it errors.
+    technical_note: fromDOM reads via helpers with flag false; failure behaviour of helpers not shown. Throws XMLDocumentException. Order matches toDOM.
+    traces:
+      - path: legacy-source/app/src/components/creditcard/src/com/sun/j2ee/blueprints/creditcard/ejb/CreditCard.java
+        line_start: 121
+        line_end: 129
+        excerpt: |-
+          child = XMLDocumentUtils.getNextSibling(child, XML_CARD_TYPE, false);
+          child = XMLDocumentUtils.getNextSibling(child, XML_EXPIRYDATE, false);
+          throw new XMLDocumentException(XML_CREDITCARD + " element expected.");
+    stack_metadata:
+      unit: CreditCard.fromDOM(Node)
+      exception: XMLDocumentException
+  - record_key: LDG-L3-6-001
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL use the fixed LineItem XML public DTD identifier `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD LineItem 1.1//EN`.
+    confidence: high
+    risk_class: operational
+    plain_text: Line item XML documents carry a fixed public DTD identifier.
+    technical_note: Constant LineItem.DTD_PUBLIC_ID.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java
+        line_start: 54
+        line_end: 54
+        excerpt: public static final String DTD_PUBLIC_ID = "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD LineItem 1.1//EN";
+    stack_metadata:
+      class: com.sun.j2ee.blueprints.lineitem.ejb.LineItem
+      field: DTD_PUBLIC_ID
+  - record_key: LDG-L3-6-002
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL use the fixed LineItem DTD system identifier `/com/sun/j2ee/blueprints/lineitem/rsrc/schemas/LineItem.dtd`.
+    confidence: high
+    risk_class: operational
+    plain_text: Line item XML documents reference a fixed DTD location.
+    technical_note: Constant LineItem.DTD_SYSTEM_ID.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java
+        line_start: 55
+        line_end: 55
+        excerpt: DTD_SYSTEM_ID = "/com/sun/j2ee/blueprints/lineitem/rsrc/schemas/LineItem.dtd";
+    stack_metadata:
+      class: com.sun.j2ee.blueprints.lineitem.ejb.LineItem
+      field: DTD_SYSTEM_ID
+  - record_key: LDG-L3-6-003
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL name the line item XML elements `LineItem` as root with children `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity`, `UnitPrice`.
+    confidence: high
+    risk_class: operational
+    plain_text: Line item XML has a fixed root element and six child elements.
+    technical_note: Constants such as XML_LINENUM in LineItem.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java
+        line_start: 56
+        line_end: 62
+        excerpt: public static final String XML_LINENUM = "LineNum";
+    stack_metadata:
+      class: LineItem
+      field: XML_LINENUM
+  - record_key: LDG-L3-6-004
+    kind: entity
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a line item is constructed with all six values, store category id, product id, item id, line number, quantity and unit price; the no-argument construction SHALL leave fields unset for population from XML.
+    confidence: high
+    risk_class: operational
+    plain_text: A line item built with all values stores them; an empty one is filled later from XML.
+    technical_note: Constructor LineItem(String,String,String,String,int,float); no-arg constructor used by fromDOM.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java
+        line_start: 71
+        line_end: 81
+        excerpt: this.unitPrice = unitPrice;
+    stack_metadata:
+      class: LineItem
+  - record_key: LDG-L3-6-005
+    kind: business-rule
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a line item setter such as quantity is called, set the field without validation.
+    confidence: high
+    risk_class: operational
+    plain_text: Setting a line item value performs no checks.
+    technical_note: setQuantity(int) plain assignment.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java
+        line_start: 107
+        line_end: 135
+        excerpt: this.quantity = quantity;
+    stack_metadata:
+      method: setQuantity(int)
+  - record_key: LDG-L3-6-006
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a line item is converted to XML, create a `LineItem` element with children `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity`, `UnitPrice` appended in that order; null-string handling is delegated to the shared XML helper and is not defined in this unit.
+    confidence: medium
+    risk_class: operational
+    plain_text: A line item is written as XML with six children in a fixed order.
+    technical_note: toDOM(Document) uses XMLDocumentUtils.appendChild for each child.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java
+        line_start: 139
+        line_end: 144
+        excerpt: XMLDocumentUtils.appendChild(document, root, XML_CATEGORYID, categoryId);
+    stack_metadata:
+      method: toDOM(Document)
+      helper: XMLDocumentUtils.appendChild
+  - record_key: LDG-L3-6-007
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN reading a node that is an element named `LineItem`, read children in order `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity`, `UnitPrice`, each required, with quantity as an integer and unit price as a decimal number; errors from child lookup or number format are raised by the shared XML helper and their exact behaviour is not defined in this unit. GIVEN a node that is not an element named `LineItem` THEN the system SHALL fail with `LineItem element expected.`. GIVEN children out of order or missing THEN reading SHALL fail, because each child is located as the next sibling of the previous one.
+    confidence: medium
+    risk_class: operational
+    plain_text: Reading a line item from XML requires the right element and all six children in exact order; otherwise it fails.
+    technical_note: fromDOM(Node) declares throws XMLDocumentException; children found via XMLDocumentUtils with optional flag false, each as next sibling of previous.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java
+        line_start: 150
+        line_end: 161
+        excerpt: |-
+          lineItem.quantity = XMLDocumentUtils.getContentAsInt(child = XMLDocumentUtils.getNextSibling(child, XML_QUANTITY, false), false);
+          lineItem.productId = XMLDocumentUtils.getContentAsString(child = XMLDocumentUtils.getNextSibling(child, XML_PRODUCTID, false), false);
+          throw new XMLDocumentException(XML_LINEITEM + " element expected.");
+    stack_metadata:
+      method: fromDOM(Node)
+      exception: XMLDocumentException
+  - record_key: LDG-L3-6-008
+    kind: entity
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN a line item is default-constructed, hold `null` strings, quantity `0` and unit price `0.0` until set.
+    confidence: medium
+    risk_class: operational
+    plain_text: An empty line item has null text fields and zero quantity and price.
+    technical_note: Default constructor LineItem() leaves Java defaults.
+    traces:
+      - path: legacy-source/app/src/components/lineitem/src/com/sun/j2ee/blueprints/lineitem/ejb/LineItem.java
+        line_start: 71
+        line_end: 71
+        excerpt: public LineItem() {}
+    stack_metadata:
+      class: LineItem
+  - record_key: LDG-L3-7-001
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL declare the DTD public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD OPC Mail 1.0//EN` in Mail XML documents.
+    confidence: high
+    risk_class: operational
+    plain_text: Mail XML documents carry a fixed DTD public id.
+    technical_note: Constant Mail.DTD_PUBLIC_ID.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 52
+        line_end: 52
+        excerpt: public static final String DTD_PUBLIC_ID = "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD OPC Mail 1.0//EN";
+    stack_metadata:
+      constant: Mail.DTD_PUBLIC_ID
+      value: '-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD OPC Mail 1.0//EN'
+  - record_key: LDG-L3-7-002
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL use `/com/sun/j2ee/blueprints/mailer/rsrc/schemas/Mail.dtd` as the default DTD system id.
+    confidence: high
+    risk_class: operational
+    plain_text: The default location of the mail DTD is fixed.
+    technical_note: Constant Mail.DTD_SYSTEM_ID.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 53
+        line_end: 53
+        excerpt: DTD_SYSTEM_ID = "/com/sun/j2ee/blueprints/mailer/rsrc/schemas/Mail.dtd"
+    stack_metadata:
+      constant: Mail.DTD_SYSTEM_ID
+  - record_key: LDG-L3-7-003
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL validate mail XML on parsing by default (`true`).
+    confidence: high
+    risk_class: operational
+    plain_text: Mail XML parsing validates by default.
+    technical_note: Constant Mail.VALIDATING = true.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 54
+        line_end: 54
+        excerpt: public static final boolean VALIDATING = true;
+    stack_metadata:
+      constant: Mail.VALIDATING
+  - record_key: LDG-L3-7-004
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL name the mail XML elements `Mail`, `Address`, `Subject` and `Content`.
+    confidence: high
+    risk_class: operational
+    plain_text: Mail XML uses four fixed element names.
+    technical_note: Constant Mail.XML_MAIL.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 55
+        line_end: 58
+        excerpt: public static final String XML_MAIL = "Mail";
+    stack_metadata:
+      constant: Mail.XML_MAIL
+  - record_key: LDG-L3-7-005
+    kind: entity
+    capability_key: notifications
+    requirement: The system SHALL store the address, subject and content given to the Mail constructor; the private no-argument constructor SHALL leave them null.
+    confidence: high
+    risk_class: operational
+    plain_text: A mail holds address, subject and content; the private empty constructor leaves them empty.
+    technical_note: Mail(String,String,String) and private no-arg constructor.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 64
+        line_end: 71
+        excerpt: this.address = address;
+    stack_metadata:
+      class: Mail
+  - record_key: LDG-L3-7-006
+    kind: business-rule
+    capability_key: notifications
+    requirement: GIVEN serialization without a catalog WHEN toXML(Result) or toXML() is called THEN the system SHALL serialize with no entity catalog URL, using the default DTD system id.
+    confidence: high
+    risk_class: operational
+    plain_text: Without a catalog, mail serialization uses the default DTD location.
+    technical_note: Delegates with null catalog URL.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 88
+        line_end: 95
+        excerpt: toXML(result, null);
+    stack_metadata:
+      method: Mail.toXML(Result)
+  - record_key: LDG-L3-7-007
+    kind: business-rule
+    capability_key: notifications
+    requirement: WHEN the entity catalog URL is not null THEN the system SHALL serialize using the public id and the catalog URL; otherwise it SHALL use the public id and the default system id with the default encoding.
+    confidence: high
+    risk_class: operational
+    plain_text: Serialization uses the catalog if given, otherwise the default DTD location.
+    technical_note: Mail.toXML(Result, URL).
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 97
+        line_end: 104
+        excerpt: if (entityCatalogURL != null) {
+    stack_metadata:
+      method: Mail.toXML(Result, URL)
+  - record_key: LDG-L3-7-008
+    kind: business-rule
+    capability_key: notifications
+    requirement: WHEN any exception is thrown while serializing to a string THEN the system SHALL wrap it in a new XML document exception; on success it SHALL return the XML string decoded in the default encoding.
+    confidence: medium
+    risk_class: operational
+    plain_text: Serialization failures are wrapped in an XML document exception; success returns the XML text.
+    technical_note: throw new XMLDocumentException(exception); XMLDocumentUtils.DEFAULT_ENCODING.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 112
+        line_end: 113
+        excerpt: |-
+          } catch (Exception exception) {
+                throw new XMLDocumentException(exception);
+    stack_metadata:
+      method: Mail.toXML(URL)
+      encoding: XMLDocumentUtils.DEFAULT_ENCODING
+  - record_key: LDG-L3-7-009
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL default fromXML to no catalog and validating `true`, parse with the DTD public id and build the Mail from the root element.
+    confidence: high
+    risk_class: operational
+    plain_text: Reading mail XML defaults to no catalog and validation on.
+    technical_note: Mail.fromXML(Source).
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 117
+        line_end: 127
+        excerpt: return fromXML(source, null, VALIDATING);
+    stack_metadata:
+      method: Mail.fromXML(Source)
+  - record_key: LDG-L3-7-010
+    kind: business-rule
+    capability_key: notifications
+    requirement: WHEN an XML document exception occurs while parsing a string THEN the system SHALL print the root cause message to stderr and rethrow it wrapped in a new XML document exception. The system SHALL parse the string from a string reader and SHALL NOT catch exceptions other than the XML document exception there.
+    confidence: low
+    risk_class: operational
+    plain_text: Parse errors are printed to stderr and rethrown wrapped; other exceptions pass through.
+    technical_note: Mail.fromXML(String,URL,boolean) uses StringReader.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 129
+        line_end: 137
+        excerpt: |-
+          System.err.println(exception.getRootCause().getMessage());
+          return fromXML(new StreamSource(new StringReader(buffer)), entityCatalogURL, validating);
+    stack_metadata:
+      method: Mail.fromXML(String, URL, boolean)
+  - record_key: LDG-L3-7-011
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL create a new document and append the Mail root element to it.
+    confidence: high
+    risk_class: operational
+    plain_text: Converting a mail to a DOM creates a new document with a Mail root.
+    technical_note: Mail.toDOM().
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 139
+        line_end: 144
+        excerpt: document.appendChild(root);
+    stack_metadata:
+      method: Mail.toDOM()
+  - record_key: LDG-L3-7-012
+    kind: business-rule
+    capability_key: notifications
+    requirement: The system SHALL build the Mail element with children in the order `Address`, `Subject`, `Content`; null handling is delegated to the append helper and is not shown.
+    confidence: medium
+    risk_class: operational
+    plain_text: Mail elements are written in order Address, Subject, Content.
+    technical_note: XMLDocumentUtils.appendChild; null behaviour not in evidence.
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 148
+        line_end: 150
+        excerpt: XMLDocumentUtils.appendChild(document, root, XML_ADDRESS, address);
+    stack_metadata:
+      method: Mail.toDOM(Document)
+  - record_key: LDG-L3-7-013
+    kind: business-rule
+    capability_key: notifications
+    requirement: WHEN the node is an element named `Mail` THEN the system SHALL read the `Address`, `Subject` and `Content` children in that order as required content; otherwise it SHALL throw an XML document exception `Mail element expected.`
+    confidence: high
+    risk_class: operational
+    plain_text: Only a Mail element is accepted, read in fixed order.
+    technical_note: Mail.fromDOM(Node).
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 154
+        line_end: 165
+        excerpt: throw new XMLDocumentException(XML_MAIL + " element expected.");
+    stack_metadata:
+      method: Mail.fromDOM(Node)
+  - record_key: LDG-L3-7-014
+    kind: workflow
+    capability_key: notifications
+    requirement: 'WHEN args.length <= 1 THEN the system SHALL read the file (`Mail.xml`), print the content of the round-tripped mail and exit `0`. WHEN an IOException or XML document exception occurs THEN it SHALL print the error to stderr (root cause for XML exceptions) and exit `2`. WHEN more than one argument is given THEN it SHALL print `Usage: ` and exit `1`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: The command-line tool round-trips a mail file; exit 0 success, 2 error, 1 usage.
+    technical_note: Mail.main; System.exit(2).
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/ejb/Mail.java
+        line_start: 177
+        line_end: 183
+        excerpt: |-
+          System.err.println(exception.getRootCause());
+          System.err.println("Usage: " + Mail.class.getName() + " [file-name]");
+              System.exit(1);
+    stack_metadata:
+      method: Mail.main(String[])
+  - record_key: LDG-L3-7-015
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: WHEN a POST creates a user successfully THEN the system SHALL set the signed-on session attribute to true after reading the original URL and redirect to that URL, without handling a null URL. WHEN user creation fails THEN it SHALL redirect to `user_creation_error.jsp`. The system SHALL log user name and password in clear text to stdout. The system SHALL read user name and password from request parameters without validating null or empty values. WHEN the sign-on EJB lookup fails THEN a ServletException SHALL propagate, as the lookup is outside the try block.
+    confidence: medium
+    risk_class: regulated
+    plain_text: Creating an account signs the user on and redirects back; failure goes to an error page. No input validation.
+    technical_note: CreateUserServlet.doPost; CreateException redirect.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/CreateUserServlet.java
+        line_start: 64
+        line_end: 70
+        excerpt: |-
+          String userName = request.getParameter(SignOnFilter.FORM_USER_NAME);
+          System.out.println("CreateUserServlet create user: password=" + password);
+          SignOnLocal signOn = getSignOnEjb();
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/CreateUserServlet.java
+        line_start: 77
+        line_end: 83
+        excerpt: |-
+          request.getSession().setAttribute(SignOnFilter.SIGNED_ON_USER, new Boolean(true));
+                      System.out.println("CreateUserServlet:: create good redirecting to original requested url=" + targetURL );
+                      response.sendRedirect(targetURL);
+          response.sendRedirect("user_creation_error.jsp");
+    stack_metadata:
+      error_page: user_creation_error.jsp
+      method: CreateUserServlet.doPost
+  - record_key: LDG-L3-7-016
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL look up the SignOn EJB at `java:comp/env/ejb/SignOn` and create an instance. WHEN a CreateException or NamingException occurs THEN it SHALL throw a ServletException `Failed to Create SignOn EJB: caught ` plus the cause.'
+    confidence: high
+    risk_class: operational
+    plain_text: Sign-on service lookup failure raises an error with a fixed message.
+    technical_note: CreateUserServlet.getSignOnEjb.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/CreateUserServlet.java
+        line_start: 86
+        line_end: 97
+        excerpt: |-
+          Object o = ic.lookup("java:comp/env/ejb/SignOn");
+          throw new ServletException("Failed to Create SignOn EJB: caught " + nx);
+    stack_metadata:
+      jndi: java:comp/env/ejb/SignOn
+  - record_key: LDG-L3-8-001
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL submit the sign-on form to the target `j_signon_check`.
+    confidence: high
+    risk_class: operational
+    plain_text: The sign-on form posts to the sign-on check target.
+    technical_note: SignOnFilter.FORM_SIGNON_URL constant.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 71
+        line_end: 71
+        excerpt: FORM_SIGNON_URL = "j_signon_check"
+    stack_metadata:
+      constant: FORM_SIGNON_URL
+      value: j_signon_check
+  - record_key: LDG-L3-8-002
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL use request parameter `j_username` for the user name, `j_remember_username` for remember-username, session keys `j_signon_username`, `j_signon`, `j_signon_original_url`, create-user constant `j_create_user`, and cookie name `bp_signon`.
+    confidence: high
+    risk_class: operational
+    plain_text: Fixed names are used for the sign-on parameters, session keys and the remember-username cookie.
+    technical_note: Constants in SignOnFilter.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 72
+        line_end: 79
+        excerpt: REMEMBER_USERNAME = "j_remember_username"
+    stack_metadata:
+      values: j_username; j_remember_username; j_signon_username; j_signon; j_signon_original_url; j_create_user; bp_signon
+  - record_key: LDG-L3-8-003
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL, WHEN the configuration resource `/WEB-INF/signon-config.xml` is present at filter initialisation, load the error page, the sign-on page and the protected resources from it. GIVEN the resource is absent THEN all three SHALL remain unset. GIVEN a malformed URL THEN the system SHALL log `SignonFilter: malformed URL exception: ` to standard error and continue initialisation; other exceptions SHALL NOT be caught.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Sign-on settings are loaded from the config file at startup; if absent nothing is set; malformed URLs are logged and ignored.
+    technical_note: SignOnFilter.init(FilterConfig); only MalformedURLException caught, logged to System.err.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 99
+        line_end: 101
+        excerpt: 'System.err.println("SignonFilter: malformed URL exception: " + ex);'
+    stack_metadata:
+      resource: /WEB-INF/signon-config.xml
+      log: 'SignonFilter: malformed URL exception: '
+  - record_key: LDG-L3-8-004
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL release the filter configuration WHEN the filter is destroyed.
+    confidence: high
+    risk_class: operational
+    plain_text: On shutdown the filter releases its configuration.
+    technical_note: SignOnFilter.destroy().
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 104
+        line_end: 106
+        excerpt: config = null;
+    stack_metadata: {}
+  - record_key: LDG-L3-8-005
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL handle a request whose path after the context root equals `j_signon_check` as a sign-on validation and not pass it down the chain. The system SHALL read session attribute `j_signon` (false if absent) and, WHEN true, pass the request down the chain, otherwise continue to the protection check. GIVEN the user is not signed on WHEN the target URL matches a protected URL pattern THEN the system SHALL store the target URL in session attribute `j_signon_original_url` and forward to `/` plus the sign-on page; otherwise pass down the chain. GIVEN the request URI has no slash after the first character THEN the target SHALL be null, SHALL NOT be treated as a sign-on check or protected resource, and SHALL pass down the chain.
+    confidence: medium
+    risk_class: operational
+    plain_text: Sign-on checks are intercepted, signed-on users pass, unsigned users requesting protected pages are sent to the sign-on page with the original URL remembered.
+    technical_note: SignOnFilter.doFilter; target derived from URI after second slash; urlPattern.equals(targetURL).
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 114
+        line_end: 122
+        excerpt: |-
+          targetURL.equals(FORM_SIGNON_URL)
+          if (firstSlash != -1) targetURL = currentURL.substring(firstSlash + 1, currentURL.length());
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 129
+        line_end: 129
+        excerpt: hreq.getSession().setAttribute(SIGNED_ON_USER, new Boolean(false));
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 148
+        line_end: 148
+        excerpt: config.getServletContext().getRequestDispatcher("/" + signOnPage).forward(request, response);
+    stack_metadata:
+      values: j_signon_check; j_signon; j_signon_original_url; /
+  - record_key: LDG-L3-8-006
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL read the user name from `j_username` and the password from the password parameter on sign-on form submission. WHEN `j_remember_username` is present THEN the system SHALL add cookie `bp_signon` holding the user name lasting `2678400` seconds, before authentication, regardless of the authentication result and without checking its value. WHEN it is absent and the request has a `bp_signon` cookie THEN the system SHALL expire the cookie with max age `0`.
+    confidence: medium
+    risk_class: operational
+    plain_text: The remember-username cookie is set for 31 days or cleared before authentication, whatever the result.
+    technical_note: SignOnFilter.validateSignOn; cookie handling precedes authenticate.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 163
+        line_end: 190
+        excerpt: |-
+          String userName = hreq.getParameter(FORM_USER_NAME);
+          userNameCookie.setMaxAge(2678400);
+          if (rememberUserName != null) {
+          cookies[loop].setMaxAge(0);
+    stack_metadata:
+      values: j_username; j_remember_username; bp_signon; 2678400; 0
+  - record_key: LDG-L3-8-007
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN authentication succeeds, store the user name in session key `j_signon_username`, set `j_signon` to true and redirect to the original URL stored in `j_signon_original_url` without a null check (null if none stored). GIVEN authentication returns false THEN the system SHALL redirect to the sign-on error page (possibly null if config is absent), with cookie changes already applied.
+    confidence: medium
+    risk_class: operational
+    plain_text: Successful sign-on returns the user to the originally requested page; failure goes to the error page.
+    technical_note: SignOnFilter.validateSignOn redirect.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 189
+        line_end: 209
+        excerpt: |-
+          hres.sendRedirect(signOnErrorPage);
+          String targetURL = (String)hreq.getSession().getAttribute(ORIGINAL_URL);
+                      hres.sendRedirect(targetURL);
+    stack_metadata:
+      values: j_signon_username; j_signon; j_signon_original_url
+  - record_key: LDG-L3-8-008
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL obtain the sign-on service by creating it from its lookup. GIVEN the service cannot be created or looked up THEN the system SHALL fail with a servlet exception with message `Failed to Create SignOn EJB: caught ` followed by the cause.'
+    confidence: high
+    risk_class: operational
+    plain_text: If the sign-on service cannot be obtained, sign-on fails with an error message.
+    technical_note: SignOnFilter.getSignOnEjb; lookup java:comp/env/ejb/SignOn; ServletException.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/web/SignOnFilter.java
+        line_start: 212
+        line_end: 225
+        excerpt: |-
+          throw new ServletException("Failed to Create SignOn EJB: caught " + cx);
+          throw new ServletException("Failed to Create SignOn EJB: caught " + nx);
+    stack_metadata:
+      jndi: java:comp/env/ejb/SignOn
+  - record_key: LDG-L3-8-009
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL use XML elements `Order`, `OrderId` and `OrderStatus` for changed-order documents.
+    confidence: high
+    risk_class: operational
+    plain_text: Changed-order XML uses fixed element names.
+    technical_note: ChangedOrder XML_* constants.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/ChangedOrder.java
+        line_start: 45
+        line_end: 47
+        excerpt: XML_ORDERSTATUS = "OrderStatus"
+    stack_metadata:
+      values: Order; OrderId; OrderStatus
+  - record_key: LDG-L3-8-010
+    kind: entity
+    capability_key: order-processing
+    requirement: The system SHALL hold an order id and status in a changed order, with the id readable.
+    confidence: high
+    risk_class: operational
+    plain_text: A changed order holds an order id and status.
+    technical_note: ChangedOrder(String,String) constructor.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/ChangedOrder.java
+        line_start: 51
+        line_end: 60
+        excerpt: orderStatus = stat;
+    stack_metadata: {}
+  - record_key: LDG-L3-8-011
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL serialise a changed order to an `Order` element containing `OrderId` then `OrderStatus` children; the document form SHALL append it as root.
+    confidence: high
+    risk_class: operational
+    plain_text: A changed order is written as an Order element with id then status.
+    technical_note: ChangedOrder.toDOM(Document).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/ChangedOrder.java
+        line_start: 66
+        line_end: 78
+        excerpt: XMLDocumentUtils.appendChild(document, root, XML_ORDERID, orderId);
+    stack_metadata:
+      values: Order; OrderId; OrderStatus
+  - record_key: LDG-L3-8-012
+    kind: integration
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN the node is an element with tag `Order`, read OrderId from the first child `OrderId` and OrderStatus from the next sibling `OrderStatus`, with non-optional flag false. GIVEN the node is not an `Order` element THEN the system SHALL throw an XML document exception `Order element expected.`
+    confidence: medium
+    risk_class: operational
+    plain_text: Parsing a changed order requires an Order element, else it fails with an error.
+    technical_note: ChangedOrder.fromDOM(Node); XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/ChangedOrder.java
+        line_start: 89
+        line_end: 89
+        excerpt: throw new XMLDocumentException(XML_ORDER + " element expected.");
+    stack_metadata:
+      error: Order element expected.
+  - record_key: LDG-L3-9-001
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the DTD public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-Invoice 1.0//EN` for the invoice document WHEN in DTD mode.
+    confidence: high
+    risk_class: operational
+    plain_text: In DTD mode the invoice document identifies itself with a fixed public id.
+    technical_note: Constant DTD_PUBLIC_ID in TPAInvoiceXDE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 58
+        line_end: 58
+        excerpt: public static final String DTD_PUBLIC_ID = "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-Invoice 1.0//EN";
+    stack_metadata:
+      class: TPAInvoiceXDE
+      field: DTD_PUBLIC_ID
+  - record_key: LDG-L3-9-002
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the XSD public id `http://blueprints.j2ee.sun.com/TPAInvoice` for the invoice document WHEN in XSD mode.
+    confidence: high
+    risk_class: operational
+    plain_text: In XSD mode the invoice document identifies itself with a fixed public id.
+    technical_note: Constant XSD_PUBLIC_ID in TPAInvoiceXDE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 59
+        line_end: 59
+        excerpt: public static final String XSD_PUBLIC_ID = "http://blueprints.j2ee.sun.com/TPAInvoice";
+    stack_metadata:
+      class: TPAInvoiceXDE
+      field: XSD_PUBLIC_ID
+  - record_key: LDG-L3-9-003
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL place invoice elements in the namespace `http://blueprints.j2ee.sun.com/TPAInvoice` with the prefix `tpai`.
+    confidence: high
+    risk_class: operational
+    plain_text: Invoice elements use a fixed namespace and prefix.
+    technical_note: Constant XML_PREFIX and namespace in TPAInvoiceXDE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 60
+        line_end: 61
+        excerpt: public static final String XML_PREFIX = "tpai";
+    stack_metadata:
+      class: TPAInvoiceXDE
+      field: XML_PREFIX
+  - record_key: LDG-L3-9-004
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the default schema locations `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd` and `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd` WHEN no catalog mapping exists.
+    confidence: high
+    risk_class: operational
+    plain_text: Without a catalog mapping, the built-in DTD and XSD locations are used.
+    technical_note: Constant DTD_SYSTEM_ID and its XSD counterpart.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 62
+        line_end: 63
+        excerpt: DTD_SYSTEM_ID = "/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd";
+    stack_metadata:
+      class: TPAInvoiceXDE
+      field: DTD_SYSTEM_ID
+  - record_key: LDG-L3-9-005
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL name invoice elements `tpai:Invoice`, `tpai:OrderId`, `tpai:UserId`, `tpai:OrderDate`, `tpai:ShippingDate` and `tpai:LineItems`.
+    confidence: high
+    risk_class: operational
+    plain_text: Invoice elements have fixed prefixed names.
+    technical_note: XML_* constants in TPAInvoiceXDE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 64
+        line_end: 69
+        excerpt: XML_LINEITEMS = XML_PREFIX + ":" + "LineItems";
+    stack_metadata:
+      class: TPAInvoiceXDE
+      field: XML_LINEITEMS
+  - record_key: LDG-L3-9-006
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL format invoice dates as `yyyy-MM-dd`.
+    confidence: high
+    risk_class: operational
+    plain_text: Dates are written year-month-day.
+    technical_note: dateFormat in TPAInvoiceXDE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 70
+        line_end: 70
+        excerpt: new SimpleDateFormat("yyyy-MM-dd")
+    stack_metadata:
+      class: TPAInvoiceXDE
+      field: dateFormat
+  - record_key: LDG-L3-9-007
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use no catalog and DTD mode (XSD validation `false`) WHEN the invoice document is created with the default constructor.
+    confidence: high
+    risk_class: operational
+    plain_text: The default invoice document has no catalog and uses DTD mode.
+    technical_note: Default constructor of TPAInvoiceXDE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 82
+        line_end: 85
+        excerpt: this(null, false);
+    stack_metadata:
+      method: TPAInvoiceXDE()
+  - record_key: LDG-L3-9-008
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL look up the catalog mapping for the XSD public id if XSD is supported, else for the DTD public id, WHEN the invoice document is constructed with a catalog URL and flag. The system SHALL use the mapped id if non-null, else the default XSD or DTD system id. GIVEN an exception while resolving the system id, THEN the system SHALL print the stack trace to stderr and throw an XMLDocumentException wrapping it.
+    confidence: high
+    risk_class: operational
+    plain_text: On construction the schema location comes from the catalog if mapped, else the default. Resolution failures are reported as a document exception.
+    technical_note: Constructor TPAInvoiceXDE(URL, boolean).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 91
+        line_end: 97
+        excerpt: |-
+          this.systemId = (systemId != null) ? systemId : (isSupportingXSD() ? XSD_SYSTEM_ID : DTD_SYSTEM_ID);
+          throw new XMLDocumentException(exception);
+    stack_metadata:
+      method: TPAInvoiceXDE(URL, boolean)
+      exception: XMLDocumentException
+  - record_key: LDG-L3-9-009
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL create an empty document and clear all element fields WHEN a new invoice document is requested.
+    confidence: high
+    risk_class: operational
+    plain_text: Starting a new document resets it.
+    technical_note: newDocument().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 103
+        line_end: 111
+        excerpt: invoiceDocument = builder.newDocument();
+    stack_metadata:
+      method: newDocument()
+  - record_key: LDG-L3-9-010
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL create the root `tpai:Invoice` in the namespace with an `xmlns:tpai` attribute and append the five element fields in order WHEN copyDocument is called. GIVEN any field is unset, THEN appendChild(null) is unguarded and fails with an unwrapped runtime exception. The system SHALL serialize using the XSD public id if XSD is supported, else the DTD public id, with default encoding. GIVEN copyDocument is called more than once, THEN each call appends a new root element to the same document without clearing it, so a second call fails or duplicates the root.
+    confidence: medium
+    risk_class: operational
+    plain_text: Copying builds the invoice root with its five children and serializes it; unset fields or repeated calls misbehave.
+    technical_note: copyDocument(Result); namespaces http://www.w3.org/2000/xmlns/ and xmlns:.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 116
+        line_end: 124
+        excerpt: |-
+          invoiceElement.appendChild(orderIdElement);
+          invoiceDocument.appendChild(invoiceElement);
+          (isSupportingXSD() ? XSD_PUBLIC_ID : DTD_PUBLIC_ID),
+    stack_metadata:
+      method: copyDocument(Result)
+      ns: http://www.w3.org/2000/xmlns/
+      prefix: 'xmlns:'
+  - record_key: LDG-L3-9-011
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL return the DOM source of the serialized document WHEN the document is requested.
+    confidence: high
+    risk_class: operational
+    plain_text: The document can be obtained as a DOM source.
+    technical_note: getDocument().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 128
+        line_end: 132
+        excerpt: return new DOMSource(result.getNode(), result.getSystemId());
+    stack_metadata:
+      method: getDocument()
+  - record_key: LDG-L3-9-012
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL return the serialized text in default encoding WHEN the document is requested as a string. GIVEN any exception, THEN the system SHALL throw an XMLDocumentException wrapping it.
+    confidence: high
+    risk_class: operational
+    plain_text: The document can be obtained as text; failures are wrapped.
+    technical_note: getDocumentAsString().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 134
+        line_end: 142
+        excerpt: return stream.toString(XMLDocumentUtils.DEFAULT_ENCODING);
+    stack_metadata:
+      method: getDocumentAsString()
+      exception: XMLDocumentException
+  - record_key: LDG-L3-9-013
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL create the order id and user id elements without a null check in these setters; no IllegalArgumentException for null is raised in them.
+    confidence: medium
+    risk_class: operational
+    plain_text: Setting order id and user id does no null validation here.
+    technical_note: setOrderId/setUserId call XMLDocumentUtils.createElement; any null rejection is not in this code.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 145
+        line_end: 145
+        excerpt: orderIdElement = XMLDocumentUtils.createElement(invoiceDocument, XML_NAMESPACE, XML_ORDERID, orderId);
+    stack_metadata:
+      method: setOrderId(String)
+  - record_key: LDG-L3-9-014
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL create the order date and shipping date elements formatted `yyyy-MM-dd`.
+    confidence: high
+    risk_class: operational
+    plain_text: Date elements are written year-month-day.
+    technical_note: setShippingDate/setOrderDate.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 154
+        line_end: 164
+        excerpt: dateFormat.format(shippingDate));
+    stack_metadata:
+      method: setShippingDate(Date)
+  - record_key: LDG-L3-9-015
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL create the line item container on the first call only and add a line item through the helper on every call, without validation.
+    confidence: medium
+    risk_class: operational
+    plain_text: Adding line items creates the container once and does no validation.
+    technical_note: addLineItem delegates to TPALineItemUtils.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 168
+        line_end: 173
+        excerpt: if (lineItemsElement == null) {
+    stack_metadata:
+      method: addLineItem(String, String, String, String, int, float)
+  - record_key: LDG-L3-9-016
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL build a sample invoice using `007`, `Bond... James Bond`, `GUN`, `BERETTA`, `001` and `1000`, print it and exit with code `0` WHEN main runs. The sample invoice SHALL use quantity `1`, unit price `1000` and the current date for both shipping date and order date. GIVEN an XMLDocumentException, THEN the system SHALL print the root cause to stderr and exit with code `2`.
+    confidence: medium
+    risk_class: operational
+    plain_text: The sample program prints a sample invoice and exits 0, or exits 2 on a document error.
+    technical_note: main(String[]).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 176
+        line_end: 190
+        excerpt: |-
+          builder.addLineItem("GUN", "BERETTA", "007", "001", 1, 1000);
+          System.exit(2);
+    stack_metadata:
+      method: main(String[])
+  - record_key: LDG-L3-9-017
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: GIVEN setOrderDate or setShippingDate is called with null, THEN the system SHALL fail with an unchecked NullPointerException, as there is no validation.
+    confidence: low
+    risk_class: operational
+    plain_text: A null date causes a NullPointerException.
+    technical_note: dateFormat.format(null).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPAInvoiceXDE.java
+        line_start: 155
+        line_end: 156
+        excerpt: dateFormat.format(orderDate));
+    stack_metadata:
+      method: setOrderDate(Date)
+  - record_key: LDG-L3-10-001
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the fixed DTD public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-SupplierOrder 1.0//EN` for the supplier order document.
+    confidence: high
+    risk_class: operational
+    plain_text: Supplier order documents use a fixed DTD public identifier.
+    technical_note: Constant DTD_PUBLIC_ID in TPASupplierOrderXDE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 58
+        line_end: 58
+        excerpt: public static final String DTD_PUBLIC_ID = "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-SupplierOrder 1.0//EN";
+    stack_metadata:
+      constant: TPASupplierOrderXDE.DTD_PUBLIC_ID
+      value: '-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-SupplierOrder 1.0//EN'
+  - record_key: LDG-L3-10-002
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the fixed XSD public id `http://blueprints.j2ee.sun.com/TPASupplierOrder` for the supplier order document.
+    confidence: high
+    risk_class: operational
+    plain_text: Supplier order documents use a fixed XSD public identifier.
+    technical_note: Constant XSD_PUBLIC_ID.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 59
+        line_end: 59
+        excerpt: public static final String XSD_PUBLIC_ID = "http://blueprints.j2ee.sun.com/TPASupplierOrder";
+    stack_metadata:
+      constant: TPASupplierOrderXDE.XSD_PUBLIC_ID
+  - record_key: LDG-L3-10-003
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the fixed XML namespace `http://blueprints.j2ee.sun.com/TPASupplierOrder` for the supplier order document.
+    confidence: high
+    risk_class: operational
+    plain_text: Supplier order documents use a fixed XML namespace.
+    technical_note: Constant XML_NAMESPACE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 60
+        line_end: 60
+        excerpt: public static final String XML_NAMESPACE = "http://blueprints.j2ee.sun.com/TPASupplierOrder";
+    stack_metadata:
+      constant: TPASupplierOrderXDE.XML_NAMESPACE
+  - record_key: LDG-L3-10-004
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the fixed XML prefix `tpaso` for the supplier order document.
+    confidence: high
+    risk_class: operational
+    plain_text: Supplier order documents use the prefix tpaso.
+    technical_note: Constant XML_PREFIX.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 61
+        line_end: 61
+        excerpt: public static final String XML_PREFIX = "tpaso";
+    stack_metadata:
+      constant: TPASupplierOrderXDE.XML_PREFIX
+  - record_key: LDG-L3-10-005
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the default DTD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.dtd`.
+    confidence: high
+    risk_class: operational
+    plain_text: The default DTD location is fixed.
+    technical_note: Constant DTD_SYSTEM_ID.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 62
+        line_end: 62
+        excerpt: DTD_SYSTEM_ID = "/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.dtd";
+    stack_metadata:
+      constant: TPASupplierOrderXDE.DTD_SYSTEM_ID
+  - record_key: LDG-L3-10-006
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the default XSD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.xsd`.
+    confidence: high
+    risk_class: operational
+    plain_text: The default XSD location is fixed.
+    technical_note: Constant XSD_SYSTEM_ID.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 63
+        line_end: 63
+        excerpt: XSD_SYSTEM_ID = "/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.xsd";
+    stack_metadata:
+      constant: TPASupplierOrderXDE.XSD_SYSTEM_ID
+  - record_key: LDG-L3-10-007
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: 'The system SHALL name the supplier order elements as the prefix `tpaso` + `:` + local name: `tpaso:SupplierOrder`, `tpaso:OrderId`, `tpaso:OrderDate`, `tpaso:ShippingAddress`, `tpaso:FirstName`, `tpaso:LastName`, `tpaso:Street`, `tpaso:City`, `tpaso:State`, `tpaso:Country`, `tpaso:ZipCode`, `tpaso:Email`, `tpaso:Phone`, `tpaso:LineItems`.'
+    confidence: high
+    risk_class: operational
+    plain_text: All supplier order elements carry the tpaso prefix.
+    technical_note: Constants such as XML_SUPPLIERORDER.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 64
+        line_end: 77
+        excerpt: XML_SUPPLIERORDER = XML_PREFIX + ":" + "SupplierOrder";
+    stack_metadata:
+      constant: TPASupplierOrderXDE.XML_SUPPLIERORDER
+  - record_key: LDG-L3-10-008
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL format order dates as `yyyy-MM-dd`.
+    confidence: high
+    risk_class: operational
+    plain_text: Order dates use year-month-day format.
+    technical_note: dateFormat field.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 78
+        line_end: 78
+        excerpt: new SimpleDateFormat("yyyy-MM-dd")
+    stack_metadata:
+      field: TPASupplierOrderXDE.dateFormat
+  - record_key: LDG-L3-10-009
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the default constructor is used, behave as no entity catalog URL (`null`) and XSD validation off (`false`, DTD mode).
+    confidence: high
+    risk_class: operational
+    plain_text: By default there is no catalog and DTD mode is used.
+    technical_note: Default constructor delegates with null and false.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 89
+        line_end: 92
+        excerpt: this(null, false);
+    stack_metadata:
+      method: TPASupplierOrderXDE()
+  - record_key: LDG-L3-10-010
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL use the XSD public id for catalog lookup when XSD is supported, else the DTD public id. GIVEN the catalog mapping is null, THEN the system id SHALL be the XSD system id when XSD is supported, otherwise the DTD system id; a non-null mapping SHALL be used. WHEN any exception occurs while creating the entity resolver or mapping the URI, THEN the system SHALL print the stack trace to System.err and throw an XMLDocumentException wrapping the cause. Document builder and transformer creation is outside that handling, so their failures SHALL propagate unwrapped.
+    confidence: low
+    risk_class: operational
+    plain_text: Identifier lookup depends on XSD or DTD mode; resolver errors are wrapped, builder/transformer errors are not.
+    technical_note: Constructor TPASupplierOrderXDE(URL, boolean); builder and transformer created via utilities before the try block.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 99
+        line_end: 106
+        excerpt: |-
+          entityResolver.mapEntityURI(isSupportingXSD() ? XSD_PUBLIC_ID : DTD_PUBLIC_ID);
+          this.systemId = (systemId != null) ? systemId : (isSupportingXSD() ? XSD_SYSTEM_ID : DTD_SYSTEM_ID);
+          exception.printStackTrace(System.err);
+                throw new XMLDocumentException(exception);
+          builder = XMLDocumentUtils.createDocumentBuilder();
+    stack_metadata:
+      method: TPASupplierOrderXDE(URL, boolean)
+      exception: XMLDocumentException
+  - record_key: LDG-L3-10-011
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN a new document is requested, create a fresh empty document and clear the order id, order date, shipping address and line items elements.
+    confidence: high
+    risk_class: operational
+    plain_text: Starting a new document resets all parts.
+    technical_note: newDocument().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 110
+        line_end: 117
+        excerpt: supplierOrderDocument = builder.newDocument();
+    stack_metadata:
+      method: newDocument()
+  - record_key: LDG-L3-10-012
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the document is copied, create the root element, declare `xmlns:tpaso` (namespace `http://www.w3.org/2000/xmlns/`, attribute prefix `xmlns:`), append the children in order, then append the root to the document. It SHALL serialize with the XSD public id if XSD is supported else the DTD public id, using the resolved system id and default encoding, with a freshly created transformer. GIVEN no order id, order date, shipping address or line item was set, THEN the corresponding part is null and appended without check; no validation of required parts occurs. Null parts are appended without a guard and calling twice would fail.
+    confidence: medium
+    risk_class: operational
+    plain_text: Building the output document appends parts in order without validating that required parts exist.
+    technical_note: copyDocument(Result); appendChild(null) behaviour depends on DOM implementation.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 122
+        line_end: 129
+        excerpt: |-
+          supplierOrderElement.appendChild(lineItemsElement);
+          supplierOrderDocument.appendChild(supplierOrderElement);
+          (isSupportingXSD() ? XSD_PUBLIC_ID : DTD_PUBLIC_ID),
+          XMLDocumentUtils.serialize(XMLDocumentUtils.createTransformer(), supplierOrderDocument,
+    stack_metadata:
+      method: copyDocument(Result)
+  - record_key: LDG-L3-10-013
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL return the serialized document as a DOM source.
+    confidence: high
+    risk_class: operational
+    plain_text: The document can be obtained as a DOM source.
+    technical_note: getDocument().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 133
+        line_end: 137
+        excerpt: return new DOMSource(result.getNode(), result.getSystemId());
+    stack_metadata:
+      method: getDocument()
+  - record_key: LDG-L3-10-014
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL return the document serialized as a string in default encoding; GIVEN any exception, THEN it SHALL throw an XMLDocumentException wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: The document can be obtained as a string; failures are wrapped.
+    technical_note: getDocumentAsString().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 139
+        line_end: 147
+        excerpt: return stream.toString(XMLDocumentUtils.DEFAULT_ENCODING);
+    stack_metadata:
+      method: getDocumentAsString()
+      exception: XMLDocumentException
+  - record_key: LDG-L3-10-015
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the order id is set, create the order id element via the utility; the class itself performs no null validation.
+    confidence: medium
+    risk_class: operational
+    plain_text: Setting the order id creates its element with no null check in this class.
+    technical_note: setOrderId(String); IllegalArgumentException is not shown in this code.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 150
+        line_end: 150
+        excerpt: orderIdElement = XMLDocumentUtils.createElement(supplierOrderDocument, XML_NAMESPACE, XML_ORDERID, orderId);
+    stack_metadata:
+      method: setOrderId(String)
+  - record_key: LDG-L3-10-016
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the order date is set, create the order date element with the date formatted `yyyy-MM-dd`. GIVEN a null date, THEN a NullPointerException occurs.
+    confidence: medium
+    risk_class: operational
+    plain_text: The order date is written as year-month-day; a null date fails.
+    technical_note: setOrderDate(Date).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 154
+        line_end: 158
+        excerpt: dateFormat.format(orderDate));
+    stack_metadata:
+      method: setOrderDate(Date)
+  - record_key: LDG-L3-10-017
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the shipping address is set, create the shipping address element with its children in order; null-to-empty handling is in the utility, not in this class.
+    confidence: medium
+    risk_class: operational
+    plain_text: The shipping address element is built with children in order.
+    technical_note: setShippingAddress with nine String arguments.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 163
+        line_end: 163
+        excerpt: XMLDocumentUtils.appendChild(supplierOrderDocument, shippingAddressElement, XML_FIRSTNAME, firstName);
+    stack_metadata:
+      method: setShippingAddress(String x9)
+  - record_key: LDG-L3-10-018
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the first line item is added (line items element null), create the line items element and add the line item to it; subsequent line items SHALL be added to the same line items element. The unit price SHALL be accepted as a float. No argument validation occurs and runtime exceptions propagate.
+    confidence: low
+    risk_class: operational
+    plain_text: Line items are collected in one element created on first add, without validation.
+    technical_note: addLineItem(String, String, String, String, int, float).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/tpa/TPASupplierOrderXDE.java
+        line_start: 175
+        line_end: 181
+        excerpt: |-
+          int quantity, float unitPrice) {
+          if (lineItemsElement == null) {
+    stack_metadata:
+      method: addLineItem(String,String,String,String,int,float)
+  - record_key: LDG-L3-11-001
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL treat a request whose screen name is `PREVIOUS` as a request to redisplay the previous screen.
+    confidence: high
+    risk_class: presentational
+    plain_text: A request for the pseudo screen PREVIOUS redisplays the previous screen.
+    technical_note: TemplateServlet.PREVIOUS_SCREEN constant.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 79
+        line_end: 79
+        excerpt: private static final String PREVIOUS_SCREEN = "PREVIOUS";
+    stack_metadata:
+      value: PREVIOUS
+  - record_key: LDG-L3-11-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL enable caching of previous screen attributes and print `TemplateServlet: Enabled caching of previous screen attributes.` WHEN init parameter `cache_previous_screen_attributes` equals `true` (case-insensitive), otherwise leave it disabled. The system SHALL enable caching of previous screen parameters and print `TemplateServlet: Enabled caching of previous screen parameters.` WHEN init parameter `cache_previous_screen_parameters` equals `true` (case-insensitive), otherwise leave it disabled.'
+    confidence: high
+    risk_class: operational
+    plain_text: Two switches control whether the previous screen's attributes and parameters are remembered; each is on only when set to true, in any letter case.
+    technical_note: TemplateServlet.init(ServletConfig) reads init params and prints to stdout.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 86
+        line_end: 100
+        excerpt: |-
+          if (cachePreviousScreenAttributesString.toLowerCase().equals("true")) {
+          if (cachePreviousScreenParametersString.toLowerCase().equals("true")) {
+    stack_metadata:
+      init-param: cache_previous_screen_parameters
+  - record_key: LDG-L3-11-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL use the JVM default locale string as the default locale WHEN init parameter `default_locale` is absent. The system SHALL split init parameter `locales` on `,` WHEN present and load screen definitions for each locale.
+    confidence: high
+    risk_class: operational
+    plain_text: The default locale falls back to the JVM default; a comma-separated locale list determines which screen definitions are loaded.
+    technical_note: TemplateServlet.init(ServletConfig).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 102
+        line_end: 112
+        excerpt: |-
+          defaultLocale = (Locale.getDefault()).toString();
+          StringTokenizer strTok = new StringTokenizer(locales,",");
+    stack_metadata:
+      init-param: locales
+  - record_key: LDG-L3-11-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, WHEN resource `/WEB-INF/screendefinitions_<language>.xml` is not found or its URL is malformed, log to stderr `Template Servlet Error Loading Screen Definitions: URL /WEB-INF/screendefinitions_<language>.xml not found` or `TemplateServlet: malformed URL exception: `, not register the locale and continue initialisation. The system SHALL register screens under the language WHEN the definitions load returns non-null; WHEN null it SHALL log to stderr `Template Servlet Error Loading Screen Definitions: Confirm that file at URL /WEB-INF/screendefinitions_<language>.xml contains the screen definitions` and not register the locale.'
+    confidence: high
+    risk_class: operational
+    plain_text: Missing or empty screen definition files are logged and the locale is skipped; startup continues.
+    technical_note: TemplateServlet.initScreens(ServletContext,String); errors logged only.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 118
+        line_end: 131
+        excerpt: |-
+          System.err.println("Template Servlet Error Loading Screen Definitions: URL /WEB-INF/screendefinitions_" + language + ".xml not found");
+          allScreens.put(language, screenDefinitions);
+    stack_metadata:
+      resource: /WEB-INF/screendefinitions_<language>.xml
+  - record_key: LDG-L3-11-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL handle POST and GET requests identically with the same processing.
+    confidence: high
+    risk_class: presentational
+    plain_text: POST and GET behave the same.
+    technical_note: doPost delegates to process, as does doGet.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 134
+        line_end: 144
+        excerpt: process(request, response);
+    stack_metadata: {}
+  - record_key: LDG-L3-11-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL remove the current-URL attribute from the session at the start of each request. The system SHALL use request parameter `locale` in preference to the session locale, and SHALL use the default locale WHEN none is given or no screens are loaded for the resolved locale. The system SHALL derive the screen from the request URI and create a session if absent.
+    confidence: low
+    risk_class: presentational
+    plain_text: Each request clears the stored current URL, picks the locale (parameter, then session, then default) and derives the screen from the URI.
+    technical_note: TemplateServlet.process.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 152
+        line_end: 166
+        excerpt: |-
+          String selectedUrl = request.getRequestURI();
+          request.getSession().removeAttribute(WebKeys.CURRENT_URL);
+          if (allScreens.get(localeString) == null) {
+    stack_metadata:
+      request-param: locale
+  - record_key: LDG-L3-11-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL take the screen name as the text between the last `/` and the last `.` of the request URI. GIVEN the URI has no such dot, WHEN processed, THEN the screen name is null and a NullPointerException is thrown unhandled. WHEN the screen name equals `PREVIOUS`, the system SHALL take the screen name from the session's previous-screen value with the part from the last `.` removed, only if a dot exists at index greater than 0; otherwise the name remains `PREVIOUS`. GIVEN no previous screen is stored, THEN a NullPointerException occurs.
+    confidence: medium
+    risk_class: operational
+    plain_text: The screen name comes from the URI; PREVIOUS is replaced by the stored previous screen. Missing pieces cause unhandled errors.
+    technical_note: The later null check is unreachable for null.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 171
+        line_end: 180
+        excerpt: |-
+          if (lastPathSeparator != -1 && lastDot != -1 && lastDot > lastPathSeparator) {
+          if ( lastDot2 != -1 && lastDot2 > 0) {
+    stack_metadata:
+      error: NullPointerException at screenName.equals(PREVIOUS_SCREEN)
+  - record_key: LDG-L3-11-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN PREVIOUS is requested and parameter caching is enabled, put the saved parameters into the request parameter map; GIVEN no saved map, THEN a NullPointerException occurs, and an UnsupportedOperationException is possible on a locked map. The system SHALL, WHEN PREVIOUS is requested and attribute caching is enabled, set the saved attributes on the request overwriting same-named ones; GIVEN none saved, THEN a NullPointerException occurs.
+    confidence: medium
+    risk_class: operational
+    plain_text: Redisplaying the previous screen restores its cached parameters and attributes.
+    technical_note: Puts onto getParameterMap map, normally unmodifiable.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 183
+        line_end: 190
+        excerpt: Map params = (Map)request.getParameterMap();
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 194
+        line_end: 201
+        excerpt: Map previousAttributes = (Map)request.getSession().getAttribute(WebKeys.PREVIOUS_REQUEST_ATTRIBUTES);
+    stack_metadata: {}
+  - record_key: LDG-L3-11-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN a non-PREVIOUS request arrives, save the previous screen (screen name plus extension) regardless of caching flags, and copy parameters only when parameter caching is enabled. The system SHALL save request attributes in the session as previous attributes WHEN a normal screen is requested and attribute caching is enabled.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Normal requests remember the screen, and optionally its parameters and attributes.
+    technical_note: TemplateServlet.process.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 205
+        line_end: 205
+        excerpt: request.getSession().setAttribute(WebKeys.PREVIOUS_SCREEN, screenName + extension);
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 219
+        line_end: 229
+        excerpt: request.getSession().setAttribute(WebKeys.PREVIOUS_REQUEST_ATTRIBUTES, attributes);
+    stack_metadata: {}
+  - record_key: LDG-L3-11-010
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the screen is null in the locale definitions, fall back to the default locale screens and log `Screen not Found loading default from `; GIVEN the default locale has no definitions loaded, THEN a NullPointerException occurs. The system SHALL set the current screen attribute whenever a screen is found, forward only if the template is non-null, and output nothing (empty response) if the template is null. The system SHALL, WHEN the screen is not found even in the default locale, respond with content type `text/html;charset=8859_1` and text `<font size=+4>Error:</font><br>Definition for screen <name> not found`.
+    confidence: medium
+    risk_class: operational
+    plain_text: Unknown screens fall back to default locale; if still missing an error page is shown; a screen without template gives an empty response.
+    technical_note: TemplateServlet.process.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 237
+        line_end: 252
+        excerpt: |-
+          screen = (Screen)localeScreens.getScreen(screenName);
+          if (templateName != null) {
+          out.println("<font size=+4>Error:</font><br>Definition for screen " + screenName + " not found");
+    stack_metadata:
+      content-type: text/html;charset=8859_1
+  - record_key: LDG-L3-11-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL perform the forward to the template inside a user transaction; GIVEN it cannot be started, THEN the stack trace is printed and the forward proceeds without a transaction. The system SHALL commit the started transaction after the forward, even if the forward threw, and only print commit failures. GIVEN the forward throws, THEN the exception propagates after the commit attempt and the transaction is committed, not rolled back.
+    confidence: medium
+    risk_class: operational
+    plain_text: Page forwarding runs in a transaction that is always committed, never rolled back.
+    technical_note: TemplateServlet.insertTemplate obtains UserTransaction via JNDI; exceptions printed with printStackTrace.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/TemplateServlet.java
+        line_start: 266
+        line_end: 306
+        excerpt: |-
+          ut = (UserTransaction) ic.lookup("java:comp/UserTransaction");
+          context.getRequestDispatcher(templateName).forward(request, response);
+          if (tx_started && ut != null) {
+    stack_metadata:
+      jndi: java:comp/UserTransaction
