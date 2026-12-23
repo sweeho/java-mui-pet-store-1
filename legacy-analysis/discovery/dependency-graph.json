@@ -1,0 +1,15 @@
+{
+ "nodes":["apps/petstore","apps/opc","apps/supplier","apps/admin","waf","components/address","components/asyncsender","components/cart","components/catalog","components/contactinfo","components/creditcard","components/customer","components/lineitem","components/mailer","components/processmanager","components/purchaseorder","components/servicelocator","components/signon","components/supplierpo","components/uidgen","components/xmldocuments","components/util","batch","db/batch","db/schema","scheduler/control-m","conf"],
+ "edges":[
+ ["apps/petstore","waf"],["apps/petstore","customer"],["apps/petstore","cart"],["apps/petstore","contactinfo"],["apps/petstore","signon"],["apps/petstore","creditcard"],["apps/petstore","address"],["apps/petstore","util"],["apps/petstore","uidgen"],["apps/petstore","asyncsender"],["apps/petstore","xmldocuments"],["apps/petstore","purchaseorder"],["apps/petstore","lineitem"],["apps/petstore","catalog"],["apps/petstore","servicelocator"],
+ ["apps/opc","servicelocator"],["apps/opc","processmanager"],["apps/opc","xmldocuments"],["apps/opc","purchaseorder"],["apps/opc","lineitem"],["apps/opc","mailer"],["apps/opc","contactinfo"],["apps/opc","address"],
+ ["apps/supplier","servicelocator"],["apps/supplier","xmldocuments"],["apps/supplier","supplierpo"],["apps/supplier","processmanager"],["apps/supplier","lineitem"],
+ ["apps/admin","xmldocuments"],["apps/admin","apps/opc"],["apps/admin","asyncsender"],["apps/admin","servicelocator"],
+ ["waf","util"],["waf","servicelocator"],
+ ["components/asyncsender","servicelocator"],["components/cart","catalog"],["components/cart","util"],["components/catalog","servicelocator"],["components/catalog","util"],
+ ["components/contactinfo","address"],["components/contactinfo","xmldocuments"],["components/contactinfo","servicelocator"],["components/address","xmldocuments"],["components/creditcard","xmldocuments"],
+ ["components/customer","creditcard"],["components/customer","contactinfo"],["components/lineitem","xmldocuments"],["components/mailer","xmldocuments"],
+ ["components/purchaseorder","lineitem"],["components/purchaseorder","creditcard"],["components/purchaseorder","contactinfo"],["components/purchaseorder","address"],["components/purchaseorder","servicelocator"],["components/purchaseorder","xmldocuments"],
+ ["components/supplierpo","lineitem"],["components/supplierpo","contactinfo"],["components/supplierpo","servicelocator"],["components/supplierpo","address"],["components/supplierpo","xmldocuments"],
+ ["scheduler/control-m","batch"],["batch","db/batch"],["batch","conf"],["db/batch","db/schema"]
+ ]}

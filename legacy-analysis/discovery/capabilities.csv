@@ -1,0 +1,11 @@
+capability_key,name,summary
+catalog-browsing,Catalog browsing and search,Categories/products/items in multiple locales; paging and search in the storefront
+shopping-cart,Shopping cart,Adding items and quantities; cart totals and stock handling
+customer-account-signon,Customer account and sign-on,Account creation; sign-on; session timeout; protected resources; roles
+checkout-and-payment,Checkout and payment,Credit card capture and validation; address and contact info; order submission
+order-processing,Order processing and approval,OPC workflow: auto-approval limits per locale; order state transitions; invoicing
+supplier-fulfilment,Supplier fulfilment,Supplier purchase orders; inventory and shipment handling; supplier app
+order-administration,Order administration,Admin app: viewing and managing orders and statistics; admin roles
+notifications,Customer notifications,Confirmation/approval/completion mail and its switches
+nightly-batch-operations,Nightly batch operations,Backup; order extract; aging report; inventory report; purge; catalog check; health check; schedules
+data-model,Data model and reference data,Schema constraints and seed data for Cloudscape and Oracle
