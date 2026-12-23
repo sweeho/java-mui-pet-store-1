@@ -1,0 +1,2754 @@
+records:
+  - record_key: LDG-L2-1-001
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, when determining chart values, start the maximum value at `0f` and set it to the largest orders count among all keys; set the y-axis tick interval to the maximum value divided by (number of ticks - 1); find the widest y-axis label string width by iterating over the keys (not the tick count), with label values starting at `0f` and increasing by the tick interval and rendered as float strings.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The bar chart finds the highest order count, divides the y-axis into equal steps, and measures the widest axis label, using one label per key.
+    technical_note: 'BarChart.determineChartValues: maxVal=0f then max of orders; valInterval=maxVal/(NUM_TICS-1); label loop runs keys.length times using Float.toString(val).'
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 181
+        line_end: 202
+        excerpt: |-
+          if (chartModel.getOrders(keys[i]) > maxVal) {
+          valInterval = maxVal / (NUM_TICS - 1);
+          currStrLen = fm.stringWidth(Float.toString(val));
+          for (int i = 0; i < keys.length; i++) {
+                          currStrLen = fm.stringWidth(Float.toString(val));
+    stack_metadata:
+      class: BarChartPanel.BarChart
+      method: determineChartValues(Graphics2D)
+      file: BarChartPanel.java
+  - record_key: LDG-L2-1-002
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL set the left inset to the widest label + 2*EMPTY_SPACE + TIC_LEN, the top inset to font height + 2*EMPTY_SPACE + TIC_LEN, and the bar width to (panel width - 2*left inset) / number of keys. GIVEN all orders counts are `0` or there are no keys WHEN values are determined THEN the maximum value SHALL be `0`, the tick interval SHALL be `0` and all y-axis labels SHALL be `0.0`.
+    confidence: low
+    risk_class: presentational
+    plain_text: Chart margins and bar widths are computed from label size and panel width; with no orders all axis labels show 0.0.
+    technical_note: Insets computed in determineChartValues; maxVal 0 yields valInterval 0 and Float.toString gives 0.0.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 187
+        line_end: 187
+        excerpt: valInterval = maxVal / (NUM_TICS - 1);
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 206
+        line_end: 211
+        excerpt: INSET_LEFT = maxStrLen + (2 * EMPTY_SPACE) + TIC_LEN;
+    stack_metadata:
+      class: BarChartPanel.BarChart
+      method: determineChartValues(Graphics2D)
+  - record_key: LDG-L2-1-003
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL return false for a point hit-test when there are no bars. GIVEN bars exist WHEN a point is tested THEN the system SHALL check every bar containing the point (not stopping at the first match), set the tooltip to the order count truncated to an integer followed by ` orders` for each matching bar (last match wins), and return true.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Hovering over a bar shows its order count as a tooltip, e.g. '5 orders'; with no bars nothing is hit.
+    technical_note: 'BarChart.contains(int,int): null bars returns false; loop over all bars, tooltip overwritten.'
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/BarChartPanel.java
+        line_start: 310
+        line_end: 319
+        excerpt: |-
+          if (bars == null) {
+          setToolTipText(((int)chartModel.getOrders(keys[i]))
+                                  + " orders");
+                              result = true;
+    stack_metadata:
+      class: BarChartPanel.BarChart
+      method: contains(int,int)
+  - record_key: LDG-L2-1-004
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, GIVEN keys are null, return without recalculating and retain previous totals. GIVEN keys are present, reset total revenue and total orders to `0` and sum them across all keys.
+    confidence: medium
+    plain_text: Chart totals are recomputed from all keys; if there are no keys the old totals stay.
+    technical_note: Chart.calculateTotals.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/Chart.java
+        line_start: 75
+        line_end: 85
+        excerpt: |-
+          if (keys == null) {
+                      return;
+          totalRevenue += chartModel.getRevenue(keys[i]);
+    stack_metadata:
+      class: Chart
+      method: calculateTotals()
+  - record_key: LDG-L2-1-005
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL show orders table headers id, user id, date, amount, status, taken from localized strings.
+    confidence: high
+    risk_class: presentational
+    plain_text: The orders table has columns id, user id, date, amount and status.
+    technical_note: DataSource.columns uses keys OrdersTable.id, OrdersTable.userId, OrdersTable.date, OrdersTable.amount, OrdersTable.status.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 70
+        line_end: 75
+        excerpt: PetStoreAdminClient.getString("OrdersTable.userId"),
+    stack_metadata:
+      keys: OrdersTable.id; OrdersTable.userId; OrdersTable.date; OrdersTable.amount; OrdersTable.status
+  - record_key: LDG-L2-1-006
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, on construction of the data source, assign the parent only after setup completes. GIVEN an exception is caught WHEN constructing THEN the exception SHALL only be printed as a stack trace and the parent and server SHALL remain null.
+    confidence: medium
+    risk_class: operational
+    plain_text: If setup of the admin data source fails, the error is only printed and nothing is set.
+    technical_note: DataSource constructor catches exceptions with printStackTrace.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 107
+        line_end: 108
+        excerpt: |-
+          server.setup(hostname, port, endpoint);
+                          this.parent = parent;
+    stack_metadata:
+      class: DataSource
+  - record_key: LDG-L2-1-007
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL retrieve order data for statuses `PENDING`, `APPROVED`, `DENIED`, `COMPLETED` in that order and concatenate them into one array.
+    confidence: high
+    risk_class: operational
+    plain_text: Admin order list contains pending, approved, denied, then completed orders.
+    technical_note: DataSource.getServerOrderData.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 133
+        line_end: 143
+        excerpt: server.getOrders(PetStoreProxy.Order.COMPLETED)));
+    stack_metadata:
+      method: getServerOrderData()
+  - record_key: LDG-L2-1-008
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a server communication error occurs, show an error dialog titled with the localized `ServerErrorDialog.title` and the error message, then exit the application with code `1`.
+    confidence: high
+    risk_class: operational
+    plain_text: On a server communication error the admin tool shows an error dialog and closes.
+    technical_note: DataSource.fatalServerError calls System.exit(1).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 160
+        line_end: 164
+        excerpt: System.exit(1);
+    stack_metadata:
+      key: ServerErrorDialog.title
+      exit: '1'
+  - record_key: LDG-L2-1-009
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL create the orders approve table model on first request and reuse it afterwards.
+    confidence: high
+    risk_class: presentational
+    plain_text: The approve table model is created once and reused.
+    technical_note: Lazy init in getOrdersApproveTableModel.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 175
+        line_end: 178
+        excerpt: ordersApproveTableModel = new OrdersApproveTableModel();
+    stack_metadata:
+      method: getOrdersApproveTableModel()
+  - record_key: LDG-L2-1-010
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL create the pie chart model on first request and reuse it afterwards.
+    confidence: high
+    risk_class: presentational
+    plain_text: The pie chart model is created once and reused.
+    technical_note: Lazy init in getPieChartModel.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 182
+        line_end: 185
+        excerpt: pieChartModel = new PieChartModel();
+    stack_metadata:
+      method: getPieChartModel()
+  - record_key: LDG-L2-1-011
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL create the bar chart model on first request and reuse it afterwards.
+    confidence: high
+    risk_class: presentational
+    plain_text: The bar chart model is created once and reused.
+    technical_note: Lazy init in getBarChartModel.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 189
+        line_end: 192
+        excerpt: barChartModel = new BarChartModel();
+    stack_metadata:
+      method: getBarChartModel()
+  - record_key: LDG-L2-1-012
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL give the refresh action a localized name, tooltip and description and the icon `/resources/Refresh24.gif`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Refresh button has a localized name, tooltip, description and a refresh icon.
+    technical_note: Keys RefreshAction.name, RefreshAction.tooltip, RefreshAction.description.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 210
+        line_end: 216
+        excerpt: getClass().getResource("/resources/Refresh24.gif")
+    stack_metadata:
+      keys: RefreshAction.name; RefreshAction.tooltip; RefreshAction.description
+      icon: /resources/Refresh24.gif
+  - record_key: LDG-L2-1-013
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL treat data as uncommitted WHEN any row of the approve table has a status (column `4`) other than `PENDING`. GIVEN uncommitted data exists WHEN refresh is requested THEN the system SHALL show an OK/Cancel warning confirm dialog with title `RefreshWarningDialog.title` and message `RefreshWarningDialog.message`. GIVEN no uncommitted data or the user confirms OK THEN the system SHALL disable actions, show status `Status.retrieve` in the status bar and perform the refresh request; GIVEN the user cancels THEN nothing happens.
+    confidence: high
+    risk_class: operational
+    plain_text: Refreshing warns the admin if unsaved status changes exist; on confirmation (or none) it fetches fresh data.
+    technical_note: DataSource.RefreshAction.actionPerformed.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 223
+        line_end: 229
+        excerpt: ordersApproveTableModel.getValueAt(i, 4))) {
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 233
+        line_end: 251
+        excerpt: |-
+          JOptionPane.OK_CANCEL_OPTION,
+          pcs.firePropertyChange(DISABLE_ACTIONS, null, null);
+    stack_metadata:
+      keys: RefreshWarningDialog.title; RefreshWarningDialog.message; Status.retrieve
+  - record_key: LDG-L2-1-014
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the refresh response arrives, clear the status message, replace orders and sales data, update each existing model, and enable actions.
+    confidence: high
+    risk_class: operational
+    plain_text: After refresh completes the data is replaced, views updated and buttons re-enabled.
+    technical_note: RefreshAction.response(Object).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 262
+        line_end: 282
+        excerpt: pcs.firePropertyChange(ENABLE_ACTIONS, null, null);
+    stack_metadata:
+      method: RefreshAction.response(Object)
+  - record_key: LDG-L2-1-015
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a chart refresh is performed, disable actions, show status `Status.retrieve`, then run the request without a warning.
+    confidence: high
+    risk_class: operational
+    plain_text: Refreshing a chart does not warn about uncommitted data.
+    technical_note: ChartModel.RefreshChartAction.actionPerformed.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/DataSource.java
+        line_start: 617
+        line_end: 622
+        excerpt: PetStoreAdminClient.getString("Status.retrieve"));
+    stack_metadata:
+      key: Status.retrieve
+  - record_key: LDG-L2-1-016
+    kind: integration
+    capability_key: order-administration
+    requirement: The system SHALL post an `ORDERS` sales request and read `Category` elements when the category is null, otherwise `Item` elements, keyed by the `name` attribute. GIVEN a key is non-null and the order count is >= `0` THEN the entry SHALL be added to the sales result; other entries SHALL be skipped. The returned array SHALL contain only such entries in document order.
+    confidence: low
+    risk_class: operational
+    plain_text: Sales data is fetched per category, or per item when a category is given, skipping entries without a name or with negative counts.
+    technical_note: HttpPostPetStoreProxy.getOrders(Date, Date, String).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/HttpPostPetStoreProxy.java
+        line_start: 387
+        line_end: 400
+        excerpt: |-
+          String tag = (category == null) ? "Category" : "Item";
+          if ((key != null) && (nOrders >= 0)) {
+          return (PetStoreProxy.Sales[])(sales.toArray(new PetStoreProxy.Sales[sales.size()]));
+    stack_metadata:
+      elements: ORDERS; Category; Item; name
+  - record_key: LDG-L2-1-017
+    kind: integration
+    capability_key: order-administration
+    requirement: 'The system SHALL send an update request containing `Type` = `UPDATESTATUS`, `TotalCount`, and per order an `<Order>` element with `OrderId` and `OrderStatus` closed by `</Order>`. GIVEN the response `Status` is not `SUCCESS` THEN nothing happens: the failure is ignored and no exception is thrown.'
+    confidence: high
+    risk_class: operational
+    plain_text: Status updates are sent to the server in bulk; a failed response is silently ignored.
+    technical_note: HttpPostPetStoreProxy.updateStatus(Order[], String) with empty branch.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/HttpPostPetStoreProxy.java
+        line_start: 406
+        line_end: 417
+        excerpt: |-
+          appendElement(sb, "Type", "UPDATESTATUS");
+          if (!getBody(doc, "Status").equals("SUCCESS")) {
+    stack_metadata:
+      fields: Type; UPDATESTATUS; TotalCount; OrderId; OrderStatus; Status; SUCCESS
+  - record_key: LDG-L2-1-018
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN a single order status is updated, perform the array update with that one order.
+    confidence: high
+    risk_class: operational
+    plain_text: A single order update uses the bulk update with one order.
+    technical_note: updateStatus(Order,String) delegates to updateStatus(Order[],String).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/HttpPostPetStoreProxy.java
+        line_start: 420
+        line_end: 422
+        excerpt: updateStatus(new PetStoreProxy.Order[]{order}, status);
+    stack_metadata:
+      method: updateStatus(PetStoreProxy.Order, String)
+  - record_key: LDG-L2-2-001
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL present the orders approval table as sortable by clicking column headers, with columns not reorderable, row selection allowed and an etched border, inside a scroll pane. The system SHALL give the column titled by the localized `OrdersTable.status` a combo-box cell editor and a status renderer, and SHALL set the row height to the combo box preferred height. GIVEN a status value that is not `APPROVED`, `DENIED` or `PENDING`, WHEN the status renderer is applied, THEN the system SHALL use default rendering; the renderer applies only to the status column.
+    confidence: low
+    risk_class: presentational
+    plain_text: The approval table can be sorted by header click, columns stay in place, rows can be selected, and the status column is edited via a drop-down and colored by status. Unknown statuses get default look.
+    technical_note: OrdersApprovePanel.createTable() uses a sorter, combo-box editor and a status renderer on the status column only; the renderer sets background only for the three known statuses.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersApprovePanel.java
+        line_start: 141
+        line_end: 177
+        excerpt: |-
+          statusColumn.setCellEditor(new DefaultCellEditor(cellOptions));
+          } else {
+                              super.setValue(str);
+    stack_metadata:
+      class: OrdersApprovePanel
+      method: createTable()
+      resource_key: OrdersTable.status
+  - record_key: LDG-L2-2-002
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL render a status cell in the orders approval table with a green background and the status text WHEN the status equals `APPROVED`, with a red background and the status text WHEN it equals `DENIED`, and with a yellow background and the status text WHEN it equals `PENDING`. GIVEN any other value, THEN the system SHALL use default rendering.
+    confidence: high
+    risk_class: presentational
+    plain_text: Approved is shown green, denied red, pending yellow; anything else is shown plainly.
+    technical_note: Anonymous renderer OrdersApprovePanel$4.setValue(Object) sets Color.green, Color.red, Color.yellow.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersApprovePanel.java
+        line_start: 157
+        line_end: 168
+        excerpt: |-
+          setBackground(Color.green);
+          setBackground(Color.red);
+          setBackground(Color.yellow);
+    stack_metadata:
+      class: OrdersApprovePanel$4
+      method: setValue(Object)
+      color: Color.green / Color.red / Color.yellow
+  - record_key: LDG-L2-2-003
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN an order data changed event occurs, notify the sorter of the table change and reset the editor and renderer of the status column titled by `OrdersTable.status`. The system SHALL disable the approve, deny and commit buttons WHEN a disable actions event occurs, and SHALL enable them WHEN an enable actions event occurs.
+    confidence: high
+    risk_class: operational
+    plain_text: When order data changes the table refreshes and the status column is reset; action buttons are switched off or on by events.
+    technical_note: OrdersApprovePanel.propertyChange(PropertyChangeEvent) handles the events.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersApprovePanel.java
+        line_start: 183
+        line_end: 198
+        excerpt: |-
+          sorter.tableChanged(null);
+          commitButton.setEnabled(false);
+          commitButton.setEnabled(true);
+    stack_metadata:
+      class: OrdersApprovePanel
+      method: propertyChange(PropertyChangeEvent)
+      resource_key: OrdersTable.status
+  - record_key: LDG-L2-2-004
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL build the orders view panel with a border layout, a lowered soft bevel border and the orders table in the center, using the table model supplied at construction.
+    confidence: high
+    risk_class: presentational
+    plain_text: The orders view panel shows the orders table in the center with a lowered bevel border.
+    technical_note: OrdersViewPanel.createUI() stores the table model and builds the UI.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersViewPanel.java
+        line_start: 58
+        line_end: 67
+        excerpt: add(createTable(), BorderLayout.CENTER);
+    stack_metadata:
+      class: OrdersViewPanel
+      method: createUI()
+  - record_key: LDG-L2-2-005
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL present the orders view table with a sorter, sorting by header click, columns not reorderable, row selection allowed and an etched border, inside a scroll pane. No cell editor is set on it; read-only is not enforced by this code and depends on the table model.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The orders view table is sortable and selectable; no editor is set but read-only depends on the model.
+    technical_note: OrdersViewPanel.createTable().
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersViewPanel.java
+        line_start: 74
+        line_end: 74
+        excerpt: orderTable.setRowSelectionAllowed(true);
+    stack_metadata:
+      class: OrdersViewPanel
+      method: createTable()
+  - record_key: LDG-L2-2-006
+    kind: workflow
+    capability_key: order-administration
+    requirement: The system SHALL notify the sorter of the table change WHEN an order data changed event occurs in the orders view panel.
+    confidence: high
+    risk_class: presentational
+    plain_text: The view table refreshes when order data changes.
+    technical_note: OrdersViewPanel.propertyChange(PropertyChangeEvent).
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/OrdersViewPanel.java
+        line_start: 81
+        line_end: 83
+        excerpt: sorter.tableChanged(null);
+    stack_metadata:
+      class: OrdersViewPanel
+      method: propertyChange(PropertyChangeEvent)
+  - record_key: LDG-L2-2-007
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN the about dialog has not yet been created, create it with the title `About.title` and message `About.message`, center it relative to the window and show it. GIVEN the about dialog already exists, WHEN about is invoked, THEN the system SHALL reuse it, re-center it and show it again. The dialog is created modal (`true`).
+    confidence: medium
+    risk_class: presentational
+    plain_text: The About dialog is built once, modal, centered and reused on later requests.
+    technical_note: PetStoreAdminClient.about(); keys About.title and About.message.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 99
+        line_end: 105
+        excerpt: |-
+          if (aboutDialog == null) {
+          aboutDialog.setLocationRelativeTo(this);
+    stack_metadata:
+      class: PetStoreAdminClient
+      method: about()
+      resource_key: About.title
+      resource_key_2: About.message
+      modal: 'true'
+  - record_key: LDG-L2-2-008
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL use the first character of the localized string for a key as its mnemonic. GIVEN the localized string is empty, WHEN the mnemonic is requested, THEN a StringIndexOutOfBounds error occurs, is not handled and propagates to the caller.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Menu mnemonic is the first letter of the localized text; empty text causes an unhandled error.
+    technical_note: PetStoreAdminClient.getMnemonic(String) uses charAt(0); StringIndexOutOfBoundsException propagates.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 285
+        line_end: 287
+        excerpt: return (getString(key)).charAt(0);
+    stack_metadata:
+      class: PetStoreAdminClient
+      method: getMnemonic(String)
+      exception: StringIndexOutOfBoundsException
+  - record_key: LDG-L2-2-009
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL return `-1` after printing the stack trace WHEN reading the localized string throws or its value is not an integer (number format error or any other exception); the default result is `-1`.
+    confidence: medium
+    risk_class: presentational
+    plain_text: An unreadable or non-numeric setting yields -1.
+    technical_note: PetStoreAdminClient.getInteger(String) catches NumberFormatException and Exception.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 299
+        line_end: 302
+        excerpt: |-
+          } catch (NumberFormatException e) {
+                      e.printStackTrace();
+                  } catch (Exception e) {
+                      e.printStackTrace();
+    stack_metadata:
+      class: PetStoreAdminClient
+      method: getInteger(String)
+  - record_key: LDG-L2-2-010
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL take the exit action name, tooltip and description from the localized values for `ExitAction.name`, `ExitAction.tooltip` and `ExitAction.description`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Exit action's labels come from localized text.
+    technical_note: PetStoreAdminClient.ExitAction constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 344
+        line_end: 348
+        excerpt: super(getString("ExitAction.name"));
+    stack_metadata:
+      class: PetStoreAdminClient.ExitAction
+      keys: ExitAction.name; ExitAction.tooltip; ExitAction.description
+  - record_key: LDG-L2-2-011
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL take the orders action name, tooltip and description from the localized values for `OrdersAction.name`, `OrdersAction.tooltip` and `OrdersAction.description`, with the icon `/resources/orders.gif`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Orders action has localized labels and an orders icon.
+    technical_note: PetStoreAdminClient.OrdersAction constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 356
+        line_end: 362
+        excerpt: super(getString("OrdersAction.name"));
+    stack_metadata:
+      class: PetStoreAdminClient.OrdersAction
+      keys: OrdersAction.name; OrdersAction.tooltip; OrdersAction.description
+      icon: /resources/orders.gif
+  - record_key: LDG-L2-2-012
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL take the sales action name, tooltip and description from the localized values for `SalesAction.name`, `SalesAction.tooltip` and `SalesAction.description`, with the icon `/resources/sales.gif`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The Sales action has localized labels and a sales icon.
+    technical_note: PetStoreAdminClient.SalesAction constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 397
+        line_end: 403
+        excerpt: super(getString("SalesAction.name"));
+    stack_metadata:
+      class: PetStoreAdminClient.SalesAction
+      keys: SalesAction.name; SalesAction.tooltip; SalesAction.description
+      icon: /resources/sales.gif
+  - record_key: LDG-L2-2-013
+    kind: screen
+    capability_key: order-administration
+    requirement: The system SHALL take the about action name, tooltip and description from the localized values for `AboutAction.name`, `AboutAction.tooltip` and `AboutAction.description`, with the icon `/resources/About24.gif`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The About action has localized labels and an icon.
+    technical_note: PetStoreAdminClient.AboutAction constructor.
+    traces:
+      - path: legacy-source/app/src/apps/admin/src/client/com/sun/j2ee/blueprints/admin/client/PetStoreAdminClient.java
+        line_start: 438
+        line_end: 444
+        excerpt: super(getString("AboutAction.name"));
+    stack_metadata:
+      class: PetStoreAdminClient.AboutAction
+      keys: AboutAction.name; AboutAction.tooltip; AboutAction.description
+      icon: /resources/About24.gif
+  - record_key: LDG-L2-2-014
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN setting up the invoice transition, look up the queue connection factory and the completed-order mail queue and build a queue helper. GIVEN the lookup fails, THEN the system SHALL raise a transition failure. The invoice transition SHALL send its message to the completed-order mail queue, despite source comments referring to order approval.
+    confidence: low
+    risk_class: operational
+    plain_text: The invoice step sends its message to the completed-order mail queue; setup failure fails the transition.
+    technical_note: 'InvoiceTD.setup(): ServiceLocatorException wrapped in TransitionException.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/InvoiceTD.java
+        line_start: 63
+        line_end: 71
+        excerpt: |-
+          throw new TransitionException(se);
+          q = serviceLocator.getQueue(JNDINames.CR_MAIL_COMPLETED_ORDER_MDB_QUEUE);
+    stack_metadata:
+      class: InvoiceTD
+      method: setup()
+      exception: ServiceLocatorException -> TransitionException
+  - record_key: LDG-L2-2-015
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, WHEN the invoice transition is performed, send the XML message to the queue unconditionally, even if it is null. GIVEN a JMS error, THEN the system SHALL raise a transition failure.
+    confidence: high
+    risk_class: operational
+    plain_text: The invoice step always sends its message; send errors fail the transition.
+    technical_note: 'InvoiceTD.doTransition(TransitionInfo): JMSException wrapped in TransitionException.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/InvoiceTD.java
+        line_start: 79
+        line_end: 85
+        excerpt: queueHelper.sendMessage(xmlCompletedOrder);
+    stack_metadata:
+      class: InvoiceTD
+      method: doTransition(TransitionInfo)
+      exception: JMSException -> TransitionException
+  - record_key: LDG-L2-2-016
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL, WHEN setting up the mail transition, look up the queue connection factory and the mail sender queue and build a helper. GIVEN the lookup fails, THEN the system SHALL raise a transition failure.
+    confidence: high
+    risk_class: operational
+    plain_text: Mail step setup finds the mail queue; failure fails the transition.
+    technical_note: 'MailCompletedOrderTD.setup(): ServiceLocatorException wrapped in TransitionException.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/MailCompletedOrderTD.java
+        line_start: 64
+        line_end: 72
+        excerpt: throw new TransitionException(se);
+    stack_metadata:
+      class: MailCompletedOrderTD
+      method: setup()
+      exception: ServiceLocatorException -> TransitionException
+  - record_key: LDG-L2-2-017
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL send the XML mail message to the mailer queue WHEN it is not null. GIVEN the message is null, THEN the system SHALL send nothing. GIVEN the JMS send fails, THEN the system SHALL raise a transition failure.
+    confidence: high
+    risk_class: operational
+    plain_text: The completed-order mail is sent only if it exists; send errors fail the transition.
+    technical_note: 'MailCompletedOrderTD.doTransition(TransitionInfo): JMSException wrapped in TransitionException.'
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/MailCompletedOrderTD.java
+        line_start: 82
+        line_end: 87
+        excerpt: |-
+          if (xmlMail != null) {
+          throw new TransitionException(je);
+    stack_metadata:
+      class: MailCompletedOrderTD
+      method: doTransition(TransitionInfo)
+      exception: JMSException -> TransitionException
+  - record_key: LDG-L2-3-001
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL, on setup of the invoice mail transition, obtain the queue connection factory and the mail sender queue and prepare a helper for sending mail messages. GIVEN a lookup fails during setup WHEN setup runs THEN the system SHALL rethrow the failure as a transition failure wrapping the original cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Before sending invoice mail, the step locates its messaging resources; if that fails, the step fails with the cause attached.
+    technical_note: setup() looks up the queue connection factory and mail sender queue via the service locator and builds a QueueHelper. ServiceLocatorException is wrapped in TransitionException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/MailInvoiceTransitionDelegate.java
+        line_start: 63
+        line_end: 72
+        excerpt: |-
+          q = serviceLocator.getQueue(JNDINames.MAIL_SENDER_QUEUE);
+          throw new TransitionException(se);
+    stack_metadata:
+      class: MailInvoiceTransitionDelegate
+      method: setup()
+      error: TransitionException wrapping ServiceLocatorException
+  - record_key: LDG-L2-3-002
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL send the transition's XML message to the mail sender queue when the message is not null, and SHALL send nothing when it is null. GIVEN sending fails with a messaging error WHEN the transition runs THEN the system SHALL rethrow it as a transition failure wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: The invoice mail step sends its XML message only if there is one; a send failure fails the step with the cause attached.
+    technical_note: doTransition(TransitionInfo) null-checks the XML message and sends via the queue helper. JMSException is wrapped in TransitionException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/MailInvoiceTransitionDelegate.java
+        line_start: 78
+        line_end: 86
+        excerpt: |-
+          if (xmlMail != null) {
+          throw new TransitionException(je);
+    stack_metadata:
+      class: MailInvoiceTransitionDelegate
+      method: doTransition(TransitionInfo)
+      error: TransitionException wrapping JMSException
+  - record_key: LDG-L2-3-003
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL, on setup of the order approval mail transition, obtain the queue connection factory and the mail sender queue and prepare a queue helper. GIVEN a lookup fails during setup WHEN setup runs THEN the system SHALL rethrow it as a transition failure wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Before sending approval mail, the step locates its messaging resources; if that fails, the step fails with the cause attached.
+    technical_note: setup() looks up the connection factory and mail sender queue and builds a QueueHelper; failure becomes TransitionException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/MailOrderApprovalTransitionDelegate.java
+        line_start: 66
+        line_end: 75
+        excerpt: |-
+          q = serviceLocator.getQueue(JNDINames.MAIL_SENDER_QUEUE);
+          throw new TransitionException(se);
+    stack_metadata:
+      class: MailOrderApprovalTransitionDelegate
+      method: setup()
+      error: TransitionException
+  - record_key: LDG-L2-3-004
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL send each XML message of the batch to the mail sender queue in iteration order, one message per entry. GIVEN sending fails WHEN the transition runs THEN the system SHALL raise a transition failure wrapping the cause and SHALL NOT send the remaining entries. GIVEN the batch is null WHEN the transition runs THEN a null pointer error SHALL propagate unwrapped. GIVEN an entry is null WHEN the transition runs THEN the system SHALL send it as-is, without a null check.
+    confidence: medium
+    risk_class: operational
+    plain_text: Each approval mail in the batch is sent in order; a failure stops the rest. A missing batch causes an unwrapped null error, and null entries are sent as they are.
+    technical_note: doTransition iterates the batch and sends each message with no null checks; failure is wrapped in TransitionException; NullPointerException is not wrapped.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/MailOrderApprovalTransitionDelegate.java
+        line_start: 82
+        line_end: 92
+        excerpt: |-
+          while(it!= null && it.hasNext()) {
+          Iterator it = mailingList.iterator();
+          throw new TransitionException(je);
+    stack_metadata:
+      class: MailOrderApprovalTransitionDelegate
+      method: doTransition(TransitionInfo)
+      error: TransitionException; NullPointerException propagates
+  - record_key: LDG-L2-3-005
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, on setup of the order approval transition, obtain the connection factory, the customer-relations mail order approval queue and the supplier purchase order queue, and prepare a helper for each. GIVEN a lookup fails during setup WHEN setup runs THEN the system SHALL rethrow it as a transition failure wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Before approving orders, the step locates the mail and supplier queues; if that fails, the step fails with the cause attached.
+    technical_note: setup() looks up the connection factory and two queues and builds a QueueHelper for each; failure becomes TransitionException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/OrderApprovalTD.java
+        line_start: 66
+        line_end: 76
+        excerpt: |-
+          supplierPoQueue = serviceLocator.getQueue(JNDINames.SUPPLIER_PURCHASE_ORDER_QUEUE);
+          throw new TransitionException(se);
+    stack_metadata:
+      class: OrderApprovalTD
+      method: setup()
+      error: TransitionException
+  - record_key: LDG-L2-3-006
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, on every order approval transition, send each purchase order of the batch to the supplier purchase order queue in iteration order, and then send the single XML message to the customer-relations mail queue unconditionally, even if it is null. GIVEN any send fails WHEN the transition runs THEN the system SHALL raise a transition failure wrapping the cause and SHALL stop the remaining sends. GIVEN a purchase order send fails THEN the customer mail SHALL NOT be sent and purchase orders already sent SHALL NOT be recalled. GIVEN the batch is null WHEN the transition runs THEN a null pointer error SHALL propagate.
+    confidence: medium
+    risk_class: operational
+    plain_text: Supplier purchase orders go first, then the customer mail. Any failure halts the remaining steps, and sent purchase orders are not undone.
+    technical_note: doTransition iterates the batch with no null check, sends to the supplier PO queue, then sends the XML message to the mail queue. JMSException is wrapped in TransitionException; a null batch gives NullPointerException on iterator().
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/OrderApprovalTD.java
+        line_start: 92
+        line_end: 103
+        excerpt: |-
+          supplierQueueHelper.sendMessage(xmlPO);
+          Iterator it = supplierPoList.iterator();
+          sendMail(xmlMailOrderApprovals);
+          throw new TransitionException(je);
+    stack_metadata:
+      class: OrderApprovalTD
+      method: doTransition(TransitionInfo)
+      error: TransitionException wrapping JMSException; NullPointerException
+  - record_key: LDG-L2-3-007
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL send the XML order approval string as a single message to the mail queue. GIVEN a messaging error WHEN sending THEN the error SHALL propagate to the caller unwrapped.
+    confidence: medium
+    risk_class: operational
+    plain_text: The approval mail text is sent as one message; sending errors go to the caller as they are.
+    technical_note: sendMail(String) sends one message, not a batch; JMSException propagates.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/OrderApprovalTD.java
+        line_start: 117
+        line_end: 117
+        excerpt: mailQueueHelper.sendMessage(xmlOrderApproval);
+    stack_metadata:
+      class: OrderApprovalTD
+      method: sendMail(String)
+      error: JMSException propagates
+  - record_key: LDG-L2-3-008
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL, on setup of the purchase order transition, obtain the connection factory and the order approval queue and prepare a helper. GIVEN a lookup fails during setup WHEN setup runs THEN the system SHALL raise a transition failure wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Before handling purchase orders, the step locates the order approval queue; failure fails the step with the cause attached.
+    technical_note: setup() looks up the connection factory and order approval queue and builds a QueueHelper; failure becomes TransitionException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/PurchaseOrderTD.java
+        line_start: 63
+        line_end: 72
+        excerpt: |-
+          q = serviceLocator.getQueue(JNDINames.ORDER_APPROVAL_MDB_QUEUE);
+          throw new TransitionException(se);
+    stack_metadata:
+      class: PurchaseOrderTD
+      method: setup()
+      error: TransitionException
+  - record_key: LDG-L2-3-009
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL send the XML order approval message to the order approval queue when it is not null, and SHALL send nothing when it is null. GIVEN sending fails WHEN the transition runs THEN the system SHALL raise a transition failure wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: The purchase order step forwards the approval message only if present; send failure fails the step with the cause attached.
+    technical_note: doTransition(TransitionInfo) null-checks the message and sends via the queue helper; failure becomes TransitionException.
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/PurchaseOrderTD.java
+        line_start: 79
+        line_end: 86
+        excerpt: |-
+          if (xmlOrderApproval != null) {
+          throw new TransitionException(je);
+    stack_metadata:
+      class: PurchaseOrderTD
+      method: doTransition(TransitionInfo)
+      error: TransitionException
+  - record_key: LDG-L2-3-010
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL acquire no resources when the invoice mail transition is constructed; the queue connection factory, mail sender queue and queue helper SHALL stay unset until setup is called.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating the invoice mail step does not connect to anything until setup.
+    technical_note: Constructor is empty; fields are populated only in setup().
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/MailInvoiceTransitionDelegate.java
+        line_start: 58
+        line_end: 58
+        excerpt: public MailInvoiceTransitionDelegate() { }
+    stack_metadata:
+      class: MailInvoiceTransitionDelegate
+      method: constructor
+  - record_key: LDG-L2-3-011
+    kind: workflow
+    capability_key: notifications
+    requirement: The system SHALL acquire no resources when the order approval mail transition is constructed; the queue connection factory, mail sender queue and queue helper SHALL stay unset until setup is called.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating the approval mail step does not connect to anything until setup.
+    technical_note: Constructor is empty; fields are populated only in setup().
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/MailOrderApprovalTransitionDelegate.java
+        line_start: 61
+        line_end: 61
+        excerpt: public MailOrderApprovalTransitionDelegate() {}
+    stack_metadata:
+      class: MailOrderApprovalTransitionDelegate
+      method: constructor
+  - record_key: LDG-L2-3-012
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL acquire no resources when the order approval transition is constructed; the mail queue, supplier purchase order queue and their helpers SHALL stay unset until setup is called.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating the order approval step does not connect to anything until setup.
+    technical_note: Constructor is empty; fields are populated only in setup().
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/OrderApprovalTD.java
+        line_start: 64
+        line_end: 64
+        excerpt: public OrderApprovalTD() { }
+    stack_metadata:
+      class: OrderApprovalTD
+      method: constructor
+  - record_key: LDG-L2-3-013
+    kind: workflow
+    capability_key: order-processing
+    requirement: The system SHALL acquire no resources when the purchase order transition is constructed; the order approval queue and helper SHALL stay unset until setup is called.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating the purchase order step does not connect to anything until setup.
+    technical_note: Constructor is empty; fields are populated only in setup().
+    traces:
+      - path: legacy-source/app/src/apps/opc/src/com/sun/j2ee/blueprints/opc/transitions/PurchaseOrderTD.java
+        line_start: 58
+        line_end: 58
+        excerpt: public PurchaseOrderTD()  { }
+    stack_metadata:
+      class: PurchaseOrderTD
+      method: constructor
+  - record_key: LDG-L2-4-001
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on construction of the storefront component manager, obtain the shared service locator instance. GIVEN the service locator's static initialization failed WHEN the manager is constructed THEN the obtained instance SHALL be null, with no checked error raised.
+    confidence: high
+    risk_class: operational
+    plain_text: When the storefront component manager starts, it gets the shared service locator; if that locator failed to initialize, it gets nothing (null).
+    technical_note: Constructor obtains the ServiceLocator singleton; null if static init failed (unchecked).
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/PetstoreComponentManager.java
+        line_start: 86
+        line_end: 88
+        excerpt: serviceLocator = ServiceLocator.getInstance();
+    stack_metadata:
+      class: PetstoreComponentManager
+      file: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/PetstoreComponentManager.java
+  - record_key: LDG-L2-4-002
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, when an account populator is created, store the given root tag and create a contact info populator and a credit card populator using the same root tag.
+    confidence: high
+    risk_class: operational
+    plain_text: The account data loader keeps its root tag and creates contact and credit card loaders with the same tag.
+    technical_note: AccountPopulator(String) stores rootTag; instantiates ContactInfoPopulator and CreditCardPopulator with rootTag.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/AccountPopulator.java
+        line_start: 61
+        line_end: 66
+        excerpt: contactInfoPopulator = new ContactInfoPopulator(rootTag);
+    stack_metadata:
+      class: AccountPopulator
+  - record_key: LDG-L2-4-003
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL construct the category populator using the categories XML root tag `XML_CATEGORIES` and the given SQL statements map. GIVEN construction fails WHEN constructing THEN a populate error may propagate.
+    confidence: high
+    risk_class: operational
+    plain_text: The category data loader is built with the categories XML root tag and the supplied SQL statements; populate errors may escape.
+    technical_note: CategoryPopulator(Map) calls super with XML_CATEGORIES; PopulateException may propagate.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/CategoryPopulator.java
+        line_start: 58
+        line_end: 61
+        excerpt: this(XML_CATEGORIES, sqlStatements);
+    stack_metadata:
+      class: CategoryPopulator
+      constant: XML_CATEGORIES
+      exception: PopulateException
+  - record_key: LDG-L2-4-004
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL construct the item populator using the items XML root tag `XML_ITEMS` and the given SQL map. GIVEN construction fails WHEN constructing THEN a populate error may propagate.
+    confidence: high
+    risk_class: operational
+    plain_text: The item data loader is built with the items XML root tag and the supplied SQL; populate errors may escape.
+    technical_note: ItemPopulator(Map) uses XML_ITEMS; PopulateException may propagate.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ItemPopulator.java
+        line_start: 59
+        line_end: 62
+        excerpt: this(XML_ITEMS, sqlStatements);
+    stack_metadata:
+      class: ItemPopulator
+      constant: XML_ITEMS
+      exception: PopulateException
+  - record_key: LDG-L2-4-005
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL construct the product populator using the products XML root tag `XML_PRODUCTS` and the given SQL map. GIVEN construction fails WHEN constructing THEN a populate error may propagate.
+    confidence: high
+    risk_class: operational
+    plain_text: The product data loader is built with the products XML root tag and the supplied SQL; populate errors may escape.
+    technical_note: ProductPopulator(Map) uses XML_PRODUCTS; PopulateException may propagate.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProductPopulator.java
+        line_start: 59
+        line_end: 62
+        excerpt: this(XML_PRODUCTS, sqlStatements);
+    stack_metadata:
+      class: ProductPopulator
+      constant: XML_PRODUCTS
+      exception: PopulateException
+  - record_key: LDG-L2-4-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL, WHEN a SQL statement exists for the requested key, execute it with the parameter names and handler and return its result. GIVEN no statement exists for the key WHEN executing THEN the system SHALL raise a populate error with message `No statement found for: <key>`.'
+    confidence: high
+    risk_class: operational
+    plain_text: 'A known SQL key is executed and its result returned; an unknown key fails with ''No statement found for: <key>''.'
+    technical_note: PopulateUtils.executeSQLStatement(Connection, Map, String, String[], XMLDBHandler) looks up the map; throws PopulateException if absent.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateUtils.java
+        line_start: 56
+        line_end: 60
+        excerpt: |-
+          return executeSQLStatement(connection, statement, parameterNames, handler);
+          throw new PopulateException("No statement found for: " + sqlStatementKey);
+    stack_metadata:
+      class: PopulateUtils
+      method: executeSQLStatement
+      exception: PopulateException
+  - record_key: LDG-L2-4-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL, WHEN a statement exists for the key in the SQL statements map, delegate to the statement-printing routine with the statement, parameter names and handler and return nothing. GIVEN no statement exists for the key WHEN printing THEN the system SHALL raise a populate error with message `No statement found for: <key>`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'Printing a known SQL key delegates to the print routine; an unknown key fails with ''No statement found for: <key>''. The substitution and printing itself is not shown in this code.'
+    technical_note: PopulateUtils.printSQLStatement(Map,String,String[],XMLDBHandler) delegates to printSQLStatement(statement, parameterNames, handler); void; throws PopulateException when absent.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/PopulateUtils.java
+        line_start: 88
+        line_end: 91
+        excerpt: |-
+          printSQLStatement(statement, parameterNames, handler);
+          throw new PopulateException("No statement found for: " + sqlStatementKey);
+    stack_metadata:
+      class: PopulateUtils
+      method: printSQLStatement
+      exception: PopulateException
+  - record_key: LDG-L2-4-008
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL, WHEN the profile home is not yet cached, look up the profile home and then create a profile with language, favorite category, my list and banner preferences. GIVEN any exception during lookup or creation WHEN creating a profile THEN the system SHALL raise a populate error wrapping the cause with message `Could not create: <message>`.'
+    confidence: high
+    risk_class: operational
+    plain_text: 'Profile loading creates a profile with language, favorite category, my-list and banner preferences; any failure is reported as ''Could not create: <message>''.'
+    technical_note: ProfilePopulator.createProfile(String,String,boolean,boolean) caches the home after lookup; wraps exceptions in PopulateException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/ProfilePopulator.java
+        line_start: 86
+        line_end: 93
+        excerpt: |-
+          return profileHome.create(preferredLanguage, favoriteCategory, myListPreference, bannerPreference);
+          throw new PopulateException ("Could not create: " + exception.getMessage(), exception);
+    stack_metadata:
+      class: ProfilePopulator
+      method: createProfile
+      exception: PopulateException
+  - record_key: LDG-L2-4-009
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL, on every user creation call, find the user by primary key and remove it, ignoring any exception, then always create the user and return it; the home lookup runs only when the home is not cached. GIVEN an existing user with the same id cannot be found or removed WHEN creating THEN the exception SHALL be silently swallowed and creation SHALL proceed. GIVEN any exception during lookup or creation WHEN creating THEN the system SHALL raise a populate error wrapping the cause with message `Could not create: <message>`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'Creating a user first tries to delete any existing one with the same id, ignoring failures, then creates it; lookup/create failures are reported as ''Could not create: <message>''.'
+    technical_note: 'UserPopulator.createUser(String,String): findByPrimaryKey+remove in swallowed try, then create; PopulateException wraps cause.'
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/tools/populate/UserPopulator.java
+        line_start: 105
+        line_end: 113
+        excerpt: |-
+          } catch (Exception exception) {}
+          user = userHome.findByPrimaryKey(id);
+                  user.remove();
+                } catch (Exception exception) {}
+                user = userHome.create(id, password);
+          throw new PopulateException ("Could not create: " + exception.getMessage(), exception);
+    stack_metadata:
+      class: UserPopulator
+      method: createUser
+      exception: PopulateException
+  - record_key: LDG-L2-4-010
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL perform no action when the inventory display bean is constructed.
+    confidence: high
+    risk_class: presentational
+    plain_text: Creating the inventory display bean does nothing.
+    technical_note: Default constructor is empty.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/DisplayInventoryBean.java
+        line_start: 66
+        line_end: 66
+        excerpt: public DisplayInventoryBean() {}
+    stack_metadata:
+      class: DisplayInventoryBean
+  - record_key: LDG-L2-4-011
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, when retrieving inventory, look up the home only when not cached and run the finder on each call. GIVEN a service locator failure or finder failure WHEN retrieving inventory THEN the system SHALL only print the stack trace and return null, indistinguishable from no result; other exceptions SHALL not be caught.
+    confidence: medium
+    risk_class: operational
+    plain_text: Inventory listing returns null on lookup or finder failure, with the failure only logged to the stack trace.
+    technical_note: getInventory() catches ServiceLocatorException and FinderException, printStackTrace, returns null collection; other exceptions propagate.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/inventory/web/DisplayInventoryBean.java
+        line_start: 83
+        line_end: 88
+        excerpt: |-
+          } catch(ServiceLocatorException ne) {
+                      ne.printStackTrace();
+          } catch(FinderException fe) {
+                      fe.printStackTrace();
+                  }
+                  return invColl;
+    stack_metadata:
+      class: DisplayInventoryBean
+      method: getInventory
+      exception: ServiceLocatorException, FinderException
+  - record_key: LDG-L2-4-012
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: 'The system SHALL, on every inventory creation call, remove any existing inventory ignoring any exception and then always create inventory with the given id and quantity; the home lookup runs only when not cached. GIVEN any exception WHEN creating inventory THEN the system SHALL raise a populate error wrapping the cause with message `Could not create: <message>`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'Inventory loading deletes any existing entry (ignoring failures), then creates it; failures are reported as ''Could not create: <message>''.'
+    technical_note: 'InventoryPopulator.createInventory(String,int): remove-then-create; PopulateException wraps cause.'
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/tools/populate/InventoryPopulator.java
+        line_start: 105
+        line_end: 112
+        excerpt: |-
+          inventory = inventoryHome.findByPrimaryKey(id);
+                  inventory.remove();
+                } catch (Exception exception) {}
+                inventory = inventoryHome.create(id, quantity);
+          throw new PopulateException ("Could not create: " + exception.getMessage(), exception);
+    stack_metadata:
+      class: InventoryPopulator
+      method: createInventory
+      exception: PopulateException
+  - record_key: LDG-L2-4-013
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL perform no action when the supplier order transition delegate is constructed.
+    confidence: high
+    risk_class: presentational
+    plain_text: Creating the supplier order transition does nothing.
+    technical_note: Default constructor is empty.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/transitions/SupplierOrderTD.java
+        line_start: 56
+        line_end: 56
+        excerpt: public SupplierOrderTD() { }
+    stack_metadata:
+      class: SupplierOrderTD
+  - record_key: LDG-L2-4-014
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, on setup, look up the topic connection factory and the invoice topic and create a sender. GIVEN the lookup fails WHEN setting up THEN the system SHALL raise a transition error wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Setup connects to the invoice topic; if lookup fails, a transition error is raised.
+    technical_note: SupplierOrderTD.setup() JNDI lookups of topic connection factory and invoice topic, creates sender; throws TransitionException.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/transitions/SupplierOrderTD.java
+        line_start: 58
+        line_end: 66
+        excerpt: |-
+          invoiceTopicSender = new TopicSender(topicFactory, topic);
+          throw new TransitionException(se);
+    stack_metadata:
+      class: SupplierOrderTD
+      method: setup
+      exception: TransitionException
+  - record_key: LDG-L2-4-015
+    kind: workflow
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL publish the transition's XML message as the invoice to the invoice topic. GIVEN a messaging failure while sending WHEN publishing THEN the system SHALL raise a transition error wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: The invoice XML is published to the invoice topic; sending failures raise a transition error.
+    technical_note: SupplierOrderTD.doTransition(TransitionInfo) sends XML via JMS sender; TransitionException wraps JMS failure.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/transitions/SupplierOrderTD.java
+        line_start: 76
+        line_end: 82
+        excerpt: |-
+          invoiceTopicSender.sendMessage(xmlInvoice);
+          throw new TransitionException(je);
+    stack_metadata:
+      class: SupplierOrderTD
+      method: doTransition
+      exception: TransitionException
+  - record_key: LDG-L2-5-001
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL, when the asynchronous sender component is created, obtain the queue connection factory and the asynchronous sender queue through the service locator and keep them for later sends. GIVEN the service locator raises a lookup error during creation WHEN creation runs THEN the system SHALL fail creation with an error wrapping the cause, with message `AsyncSenderEJB.ejbCreate failed`.
+    confidence: high
+    risk_class: operational
+    plain_text: When the async sender starts, it finds its message queue and connection factory and keeps them. If they cannot be found, startup fails with `AsyncSenderEJB.ejbCreate failed`.
+    technical_note: ejbCreate() uses the service locator to look up the QueueConnectionFactory and the queue, and caches them. A service locator exception is wrapped in EJBException `AsyncSenderEJB.ejbCreate failed`.
+    traces:
+      - path: legacy-source/app/src/components/asyncsender/src/com/sun/j2ee/blueprints/asyncsender/ejb/AsyncSenderEJB.java
+        line_start: 58
+        line_end: 64
+        excerpt: |-
+          qFactory = serviceLocator.getQueueConnectionFactory(JNDINames.QUEUE_CONNECTION_FACTORY);
+          throw new EJBException("AsyncSenderEJB.ejbCreate failed", sle);
+    stack_metadata:
+      class: AsyncSenderEJB
+      method: ejbCreate()
+      exception: EJBException
+  - record_key: LDG-L2-5-002
+    kind: workflow
+    capability_key: notifications
+    requirement: 'The system SHALL, when asked to send a message, create a queue connection, then a session with transacted=`true` and acknowledge mode `0`, then a sender, and send the text message to the queue. The system SHALL set the message text without validation, including a null or empty message. GIVEN any exception occurs while sending WHEN the send fails THEN the system SHALL print the stack trace and throw an error wrapping the cause with message `askMDBToSendAMessage: Error!`, including a failure when setting the text. The system SHALL always, after the send attempt whether it succeeded or failed, close the queue connection if it is not null and ignore any exception from the close. The system SHALL close only the connection and not the session or sender explicitly. The system SHALL NOT commit the transacted session explicitly, so delivery depends on the container transaction and the send may not be delivered.'
+    confidence: low
+    risk_class: operational
+    plain_text: 'Sending a message puts text on the queue using a transacted session that is never explicitly committed, so delivery depends on the container. Any text is accepted, even null or empty. Failures raise `askMDBToSendAMessage: Error!`. The connection is always closed afterwards, and close errors are ignored.'
+    technical_note: 'sendAMessage(String) creates the QueueConnection, then createQueueSession(true, 0), then a QueueSender, then a TextMessage with setText(msg) and send. The finally block calls qConnect.close() if qConnect != null, with an empty catch. All Exceptions are wrapped in EJBException `askMDBToSendAMessage: Error!` after printStackTrace. There is no commit.'
+    traces:
+      - path: legacy-source/app/src/components/asyncsender/src/com/sun/j2ee/blueprints/asyncsender/ejb/AsyncSenderEJB.java
+        line_start: 75
+        line_end: 88
+        excerpt: |-
+          session = qConnect.createQueueSession(true,0);
+          jmsMsg.setText(msg);
+          throw new EJBException("askMDBToSendAMessage: Error!",e);
+          if( qConnect != null ) {
+                    qConnect.close();
+                          }
+                } catch(Exception e) {}
+    stack_metadata:
+      class: AsyncSenderEJB
+      method: sendAMessage(String)
+      session.transacted: 'true'
+      session.acknowledgeMode: '0'
+      exception: EJBException
+  - record_key: LDG-L2-5-003
+    kind: requirement
+    capability_key: notifications
+    requirement: The system SHALL do nothing when the container calls construction, setting the session context, removal, activation or passivation on the stateless sender component, and SHALL NOT store the session context.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The async sender's lifecycle callbacks are empty. Nothing happens, and the session context is not kept.
+    technical_note: The constructor, setSessionContext, ejbRemove, ejbActivate and ejbPassivate are empty methods on a stateless session bean.
+    traces:
+      - path: legacy-source/app/src/components/asyncsender/src/com/sun/j2ee/blueprints/asyncsender/ejb/AsyncSenderEJB.java
+        line_start: 92
+        line_end: 99
+        excerpt: public void setSessionContext(SessionContext sc) { }
+    stack_metadata:
+      class: AsyncSenderEJB
+      method: setSessionContext(SessionContext)
+      bean.type: stateless session bean
+  - record_key: LDG-L2-6-001
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL look up a category's name and description by joining category to its locale-specific details on the category id, filtered by the requested locale and category id.
+    confidence: high
+    risk_class: presentational
+    plain_text: Category lookup returns the name and description of one category in the requested locale.
+    technical_note: GET_CATEGORY_STATEMENT selects name, descn from category a joined to category_details b on catid.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 66
+        line_end: 69
+        excerpt: where locale = ? and a.catid = ?
+    stack_metadata:
+      class: CloudscapeCatalogDAO
+      filter: where locale = ? and a.catid = ?
+  - record_key: LDG-L2-6-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL list categories (id, name, description) for a locale ordered by name.
+    confidence: high
+    risk_class: presentational
+    plain_text: Category lists are sorted by name.
+    technical_note: GET_CATEGORIES_STATEMENT selects catid, name, descn with `order by name`.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 70
+        line_end: 73
+        excerpt: where locale = ? order by name
+    stack_metadata:
+      class: CloudscapeCatalogDAO
+      order: order by name
+  - record_key: LDG-L2-6-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL look up a product's name and description by joining product to its locale-specific details, filtered by the requested locale and product id.
+    confidence: high
+    risk_class: presentational
+    plain_text: Product lookup returns name and description in the requested locale.
+    technical_note: GET_PRODUCT_STATEMENT joins product and product_details.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 74
+        line_end: 77
+        excerpt: 'where locale = ? and a.productid = ? '
+    stack_metadata:
+      class: CloudscapeCatalogDAO
+      filter: where locale = ? and a.productid = ?
+  - record_key: LDG-L2-6-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL list the products of a category (product id, name, description) for a locale ordered by name.
+    confidence: high
+    risk_class: presentational
+    plain_text: Products in a category are sorted by name.
+    technical_note: GET_PRODUCTS_STATEMENT filters by locale and catid with `order by name`.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 78
+        line_end: 81
+        excerpt: where locale = ? and a.catid = ? order by name
+    stack_metadata:
+      class: CloudscapeCatalogDAO
+      order: order by name
+  - record_key: LDG-L2-6-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL look up an item by joining item, item details, product details and product with matching locale, returning category id, product id, name, image, description, attributes 1 to 5, list price and unit cost, filtered by locale and item id.
+    confidence: high
+    risk_class: presentational
+    plain_text: Item lookup returns the full item detail in the requested locale.
+    technical_note: GET_ITEM_STATEMENT joins item, item_details, product_details, product.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 82
+        line_end: 88
+        excerpt: where b.locale = ? and a.itemid = ?
+    stack_metadata:
+      class: CloudscapeCatalogDAO
+      filter: where b.locale = ? and a.itemid = ?
+  - record_key: LDG-L2-6-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL list the items of a product (category id, name, item id, image, description, attributes 1 to 5, list price, unit cost) filtered by locale and product id, with no ordering.
+    confidence: high
+    risk_class: presentational
+    plain_text: Items of a product are listed unsorted.
+    technical_note: GET_ITEMS_STATEMENT has no order by clause.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 89
+        line_end: 95
+        excerpt: where b.locale = ? and a.productid = ?
+    stack_metadata:
+      class: CloudscapeCatalogDAO
+      filter: where b.locale = ? and a.productid = ?
+  - record_key: LDG-L2-6-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL search items filtered by locale, matching case-insensitively with like on name, category id or item description, with two like placeholders per field.
+    confidence: high
+    risk_class: presentational
+    plain_text: Item search matches keywords against name, category and description regardless of case.
+    technical_note: SEARCH_ITEMS_STATEMENT_FRAGMENTS appended to base select.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 96
+        line_end: 110
+        excerpt: '"    ) or (lower(catid) like ? ",'
+    stack_metadata:
+      class: CloudscapeCatalogDAO
+      fragments: lower(name) like ? ; lower(catid) like ? ; lower(b.descn) like ?
+  - record_key: LDG-L2-6-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, GIVEN the service locator fails looking up the catalog data source, WHEN the lookup runs, THEN raise a catalog system error with message prefix `NamingException while looking up DB context : ` followed by the locator message.'
+    confidence: high
+    risk_class: operational
+    plain_text: A failed data source lookup raises a catalog system error.
+    technical_note: getDataSource throws CatalogDAOSysException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 114
+        line_end: 122
+        excerpt: 'throw new CatalogDAOSysException("NamingException while looking up DB context : " +'
+    stack_metadata:
+      class: CloudscapeCatalogDAO
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL return a category with the given id, name and description WHEN the query returns a row, and return null otherwise. GIVEN a SQL error WHEN fetching a category THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.'
+    confidence: high
+    risk_class: operational
+    plain_text: Category fetch returns the category or nothing; database errors raise a system error.
+    technical_note: getCategory(String, Locale); locale string is first parameter; throws CatalogDAOSysException on SQLException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 141
+        line_end: 143
+        excerpt: if (rs.first()) {
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 149
+        line_end: 151
+        excerpt: 'throw new CatalogDAOSysException("SQLException: " + se.getMessage());'
+    stack_metadata:
+      method: getCategory
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-010
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL build a page of categories starting at start (id trimmed) WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting rows while another row exists and --count > 0, always taking at least one row even if count <= 0, and flag whether another row followed. GIVEN a SQL error WHEN fetching categories THEN the system SHALL print the stack trace and raise a catalog system error with message prefix `SQLException: `. GIVEN a SQL error in any getter THEN connection, statement and result set are closed only on the success path and are not closed on error.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Category paging with a next-page flag; errors raise a system error and leak resources.
+    technical_note: getCategories(int,int,Locale) returns Page.EMPTY_PAGE; resource leak on SQLException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 168
+        line_end: 188
+        excerpt: |-
+          if (start >= 0 && rs.absolute(start+1)) {
+          } while ((hasNext = rs.next()) && (--count > 0));
+          rs.close();
+                  ps.close();
+                  c.close();
+                  return ret;
+                } catch (SQLException se) {
+          throw new CatalogDAOSysException("SQLException: " + se.getMessage());
+    stack_metadata:
+      method: getCategories
+      empty: Page.EMPTY_PAGE
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL return a product with id, name and description WHEN the query returns a row, otherwise null. GIVEN a SQL error WHEN fetching a product THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.'
+    confidence: high
+    risk_class: operational
+    plain_text: Product fetch returns the product or nothing; database errors raise a system error.
+    technical_note: getProduct(String, Locale) throws CatalogDAOSysException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 206
+        line_end: 208
+        excerpt: ret = new Product(productID, rs.getString(1), rs.getString(2));
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 214
+        line_end: 216
+        excerpt: 'throw new CatalogDAOSysException("SQLException: " + se.getMessage());'
+    stack_metadata:
+      method: getProduct
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-012
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL build a page of products with id, name and description all trimmed WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting while a next row exists and --count > 0, and report whether more rows follow. GIVEN a SQL error WHEN fetching products THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.'
+    confidence: high
+    risk_class: operational
+    plain_text: Product paging with next-page flag; database errors raise a system error.
+    technical_note: getProducts(String,int,int,Locale) returns Page.EMPTY_PAGE.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 234
+        line_end: 245
+        excerpt: |-
+          if (start >= 0 && rs.absolute(start+1)) {
+          } while ((hasNext = rs.next()) && (--count > 0));
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 251
+        line_end: 253
+        excerpt: 'throw new CatalogDAOSysException("SQLException: " + se.getMessage());'
+    stack_metadata:
+      method: getProducts
+      empty: Page.EMPTY_PAGE
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-013
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, WHEN the query returns a row, build an item with category id trimmed, product id trimmed, name untrimmed, the supplied item id, image trimmed, description and attributes 1 to 5 untrimmed, and list price and unit cost read as doubles; otherwise return null. GIVEN a SQL error WHEN fetching an item THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Item fetch returns the item or nothing; database errors raise a system error.
+    technical_note: getItem(String, Locale); trim via rs.getString(i++).trim().
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 273
+        line_end: 276
+        excerpt: |-
+          ret = new Item(rs.getString(i++).trim(),
+                                   rs.getString(i++).trim(),
+                                   rs.getString(i++),
+                                   itemID,
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 292
+        line_end: 294
+        excerpt: 'throw new CatalogDAOSysException("SQLException: " + se.getMessage());'
+    stack_metadata:
+      method: getItem
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-014
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL build a page of items using the given product id WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting while a next row exists and --count > 0, and report whether more rows follow. Each item SHALL have the supplied product id, trimmed category id, untrimmed name, trimmed item id and trimmed image. GIVEN a SQL error WHEN fetching items THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Item paging with next-page flag; database errors raise a system error.
+    technical_note: getItems(String,int,int,Locale) returns Page.EMPTY_PAGE.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 312
+        line_end: 334
+        excerpt: |-
+          if (start >= 0 && rs.absolute(start+1)) {
+          items.add(new Item(productID,
+                                         rs.getString(i++).trim(),
+          } while ((hasNext = rs.next()) && (--count > 0));
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/CloudscapeCatalogDAO.java
+        line_start: 340
+        line_end: 342
+        excerpt: 'throw new CatalogDAOSysException("SQLException: " + se.getMessage());'
+    stack_metadata:
+      method: getItems
+      empty: Page.EMPTY_PAGE
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-015
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, WHEN the generic catalog access starts, look up the SQL URL and database name and load SQL statements from the URL stream with a validating, namespace-aware parser, tracing `DAO SQL statements used: ` when tracing is on. GIVEN any exception during startup THEN the system SHALL print the error and raise a catalog system error carrying its message.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Statements are loaded from configured XML at startup; failure raises a system error.
+    technical_note: GenericCatalogDAO() uses JNDI; trace when TRACE.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 98
+        line_end: 99
+        excerpt: |-
+          loadSQLStatements(parserFactory.newSAXParser(), database,
+                                  new InputSource(daoSQLURL.openStream()));
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 103
+        line_end: 106
+        excerpt: throw new CatalogDAOSysException(exception.getMessage());
+    stack_metadata:
+      class: GenericCatalogDAO
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-016
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN created with a file name, load SQL statements from that file for the database, tracing when tracing is on. GIVEN an exception THEN the system SHALL print the stack trace, also print the message to standard error, and raise a catalog system error.
+    confidence: low
+    risk_class: operational
+    plain_text: Statements load from a named file; failure is reported and raises a system error.
+    technical_note: Private constructor GenericCatalogDAO(String,String).
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 110
+        line_end: 123
+        excerpt: |-
+          loadSQLStatements(parserFactory.newSAXParser(), database, new InputSource(daoSQLFileName));
+          throw new CatalogDAOSysException(exception.getMessage());
+          exception.printStackTrace(System.err);
+    stack_metadata:
+      class: GenericCatalogDAO
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-6-017
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, GIVEN a naming exception looking up the data source, raise a catalog system error with message prefix `NamingException while looking up DB context : `.'
+    confidence: high
+    risk_class: operational
+    plain_text: A failed data source lookup raises a catalog system error.
+    technical_note: GenericCatalogDAO.getDataSource throws CatalogDAOSysException.
+    traces:
+      - path: legacy-source/app/src/components/catalog/src/com/sun/j2ee/blueprints/catalog/dao/GenericCatalogDAO.java
+        line_start: 132
+        line_end: 134
+        excerpt: 'throw new CatalogDAOSysException("NamingException while looking up DB context : " +'
+    stack_metadata:
+      class: GenericCatalogDAO
+      exception: CatalogDAOSysException
+  - record_key: LDG-L2-7-001
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, when a process manager instance is created, look up the Manager local home at `java:comp/env/ejb/Manager`.
+    confidence: high
+    risk_class: operational
+    plain_text: When the order process manager starts, it locates the Manager data home under a fixed environment name.
+    technical_note: ProcessManagerEJB.MANAGER_HOME_ENV_NAME constant used by JNDI lookup in ejbCreate.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/ProcessManagerEJB.java
+        line_start: 57
+        line_end: 96
+        excerpt: private static final String MANAGER_HOME_ENV_NAME = "java:comp/env/ejb/Manager";
+    stack_metadata:
+      jndi: java:comp/env/ejb/Manager
+      source: ProcessManagerEJB.java
+  - record_key: LDG-L2-7-002
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, GIVEN the Manager home naming lookup fails during creation, fail with an EJBException whose message is `Got naming exception! ` followed by the naming exception message.
+    confidence: high
+    risk_class: operational
+    plain_text: If the Manager home cannot be found at startup, creation fails with a message starting `Got naming exception! ` plus the cause.
+    technical_note: ejbCreate catches NamingException and throws EJBException.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/ProcessManagerEJB.java
+        line_start: 97
+        line_end: 99
+        excerpt: throw new EJBException("Got naming exception! " + ne.getMessage());
+    stack_metadata:
+      exception: EJBException
+      source: ProcessManagerEJB.ejbCreate()
+  - record_key: LDG-L2-7-003
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN a new purchase order is received to start the fulfilment workflow, create a Manager entity with the given order id and status. The system SHALL NOT validate the order id or status; GIVEN creation fails THEN the creation error propagates to the caller.
+    confidence: low
+    risk_class: operational
+    plain_text: A new order starts tracking with its order id and status, with no validation; creation errors go back to the caller.
+    technical_note: createManager calls Manager home create; CreateException propagates.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/ProcessManagerEJB.java
+        line_start: 66
+        line_end: 68
+        excerpt: ManagerLocal manager = mlh.create(orderId, status);
+    stack_metadata:
+      exception: CreateException
+      source: ProcessManagerEJB.createManager(String, String)
+  - record_key: LDG-L2-7-004
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN a status update is requested for an order, find the Manager by order id and set its status to the given status. GIVEN the order is not found THEN the finder error propagates.
+    confidence: high
+    risk_class: operational
+    plain_text: Updating an order's status changes the tracked status; unknown orders produce an error.
+    technical_note: updateStatus uses findByPrimaryKey; FinderException propagates.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/ProcessManagerEJB.java
+        line_start: 73
+        line_end: 76
+        excerpt: manager.setStatus(status);
+    stack_metadata:
+      exception: FinderException
+      source: ProcessManagerEJB.updateStatus(String, String)
+  - record_key: LDG-L2-7-005
+    kind: business-rule
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL, WHEN the status of an order is requested, return the status of the Manager found by order id. GIVEN the order is not found THEN the finder error propagates.
+    confidence: high
+    risk_class: operational
+    plain_text: Asking for an order's status returns the tracked status; unknown orders produce an error.
+    technical_note: getStatus finds Manager by key; FinderException propagates.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/ProcessManagerEJB.java
+        line_start: 81
+        line_end: 84
+        excerpt: return manager.getStatus();
+    stack_metadata:
+      exception: FinderException
+      source: ProcessManagerEJB.getStatus(String)
+  - record_key: LDG-L2-7-006
+    kind: business-rule
+    capability_key: order-administration
+    requirement: The system SHALL, WHEN an administrator requests orders of a given status, return the collection returned by the Manager finder for that status, with no distinctness enforced. GIVEN the finder fails THEN the finder error propagates.
+    confidence: medium
+    risk_class: operational
+    plain_text: Orders of a status are returned exactly as the data finder returns them, without de-duplication.
+    technical_note: getOrdersByStatus delegates to findOrdersByStatus.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/ProcessManagerEJB.java
+        line_start: 89
+        line_end: 91
+        excerpt: return mlh.findOrdersByStatus(status);
+    stack_metadata:
+      finder: findOrdersByStatus
+      exception: FinderException
+      source: ProcessManagerEJB.getOrdersByStatus(String)
+  - record_key: LDG-L2-7-007
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN a sign-on instance is created, look up the User local home at `java:comp/env/ejb/User`. GIVEN the lookup fails THEN the system SHALL fail with an EJBException whose message is `SignOnEJB Got naming exception! ` followed by the naming exception message.
+    confidence: high
+    risk_class: operational
+    plain_text: Sign-on locates the User data home at startup; failure gives a message starting `SignOnEJB Got naming exception! `.
+    technical_note: ejbCreate JNDI lookup; NamingException wrapped in EJBException.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/ejb/SignOnEJB.java
+        line_start: 55
+        line_end: 65
+        excerpt: |-
+          ulh = (UserLocalHome) ic.lookup(USER_HOME_ENV_NAME);
+          throw new EJBException("SignOnEJB Got naming exception! " + ne.getMessage());
+    stack_metadata:
+      jndi: java:comp/env/ejb/User
+      source: SignOnEJB.ejbCreate()
+  - record_key: LDG-L2-7-008
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN the user is found by user name, return the result of matching the supplied password against the user's password. GIVEN the user is not found THEN the system SHALL return `false`, not an error.
+    confidence: high
+    risk_class: regulated
+    plain_text: Sign-on succeeds only if the user exists and the password matches; unknown users get false.
+    technical_note: authenticate finds User and calls password match; FinderException caught returns false.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/ejb/SignOnEJB.java
+        line_start: 71
+        line_end: 77
+        excerpt: |-
+          return user.matchPassword(password);
+          return false; // User not found, so authentication failed.
+    stack_metadata:
+      source: SignOnEJB.authenticate(String, String)
+  - record_key: LDG-L2-7-009
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, WHEN creating a user, create a User with the given user name and password. The system SHALL NOT validate user name or password, SHALL pass the password as-is without hashing, and SHALL leave duplicate or invalid input to the entity creation; GIVEN creation fails THEN the creation error propagates.
+    confidence: medium
+    risk_class: regulated
+    plain_text: New users are created with the given name and password unchanged and unvalidated here.
+    technical_note: createUser calls User home create; CreateException propagates.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/ejb/SignOnEJB.java
+        line_start: 80
+        line_end: 82
+        excerpt: UserLocal user = ulh.create(userName, password);
+    stack_metadata:
+      exception: CreateException
+      source: SignOnEJB.createUser(String, String)
+  - record_key: LDG-L2-7-010
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a generator instance is created, look up the Counter local home at `java:comp/env/ejb/Counter`. GIVEN the lookup fails THEN the system SHALL fail with an EJBException whose message is `UniqueIdGeneratorEJB Got naming exception! ` followed by the naming message.
+    confidence: high
+    risk_class: operational
+    plain_text: The id generator locates the Counter data home at startup; failure gives a message starting `UniqueIdGeneratorEJB Got naming exception! `.
+    technical_note: ejbCreate JNDI lookup; NamingException wrapped in EJBException.
+    traces:
+      - path: legacy-source/app/src/components/uidgen/src/com/sun/j2ee/blueprints/uidgen/ejb/UniqueIdGeneratorEJB.java
+        line_start: 56
+        line_end: 62
+        excerpt: |-
+          clh = (CounterLocalHome) ic.lookup("java:comp/env/ejb/Counter");
+          throw new EJBException("UniqueIdGeneratorEJB Got naming exception! " + ne.getMessage());
+    stack_metadata:
+      jndi: java:comp/env/ejb/Counter
+      source: UniqueIdGeneratorEJB.ejbCreate()
+  - record_key: LDG-L2-7-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a unique id is requested for a prefix, return the next value of the counter named by the prefix.
+    confidence: high
+    risk_class: operational
+    plain_text: Each prefix has its own counter; requesting an id returns the counter's next value.
+    technical_note: getUniqueId obtains counter via getCounter and returns its next value.
+    traces:
+      - path: legacy-source/app/src/components/uidgen/src/com/sun/j2ee/blueprints/uidgen/ejb/UniqueIdGeneratorEJB.java
+        line_start: 67
+        line_end: 69
+        excerpt: return getCounter(idPrefix).getNextValue();
+    stack_metadata:
+      source: UniqueIdGeneratorEJB.getUniqueId(String)
+  - record_key: LDG-L2-7-012
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL, GIVEN no counter with the name exists, create a new counter with that name. GIVEN counter creation fails THEN the system SHALL fail with an EJBException with message `Could not create counter ` + name + `. Error: ` + message. GIVEN concurrent requests for a new prefix, the find-then-create is not synchronized, so both may try to create and the loser''s creation may fail with that EJBException.'
+    confidence: low
+    risk_class: operational
+    plain_text: Missing counters are created on demand; creation failure gives an error message, and simultaneous first requests for a new prefix can fail.
+    technical_note: getCounter finds then creates without synchronization; CreateException wrapped in EJBException.
+    traces:
+      - path: legacy-source/app/src/components/uidgen/src/com/sun/j2ee/blueprints/uidgen/ejb/UniqueIdGeneratorEJB.java
+        line_start: 77
+        line_end: 85
+        excerpt: |-
+          counter = clh.create(name);
+          throw new EJBException("Could not create counter " + name + ". Error: " + ce.getMessage());
+    stack_metadata:
+      source: UniqueIdGeneratorEJB.getCounter(String)
+      exception: EJBException
+  - record_key: LDG-L2-7-013
+    kind: requirement
+    capability_key: supplier-fulfilment
+    requirement: The system SHALL perform no action when the container sets the session context, activates, passivates or removes the process manager session bean.
+    confidence: high
+    risk_class: presentational
+    plain_text: Lifecycle callbacks of the process manager do nothing; it holds no state.
+    technical_note: Empty callbacks; stateless session bean.
+    traces:
+      - path: legacy-source/app/src/components/processmanager/src/com/sun/j2ee/blueprints/processmanager/ejb/ProcessManagerEJB.java
+        line_start: 104
+        line_end: 111
+        excerpt: public void setSessionContext(SessionContext c) { }
+    stack_metadata:
+      source: ProcessManagerEJB.setSessionContext(SessionContext)
+  - record_key: LDG-L2-7-014
+    kind: requirement
+    capability_key: customer-account-signon
+    requirement: The system SHALL perform no action when the container sets the session context, removes, activates or passivates the sign-on session bean.
+    confidence: high
+    risk_class: presentational
+    plain_text: Lifecycle callbacks of sign-on do nothing; it holds no state.
+    technical_note: Empty callbacks; stateless session bean.
+    traces:
+      - path: legacy-source/app/src/components/signon/src/com/sun/j2ee/blueprints/signon/ejb/SignOnEJB.java
+        line_start: 84
+        line_end: 90
+        excerpt: public void setSessionContext(SessionContext c) { }
+    stack_metadata:
+      source: SignOnEJB.setSessionContext(SessionContext)
+  - record_key: LDG-L2-7-015
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL perform no action when the container sets the session context, removes, activates or passivates the unique id generator session bean.
+    confidence: high
+    risk_class: presentational
+    plain_text: Lifecycle callbacks of the id generator do nothing.
+    technical_note: Empty callbacks.
+    traces:
+      - path: legacy-source/app/src/components/uidgen/src/com/sun/j2ee/blueprints/uidgen/ejb/UniqueIdGeneratorEJB.java
+        line_start: 88
+        line_end: 91
+        excerpt: public void setSessionContext(SessionContext c) { }
+    stack_metadata:
+      source: UniqueIdGeneratorEJB.setSessionContext(SessionContext)
+  - record_key: LDG-L2-8-001
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return the first child element, scanning children in order, that has the given local name and namespace URI. GIVEN no matching child exists WHEN the child is not optional THEN the system SHALL fail with an XML document error `<name> element expected as child of <parent tag name>.`. GIVEN no matching child exists WHEN the child is optional THEN the system SHALL return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Finds the first child element with a given name and namespace; if none, it fails with a message naming the element and parent, unless the child is optional, in which case it returns nothing.
+    technical_note: XMLDocumentUtils.getChildNS(Element,String,String,boolean) throws XMLDocumentException with name + ' element expected as child of ' + parent tag name + '.'; returns null if optional.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 224
+        line_end: 234
+        excerpt: |-
+          if (((Element) child).getLocalName().equals(name) && ((Element) child).getNamespaceURI().equals(nsURI)) {
+          throw new XMLDocumentException(name + " element expected as child of " + element.getTagName() + ".");
+    stack_metadata:
+      class: XMLDocumentUtils
+      method: getChildNS(Element,String,String,boolean)
+      file: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+      exception: XMLDocumentException
+  - record_key: LDG-L2-8-002
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL find a later sibling element with the same namespace and local name as the given element.
+    confidence: high
+    risk_class: operational
+    plain_text: Finds a later sibling with the same name and namespace as the given element.
+    technical_note: XMLDocumentUtils.getSiblingNS(Element,boolean).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 237
+        line_end: 239
+        excerpt: return getSiblingNS(element, element.getNamespaceURI(), element.getLocalName(), optional);
+    stack_metadata:
+      class: XMLDocumentUtils
+      method: getSiblingNS(Element,boolean)
+  - record_key: LDG-L2-8-003
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return the first following element sibling matching the given name and namespace, skipping non-matching elements. GIVEN no match exists WHEN the sibling is not optional THEN the system SHALL fail with an XML document error `<name> element expected after <tag>.`. GIVEN no match exists WHEN the sibling is optional THEN the system SHALL return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Searches all following siblings for a match, skipping others; fails with a message if none is found and it is required, otherwise returns nothing.
+    technical_note: XMLDocumentUtils.getSiblingNS(Element,String,String,boolean) throws XMLDocumentException name + ' element expected after ' + tag + '.'; null if optional.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 242
+        line_end: 252
+        excerpt: |-
+          if (((Element) sibling).getLocalName().equals(name) && ((Element) sibling).getNamespaceURI().equals(nsURI)) {
+          throw new XMLDocumentException(name + " element expected after " + element.getTagName() + ".");
+    stack_metadata:
+      class: XMLDocumentUtils
+      method: getSiblingNS(Element,String,String,boolean)
+      exception: XMLDocumentException
+  - record_key: LDG-L2-8-004
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL look for the immediately next element sibling, the first element sibling only, with the same namespace and local name as the given element.
+    confidence: low
+    risk_class: operational
+    plain_text: Looks only at the very next element sibling, matching on the element's own name and namespace.
+    technical_note: Instance (non-static) method getNextSiblingNS(Element,boolean) delegating to the static 4-arg version with the element's namespace and local name.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 255
+        line_end: 257
+        excerpt: public Element getNextSiblingNS(Element element, boolean optional) throws XMLDocumentException {
+    stack_metadata:
+      class: XMLDocumentUtils
+      method: getNextSiblingNS(Element,boolean)
+  - record_key: LDG-L2-8-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return the first element sibling after the given element when it has the requested local name and namespace URI, skipping non-element siblings and stopping the search at the first element sibling that does not match, so later matching siblings are not found. GIVEN no match exists WHEN the sibling is not optional THEN the system SHALL fail with an XML document error `<name> element expected after <tagName>.`. GIVEN no match exists WHEN the sibling is optional THEN the system SHALL return null.
+    confidence: medium
+    risk_class: operational
+    plain_text: Only the immediately following element can match; non-element nodes are skipped, but a non-matching element ends the search. A missing required sibling is an error with a message, an optional one returns nothing.
+    technical_note: XMLDocumentUtils.getNextSiblingNS(Element,String,String,boolean) breaks at first non-matching element sibling; throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 259
+        line_end: 272
+        excerpt: |-
+          if (((Element) sibling).getLocalName().equals(name) && ((Element) sibling).getNamespaceURI().equals(nsURI)) {
+          throw new XMLDocumentException(name + " element expected after " + element.getTagName() + ".");
+    stack_metadata:
+      class: XMLDocumentUtils
+      method: getNextSiblingNS(Element,String,String,boolean)
+      exception: XMLDocumentException
+  - record_key: LDG-L2-8-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL create an element holding a text node with the given value. GIVEN the value is null WHEN an element is created THEN the system SHALL fail with an illegal argument error `XMLDocumentUtils.createElement: value of <name> element can''t be null.`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Creates a text element; a null value is rejected with a message.
+    technical_note: createElement(Document,String,String) throws IllegalArgumentException when value null.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 275
+        line_end: 280
+        excerpt: |-
+          element.appendChild(document.createTextNode(value));
+          throw new IllegalArgumentException("XMLDocumentUtils.createElement: value of " + name + " element can't be null.");
+    stack_metadata:
+      class: XMLDocumentUtils
+      method: createElement(Document,String,String)
+      exception: IllegalArgumentException
+  - record_key: LDG-L2-8-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL create an element whose text is the long value as a decimal string.
+    confidence: medium
+    risk_class: operational
+    plain_text: Creates an element with a whole number as text.
+    technical_note: createElement(Document,String,long).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 283
+        line_end: 285
+        excerpt: return createElement(document, name, Long.toString(value));
+    stack_metadata:
+      method: createElement(Document,String,long)
+  - record_key: LDG-L2-8-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL create an element whose text is the float value rendered as Float.toString produces.
+    confidence: medium
+    risk_class: operational
+    plain_text: Creates an element with a decimal number as text.
+    technical_note: createElement(Document,String,float) uses Float.toString.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 287
+        line_end: 289
+        excerpt: return createElement(document, name, Float.toString(value));
+    stack_metadata:
+      method: createElement(Document,String,float)
+  - record_key: LDG-L2-8-009
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL create a named element containing the given child element.
+    confidence: medium
+    risk_class: operational
+    plain_text: Wraps a child element in a new named element.
+    technical_note: createElement(Document,String,Element).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 291
+        line_end: 295
+        excerpt: element.appendChild(child);
+    stack_metadata:
+      method: createElement(Document,String,Element)
+  - record_key: LDG-L2-8-010
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL append a child element with the value text. GIVEN the value is null WHEN a child is appended THEN the system SHALL append the element with empty text `""` instead of failing.
+    confidence: medium
+    risk_class: operational
+    plain_text: Appends a text child; a null value becomes empty text.
+    technical_note: appendChild(Document,Node,String,String).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 297
+        line_end: 302
+        excerpt: 'node.appendChild(document.createTextNode(value != null ? value : ""));'
+    stack_metadata:
+      method: appendChild(Document,Node,String,String)
+  - record_key: LDG-L2-8-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL append a child element whose text is the long value.
+    confidence: medium
+    risk_class: operational
+    plain_text: Appends a child with a whole number as text.
+    technical_note: appendChild(Document,Node,String,long).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 304
+        line_end: 307
+        excerpt: appendChild(document, root, name, Long.toString(value));
+    stack_metadata:
+      method: appendChild(Document,Node,String,long)
+  - record_key: LDG-L2-8-012
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL append a child element whose text is the float value.
+    confidence: medium
+    risk_class: operational
+    plain_text: Appends a child with a decimal number as text.
+    technical_note: appendChild(Document,Node,String,float).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 309
+        line_end: 312
+        excerpt: appendChild(document, root, name, Float.toString(value));
+    stack_metadata:
+      method: appendChild(Document,Node,String,float)
+  - record_key: LDG-L2-8-013
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL append the child using the root node's owner document.
+    confidence: medium
+    risk_class: operational
+    plain_text: Appends a child using the root's own document.
+    technical_note: appendChild(Node,String,String).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 314
+        line_end: 317
+        excerpt: appendChild(root.getOwnerDocument(), root, name, value);
+    stack_metadata:
+      method: appendChild(Node,String,String)
+  - record_key: LDG-L2-8-014
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL create a namespaced element with the given text value. GIVEN the value is null WHEN a namespaced element is created THEN the system SHALL fail with an illegal argument error `XMLDocumentUtils.createElement: value of <name> element can''t be null.`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Creates a namespaced text element; a null value is rejected with a message.
+    technical_note: createElement(Document,String,String,String) throws IllegalArgumentException when value null.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 320
+        line_end: 325
+        excerpt: |-
+          Element element = (Element) document.createElementNS(nsURI, name);
+          throw new IllegalArgumentException("XMLDocumentUtils.createElement: value of " + name + " element can't be null.");
+    stack_metadata:
+      method: createElement(Document,String,String,String)
+      exception: IllegalArgumentException
+  - record_key: LDG-L2-8-015
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL create a namespaced element whose text is the long value.
+    confidence: medium
+    risk_class: operational
+    plain_text: Creates a namespaced element with a whole number.
+    technical_note: createElement(Document,String,String,long).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 328
+        line_end: 330
+        excerpt: return createElement(document, nsURI, name, Long.toString(value));
+    stack_metadata:
+      method: createElement(Document,String,String,long)
+  - record_key: LDG-L2-8-016
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL create a namespaced element whose text is the float value.
+    confidence: medium
+    risk_class: operational
+    plain_text: Creates a namespaced element with a decimal number.
+    technical_note: createElement(Document,String,String,float).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 332
+        line_end: 334
+        excerpt: return createElement(document, nsURI, name, Float.toString(value));
+    stack_metadata:
+      method: createElement(Document,String,String,float)
+  - record_key: LDG-L2-8-017
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL create the wrapper element without the namespace, ignoring the namespace URI, and append the child element to it.
+    confidence: medium
+    risk_class: operational
+    plain_text: The wrapper element has no namespace even though one is supplied.
+    technical_note: createElement(Document,String,String,Element) ignores nsURI.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 336
+        line_end: 340
+        excerpt: Element element = (Element) document.createElement(name);
+    stack_metadata:
+      method: createElement(Document,String,String,Element)
+  - record_key: LDG-L2-8-018
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN the value is null WHEN a namespaced child is appended THEN the system SHALL append the namespaced element with empty text `""`.
+    confidence: medium
+    risk_class: operational
+    plain_text: A null value gives an empty namespaced child.
+    technical_note: appendChild(Document,Node,String,String,String).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 342
+        line_end: 347
+        excerpt: 'node.appendChild(document.createTextNode(value != null ? value : ""));'
+    stack_metadata:
+      method: appendChild(Document,Node,String,String,String)
+  - record_key: LDG-L2-8-019
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL append a namespaced child whose text is the long value.
+    confidence: medium
+    risk_class: operational
+    plain_text: Appends a namespaced child with a whole number.
+    technical_note: appendChild(Document,Node,String,String,long).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 349
+        line_end: 352
+        excerpt: appendChild(document, root, nsURI, name, Long.toString(value));
+    stack_metadata:
+      method: appendChild(Document,Node,String,String,long)
+  - record_key: LDG-L2-8-020
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL append a namespaced child whose text is the float value.
+    confidence: medium
+    risk_class: operational
+    plain_text: Appends a namespaced child with a decimal number.
+    technical_note: appendChild(Document,Node,String,String,float).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 354
+        line_end: 357
+        excerpt: appendChild(document, root, nsURI, name, Float.toString(value));
+    stack_metadata:
+      method: appendChild(Document,Node,String,String,float)
+  - record_key: LDG-L2-8-021
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL append a namespaced child using the root node's owner document. The declared parameter order is name then namespace URI, but the values are forwarded in the order namespace URI then name.
+    confidence: medium
+    risk_class: operational
+    plain_text: Appends a namespaced child using the root's document; the name and namespace arguments are passed on swapped relative to their declared order.
+    technical_note: appendChild(Node,String,String,String) forwards (nsURI, name) although declared (name, nsURI).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 359
+        line_end: 362
+        excerpt: appendChild(root.getOwnerDocument(), root, nsURI, name, value);
+    stack_metadata:
+      method: appendChild(Node,String,String,String)
+  - record_key: LDG-L2-8-022
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL serialize a document with output method `xml`, the given encoding and indentation `yes`. GIVEN XSD support is false WHEN serializing THEN the system SHALL set the DOCTYPE public id, and the DOCTYPE system id only if the DTD system id is not null. GIVEN XSD support is true WHEN serializing THEN the system SHALL set no doctype. GIVEN any exception occurs during serialization THEN the system SHALL print the stack trace to standard error and fail with an XML document error wrapping the cause.
+    confidence: medium
+    risk_class: operational
+    plain_text: Writes indented XML in the given encoding, with a DOCTYPE only in DTD mode; any failure is logged and rethrown wrapped.
+    technical_note: XMLDocumentUtils.serialize(Transformer,Document,String,String,boolean,String,Result); wraps in XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 368
+        line_end: 384
+        excerpt: |-
+          transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+          transformer.setOutputProperty(OutputKeys.DOCTYPE_PUBLIC, dtdPublicId);
+          throw new XMLDocumentException(exception);
+    stack_metadata:
+      method: serialize(Transformer,Document,String,String,boolean,String,Result)
+      exception: XMLDocumentException
+  - record_key: LDG-L2-8-023
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL serialize the document with the DTD ids and XSD support false.
+    confidence: medium
+    risk_class: operational
+    plain_text: Serializes in DTD mode.
+    technical_note: toXML(Document,String,String,String,Result).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 388
+        line_end: 392
+        excerpt: serialize(createTransformer(), document, dtdPublicId, dtdSystemId, false, encoding, result);
+    stack_metadata:
+      method: toXML(Document,String,String,String,Result)
+  - record_key: LDG-L2-8-024
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN no encoding is given WHEN serializing THEN the system SHALL use the default encoding.
+    confidence: medium
+    risk_class: operational
+    plain_text: Uses the default encoding when none is given.
+    technical_note: toXML(Document,String,String,Result) uses DEFAULT_ENCODING.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 394
+        line_end: 398
+        excerpt: toXML(document, dtdPublicId, dtdSystemId, DEFAULT_ENCODING, result);
+    stack_metadata:
+      method: toXML(Document,String,String,Result)
+      constant: DEFAULT_ENCODING
+  - record_key: LDG-L2-8-025
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN no encoding is given WHEN serializing with a catalog URL THEN the system SHALL use the default encoding.
+    confidence: medium
+    risk_class: operational
+    plain_text: Uses the default encoding when none is given, with a catalog.
+    technical_note: toXML(Document,String,URL,Result) uses DEFAULT_ENCODING.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 400
+        line_end: 404
+        excerpt: toXML(document, dtdPublicId, entityCatalogURL, DEFAULT_ENCODING, result);
+    stack_metadata:
+      method: toXML(Document,String,URL,Result)
+      constant: DEFAULT_ENCODING
+  - record_key: LDG-L2-8-026
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL map the DTD public id to a system id via the catalog and then serialize. GIVEN any exception occurs THEN the system SHALL print it and fail with an XML document error wrapping the cause.
+    confidence: medium
+    risk_class: operational
+    plain_text: Resolves the DTD via the catalog, then serializes; failures are printed and wrapped.
+    technical_note: toXML(Document,String,URL,String,Result) wraps in XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 408
+        line_end: 415
+        excerpt: String dtdSystemId = entityResolver.mapEntityURI(dtdPublicId);
+    stack_metadata:
+      method: toXML(Document,String,URL,String,Result)
+      exception: XMLDocumentException
+  - record_key: LDG-L2-8-027
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL serialize with the default encoding and the given XSD support flag.
+    confidence: medium
+    risk_class: operational
+    plain_text: Serializes with default encoding and the chosen schema mode.
+    technical_note: toXML(Document,String,URL,boolean,Result) uses DEFAULT_ENCODING.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 419
+        line_end: 423
+        excerpt: toXML(document, dtdPublicId, entityCatalogURL, xsdSupport, DEFAULT_ENCODING, result);
+    stack_metadata:
+      method: toXML(Document,String,URL,boolean,Result)
+      constant: DEFAULT_ENCODING
+  - record_key: LDG-L2-8-028
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL map the public id via the catalog and serialize honoring the XSD support flag. GIVEN any exception occurs THEN the system SHALL print it and fail with an XML document error wrapping the cause.
+    confidence: medium
+    risk_class: operational
+    plain_text: Resolves via the catalog and serializes per the schema mode; failures are printed and wrapped.
+    technical_note: toXML(Document,String,URL,boolean,String,Result) wraps in XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 427
+        line_end: 435
+        excerpt: serialize(createTransformer(), document, dtdPublicId, dtdSystemId, xsdSupport,  encoding, result);
+    stack_metadata:
+      method: toXML(Document,String,URL,boolean,String,Result)
+      exception: XMLDocumentException
+  - record_key: LDG-L2-8-029
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'GIVEN the source is a DOM source WHEN deserializing THEN the system SHALL use its node directly; otherwise the system SHALL transform the source into a node. GIVEN the node is null or not a document WHEN deserializing THEN the system SHALL fail with an XML document error `Document node required.`. GIVEN XSD support is false and the document type check fails THEN the system SHALL fail with an XML document error `Document not of type: <DTD public id>`.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Reads a document from a source, rejecting non-documents and, in DTD mode, documents of the wrong type.
+    technical_note: deserialize(Transformer,Source,String,URL,boolean,boolean) throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 442
+        line_end: 457
+        excerpt: |-
+          node = ((DOMSource) source).getNode();
+          throw new XMLDocumentException("Document node required.");
+          throw new XMLDocumentException("Document not of type: " + dtdPublicId);
+    stack_metadata:
+      method: deserialize(Transformer,Source,String,URL,boolean,boolean)
+      exception: XMLDocumentException
+  - record_key: LDG-L2-8-030
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL transform the source into a DOM result and return its document.
+    confidence: medium
+    risk_class: operational
+    plain_text: Transforms a source into a document.
+    technical_note: transform(Transformer,Source,String,URL,boolean,boolean).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 464
+        line_end: 466
+        excerpt: return (Document) result.getNode();
+    stack_metadata:
+      method: transform(Transformer,Source,String,URL,boolean,boolean)
+  - record_key: LDG-L2-8-031
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN the source is not a DOM source and has no system id WHEN transforming THEN the system SHALL set the system id to the schemas directory path as base URI. GIVEN a stream source cannot be converted to an input source THEN the system SHALL fail with an XML document error `Can't convert this source.`; a SAX source SHALL be used as is and a stream source SHALL be wrapped in a SAX source. GIVEN the SAX source has no XML reader THEN the system SHALL create a parser with validating, XSD support, entity resolver and public id and set its reader. GIVEN any exception occurs THEN the system SHALL print the stack trace and fail with an XML document error wrapping the cause.
+    confidence: medium
+    risk_class: operational
+    plain_text: Prepares sources for parsing with a base location and validating parser; unconvertible sources and any failure raise a wrapped error.
+    technical_note: transform(Transformer,Source,Result,String,URL,boolean,boolean); SCHEMAS_DIRECTORY_PATH; the 'Can't convert' exception is rewrapped by the generic catch.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 473
+        line_end: 492
+        excerpt: |-
+          source.setSystemId(SCHEMAS_DIRECTORY_PATH);
+          throw new XMLDocumentException("Can't convert this source.");
+          reader = createParser(validating, xsdSupport, entityResolver, dtdPublicId).getXMLReader();
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 497
+        line_end: 500
+        excerpt: throw new XMLDocumentException(exception);
+    stack_metadata:
+      method: transform(Transformer,Source,Result,String,URL,boolean,boolean)
+      constant: SCHEMAS_DIRECTORY_PATH
+      exception: XMLDocumentException
+  - record_key: LDG-L2-8-032
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL deserialize the source with a new transformer and XSD support false, applying the DTD type check.
+    confidence: medium
+    risk_class: operational
+    plain_text: Reads a document in DTD mode with type checking.
+    technical_note: fromXML(Source,String,URL,boolean).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 503
+        line_end: 506
+        excerpt: return deserialize(createTransformer(), source, dtdPublicId, entityCatalogURL, validating, false);
+    stack_metadata:
+      method: fromXML(Source,String,URL,boolean)
+  - record_key: LDG-L2-8-033
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL obtain the shared service locator when the component manager is constructed, and SHALL hold null if its initialization failed.
+    confidence: medium
+    risk_class: operational
+    plain_text: On creation the component manager gets the shared service locator, or nothing if that failed.
+    technical_note: DefaultComponentManager constructor.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultComponentManager.java
+        line_start: 73
+        line_end: 75
+        excerpt: sl = ServiceLocator.getInstance();
+    stack_metadata:
+      class: DefaultComponentManager
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultComponentManager.java
+  - record_key: LDG-L2-8-034
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: WHEN an HTTP session is created THEN the system SHALL refresh the service locator and store the component manager in the session.
+    confidence: medium
+    risk_class: operational
+    plain_text: At session start, the service locator is refreshed and the component manager is saved in the session.
+    technical_note: DefaultComponentManager.sessionCreated stores this under WebKeys.COMPONENT_MANAGER.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultComponentManager.java
+        line_start: 117
+        line_end: 121
+        excerpt: session.setAttribute(WebKeys.COMPONENT_MANAGER, this);
+    stack_metadata:
+      class: DefaultComponentManager
+      method: sessionCreated(HttpSessionEvent)
+      key: WebKeys.COMPONENT_MANAGER
+  - record_key: LDG-L2-9-001
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL hold the customer's selected locale in the session under the attribute key `com.sun.j2ee.blueprints.waf.LOCALE`.
+    confidence: high
+    risk_class: presentational
+    plain_text: The chosen language is remembered in the user's session under a fixed key.
+    technical_note: ChangeLocaleHTMLAction.LOCALE constant.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/action/actions/ChangeLocaleHTMLAction.java
+        line_start: 68
+        line_end: 68
+        excerpt: public static final String LOCALE = "com.sun.j2ee.blueprints.waf.LOCALE";
+    stack_metadata:
+      session_key: com.sun.j2ee.blueprints.waf.LOCALE
+      source: ChangeLocaleHTMLAction.java
+  - record_key: LDG-L2-9-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, before parsing the locale, create a session if none exists and read the request parameter `locale`. GIVEN the `locale` parameter converts to a non-null locale WHEN the change is requested THEN the system SHALL store the locale in the session and return a change-locale event carrying it. GIVEN the locale converts to null WHEN the change is requested THEN the system SHALL fail with an action error with message `ChangeLocaleAction: Unable to change language to ` followed by the locale string.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: Changing language reads the locale parameter, saves a valid locale in the session, and fails with an error message if the locale is invalid.
+    technical_note: perform(HttpServletRequest) creates the session, reads param, stores locale, returns change-locale event; throws HTMLActionException on null locale.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/action/actions/ChangeLocaleHTMLAction.java
+        line_start: 73
+        line_end: 83
+        excerpt: |-
+          session.setAttribute(LOCALE,locale);
+          HttpSession session = request.getSession();
+          throw new HTMLActionException("ChangeLocaleAction: Unable to change language to " + localeString);
+    stack_metadata:
+      parameter: locale
+      error_message: 'ChangeLocaleAction: Unable to change language to '
+      exception: HTMLActionException
+  - record_key: LDG-L2-9-003
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL start the screen flow manager with an empty screens map.
+    confidence: medium
+    risk_class: presentational
+    plain_text: On creation, the screen flow manager has no screens defined.
+    technical_note: ScreenFlowManager constructor creates empty screens map.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 73
+        line_end: 75
+        excerpt: screens = new HashMap();
+    stack_metadata:
+      class: ScreenFlowManager
+  - record_key: LDG-L2-9-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL on initialisation load URL mappings from the servlet context attribute (not the XML), then load screen flow data from `/WEB-INF/mappings.xml` and take the default screen and exception mappings. GIVEN a malformed URL WHEN loading THEN the system SHALL log it to stderr and proceed with a null URL. GIVEN the mappings resource is missing WHEN loading THEN the system SHALL fail with an unhandled NullPointerException.
+    confidence: medium
+    risk_class: operational
+    plain_text: At startup, screen flow is loaded from the mappings file; a malformed URL is logged and ignored, a missing file causes a failure.
+    technical_note: init(ServletContext) reads attribute WebKeys.URL_MAPPINGS; MalformedURLException printed to stderr and swallowed; null resource gives NPE on toString.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 81
+        line_end: 81
+        excerpt: requestMappingsURL = context.getResource("/WEB-INF/mappings.xml").toString();
+    stack_metadata:
+      resource: /WEB-INF/mappings.xml
+      context_attribute: WebKeys.URL_MAPPINGS
+  - record_key: LDG-L2-9-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the URL mapping for a pattern WHEN URL mappings exist and contain the pattern, and otherwise SHALL return null.
+    confidence: high
+    risk_class: presentational
+    plain_text: A URL mapping is returned only if it exists; otherwise nothing.
+    technical_note: getURLMapping(String).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 99
+        line_end: 105
+        excerpt: if ((urlMappings != null) && urlMappings.containsKey(urlPattern)) {
+    stack_metadata:
+      method: getURLMapping
+  - record_key: LDG-L2-9-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the screen mapped to a given exception class name.
+    confidence: high
+    risk_class: presentational
+    plain_text: Each exception class name maps to an error screen.
+    technical_note: getExceptionScreen(String) lookup.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 107
+        line_end: 109
+        excerpt: return (String)exceptionMappings.get(exceptionClassName);
+    stack_metadata:
+      method: getExceptionScreen(String)
+  - record_key: LDG-L2-9-007
+    kind: workflow
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL take the screen name as the substring after the last `/` of the request URI (the whole URI if none); the default screen is never used. GIVEN a mapping exists and does not use a flow handler WHEN forwarding THEN the current screen SHALL be the mapping''s screen. GIVEN the mapping uses a flow handler WHEN forwarding THEN the system SHALL load and instantiate the handler, run start, process flow and end, take the result screen from the mapping and, if null, use the flow result; on exception it SHALL log `ScreenFlowManager caught loading handler: ` to stderr, swallow it and leave the current screen as the empty string. GIVEN the current screen is null WHEN forwarding THEN the system SHALL log to stderr and throw a RuntimeException `Screen not found for ` plus the selected name. WHEN otherwise THEN the system SHALL forward the request to `/` plus the current screen.'
+    confidence: medium
+    risk_class: operational
+    plain_text: The next screen is chosen from the last part of the URL, via the mapping or a flow handler, and the request is forwarded there; a null screen is an error.
+    technical_note: 'forwardToNextScreen: indexOf+1 check against -1 never true. Null screen only if handler result and getResultScreen null, or mapping screen null.'
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 125
+        line_end: 126
+        excerpt: |-
+          int lastPathSeparator = fullURL.lastIndexOf("/") + 1;
+                  if (lastPathSeparator != -1) {
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 130
+        line_end: 133
+        excerpt: currentScreen = urlMapping.getScreen();
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 149
+        line_end: 149
+        excerpt: 'System.err.println("ScreenFlowManager caught loading handler: " + ex);'
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 155
+        line_end: 157
+        excerpt: |-
+          throw new RuntimeException("Screen not found for " + selectedURL);
+          context.getRequestDispatcher("/" + currentScreen).forward(request, response);
+    stack_metadata:
+      error_message: 'Screen not found for '
+      log_prefix: 'ScreenFlowManager caught loading handler: '
+      exception: RuntimeException
+  - record_key: LDG-L2-9-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN no URL mapping exists for the screen name WHEN forwarding THEN the system SHALL leave the current screen as the empty string and forward the request to `/` with no error.
+    confidence: medium
+    risk_class: operational
+    plain_text: An unmapped screen name forwards to the root without error.
+    technical_note: currentScreen stays "" so the null check never fires.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 129
+        line_end: 157
+        excerpt: String currentScreen = "";
+    stack_metadata:
+      forward_target: /
+  - record_key: LDG-L2-9-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, for a throwable, return `/` plus the screen of the first mapped exception class assignable from the throwable''s class, and null if none match. GIVEN an exception class cannot be loaded WHEN checking THEN the system SHALL log it to stderr and skip it. WHEN each exception class is checked THEN the system SHALL log `Checking exception: ` and, on a match, `ScreenFlowManager: found exception for ... matches` to stderr.'
+    confidence: low
+    risk_class: operational
+    plain_text: Errors are mapped to the first matching error screen, with diagnostics logged.
+    technical_note: getExceptionScreen(Throwable) iterates mapped classes with isAssignableFrom.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 164
+        line_end: 183
+        excerpt: |-
+          targetExceptionClass.isAssignableFrom(e.getClass())
+          System.err.println("Checking exception: " + exceptionName + " against " + e.getClass().getName());
+    stack_metadata:
+      log: 'Checking exception: '
+      log_match: 'ScreenFlowManager: found exception for ... matches'
+  - record_key: LDG-L2-9-010
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the current screen stored in the session.
+    confidence: high
+    risk_class: presentational
+    plain_text: The current screen is read from the session.
+    technical_note: getCurrentScreen(HttpSession).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 193
+        line_end: 195
+        excerpt: return (String)session.getAttribute(WebKeys.CURRENT_SCREEN);
+    stack_metadata:
+      method: getCurrentScreen
+  - record_key: LDG-L2-9-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN the tag body is non-null and not blank after trimming WHEN the tag body ends THEN the system SHALL set the input tag's name to the untrimmed body; it SHALL clear the body and skip the body regardless. GIVEN a missing parent input tag and a non-blank body THEN the system SHALL fail with a NullPointerException.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A name tag sets the input's name from its body when not blank.
+    technical_note: NameTag.doAfterBody returns SKIP_BODY; no null check on InputTag parent.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/NameTag.java
+        line_start: 57
+        line_end: 57
+        excerpt: tag.setName(body);
+    stack_metadata:
+      class: NameTag
+  - record_key: LDG-L2-9-012
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN a default screen is not set WHEN the manager starts THEN the system SHALL hold the default screen as an empty string.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The default screen starts empty.
+    technical_note: Field initial value "".
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 70
+        line_end: 70
+        excerpt: private String defaultScreen = "";
+    stack_metadata:
+      class: ScreenFlowManager
+  - record_key: LDG-L2-9-013
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: WHEN the default screen is set THEN the system SHALL replace the default screen with the given value.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Setting the default screen overwrites the previous one.
+    technical_note: setDefaultScreen(String).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/flow/ScreenFlowManager.java
+        line_start: 185
+        line_end: 187
+        excerpt: this.defaultScreen = defaultScreen;
+    stack_metadata:
+      method: setDefaultScreen
+  - record_key: LDG-L2-10-001
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, for a value tag whose body is non-null and not blank after trimming, set the value of the enclosing input tag to the untrimmed body, and otherwise leave the input value unchanged. The system SHALL always clear the body content and skip the body after processing. GIVEN a value tag with no enclosing input tag WHEN the body is non-blank THEN the system SHALL fail with a NullPointerException.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A value tag copies its non-blank text into the enclosing input tag, then discards its body. Without an enclosing input tag and with non-blank text, it fails.
+    technical_note: ValueTag.doAfterBody() calls setValue on the parent input tag with the untrimmed body; the trim is used only for the blank check. It clears the body content and returns SKIP_BODY. A null parent gives a NullPointerException.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ValueTag.java
+        line_start: 52
+        line_end: 60
+        excerpt: |-
+          tag.setValue(body);
+          if (body != null && !body.trim().equals("")) {
+          bc.clearBody();
+    stack_metadata:
+      class: ValueTag
+      method: doAfterBody()
+      file: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ValueTag.java
+  - record_key: LDG-L2-10-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL use these XML element names in the screen definitions file: `url-mapping`, `screen-definition`, `language`, `template`, `default-template`, `result`, `screen`, `useRequestHandler`, `useFlowHandler`, `class`, `request-handler-class`, `handler-result`, `flow-handler`.'
+    confidence: high
+    risk_class: presentational
+    plain_text: The screen definitions file uses a fixed set of XML element names.
+    technical_note: Constants declared in ScreenDefinitionDAO.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 71
+        line_end: 83
+        excerpt: public static final String DEFAULT_TEMPLATE = "default-template";
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      file: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+  - record_key: LDG-L2-10-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL use these screen definition attribute and element names: `key`, `value`, `direct`, `screen`, `name`, `url`, `parameter`.'
+    confidence: high
+    risk_class: presentational
+    plain_text: The screen definitions file uses a fixed set of attribute and element names.
+    technical_note: Constants declared in ScreenDefinitionDAO.PARAMETER.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 86
+        line_end: 92
+        excerpt: public static final String PARAMETER = "parameter";
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      file: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+  - record_key: LDG-L2-10-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL return the normalized root element WHEN the XML at the URL parses successfully. GIVEN any exception while opening or parsing WHEN it is a parse exception THEN the system SHALL print to stderr `ScreenFlowXmlDAO ** Parsing error`, `, line ` N, `, uri ` X in one line, then `ScreenFlowXmlDAO error: ` followed by the message, and return null. GIVEN any other exception THEN the system SHALL print `ScreenFlowXmlDAO error: ` followed by the exception and return null.'
+    confidence: medium
+    risk_class: operational
+    plain_text: A screen definitions file is parsed and its root returned. On failure an error is printed and nothing is returned.
+    technical_note: ScreenDefinitionDAO.loadDocument(URL) catches SAXParseException separately, which prints line number and uri. Output goes to stderr and the method returns null.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 97
+        line_end: 118
+        excerpt: |-
+          root.normalize();
+          System.err.println ("ScreenFlowXmlDAO ** Parsing error" + ", line " +
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: loadDocument(URL)
+      exception: SAXParseException
+  - record_key: LDG-L2-10-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the screens built from the root element WHEN the document loads with a non-null root, and otherwise SHALL return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Screens are built from the loaded file. If the file did not load, nothing is returned.
+    technical_note: ScreenDefinitionDAO.loadScreenDefinitions(URL) calls loadDocument and then getScreens(root), or returns null.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 122
+        line_end: 124
+        excerpt: if (root != null) return getScreens(root);
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: loadScreenDefinitions(URL)
+  - record_key: LDG-L2-10-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL map a language to its url WHEN language and url are non-null and the language is not already mapped. Absent attributes yield an empty string and are accepted. GIVEN a language already mapped, or a null language or url, THEN the system SHALL log `*** Non Fatal errror: ScreenDefinitions for language ` followed by the language and ` defined more than once in screen definitions file`, and ignore the duplicate.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Each language maps to one screen definitions url. A duplicate is logged and ignored.
+    technical_note: ScreenDefinitionDAO.getScreenDefinitions(Element). getAttribute never returns null, so the null branch is effectively unreachable.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 142
+        line_end: 147
+        excerpt: if ((language != null) && (url != null) && !screensDefs.containsKey(language)) {
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: getScreenDefinitions(Element)
+  - record_key: LDG-L2-10-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, WHEN the default-template value is null, log `*** ScreenDefinitionDAO error: ` followed by ` Default Template not Defined.` and return null. This check is effectively unreachable because an absent value gives an empty string. The system SHALL load templates first, then add each screen element with its name, template attribute and parameters WHEN the name is not already defined. GIVEN a duplicate screen name THEN the system SHALL log `*** Non Fatal errror: Screen ` followed by the name and ` defined more than once in screen definitions file` and keep the first. GIVEN a screen with no template or name attribute THEN the system SHALL use empty strings with no validation.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Screens are built with their template and parameters. Duplicate screens are logged and the first is kept. Missing names or templates are not validated.
+    technical_note: ScreenDefinitionDAO.getScreens(Element) calls getTemplates first.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 156
+        line_end: 179
+        excerpt: |-
+          if (defaultTemplate == null) {
+          getTemplates(root, screens);
+          String templateName = ((Element)node).getAttribute(TEMPLATE);
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: getScreens(Element)
+  - record_key: LDG-L2-10-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL add each template element whose name is not already defined, with the name from its name attribute (empty string if absent) and the url from its url subtag (empty string if none). GIVEN a duplicate template name THEN the system SHALL log `*** Non Fatal errror: Template ` followed by the name and ` defined more than once in screen definitions file` and ignore the duplicate.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Templates are registered by name with a url. Duplicates are logged and ignored.
+    technical_note: ScreenDefinitionDAO.getTemplates(Element, Screens).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 189
+        line_end: 205
+        excerpt: |-
+          if (!screens.containsTemplate(templateName)) {
+          String templateURL = getSubTagValue(node, URL);
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: getTemplates(Element, Screens)
+  - record_key: LDG-L2-10-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL add a parameter for each child named parameter that is an element with a key not yet seen. GIVEN a duplicate key THEN the system SHALL log `*** Non Fatal errror: Parameter ` followed by the key and ` is defined more than once`, and keep the first. The system SHALL set the direct flag to true WHEN the direct attribute equals `true`, and otherwise to false.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Parameters are registered by key. Duplicates are logged and the first is kept. A parameter is direct only when its direct attribute is true.
+    technical_note: ScreenDefinitionDAO.getParameters(Node).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 221
+        line_end: 230
+        excerpt: |-
+          directString.equals("true")
+          "Parameter " + key + " is defined more than once");
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: getParameters(Node)
+  - record_key: LDG-L2-10-010
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the value of the first child of a matching child WHEN that value is non-null, and otherwise an empty string. GIVEN a matching child with no first child THEN the system SHALL fail with a NullPointerException.
+    confidence: medium
+    risk_class: operational
+    plain_text: A subtag's text is read, or an empty string if none. A matching child with no content causes an error.
+    technical_note: ScreenDefinitionDAO.getSubTagValue(Node, String).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 241
+        line_end: 251
+        excerpt: if (grandChild.getNodeValue() != null) return grandChild.getNodeValue();
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: getSubTagValue(Node, String)
+  - record_key: LDG-L2-10-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the attribute value of the first matching child element of the tag, and otherwise an empty string.
+    confidence: high
+    risk_class: presentational
+    plain_text: An attribute of a subtag is read, or an empty string if none.
+    technical_note: ScreenDefinitionDAO.getSubTagAttribute(Element, String, String, String).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 254
+        line_end: 271
+        excerpt: return ((Element)child).getAttribute(attribute);
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: getSubTagAttribute(Element, String, String, String)
+  - record_key: LDG-L2-10-012
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the first text of a matching subtag whose first child has a non-null value, and otherwise an empty string. GIVEN a matching subtag with no first child THEN the system SHALL fail with a NullPointerException.
+    confidence: medium
+    risk_class: operational
+    plain_text: A subtag's text is read, or an empty string if none. A matching subtag with no content causes an error.
+    technical_note: ScreenDefinitionDAO.getSubTagValue(Element, String, String).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 284
+        line_end: 285
+        excerpt: if (grandChild.getNodeValue() != null) return grandChild.getNodeValue();
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: getSubTagValue(Element, String, String)
+  - record_key: LDG-L2-10-013
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return the value of the first child of the element with the tag name WHEN that value is non-null, and otherwise an empty string. GIVEN a default-template element that is empty or absent THEN the system SHALL use the empty string as the default template.
+    confidence: medium
+    risk_class: presentational
+    plain_text: A tag's text is read, or an empty string if none. An empty or missing default template becomes an empty string.
+    technical_note: ScreenDefinitionDAO.getTagValue(Element, String).
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/ScreenDefinitionDAO.java
+        line_start: 293
+        line_end: 303
+        excerpt: |-
+          if ((child != null) && child.getNodeValue() != null) return child.getNodeValue();
+          String returnString = "";
+    stack_metadata:
+      class: ScreenDefinitionDAO
+      method: getTagValue(Element, String)
