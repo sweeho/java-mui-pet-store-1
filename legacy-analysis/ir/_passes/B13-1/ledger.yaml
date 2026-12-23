@@ -1,0 +1,85 @@
+records:
+  - record_key: LDG-L13-1-001
+    kind: workflow
+    capability_key: shopping-cart
+    requirement: The system SHALL, for each event handled for a session, serialize calls, obtain the component manager held in the session, obtain the shopping controller for that session and return the response from processing the event, propagating any event exception to the caller. GIVEN the session holds no component manager WHEN an event is handled THEN the system SHALL fail with a null-pointer error, because no check is made.
+    confidence: medium
+    risk_class: operational
+    plain_text: Each event for a session is processed one at a time by the session's shopping controller and its response is returned. Event errors are passed on to the caller. If the session has no component manager, handling fails with a null-pointer error.
+    technical_note: ShoppingWebController.handleEvent is synchronized; gets the component manager attribute from HttpSession, calls getEJBController/processing, returns EventResponse. EventException propagates. No null check on pcm, so NullPointerException.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/ShoppingWebController.java
+        line_start: 92
+        line_end: 97
+        excerpt: |-
+          return scEjb.processEvent(ev);
+          pcm.getShoppingController(session);
+    stack_metadata:
+      class: ShoppingWebController
+      method: handleEvent(Event, HttpSession)
+      file: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/ShoppingWebController.java
+  - record_key: LDG-L13-1-002
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL, on sign off, invalidate the current session, create a new session, store in it the locale saved from the old session, create and initialise a new component manager with the new session, and return a locale-change event carrying the preserved locale. GIVEN the old session has no locale WHEN signing off THEN the system SHALL store a null locale in the new session and return a locale-change event with a null locale, without validation.
+    confidence: medium
+    risk_class: operational
+    plain_text: Signing off ends the session and starts a fresh one that keeps the user's locale. If no locale was set, a null locale is kept and no check is made.
+    technical_note: SignOffHTMLAction.perform reads the locale attribute from the old HttpSession, invalidates it, creates a new session, sets the locale, creates a new component manager initialised with the new session, returns ChangeLocaleEvent(locale). Null locale is not validated.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/actions/SignOffHTMLAction.java
+        line_start: 72
+        line_end: 81
+        excerpt: |-
+          session.invalidate();
+          session.setAttribute(WebKeys.LOCALE, locale);
+          Locale locale = (Locale)session.getAttribute(WebKeys.LOCALE);
+          return new ChangeLocaleEvent(locale);
+    stack_metadata:
+      class: SignOffHTMLAction
+      method: perform(HttpServletRequest)
+      event: ChangeLocaleEvent
+      file: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/actions/SignOffHTMLAction.java
+  - record_key: LDG-L13-1-003
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL, when the session holds no web controller, create one from the configured class name, initialise it and store it in the session; otherwise it SHALL return the existing one. GIVEN a service locator failure while reading the class name or creating the web controller WHEN creating THEN the system SHALL fail with a runtime error with message `Cannot create bean of class WebController: ` followed by the exception text and SHALL NOT store the controller in the session. GIVEN any other exception during instantiation or initialisation of the web controller WHEN creating THEN the system SHALL fail with a runtime error with message `Cannot create bean of class WebController: ` followed by the exception text and SHALL NOT store the controller in the session.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'A web controller is created once per session from configuration and reused. If creation fails for any reason, an error with the text ''Cannot create bean of class WebController: '' plus the cause is raised and nothing is stored.'
+    technical_note: DefaultComponentManager.getWebController(HttpSession) checks the session, reads the class name via the service locator, instantiates, calls init, then stores in the session. ServiceLocatorException and other Exception are both wrapped in RuntimeException.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultComponentManager.java
+        line_start: 79
+        line_end: 93
+        excerpt: |-
+          session.setAttribute(WebKeys.WEB_CONTROLLER, wcc);
+          throw new RuntimeException ("Cannot create bean of class WebController: " + slx);
+          throw new RuntimeException ("Cannot create bean of class WebController: " + exc);
+    stack_metadata:
+      class: DefaultComponentManager
+      method: getWebController(HttpSession)
+      error: RuntimeException
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultComponentManager.java
+  - record_key: LDG-L13-1-004
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL, when the session holds no EJB controller, create a new one through its local home and return it without storing it in the session. GIVEN an EJB controller already exists in the session WHEN requested THEN the system SHALL return the existing one. GIVEN creation fails WHEN creating THEN the system SHALL fail with a general failure error carrying the exception message. GIVEN the service locator fails WHEN creating THEN the system SHALL fail with a general failure error carrying the exception message.
+    confidence: medium
+    risk_class: operational
+    plain_text: An EJB controller is created on demand and not kept in the session; an existing one is reused. Creation or lookup failures are reported as a general failure with the original message.
+    technical_note: DefaultComponentManager.getEJBController(HttpSession) calls the local home create; the controller is not stored in the session. Create failure and ServiceLocatorException are each rethrown as GeneralFailureException with the exception message.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultComponentManager.java
+        line_start: 97
+        line_end: 108
+        excerpt: |-
+          ccEjb = home.create();
+          EJBControllerLocal ccEjb = (EJBControllerLocal)session.getAttribute(WebKeys.EJB_CONTROLLER);
+          throw new GeneralFailureException(ce.getMessage());
+          throw new GeneralFailureException(slx.getMessage());
+    stack_metadata:
+      class: DefaultComponentManager
+      method: getEJBController(HttpSession)
+      error: GeneralFailureException
+      file: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultComponentManager.java
