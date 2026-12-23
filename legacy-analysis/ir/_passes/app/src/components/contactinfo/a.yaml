@@ -1,0 +1,53 @@
+records:
+  - record_key: CINFO-CHK-ENT-0001
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL represent a contact information document as a `ContactInfo`
+      element holding, in this order, exactly one each of `FamilyName`, `GivenName`,
+      `Address`, `Email` and `Phone`. `FamilyName`, `GivenName`, `Email` and `Phone`
+      are text content, and `Address` is defined by the shared Address document
+      definition (Address 1.1).
+    confidence: medium
+    confidence_basis: >
+      One clear place, the DTD. The Address element's own structure is in another
+      file outside my shard, so I did not see it. No second source (validation or
+      code) was in my list.
+    risk_class: operational
+    basis: >
+      The DTD element declaration fixes the sequence and the cardinality of the
+      contact info parts, and imports the Address definition by public identifier.
+    plain_text: >
+      A contact record always has a family name, a given name, an address, an email
+      and a phone number, in that order. Each one appears once.
+    technical_note: >
+      DTD ContactInfo.dtd declares the content model as a strict sequence. The
+      Address parameter entity is pulled in from the address component's Address.dtd
+      by public id "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Address 1.1//EN".
+      The DTD does not declare any element as optional, so every part is required.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/contactinfo/src/com/sun/j2ee/blueprints/contactinfo/rsrc/schemas/ContactInfo.dtd
+        line_start: 38
+        line_end: 46
+        excerpt: |
+          <!ELEMENT ContactInfo (FamilyName, GivenName, Address, Email, Phone)>
+          <!ELEMENT FamilyName (#PCDATA)>
+          <!ELEMENT GivenName (#PCDATA)>
+          <!ELEMENT Email (#PCDATA)>
+          <!ELEMENT Phone (#PCDATA)>
+
+          <!ENTITY % Address PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Address 1.1//EN"
+           "/com/sun/j2ee/blueprints/address/rsrc/schemas/Address.dtd">
+          %Address;
+    stack_metadata:
+      framework: DTD
+      db.object: n/a
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/contactinfo/src/build.xml
+    reason: build-glue
+    note: >
+      Ant build of the component (compile, EJB jar, client jar, javadoc); it creates
+      no tables, users or runtime behaviour.
