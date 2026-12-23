@@ -1,0 +1,368 @@
+records:
+  - record_key: BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0001
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run an online backup of the pet store database daily at 01:00 into a folder named
+      `PetStoreDB_YYYYMMDD` (run date) under the backup directory, replacing any same-day folder, and SHALL delete
+      backup folders `PetStoreDB_*` older than the configured keep-days. WHEN the backup fails THEN the job logs
+      `FAILED: backup` and ends with code `8`; on success it logs `end OK backup=<folder>` and ends with code `0`.
+    plain_text: >
+      Every day at 1 a.m. the store database is backed up to a dated folder, a same-day backup is replaced, and
+      backups older than the configured number of days are removed. A failed backup is reported as an error.
+    technical_note: >
+      ps_db_backup.sh removes the working PetStoreDB folder, runs db_backup.sql through ps_ij, renames the result,
+      and prunes with find -mtime +PS_BACKUP_KEEP_DAYS. The 7-day figure is only in the header comment; the value
+      comes from env.sh, which is not in this shard.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One script states it clearly; the retention value (7 days) is in a comment and the real value is read from
+      env.sh, which I could not see.
+    risk_class: operational
+    basis: >
+      Script header and body describe schedule, folder naming, retention and exit codes.
+    traces:
+      - path: legacy-source/batch/ps_db_backup.sh
+        line_start: 1
+        line_end: 13
+        excerpt: |
+          # PS_DB_BACKUP - daily 01:00. Online Derby backup of PetStoreDB, keeps 7 days.
+          PS_JOB=PS_DB_BACKUP
+          . "${PS_HOME:-/opt/petstore}/conf/env.sh"
+          STAMP=$(date '+%Y%m%d')
+          ps_log "start"
+          rm -rf "$PS_BACKUP_DIR/PetStoreDB"
+          ps_ij "$PS_SQL/db_backup.sql" > /dev/null || { ps_log "FAILED: backup"; exit 8; }
+          rm -rf "$PS_BACKUP_DIR/PetStoreDB_$STAMP"
+          mv "$PS_BACKUP_DIR/PetStoreDB" "$PS_BACKUP_DIR/PetStoreDB_$STAMP"
+          find "$PS_BACKUP_DIR" -maxdepth 1 -name 'PetStoreDB_*' -mtime +$PS_BACKUP_KEEP_DAYS -exec rm -rf {} \;
+          ps_log "end OK backup=$PS_BACKUP_DIR/PetStoreDB_$STAMP"
+          exit 0
+    stack_metadata:
+      framework: shell batch
+      job.id: PS_DB_BACKUP
+      batch.trigger: daily 01:00
+  - record_key: BATCH-NIGHTLY-BATCH-OPERATIONS-INTEGRATION-0002
+    kind: integration
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL export yesterday's purchase orders daily at 01:30, after the backup, to
+      `orders_YYYYMMDD.csv` (YYYYMMDD is yesterday's date) in the extract directory for Finance, with no header
+      line, covering the window from yesterday's midnight to today's midnight. The last line SHALL be
+      `TRAILER,YYYYMMDD,<row count>` where the row count is the number of lines in the file before the trailer
+      was added. WHEN the export fails THEN the job logs `FAILED: export` and ends with code `8`; otherwise it
+      ends with code `0`.
+    plain_text: >
+      Each night the previous day's orders are written to a file for the Finance department. The file has no
+      heading row and ends with a control line stating the date and the number of orders.
+    technical_note: >
+      ps_order_extract.sh binds LO_MS/HI_MS via ps_midnight_ms 1 and 0 into order_extract.sql, exports to
+      orders_extract.csv and renames it. The column layout is in order_extract.sql, outside this shard.
+    interface: true
+    confidence: medium
+    confidence_basis: >
+      Clearly stated in one script and its header; the SQL that selects the columns was not in my shard.
+    risk_class: financial
+    basis: >
+      Header comment and body state the file name, no header, trailer format and exit codes.
+    traces:
+      - path: legacy-source/batch/ps_order_extract.sh
+        line_start: 2
+        line_end: 17
+        excerpt: |
+          # PS_ORDER_EXTRACT - daily 01:30 after PS_DB_BACKUP.
+          # Exports yesterday's purchase orders to orders_YYYYMMDD.csv for Finance.
+          # No header. Last line is TRAILER,YYYYMMDD,row count.
+          PS_JOB=PS_ORDER_EXTRACT
+          . "${PS_HOME:-/opt/petstore}/conf/env.sh"
+          DAY=$(date -d yesterday '+%Y%m%d' 2>/dev/null || date -v-1d '+%Y%m%d')
+          OUT="$PS_EXTRACT_DIR/orders_$DAY.csv"
+          SQL="$PS_TMP_DIR/order_extract.sql"
+          ps_log "start day=$DAY"
+          ps_sql_bind "$PS_SQL/order_extract.sql" "$SQL" LO_MS="$(ps_midnight_ms 1)" HI_MS="$(ps_midnight_ms 0)" OUT_FILE="$PS_EXTRACT_DIR/orders_extract.csv"
+          rm -f "$PS_EXTRACT_DIR/orders_extract.csv"
+          ps_ij "$SQL" > /dev/null || { ps_log "FAILED: export"; exit 8; }
+          mv "$PS_EXTRACT_DIR/orders_extract.csv" "$OUT"
+          ROWS=$(wc -l < "$OUT" | tr -d ' ')
+          echo "TRAILER,$DAY,$ROWS" >> "$OUT"
+          ps_log "end OK file=$OUT rows=$ROWS"
+    stack_metadata:
+      framework: shell batch
+      job.id: PS_ORDER_EXTRACT
+      batch.trigger: daily 01:30
+      db.object: order_extract.sql
+  - record_key: BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0003
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run an order aging report daily at 01:45, after the order extract, that lists to
+      `order_aging_YYYYMMDD.txt` orders not COMPLETED or DENIED after `24` hours (the configured stuck-order
+      hours), using a cutoff of now minus that many hours. WHEN the output file contains a line beginning
+      `STUCK ` or `MISMATCH ` THEN the job logs `end WARNING stuck orders listed in <file>` and ends with code
+      `4`; WHEN the report cannot be produced THEN it logs `FAILED` and ends with code `8`; otherwise it ends
+      with code `0`.
+    plain_text: >
+      Every night a report lists orders that have been stuck in processing for more than a day, neither completed
+      nor denied. If any are found, the job ends with a warning so operations is alerted.
+    technical_note: >
+      ps_order_aging_report.sh computes CUTOFF_MS = epoch seconds * 1000 - PS_STUCK_ORDER_HOURS * 3600000 and binds
+      it into order_aging.sql. The 24-hour figure is in the header comment; the real value is in env.sh.
+      MISMATCH lines are produced by the SQL, which is outside this shard.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One script; 24 hours is from a comment while the setting lives in env.sh, and the STUCK/MISMATCH criteria are
+      in SQL I could not read.
+    risk_class: operational
+    basis: >
+      Header comment plus cutoff arithmetic and exit-code logic.
+    traces:
+      - path: legacy-source/batch/ps_order_aging_report.sh
+        line_start: 2
+        line_end: 19
+        excerpt: |
+          # PS_ORDER_AGING_REPORT - daily 01:45 after PS_ORDER_EXTRACT.
+          # Lists orders not COMPLETED or DENIED after 24 hours (stuck in the OPC flow)
+          # to order_aging_YYYYMMDD.txt. Ends with code 4 when any order is listed.
+          PS_JOB=PS_ORDER_AGING_REPORT
+          . "${PS_HOME:-/opt/petstore}/conf/env.sh"
+          DAY=$(date '+%Y%m%d')
+          OUT="$PS_EXTRACT_DIR/order_aging_$DAY.txt"
+          SQL="$PS_TMP_DIR/order_aging.sql"
+          CUTOFF_MS=$(( $(date '+%s') * 1000 - PS_STUCK_ORDER_HOURS * 3600000 ))
+          ps_log "start cutoff_hours=$PS_STUCK_ORDER_HOURS"
+          ps_sql_bind "$PS_SQL/order_aging.sql" "$SQL" CUTOFF_MS="$CUTOFF_MS"
+          ps_ij "$SQL" > "$OUT" || { ps_log "FAILED"; exit 8; }
+          if grep -qE "^(STUCK|MISMATCH) " "$OUT"; then
+            ps_log "end WARNING stuck orders listed in $OUT"
+            exit 4
+          fi
+          ps_log "end OK file=$OUT"
+    stack_metadata:
+      framework: shell batch
+      job.id: PS_ORDER_AGING_REPORT
+      batch.trigger: daily 01:45
+  - record_key: BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0004
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run an inventory report daily at 01:50, after the order extract, that lists supplier items
+      with stock below the configured low-stock quantity to `inventory_YYYYMMDD.txt` in the extract directory.
+      WHEN the report cannot be produced THEN it logs `FAILED` and ends with code `8`; otherwise it logs
+      `end OK file=<file>` and ends with code `0`.
+    plain_text: >
+      Every night a report lists the supplier items whose stock has fallen below the low-stock level.
+    technical_note: >
+      ps_inventory_report.sh binds LOW_QTY=PS_LOW_STOCK_QTY into inventory_report.sql (outside this shard). The
+      threshold value is in env.sh, not visible here.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One script; the threshold value and the comparison SQL were not visible.
+    risk_class: operational
+    basis: >
+      Header comment and body.
+    traces:
+      - path: legacy-source/batch/ps_inventory_report.sh
+        line_start: 2
+        line_end: 13
+        excerpt: |
+          # PS_INVENTORY_REPORT - daily 01:50 after PS_ORDER_EXTRACT.
+          # Lists supplier items with stock below PS_LOW_STOCK_QTY to inventory_YYYYMMDD.txt.
+          PS_JOB=PS_INVENTORY_REPORT
+          . "${PS_HOME:-/opt/petstore}/conf/env.sh"
+          DAY=$(date '+%Y%m%d')
+          OUT="$PS_EXTRACT_DIR/inventory_$DAY.txt"
+          SQL="$PS_TMP_DIR/inventory_report.sql"
+          ps_log "start threshold=$PS_LOW_STOCK_QTY"
+          ps_sql_bind "$PS_SQL/inventory_report.sql" "$SQL" LOW_QTY="$PS_LOW_STOCK_QTY"
+          ps_ij "$SQL" > "$OUT" || { ps_log "FAILED"; exit 8; }
+          ps_log "end OK file=$OUT"
+          exit 0
+    stack_metadata:
+      framework: shell batch
+      job.id: PS_INVENTORY_REPORT
+      batch.trigger: daily 01:50
+  - record_key: BATCH-NIGHTLY-BATCH-OPERATIONS-BUSINESS-RULE-0005
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL purge weekly on Sunday at 02:00, after the order extract, COMPLETED and DENIED orders older
+      than `180` days (the configured retention days, cutoff at midnight that many days ago) together with their
+      lines, supplier orders, contact information, addresses and payment cards, appending output to the order
+      purge log. WHEN the purge fails THEN it logs `FAILED` and ends with code `8`; otherwise it logs `end OK` and
+      ends with code `0`.
+    plain_text: >
+      Once a week, finished (completed or denied) orders older than about six months are permanently deleted
+      along with their related order lines, supplier orders, contact details, addresses and payment cards.
+    technical_note: >
+      ps_order_purge.sh computes CUTOFF_MS=ps_midnight_ms PS_ORDER_RETENTION_DAYS and binds it into order_purge.sql
+      (outside this shard) which performs the deletes. 180 days is from the header comment; the setting is in
+      env.sh.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      Header comment and cutoff computation agree in one script; the delete SQL and retention value were not
+      visible.
+    risk_class: regulated
+    basis: >
+      Header comment states statuses, age and cascaded data; body applies the retention cutoff.
+    traces:
+      - path: legacy-source/batch/ps_order_purge.sh
+        line_start: 2
+        line_end: 13
+        excerpt: |
+          # PS_ORDER_PURGE - weekly Sunday 02:00 after PS_ORDER_EXTRACT.
+          # Deletes COMPLETED and DENIED orders older than 180 days, with their lines,
+          # supplier orders, contact information, addresses and payment cards.
+          PS_JOB=PS_ORDER_PURGE
+          . "${PS_HOME:-/opt/petstore}/conf/env.sh"
+          SQL="$PS_TMP_DIR/order_purge.sql"
+          CUTOFF_MS=$(ps_midnight_ms "$PS_ORDER_RETENTION_DAYS")
+          ps_log "start retention=${PS_ORDER_RETENTION_DAYS}d cutoff_ms=$CUTOFF_MS"
+          ps_sql_bind "$PS_SQL/order_purge.sql" "$SQL" CUTOFF_MS="$CUTOFF_MS"
+          ps_ij "$SQL" >> "$PS_LOG_DIR/order_purge.log" || { ps_log "FAILED"; exit 8; }
+          ps_log "end OK"
+          exit 0
+    stack_metadata:
+      framework: shell batch
+      job.id: PS_ORDER_PURGE
+      batch.trigger: weekly Sunday 02:00
+  - record_key: BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0006
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run catalog integrity checks daily at 06:00, before the store opens, appending the results
+      to the catalog check log. WHEN the check output contains a line beginning `C1`..`C5` followed by a space
+      THEN the job logs `FAILED: integrity check found rows` and ends with code `4`; otherwise it logs `end OK`
+      and ends with code `0`.
+    plain_text: >
+      Every morning before opening, the catalog is checked for consistency problems. Any problem found ends the
+      job with an alert code so operations is told.
+    technical_note: >
+      ps_catalog_check.sh runs catalog_check.sql (outside this shard) and greps for ^C[1-5] lines.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      Single script; what checks C1-C5 test is in SQL I could not read.
+    risk_class: operational
+    basis: >
+      Header comment and grep logic.
+    traces:
+      - path: legacy-source/batch/ps_catalog_check.sh
+        line_start: 2
+        line_end: 21
+        excerpt: |
+          # PS_CATALOG_CHECK - daily 06:00 before the store opens.
+          # Runs the catalog integrity checks. When the catalog tables are missing it asks
+          # the store to populate itself (first load, not a forced reload). Any failed
+          # check ends the job with code 4 so operations is alerted.
+          PS_JOB=PS_CATALOG_CHECK
+          . "${PS_HOME:-/opt/petstore}/conf/env.sh"
+          ps_log "start"
+          OUT=$(ps_ij "$PS_SQL/catalog_check.sql")
+          echo "$OUT" >> "$PS_LOG_DIR/catalog_check.log"
+          if echo "$OUT" | grep -qE "^C[1-5] "; then
+            ps_log "FAILED: integrity check found rows"
+            exit 4
+          fi
+          ps_log "end OK"
+          exit 0
+    stack_metadata:
+      framework: shell batch
+      job.id: PS_CATALOG_CHECK
+      batch.trigger: daily 06:00
+  - record_key: BATCH-NIGHTLY-BATCH-OPERATIONS-BUSINESS-RULE-0007
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      GIVEN the catalog check output contains `does not exist`, WHEN the daily catalog check runs THEN the system
+      SHALL log `catalog tables missing, requesting first load`, request the store's `Populate?forcefully=false`
+      URL (a first load, not a forced reload), and re-run the integrity check; WHEN that request fails THEN it
+      logs `FAILED: populate` and ends with code `8`.
+    plain_text: >
+      If the catalog data does not exist yet, the check asks the store to load it for the first time without
+      forcing a reload, then checks again. If that load request fails the job ends with an error.
+    technical_note: >
+      curl -sf to $PS_STORE_URL/Populate?forcefully=false, then ps_ij catalog_check.sql again.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One clear place; behaviour of the Populate servlet is outside my shard.
+    risk_class: operational
+    basis: >
+      Explicit branch in the script plus header comment.
+    traces:
+      - path: legacy-source/batch/ps_catalog_check.sh
+        line_start: 10
+        line_end: 14
+        excerpt: |
+          if echo "$OUT" | grep -q "does not exist"; then
+            ps_log "catalog tables missing, requesting first load"
+            curl -sf -o /dev/null "$PS_STORE_URL/Populate?forcefully=false" || { ps_log "FAILED: populate"; exit 8; }
+            OUT=$(ps_ij "$PS_SQL/catalog_check.sql")
+          fi
+    stack_metadata:
+      framework: shell batch
+      job.id: PS_CATALOG_CHECK
+  - record_key: BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0008
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL check every 10 minutes, all day, the entry pages of the storefront (`/main.screen`), the
+      order processing module (`/EntityCatalog.jsp`), the supplier module (`/`) and the admin module (`/`), each
+      with a `20` second time limit. WHEN a page does not answer HTTP `200` THEN it logs
+      `DOWN url=<url> http=<code>` and counts it as failed; WHEN any failed THEN the job ends with code `8`,
+      otherwise `0`.
+    plain_text: >
+      Every ten minutes the main page of each of the four web applications is requested. Any that does not
+      respond normally is reported as down and the job ends with an error.
+    technical_note: >
+      ps_health_check.sh loops over PS_STORE_URL, PS_OPC_URL, PS_SUPPLIER_URL and PS_ADMIN_URL with curl -m 20.
+    interface: true
+    confidence: medium
+    confidence_basis: >
+      One script with header comment; base URLs come from env.sh.
+    risk_class: operational
+    basis: >
+      Header comment and loop body.
+    traces:
+      - path: legacy-source/batch/ps_health_check.sh
+        line_start: 2
+        line_end: 16
+        excerpt: |
+          # PS_HEALTH_CHECK - every 10 minutes, all day.
+          # Requests the entry page of the storefront, OPC, supplier and admin web
+          # modules. Ends with code 8 when any module does not answer HTTP 200.
+          PS_JOB=PS_HEALTH_CHECK
+          . "${PS_HOME:-/opt/petstore}/conf/env.sh"
+          BAD=0
+          for URL in "$PS_STORE_URL/main.screen" "$PS_OPC_URL/EntityCatalog.jsp" "$PS_SUPPLIER_URL/" "$PS_ADMIN_URL/"; do
+            CODE=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$URL")
+            if [ "$CODE" != "200" ]; then
+              ps_log "DOWN url=$URL http=$CODE"
+              BAD=$((BAD + 1))
+            fi
+          done
+          [ "$BAD" -eq 0 ] || exit 8
+          exit 0
+    stack_metadata:
+      framework: shell batch
+      job.id: PS_HEALTH_CHECK
+      batch.trigger: every 10 minutes
+suspected_defects:
+  - capability_key: nightly-batch-operations
+    record_keys: [BATCH-NIGHTLY-BATCH-OPERATIONS-INTEGRATION-0002]
+    severity: low
+    category: other
+    title: Trailer row count is computed from the file before the trailer is added
+    description: >
+      The count is wc -l of the file before the trailer line is appended, so it equals data rows only; it is
+      correct only if every data row is exactly one line. A multi-line field would make it overstate rows.
+    traces:
+      - path: legacy-source/batch/ps_order_extract.sh
+        line_start: 15
+        line_end: 16
+findings: []
+files_without_records: []
