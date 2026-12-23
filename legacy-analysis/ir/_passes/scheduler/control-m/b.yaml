@@ -1,0 +1,462 @@
+records:
+  - record_key: CTM-BATCH-WF-0001
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run the nightly batch chain in this order: `PS_DB_BACKUP` (01:00), then `PS_ORDER_EXTRACT` (01:30) only after condition `PS_DB_BACKUP-OK` exists, then `PS_ORDER_AGING_REPORT` (01:45), `PS_INVENTORY_REPORT` (01:50) and `PS_ORDER_PURGE` (02:00) each only after condition `PS_ORDER_EXTRACT-OK` exists; the extract consumes (`SIGN="-"`) the `PS_DB_BACKUP-OK` condition when it runs.
+    plain_text: >
+      Each night the backup runs first. The order export runs only once the backup has succeeded, and the reports and the clean-up run only once the export has succeeded.
+    technical_note: >
+      Control-M INCOND/OUTCOND chain in folder PS_PETSTORE_DAILY; times are TIMEFROM (earliest start), conditions use ODATE ODAT.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Enforced by the condition chain across jobs 1-5 in one file, plus the file header comment describing the same chain; no second source file.
+    risk_class: operational
+    basis: >
+      Each job waits on the OK condition of its predecessor; the extract deletes the backup condition.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 2
+        line_end: 9
+        excerpt: |
+          <!--
+           Java Pet Store 1.3.2 batch schedule, Control-M Workload Automation export.
+           Two folders:
+             PS_PETSTORE_DAILY   nightly chain: backup -> order extract -> aging report /
+                                 inventory report / purge (Sundays), plus the 06:00 catalog check
+             PS_PETSTORE_CYCLIC  web module health check every 10 minutes, all day
+           Scripts live in /opt/petstore/batch (batch/ in the source tree).
+          -->
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 22
+        line_end: 22
+        excerpt: |
+                <OUTCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" SIGN="+" />
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 35
+        line_end: 37
+        excerpt: |
+                <INCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" SIGN="-" />
+                <OUTCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" SIGN="+" />
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 50
+        line_end: 51
+        excerpt: |
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_ORDER_AGING_REPORT-OK" ODATE="ODAT" SIGN="+" />
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 64
+        line_end: 65
+        excerpt: |
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_INVENTORY_REPORT-OK" ODATE="ODAT" SIGN="+" />
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 75
+        line_end: 76
+        excerpt: |
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_ORDER_PURGE-OK" ODATE="ODAT" SIGN="+" />
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_PETSTORE_DAILY"
+      url.pattern: "n/a"
+  - record_key: CTM-BATCH-BKP-0001
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run job `PS_DB_BACKUP` (script `ps_db_backup.sh`) every day (`WEEKDAYS="ALL"`, calendar `PS_CAL`) from `0100`, taking an online backup of PetStoreDB and keeping 7 days, with priority `AA`, flagged critical, rerun at most `2` times, and on success adding condition `PS_DB_BACKUP-OK`.
+    plain_text: >
+      Every night at 1 AM the store database is backed up online and the last 7 days of backups are kept. It is a critical job and is retried at most twice.
+    technical_note: >
+      Job JOBISN 1 of folder PS_PETSTORE_DAILY, runs as user tomcat on node ps-app01. Retention is stated only in DESCRIPTION; the script is not in this shard.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One clear place; the 7-day retention is only in the description text and the script was not read.
+    risk_class: operational
+    basis: >
+      Job definition with schedule, rerun limit and criticality.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 15
+        line_end: 22
+        excerpt: |
+              <JOB JOBISN="1" APPLICATION="PETSTORE" SUB_APPLICATION="DATABASE" JOBNAME="PS_DB_BACKUP"
+                   DESCRIPTION="Online backup of PetStoreDB, keep 7 days"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_db_backup.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AA" CRITICAL="1"
+                   TIMEFROM="0100" WEEKDAYS="ALL" DAYSCAL="PS_CAL" MAXRERUN="2"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <OUTCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" SIGN="+" />
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_DB_BACKUP"
+      batch.trigger: "TIMEFROM 0100 daily"
+      jndi.name: "n/a"
+  - record_key: CTM-BATCH-BKP-0002
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      WHEN `PS_DB_BACKUP` ends NOTOK, the system SHALL send an urgent (`URGENCY="U"`) mail to `ps-ops@example.invalid` with subject `PS_DB_BACKUP failed` and message `Petstore DB backup failed, order extract is held`.
+    plain_text: >
+      If the nightly backup fails, operations is told straight away that the backup failed and the order export will not run.
+    technical_note: >
+      ON STMT=* CODE=NOTOK with DOMAIL action. The extract is held because PS_DB_BACKUP-OK is not added.
+    interface: true
+    confidence: high
+    confidence_basis: >
+      Alert is stated once, but the hold is corroborated by the missing condition in the extract's INCOND.
+    risk_class: operational
+    basis: >
+      Failure notification of the backup job.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 23
+        line_end: 25
+        excerpt: |
+                <ON STMT="*" CODE="NOTOK">
+                  <DOMAIL URGENCY="U" DEST="ps-ops@example.invalid" SUBJECT="PS_DB_BACKUP failed" MESSAGE="Petstore DB backup failed, order extract is held" />
+                </ON>
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 35
+        line_end: 35
+        excerpt: |
+                <INCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" AND_OR="A" />
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_DB_BACKUP"
+  - record_key: CTM-BATCH-EXT-0001
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run job `PS_ORDER_EXTRACT` (script `ps_order_extract.sh`) every day from `0130`, only when condition `PS_DB_BACKUP-OK` exists, exporting yesterday's purchase orders to `orders_YYYYMMDD.csv` for Finance, with priority `AB`, rerun at most `1` time, removing `PS_DB_BACKUP-OK` and adding `PS_ORDER_EXTRACT-OK` on success.
+    plain_text: >
+      Each night after the backup, yesterday's orders are exported to a file named by date for the Finance department.
+    technical_note: >
+      Job JOBISN 2. File name pattern from DESCRIPTION only; output directory not stated here. Finance consumes the file.
+    interface: true
+    confidence: medium
+    confidence_basis: >
+      One clear place; the file layout and directory are in a script not read.
+    risk_class: financial
+    basis: >
+      Job definition, dependency and output name.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 28
+        line_end: 37
+        excerpt: |
+              <JOB JOBISN="2" APPLICATION="PETSTORE" SUB_APPLICATION="ORDERS" JOBNAME="PS_ORDER_EXTRACT"
+                   DESCRIPTION="Export yesterday purchase orders to orders_YYYYMMDD.csv for Finance"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_order_extract.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AB"
+                   TIMEFROM="0130" WEEKDAYS="ALL" MAXRERUN="1"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <INCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_DB_BACKUP-OK" ODATE="ODAT" SIGN="-" />
+                <OUTCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" SIGN="+" />
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_ORDER_EXTRACT"
+  - record_key: CTM-BATCH-EXT-0002
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      WHEN `PS_ORDER_EXTRACT` ends NOTOK, the system SHALL send a mail (`URGENCY="R"`) to `ps-finance@example.invalid` with subject `PS_ORDER_EXTRACT failed` and message `Order extract for Finance not produced`.
+    plain_text: >
+      If the order export fails, the Finance team is told that the file was not produced.
+    technical_note: >
+      ON STMT=* CODE=NOTOK, DOMAIL.
+    interface: true
+    confidence: medium
+    confidence_basis: >
+      One clear place.
+    risk_class: financial
+    basis: >
+      Failure notification of the extract.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 38
+        line_end: 40
+        excerpt: |
+                <ON STMT="*" CODE="NOTOK">
+                  <DOMAIL URGENCY="R" DEST="ps-finance@example.invalid" SUBJECT="PS_ORDER_EXTRACT failed" MESSAGE="Order extract for Finance not produced" />
+                </ON>
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_ORDER_EXTRACT"
+  - record_key: CTM-BATCH-AGE-0001
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run job `PS_ORDER_AGING_REPORT` (script `ps_order_aging_report.sh`) every day from `0145`, only after `PS_ORDER_EXTRACT-OK`, reporting orders stuck `PENDING` or `APPROVED` for more than `24 hours`, with priority `AC`, and add `PS_ORDER_AGING_REPORT-OK` on success.
+    plain_text: >
+      Each night a report lists orders that have waited more than 24 hours in the pending or approved state.
+    technical_note: >
+      Job JOBISN 3; the threshold exists only in DESCRIPTION, logic is in the script.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One clear place; threshold is a literal in a description.
+    risk_class: operational
+    basis: >
+      Job definition.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 43
+        line_end: 51
+        excerpt: |
+              <JOB JOBISN="3" APPLICATION="PETSTORE" SUB_APPLICATION="ORDERS" JOBNAME="PS_ORDER_AGING_REPORT"
+                   DESCRIPTION="Orders stuck PENDING or APPROVED for more than 24 hours"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_order_aging_report.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AC"
+                   TIMEFROM="0145" WEEKDAYS="ALL"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_ORDER_AGING_REPORT-OK" ODATE="ODAT" SIGN="+" />
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_ORDER_AGING_REPORT"
+  - record_key: CTM-BATCH-AGE-0002
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      WHEN `PS_ORDER_AGING_REPORT` ends with `COMPSTAT=4`, the system SHALL send a mail (`URGENCY="R"`) to `ps-ops@example.invalid` with subject `Petstore stuck orders found` and message `See /var/petstore/extract/order_aging_YYYYMMDD.txt`.
+    plain_text: >
+      When stuck orders are found, operations receives a mail pointing at the dated report file.
+    technical_note: >
+      ON STMT=* CODE=COMPSTAT=4; no alert for NOTOK on this job.
+    interface: true
+    confidence: medium
+    confidence_basis: >
+      One clear place.
+    risk_class: operational
+    basis: >
+      Alert on report finding.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 52
+        line_end: 54
+        excerpt: |
+                <ON STMT="*" CODE="COMPSTAT=4">
+                  <DOMAIL URGENCY="R" DEST="ps-ops@example.invalid" SUBJECT="Petstore stuck orders found" MESSAGE="See /var/petstore/extract/order_aging_YYYYMMDD.txt" />
+                </ON>
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_ORDER_AGING_REPORT"
+  - record_key: CTM-BATCH-INV-0001
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run command `/opt/petstore/batch/ps_inventory_report.sh` as job `PS_INVENTORY_REPORT` every day from `0150`, only after `PS_ORDER_EXTRACT-OK`, reporting supplier items with stock below `500` units, priority `AC`, and add `PS_INVENTORY_REPORT-OK` on success.
+    plain_text: >
+      Each night a report lists supplier items with fewer than 500 units in stock.
+    technical_note: >
+      Job JOBISN 4, TASKTYPE Command; no failure alert is defined.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One clear place; threshold only in description.
+    risk_class: operational
+    basis: >
+      Job definition.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 57
+        line_end: 66
+        excerpt: |
+              <JOB JOBISN="4" APPLICATION="PETSTORE" SUB_APPLICATION="INVENTORY" JOBNAME="PS_INVENTORY_REPORT"
+                   DESCRIPTION="Supplier items with stock below 500 units"
+                   TASKTYPE="Command"
+                   CMDLINE="/opt/petstore/batch/ps_inventory_report.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AC"
+                   TIMEFROM="0150" WEEKDAYS="ALL"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_INVENTORY_REPORT-OK" ODATE="ODAT" SIGN="+" />
+              </JOB>
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_INVENTORY_REPORT"
+  - record_key: CTM-BATCH-PRG-0001
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run job `PS_ORDER_PURGE` (script `ps_order_purge.sh`) only on Sundays (`WEEKDAYS="0"`) from `0200`, only after `PS_ORDER_EXTRACT-OK`, deleting `COMPLETED` and `DENIED` orders older than `180 days`, priority `AD`, and add `PS_ORDER_PURGE-OK` on success.
+    plain_text: >
+      Every Sunday night, finished or denied orders older than 180 days are deleted.
+    technical_note: >
+      Job JOBISN 5; no alert on failure; retention only in DESCRIPTION. Destructive.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One clear place; retention is a literal in a description.
+    risk_class: regulated
+    basis: >
+      Job definition with weekday restriction.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 68
+        line_end: 77
+        excerpt: |
+              <JOB JOBISN="5" APPLICATION="PETSTORE" SUB_APPLICATION="ORDERS" JOBNAME="PS_ORDER_PURGE"
+                   DESCRIPTION="Delete COMPLETED and DENIED orders older than 180 days (Sundays)"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_order_purge.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AD"
+                   TIMEFROM="0200" WEEKDAYS="0"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <INCOND NAME="PS_ORDER_EXTRACT-OK" ODATE="ODAT" AND_OR="A" />
+                <OUTCOND NAME="PS_ORDER_PURGE-OK" ODATE="ODAT" SIGN="+" />
+              </JOB>
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_ORDER_PURGE"
+  - record_key: CTM-BATCH-CAT-0001
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run command `/opt/petstore/batch/ps_catalog_check.sh` as job `PS_CATALOG_CHECK` every day from `0600`, priority `AA`, flagged critical, checking catalog integrity before the store opens and performing the first load when the catalog is empty, and add `PS_CATALOG_CHECK-OK` on success.
+    plain_text: >
+      Every morning at 6 the product catalog is checked before the store opens, and loaded if it is empty.
+    technical_note: >
+      Job JOBISN 6; no INCOND, independent of the chain.
+    interface: false
+    confidence: medium
+    confidence_basis: >
+      One clear place; script not read.
+    risk_class: operational
+    basis: >
+      Job definition.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 79
+        line_end: 86
+        excerpt: |
+              <JOB JOBISN="6" APPLICATION="PETSTORE" SUB_APPLICATION="CATALOG" JOBNAME="PS_CATALOG_CHECK"
+                   DESCRIPTION="Catalog integrity check before the store opens; first load when empty"
+                   TASKTYPE="Command"
+                   CMDLINE="/opt/petstore/batch/ps_catalog_check.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AA" CRITICAL="1"
+                   TIMEFROM="0600" WEEKDAYS="ALL"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+                <OUTCOND NAME="PS_CATALOG_CHECK-OK" ODATE="ODAT" SIGN="+" />
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_CATALOG_CHECK"
+  - record_key: CTM-BATCH-CAT-0002
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      WHEN `PS_CATALOG_CHECK` ends with `COMPSTAT=4`, the system SHALL send an urgent (`URGENCY="U"`) mail to `ps-catalog@example.invalid` with subject `Petstore catalog integrity check failed` and message `See /var/petstore/log/catalog_check.log`.
+    plain_text: >
+      If the catalog check finds a problem, the catalog team is alerted at once.
+    technical_note: >
+      ON STMT=* CODE=COMPSTAT=4.
+    interface: true
+    confidence: medium
+    confidence_basis: >
+      One clear place.
+    risk_class: operational
+    basis: >
+      Alert on catalog check.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 87
+        line_end: 89
+        excerpt: |
+                <ON STMT="*" CODE="COMPSTAT=4">
+                  <DOMAIL URGENCY="U" DEST="ps-catalog@example.invalid" SUBJECT="Petstore catalog integrity check failed" MESSAGE="See /var/petstore/log/catalog_check.log" />
+                </ON>
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_CATALOG_CHECK"
+  - record_key: CTM-BATCH-HLT-0001
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL run job `PS_HEALTH_CHECK` (script `ps_health_check.sh`) cyclically every day from `0000` to `TIMETO=2359` at interval `INTERVAL="00010M"` (10 minutes), making an HTTP check of the storefront, OPC, supplier and admin web modules, priority `AA`.
+    plain_text: >
+      All day, every 10 minutes, the four web applications (store, order processing, supplier, admin) are checked for availability.
+    technical_note: >
+      Folder PS_PETSTORE_CYCLIC, CYCLIC_TYPE Interval, IND_CYCLIC START.
+    interface: false
+    confidence: high
+    confidence_basis: >
+      Schedule attributes and description agree in one job; header comment also says every 10 minutes.
+    risk_class: operational
+    basis: >
+      Cyclic job definition.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 2
+        line_end: 9
+        excerpt: |
+          <!--
+           Java Pet Store 1.3.2 batch schedule, Control-M Workload Automation export.
+           Two folders:
+             PS_PETSTORE_DAILY   nightly chain: backup -> order extract -> aging report /
+                                 inventory report / purge (Sundays), plus the 06:00 catalog check
+             PS_PETSTORE_CYCLIC  web module health check every 10 minutes, all day
+           Scripts live in /opt/petstore/batch (batch/ in the source tree).
+          -->
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 96
+        line_end: 102
+        excerpt: |
+              <JOB JOBISN="1" APPLICATION="PETSTORE" SUB_APPLICATION="HEALTH" JOBNAME="PS_HEALTH_CHECK"
+                   DESCRIPTION="HTTP check of the storefront, OPC, supplier and admin web modules"
+                   TASKTYPE="Job"
+                   MEMLIB="/opt/petstore/batch" MEMNAME="ps_health_check.sh"
+                   RUN_AS="tomcat" NODEID="ps-app01" PRIORITY="AA"
+                   TIMEFROM="0000" WEEKDAYS="ALL" TIMETO="2359" CYCLIC="1" CYCLIC_TYPE="Interval" INTERVAL="00010M" IND_CYCLIC="START"
+                   CREATED_BY="ps_ops" CREATION_DATE="20031014" CHANGE_DATE="20260915">
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_HEALTH_CHECK"
+  - record_key: CTM-BATCH-HLT-0002
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      WHEN `PS_HEALTH_CHECK` ends NOTOK, the system SHALL send a mail (`URGENCY="R"`) to `ps-ops@example.invalid` with subject `Petstore web module down` and message `See /var/petstore/log/batch.log`.
+    plain_text: >
+      If a web application is found down, operations is mailed.
+    technical_note: >
+      ON STMT=* CODE=NOTOK.
+    interface: true
+    confidence: medium
+    confidence_basis: >
+      One clear place.
+    risk_class: operational
+    basis: >
+      Alert on health check.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 103
+        line_end: 105
+        excerpt: |
+                <ON STMT="*" CODE="NOTOK">
+                  <DOMAIL URGENCY="R" DEST="ps-ops@example.invalid" SUBJECT="Petstore web module down" MESSAGE="See /var/petstore/log/batch.log" />
+                </ON>
+    stack_metadata:
+      framework: "Control-M"
+      job.id: "PS_HEALTH_CHECK"
+findings: []
+suspected_defects:
+  - capability_key: nightly-batch-operations
+    record_keys: [CTM-BATCH-AGE-0001, CTM-BATCH-INV-0001, CTM-BATCH-PRG-0001]
+    severity: low
+    category: other
+    title: Aging, inventory and purge jobs define no alert for NOTOK
+    description: >
+      Only the aging report has a COMPSTAT=4 alert. A failed inventory report or purge job (including a failed destructive purge) sends no mail.
+    traces:
+      - path: legacy-source/scheduler/control-m/PS_PETSTORE.xml
+        line_start: 57
+        line_end: 77
+files_without_records: []
