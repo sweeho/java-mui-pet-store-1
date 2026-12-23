@@ -1,0 +1,246 @@
+records:
+  - record_key: SUP-SUPPLIER-FULFILMENT-INTEGRATION-B001
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL transform an incoming supplier purchase order document (namespace `http://blueprints.j2ee.sun.com/TPASupplierOrder`) into a `SupplierOrder` document (public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD SupplierOrder 1.1//EN`) holding `OrderId`, `OrderDate`, one `ShippingInfo` and one `LineItem` per order line.
+    confidence: high
+    confidence_basis: >
+      The stylesheet and the catalog entries that bind it to the order document type are both read; the Java caller is outside my shard.
+    risk_class: operational
+    basis: >
+      The stylesheet copies OrderId and OrderDate from the root order element and applies templates to the shipping address and the line items.
+    plain_text: >
+      An order received from the trading partner is converted into the supplier's own order format, carrying the order number, the order date, the shipping contact and each ordered line.
+    technical_note: >
+      TPASupplierOrder.xsl is selected through SupplierOrderStyleSheetCatalog.properties by DTD public id or by namespace URI.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/rsrc/xsl/TPASupplierOrder.xsl
+        line_start: 8
+        line_end: 21
+        excerpt: |
+              <xsl:output method="xml" indent="yes" encoding="UTF-8"
+                      doctype-public="-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD SupplierOrder 1.1//EN"
+                      doctype-system="/com/sun/j2ee/blueprints/supplierpo/rsrc/schemas/SupplierOrder.dtd"/>
+
+              <xsl:strip-space elements="*" />
+
+
+              <xsl:template match="/">
+                  <SupplierOrder>
+                      <OrderId><xsl:value-of select="/tpaso:SupplierOrder/tpaso:OrderId" /></OrderId>
+                      <OrderDate><xsl:value-of select="/tpaso:SupplierOrder/tpaso:OrderDate" /></OrderDate>
+                      <xsl:apply-templates select=".//tpaso:ShippingAddress|.//tpali:LineItem"/>
+                  </SupplierOrder>
+              </xsl:template>
+    stack_metadata:
+      framework: XSLT 1.0
+  - record_key: SUP-SUPPLIER-FULFILMENT-INTEGRATION-B002
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL map the shipping address of a supplier order to `ShippingInfo/ContactInfo` with `FamilyName` taken from `FirstName`, `GivenName` taken from `LastName`, an `Address` of `StreetName` (from `Street`), `City`, `State`, `ZipCode` and `Country`, then `Email` and `Phone`.
+    confidence: high
+    confidence_basis: >
+      Every mapped field is stated in the template; the swap of first and last name is read directly.
+    risk_class: operational
+    basis: >
+      Template for the order's shipping address element.
+    plain_text: >
+      The shipping contact of each order is passed on with name, street, city, state, zip code, country, email and phone. The first name is sent in the family name field and the last name in the given name field.
+    technical_note: >
+      Template match /tpaso:SupplierOrder/tpaso:ShippingAddress.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/rsrc/xsl/TPASupplierOrder.xsl
+        line_start: 23
+        line_end: 39
+        excerpt: |
+              <xsl:template match="/tpaso:SupplierOrder/tpaso:ShippingAddress">
+                  <ShippingInfo>
+                      <ContactInfo>
+                          <FamilyName><xsl:value-of select="tpaso:FirstName" /></FamilyName>
+                          <GivenName><xsl:value-of select="tpaso:LastName" /></GivenName>
+                          <Address>
+                              <StreetName><xsl:value-of select="tpaso:Street" /></StreetName>
+                              <City><xsl:value-of select="tpaso:City" /></City>
+                              <State><xsl:value-of select="tpaso:State" /></State>
+                              <ZipCode><xsl:value-of select="tpaso:ZipCode" /></ZipCode>
+                              <Country><xsl:value-of select="tpaso:Country" /></Country>
+                          </Address>
+                          <Email><xsl:value-of select="tpaso:Email" /></Email>
+                          <Phone><xsl:value-of select="tpaso:Phone" /></Phone>
+                      </ContactInfo>
+                  </ShippingInfo>
+    stack_metadata:
+      framework: XSLT 1.0
+  - record_key: SUP-SUPPLIER-FULFILMENT-INTEGRATION-B003
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL map each order line item to a `LineItem` with `CategoryId` (from `categoryId`), `ProductId` (`productId`), `ItemId` (`itemId`), `LineNum` (`lineNo`), `Quantity` (`quantity`) and `UnitPrice` (`unitPrice`).
+    confidence: high
+    confidence_basis: >
+      Template read in full; one clear place.
+    risk_class: operational
+    basis: >
+      Template for line items of the order.
+    plain_text: >
+      Each ordered line is passed on with its category, product, item, line number, quantity and unit price.
+    technical_note: >
+      Template match /tpaso:SupplierOrder/tpaso:LineItems/tpali:LineItem; values come from attributes.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/rsrc/xsl/TPASupplierOrder.xsl
+        line_start: 41
+        line_end: 50
+        excerpt: |
+              <xsl:template match="/tpaso:SupplierOrder/tpaso:LineItems/tpali:LineItem">
+                  <LineItem>
+                      <CategoryId><xsl:value-of select="@categoryId" /></CategoryId>
+                      <ProductId><xsl:value-of select="@productId" /></ProductId>
+                      <ItemId><xsl:value-of select="@itemId" /></ItemId>
+                      <LineNum><xsl:value-of select="@lineNo" /></LineNum>
+                      <Quantity><xsl:value-of select="@quantity" /></Quantity>
+                      <UnitPrice><xsl:value-of select="@unitPrice" /></UnitPrice>
+                  </LineItem>
+              </xsl:template>
+    stack_metadata:
+      framework: XSLT 1.0
+  - record_key: SUP-SUPPLIER-FULFILMENT-INTEGRATION-B004
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL select the order stylesheet by document type, using `/com/sun/j2ee/blueprints/supplier/rsrc/xsl/TPASupplierOrder.xsl` for the DTD id `TPA-SupplierOrder 1.0` (`XSDSupport: false`) and for the namespace `http://blueprints.j2ee.sun.com/TPASupplierOrder` (`XSDSupport: true`), and SHALL use no stylesheet for the DTD id `SupplierOrder 1.1` (`XSDSupport: false`).
+    confidence: high
+    confidence_basis: >
+      Catalog lines are explicit; the consuming Java code is not in my shard.
+    risk_class: operational
+    basis: >
+      Property catalog keyed by public id and namespace; the SupplierOrder 1.1 entry has an empty value.
+    plain_text: >
+      Incoming partner orders in the trading-partner format are converted with the supplier order conversion; orders already in the supplier's own format need no conversion.
+    technical_note: >
+      SupplierOrderStyleSheetCatalog.properties; keys are DTD public ids or namespace URIs, with a companion .XSDSupport flag.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/rsrc/SupplierOrderStyleSheetCatalog.properties
+        line_start: 2
+        line_end: 9
+        excerpt: |
+          -//Sun\ Microsystems,\ Inc.\ -\ J2EE\ Blueprints\ Group//DTD\ TPA-SupplierOrder\ 1.0//EN: /com/sun/j2ee/blueprints/supplier/rsrc/xsl/TPASupplierOrder.xsl
+          -//Sun\ Microsystems,\ Inc.\ -\ J2EE\ Blueprints\ Group//DTD\ TPA-SupplierOrder\ 1.0//EN.XSDSupport: false
+
+          http\://blueprints.j2ee.sun.com/TPASupplierOrder: /com/sun/j2ee/blueprints/supplier/rsrc/xsl/TPASupplierOrder.xsl
+          http\://blueprints.j2ee.sun.com/TPASupplierOrder.XSDSupport: true
+
+          -//Sun\ Microsystems,\ Inc.\ -\ J2EE\ Blueprints\ Group//DTD\ SupplierOrder\ 1.1//EN:
+          -//Sun\ Microsystems,\ Inc.\ -\ J2EE\ Blueprints\ Group//DTD\ SupplierOrder\ 1.1//EN.XSDSupport: false
+    stack_metadata:
+      message.key: stylesheet catalog
+  - record_key: SUP-DATA-MODEL-ENTITY-B001
+    kind: entity
+    capability_key: data-model
+    requirement: >
+      The system SHALL start the supplier inventory with 29 inventory rows, `EST-1` to `EST-29`, each with `quantity` `10000`; each row requires both `id` and `quantity`, and an inventory list needs at least one row.
+    confidence: high
+    confidence_basis: >
+      Seed rows and the inline DTD constraints (#REQUIRED, one or more) are both in the file.
+    risk_class: operational
+    basis: >
+      Populate file lists the rows and its DTD declares the structure.
+    plain_text: >
+      The supplier starts with stock of 10000 units for each of 29 items, EST-1 to EST-29.
+    technical_note: >
+      docroot/populate/Populate-UTF8.xml, DOCTYPE InventoryList with Inventory EMPTY and attributes id, quantity CDATA #REQUIRED.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/docroot/populate/Populate-UTF8.xml
+        line_start: 41
+        line_end: 79
+        excerpt: |
+          <!DOCTYPE InventoryList [
+          	<!ELEMENT InventoryList (Inventory)+>
+          	<!ELEMENT Inventory EMPTY>
+          	<!ATTLIST Inventory
+          	        id CDATA #REQUIRED
+          	        quantity CDATA #REQUIRED
+          	>
+          ]>
+
+          <InventoryList>
+          	<Inventory id="EST-1" quantity="10000" />
+          	<Inventory id="EST-2" quantity="10000" />
+          	<Inventory id="EST-29" quantity="10000" />
+          </InventoryList>
+    stack_metadata:
+      db.object: inventory
+  - record_key: SUP-SUPPLIER-FULFILMENT-SCREEN-B001
+    kind: screen
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL show a supplier landing page titled `Java Pet Store - Supplier application` with the heading `Java Pet Store - Supplier application` and a link `Click here to enter Supplier` that leads to the supplier request processor.
+    confidence: high
+    confidence_basis: >
+      Static page read in full.
+    risk_class: presentational
+    basis: >
+      Static HTML entry page.
+    plain_text: >
+      The supplier site opens on a page with a title and a link to enter the supplier application.
+    technical_note: >
+      docroot/index.html, link target /supplier/RcvrRequestProcessor.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/docroot/index.html
+        line_start: 8
+        line_end: 21
+        excerpt: |
+          <html>
+            <head>
+              <title>Java Pet Store - Supplier application </title>
+            </head>
+            <body bgcolor="white">
+              <center>
+                <h1>Java Pet Store - Supplier application</h1>
+              </center>
+              <center><hr width="100%"></center>
+              <p>
+              <p>
+              <p>
+              <a href="/supplier/RcvrRequestProcessor"> Click here to enter Supplier</a>
+            </body>
+          </html>
+    stack_metadata:
+      url.pattern: /supplier/RcvrRequestProcessor
+suspected_defects:
+  - capability_key: supplier-fulfilment
+    record_keys: [SUP-SUPPLIER-FULFILMENT-INTEGRATION-B002]
+    severity: medium
+    category: other
+    title: First and last name are swapped in the shipping contact
+    description: >
+      The stylesheet writes `FirstName` into `FamilyName` and `LastName` into `GivenName`.
+    traces:
+      - path: legacy-source/app/src/apps/supplier/src/com/sun/j2ee/blueprints/supplier/rsrc/xsl/TPASupplierOrder.xsl
+        line_start: 26
+        line_end: 27
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/apps/supplier/src/build.bat
+    reason: build-glue
+    note: >
+      Windows build launcher.
+  - path: legacy-source/app/src/apps/supplier/src/build.sh
+    reason: build-glue
+    note: >
+      Unix build launcher.
+  - path: legacy-source/app/src/apps/supplier/src/build.xml
+    reason: build-glue
+    note: >
+      Ant compile, jar, war and ear packaging with deploy targets; no business rule.
+  - path: legacy-source/app/src/apps/supplier/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Class-Path manifest of client jars.
