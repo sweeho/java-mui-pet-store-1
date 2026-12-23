@@ -1,0 +1,42 @@
+records:
+  - record_key: MAILER-NOTIF-INT-0001
+    kind: integration
+    capability_key: notifications
+    requirement: >
+      The system SHALL represent each outgoing mail document as a `Mail` element
+      containing, in this order, exactly one `Address`, one `Subject` and one `Content`,
+      each holding text only.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the DTD; no code consuming it was visible in my shard, so not high.
+    risk_class: operational
+    basis: >
+      The DTD declares Mail as a sequence of Address, Subject and Content, each PCDATA.
+    plain_text: >
+      Every notification e-mail is described by a recipient address, a subject and a
+      body text, all three required and in that order.
+    technical_note: >
+      Mail.dtd declares the content model; no attributes, optionality or length limits.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/mailer/src/com/sun/j2ee/blueprints/mailer/rsrc/schemas/Mail.dtd
+        line_start: 37
+        line_end: 40
+        excerpt: |
+          <!ELEMENT Mail (Address, Subject, Content)>
+          <!ELEMENT Address (#PCDATA)>
+          <!ELEMENT Subject (#PCDATA)>
+          <!ELEMENT Content (#PCDATA)>
+    stack_metadata:
+      framework: DTD
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/mailer/src/build.xml
+    reason: build-glue
+    note: >
+      Ant targets compiling and packaging the mailer jars; no business behaviour.
+  - path: legacy-source/app/src/components/mailer/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Jar manifest with a Class-Path entry only.
