@@ -1,12 +1,11 @@
 records: []
 findings: []
-suspected_defects: []
 files_without_records:
   - path: legacy-source/app/src/components/customer/src/build.xml
     reason: build-glue
     note: >
-      Ant build compiles the customer component, packages the EJB jar and client jar; no business rule or operational data step.
+      Ant targets that compile, jar and document the customer component; no business rule.
   - path: legacy-source/app/src/components/customer/src/ejb-jar-manifest.mf
     reason: build-glue
     note: >
-      Jar manifest listing Class-Path libraries only; no behaviour.
+      Jar manifest holding only a Class-Path of two helper jars; no behaviour.
