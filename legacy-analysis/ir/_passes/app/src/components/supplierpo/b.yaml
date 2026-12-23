@@ -1,0 +1,43 @@
+records:
+  - record_key: SPO-SUPPLIER-FULFILMENT-INT-0001
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL exchange a supplier purchase order as a `SupplierOrder` document containing, in order, an `OrderId`, an `OrderDate`, a `ShippingInfo` (which holds exactly one `ContactInfo`) and one or more `LineItem` elements.
+    confidence: medium
+    confidence_basis: >
+      Stated in one place, the DTD. The ContactInfo and LineItem structures come from external DTDs outside my shard, so the inner content could not be seen.
+    risk_class: operational
+    basis: >
+      The element declaration for SupplierOrder fixes the child sequence and the cardinality (`LineItem+` means at least one). OrderId and OrderDate are plain text with no format constraint.
+    plain_text: >
+      A purchase order sent to a supplier carries an order number, an order date, shipping contact details and at least one ordered item.
+    technical_note: >
+      DTD under rsrc/schemas. ContactInfo and LineItem DTDs are pulled in as parameter entities by public id and absolute resource path. OrderDate has no format constraint.
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/supplierpo/src/com/sun/j2ee/blueprints/supplierpo/rsrc/schemas/SupplierOrder.dtd
+        line_start: 38
+        line_end: 51
+        excerpt: |
+          <!ELEMENT SupplierOrder (OrderId, OrderDate, ShippingInfo, LineItem+)>
+
+          <!ELEMENT OrderId (#PCDATA)>
+
+          <!ELEMENT OrderDate (#PCDATA)>
+
+          <!ELEMENT ShippingInfo (ContactInfo)>
+    stack_metadata:
+      framework: DTD
+      db.object: none
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/supplierpo/src/build.xml
+    reason: build-glue
+    note: >
+      Ant compile and jar steps for the component, no business behaviour.
+  - path: legacy-source/app/src/components/supplierpo/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Jar manifest with a Class-Path of two sibling jars only.
