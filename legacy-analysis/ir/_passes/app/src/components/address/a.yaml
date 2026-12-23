@@ -1,0 +1,37 @@
+records:
+  - record_key: ADDR-CHK-ENT-0001
+    kind: entity
+    capability_key: checkout-and-payment
+    requirement: >
+      The system SHALL represent an address document with these elements in this order: `StreetName` (required), a second `StreetName` (optional), `City` (required), `State` (required), `ZipCode` (required) and `Country` (optional), each holding text.
+    confidence: medium
+    confidence_basis: >
+      One clear place, the DTD. No code or test using it was in my shard, so medium.
+    risk_class: operational
+    basis: >
+      The Address DTD declares the element content model; only the second street line and the country are optional.
+    plain_text: >
+      An address always has a street, a city, a state and a zip code. A second street line and a country may be given but are not required.
+    technical_note: >
+      Declared in Address.dtd as an element sequence with PCDATA children. Used for exchanged address documents (for example in purchase orders).
+    interface: true
+    traces:
+      - path: legacy-source/app/src/components/address/src/com/sun/j2ee/blueprints/address/rsrc/schemas/Address.dtd
+        line_start: 37
+        line_end: 42
+        excerpt: |
+          <!ELEMENT Address (StreetName, StreetName?, City, State, ZipCode, Country?)>
+          <!ELEMENT StreetName (#PCDATA)>
+          <!ELEMENT City (#PCDATA)>
+          <!ELEMENT State (#PCDATA)>
+          <!ELEMENT ZipCode (#PCDATA)>
+          <!ELEMENT Country (#PCDATA)>
+    stack_metadata:
+      framework: DTD
+findings: []
+suspected_defects: []
+files_without_records:
+  - path: legacy-source/app/src/components/address/src/build.xml
+    reason: build-glue
+    note: >
+      Ant compile and jar targets for the address component; no business behaviour.
