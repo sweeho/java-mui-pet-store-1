@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Reviewed SpotBugs findings the CI `spotbugs` job does not fail on (backend/pom.xml). Each entry
+  names one class and one pattern, with the reason. Add one only after a review, never to make
+  the job pass.
+-->
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/3.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
+  <!--
+    The API is stateless and reads a bearer token from the Authorization header, never a cookie,
+    so there is no browser session for a forged request to ride on. Turn CSRF protection back on
+    if the product adds a cookie or form sign-in.
+  -->
+  <Match>
+    <Class name="com.example.app.config.SecurityConfig"/>
+    <Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/>
+  </Match>
+  <!--
+    The throwaway database runs the project's own schema scripts, with a schema name it makes
+    itself. No request input reaches these statements.
+  -->
+  <Match>
+    <Class name="com.example.app.config.ThrowawayDatabase"/>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+  </Match>
+</FindBugsFilter>
