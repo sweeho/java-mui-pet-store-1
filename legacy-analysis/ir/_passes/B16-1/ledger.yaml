@@ -1,0 +1,134 @@
+records:
+  - record_key: LDG-L16-1-001
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on start-up, read the `default_locale` setting and convert it to the default locale. GIVEN `default_locale` is absent or invalid WHEN the conversion runs THEN the system SHALL use the conversion result as is without validation, which may be null, and sessions SHALL then receive a null locale attribute.
+    confidence: low
+    risk_class: operational
+    plain_text: At start-up the default language/locale comes from the configured default_locale setting. It is not validated; a missing or invalid value can leave sessions with no locale.
+    technical_note: MainServlet.init reads init parameter default_locale and converts it; no validation; result may be null and a null locale attribute is set in sessions.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/MainServlet.java
+        line_start: 80
+        line_end: 81
+        excerpt: |-
+          String defaultLocaleString = config.getInitParameter("default_locale");
+          defaultLocale = I18nUtil.getLocaleFromString(defaultLocaleString);
+    stack_metadata:
+      init-param: default_locale
+  - record_key: LDG-L16-1-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, on start-up, resolve the mappings from `/WEB-INF/mappings.xml`, load the request and event mappings, store them in the application context, then obtain the screen flow manager and request processor. GIVEN the URL is malformed WHEN start-up runs THEN the system SHALL print the message `MainServlet: initializing ScreenFlowManager malformed URL exception: ` plus the exception to standard error and continue with a null URL. GIVEN the resource is missing WHEN start-up runs THEN an uncaught NullPointerException SHALL occur.'
+    confidence: medium
+    risk_class: operational
+    plain_text: At start-up the application loads its request and event mappings from the mappings file. A malformed location is logged and start-up continues; a missing file causes a start-up failure.
+    technical_note: Stores under URL_MAPPINGS and EVENT_MAPPINGS context attributes. Only MalformedURLException caught; getResource null gives NPE.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/MainServlet.java
+        line_start: 85
+        line_end: 85
+        excerpt: requestMappingsURL = context.getResource("/WEB-INF/mappings.xml").toString();
+    stack_metadata:
+      file: /WEB-INF/mappings.xml
+      context-attributes: URL_MAPPINGS, EVENT_MAPPINGS
+      message: 'MainServlet: initializing ScreenFlowManager malformed URL exception: '
+  - record_key: LDG-L16-1-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL handle GET and POST requests with the same request processing.
+    confidence: high
+    risk_class: operational
+    plain_text: GET and POST requests are handled identically.
+    technical_note: doGet and doPost both delegate to doProcess.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/MainServlet.java
+        line_start: 97
+        line_end: 106
+        excerpt: doProcess(request, response);
+    stack_metadata:
+      method: MainServlet.doGet
+  - record_key: LDG-L16-1-004
+    kind: workflow
+    capability_key: catalog-browsing
+    requirement: GIVEN the session has no locale attribute WHEN a request arrives THEN the system SHALL set the session locale to the default locale. The system SHALL process the request first and then forward to the next screen.
+    confidence: high
+    risk_class: operational
+    plain_text: Sessions without a locale get the default locale. Each request is processed, then the next screen is shown.
+    technical_note: doProcess sets locale attribute if missing, processes request, then forwards.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/MainServlet.java
+        line_start: 111
+        line_end: 116
+        excerpt: |-
+          request.getSession().setAttribute(WebKeys.LOCALE, defaultLocale);
+          getRequestProcessor().processRequest(request);
+    stack_metadata:
+      method: MainServlet.doProcess
+  - record_key: LDG-L16-1-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN any Throwable occurs during processing or forwarding WHEN handled THEN the system SHALL look up the exception screen and store the exception in the request under `javax.servlet.jsp.jspException`. GIVEN no exception screen is mapped WHEN this occurs THEN the system SHALL print the stack trace and throw a ServletException with message `MainServlet: unknown exception: ` plus the exception class name. GIVEN an exception screen is mapped WHEN this occurs THEN the system SHALL forward to the exception screen without printing the stack trace; the exception SHALL be stored before the forward and a failure of the forward itself SHALL NOT be caught.'
+    confidence: low
+    risk_class: operational
+    plain_text: Any error during a request leads to the mapped error screen with the error attached. If none is mapped, the stack trace is printed and a server error is raised.
+    technical_note: Catch Throwable in doProcess; request attribute javax.servlet.jsp.jspException.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/MainServlet.java
+        line_start: 117
+        line_end: 127
+        excerpt: |-
+          request.setAttribute("javax.servlet.jsp.jspException", ex);
+          String nextScreen = getScreenFlowManager().getExceptionScreen(ex);
+          throw new ServletException("MainServlet: unknown exception: " + className);
+          context.getRequestDispatcher(nextScreen).forward(request, response);
+    stack_metadata:
+      request-attribute: javax.servlet.jsp.jspException
+      message: 'MainServlet: unknown exception: '
+  - record_key: LDG-L16-1-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN no request processor exists in the application context WHEN one is needed THEN the system SHALL create, initialise and store one.
+    confidence: high
+    risk_class: operational
+    plain_text: The request processor is created once on demand and shared.
+    technical_note: getRequestProcessor lazily creates and stores in context.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/MainServlet.java
+        line_start: 135
+        line_end: 141
+        excerpt: rp = new RequestProcessor();
+    stack_metadata:
+      method: MainServlet.getRequestProcessor
+  - record_key: LDG-L16-1-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN no screen flow manager exists in the application context WHEN one is needed THEN the system SHALL create, initialise and store one.
+    confidence: high
+    risk_class: operational
+    plain_text: The screen flow manager is created once on demand and shared.
+    technical_note: getScreenFlowManager lazily creates and stores in context.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/MainServlet.java
+        line_start: 145
+        line_end: 151
+        excerpt: screenManager = new ScreenFlowManager();
+    stack_metadata:
+      method: MainServlet.getScreenFlowManager
+  - record_key: LDG-L16-1-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN the mappings are loaded and contain the URL pattern WHEN looked up THEN the system SHALL return the mapping, otherwise null. The lookup SHALL have no effect on request handling because it is never called within the servlet.
+    confidence: medium
+    risk_class: operational
+    plain_text: A mapping lookup returns the mapping if present, else nothing; it is unused in request handling.
+    technical_note: getURLMapping is private and never called.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/MainServlet.java
+        line_start: 162
+        line_end: 168
+        excerpt: |-
+          private URLMapping getURLMapping(String urlPattern) {
+          if ((urlMappings != null) && urlMappings.containsKey(urlPattern)) {
+    stack_metadata:
+      method: MainServlet.getURLMapping
