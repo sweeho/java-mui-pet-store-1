@@ -1,0 +1,631 @@
+recommendations:
+  - record_key: OPC-NOTIF-REQ-0001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: OPC-NOTIF-REQ-0002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: OPC-NOTIF-REQ-0003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: OPC-NOTIF-REQ-0004
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: OPC-NOTIF-REQ-0005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: OPC-NOTIF-REQ-0006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: CONF-NOTIFICATIONS-REQ-0001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-002
+    recommendation: accept
+    confidence: low
+    reason: >
+      A redacted setting whose effect is inferred from its name only; confirm its default with the Business Owner.
+  - record_key: LDG-L0-11-003
+    recommendation: accept
+    confidence: low
+    reason: >
+      A redacted setting whose effect is inferred from its name only; confirm its default with the Business Owner.
+  - record_key: LDG-L0-11-004
+    recommendation: accept
+    confidence: low
+    reason: >
+      A redacted setting whose effect is inferred from its name only; confirm its default with the Business Owner.
+  - record_key: LDG-L0-11-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-008
+    recommendation: accept
+    confidence: low
+    reason: >
+      A redacted setting whose effect is inferred from its name only; confirm its default with the Business Owner.
+  - record_key: LDG-L0-11-009
+    recommendation: accept
+    confidence: low
+    reason: >
+      A redacted setting whose effect is inferred from its name only; confirm its default with the Business Owner.
+  - record_key: LDG-L0-11-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-013
+    recommendation: accept
+    confidence: low
+    reason: >
+      A redacted setting whose effect is inferred from its name only; confirm its default with the Business Owner.
+  - record_key: LDG-L0-11-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-019
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-020
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-021
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-022
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-11-023
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-13-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-13-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-13-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-13-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-14-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-14-036
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-15-031
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-51-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-59-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-59-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-59-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-59-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-59-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-59-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-59-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-7-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-73-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-8-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-9-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-9-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L0-9-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-5-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-8-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L1-8-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-2-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-2-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-3-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-3-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-3-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-3-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-3-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-3-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-3-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-5-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-5-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L2-5-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L3-7-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-015
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-016
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-017
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-018
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-019
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-1-020
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-6-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L4-6-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L5-1-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L5-1-008
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L5-1-009
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L5-1-010
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L5-1-011
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L5-1-012
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L5-1-013
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L5-1-014
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L7-2-001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L7-2-002
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L7-2-003
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L7-2-004
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L7-2-005
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L7-2-006
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: LDG-L7-2-007
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: MAILER-NOTIFICATIONS-ENT-0001
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
+  - record_key: XMLD-NOTIF-INT-0008
+    recommendation: accept
+    confidence: high
+    reason: >
+      The statement matches the code and descriptors cited by the record; no pass conflict was found.
