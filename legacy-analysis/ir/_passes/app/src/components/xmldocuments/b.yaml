@@ -1,0 +1,350 @@
+records:
+  - record_key: XMLD-SF-INT-0101
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL exchange a line item as an empty element with six required attributes: `categoryId`, `productId`, `itemId`, `lineNo`, `quantity` and `unitPrice`; in the XSD `lineNo` is a non-negative integer, `quantity` a positive integer and `unitPrice` a decimal of at least `0.0`.
+    confidence: high
+    confidence_basis: >
+      The DTD and the XSD both state the required attributes; the numeric types are only in the XSD, so they are one place.
+    risk_class: operational
+    basis: >
+      TPA line item DTD declares an EMPTY element with REQUIRED attributes; XSD adds types and a minimum for the price.
+    plain_text: >
+      Every line item sent to or from a trading partner names its category, product, item, line number, quantity and unit price. Quantity must be a whole number above zero and the price may not be negative.
+    technical_note: >
+      Shared by the TPA invoice and TPA supplier order documents. Validated against TPALineItem.dtd or TPALineItem.xsd, namespace http://blueprints.j2ee.sun.com/TPALineItem.
+    interface: true
+    stack_metadata:
+      framework: XML schema
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPALineItem.dtd
+        line_start: 39
+        line_end: 47
+        excerpt: |
+          <!ELEMENT tpali:LineItem EMPTY>
+          <!ATTLIST tpali:LineItem
+               xmlns:tpali CDATA #FIXED "http://blueprints.j2ee.sun.com/TPALineItem"	
+               categoryId CDATA #REQUIRED
+               productId CDATA #REQUIRED
+               itemId CDATA #REQUIRED
+               lineNo CDATA #REQUIRED
+               quantity CDATA #REQUIRED
+               unitPrice CDATA #REQUIRED
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPALineItem.xsd
+        line_start: 10
+        line_end: 23
+        excerpt: |
+          <xsd:complexType name="lineItem">
+          <xsd:attribute name="lineNo" type="xsd:nonNegativeInteger" use="required" />
+          <xsd:attribute name="quantity" type="xsd:positiveInteger" use="required" />
+          <xsd:attribute name="unitPrice" type="positiveDecimal" use="required" />
+          <xsd:minInclusive value="0.0" />
+  - record_key: XMLD-OP-INT-0102
+    kind: integration
+    capability_key: order-processing
+    requirement: >
+      The system SHALL exchange an invoice document containing, in order, `OrderId`, `UserId`, `OrderDate`, `ShippingDate` and `LineItems`; `LineItems` holds one or more line items, and in the XSD `OrderDate` and `ShippingDate` are dates and each line item's `itemId` is unique within the invoice; the DTD gives the invoice a `locale` attribute defaulting to `en_US`.
+    confidence: high
+    confidence_basis: >
+      DTD and XSD both define the structure; uniqueness and date typing only in the XSD, locale default only in the DTD.
+    risk_class: operational
+    basis: >
+      TPA invoice schemas.
+    plain_text: >
+      An invoice sent to a partner carries the order number, customer, order date, shipping date and at least one line item, with no item repeated. The language defaults to US English.
+    technical_note: >
+      TPAInvoice.dtd (namespace prefix tpai, imports TPALineItem.dtd) and TPAInvoice.xsd (xsd:unique itemIdUniqueness). The XSD has no locale attribute.
+    interface: true
+    stack_metadata:
+      framework: XML schema
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd
+        line_start: 41
+        line_end: 45
+        excerpt: |
+          <!ELEMENT tpai:Invoice (tpai:OrderId, tpai:UserId, tpai:OrderDate, tpai:ShippingDate, tpai:LineItems)>
+          <!ATTLIST tpai:Invoice
+                  %nsattribute;
+          	locale CDATA "en_US"
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd
+        line_start: 67
+        line_end: 67
+        excerpt: |
+          <!ELEMENT tpai:LineItems (tpali:LineItem+)>
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd
+        line_start: 14
+        line_end: 27
+        excerpt: |
+          <xsd:element name="OrderId" type="xsd:string" />
+          <xsd:element name="UserId" type="xsd:string" />
+          <xsd:element name="OrderDate" type="xsd:date" />
+          <xsd:element name="ShippingDate" type="xsd:date" />
+          <xsd:element ref="tpali:LineItem" minOccurs="1" maxOccurs="unbounded" />
+          <xsd:unique name="itemIdUniqueness">
+          <xsd:field xpath="@itemId"/>
+  - record_key: XMLD-SF-INT-0103
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL exchange a supplier order document containing, in order, `OrderId`, `OrderDate`, `ShippingAddress` and `LineItems`; the shipping address holds `FirstName`, `LastName`, `Street`, `City`, `State`, `Country`, `ZipCode`, `Email` and `Phone`; `LineItems` holds one or more line items, and in the XSD `OrderDate` is a date and each line item's `itemId` is unique within the order.
+    confidence: high
+    confidence_basis: >
+      DTD and XSD agree on structure; date typing and uniqueness only in the XSD.
+    risk_class: operational
+    basis: >
+      TPA supplier order schemas.
+    plain_text: >
+      An order sent to a supplier carries the order number, date, the full shipping name, address, email and phone, and at least one line item with no item repeated.
+    technical_note: >
+      TPASupplierOrder.dtd (prefix tpaso) and TPASupplierOrder.xsd (namespace http://blueprints.j2ee.sun.com/TPASupplierOrder; xsd:unique itemIdUniqueness).
+    interface: true
+    stack_metadata:
+      framework: XML schema
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.dtd
+        line_start: 41
+        line_end: 41
+        excerpt: |
+          <!ELEMENT tpaso:SupplierOrder (tpaso:OrderId, tpaso:OrderDate, tpaso:ShippingAddress, tpaso:LineItems)>
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.dtd
+        line_start: 56
+        line_end: 56
+        excerpt: |
+          <!ELEMENT tpaso:ShippingAddress (tpaso:FirstName, tpaso:LastName, tpaso:Street, tpaso:City, tpaso:State, tpaso:Country, tpaso:ZipCode, tpaso:Email, tpaso:Phone)>
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.dtd
+        line_start: 106
+        line_end: 106
+        excerpt: |
+          <!ELEMENT tpaso:LineItems (tpali:LineItem+)>
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.xsd
+        line_start: 14
+        line_end: 26
+        excerpt: |
+          <xsd:element name="OrderDate" type="xsd:date" />
+          <xsd:element name="ShippingAddress" type="address" />
+          <xsd:element ref="tpali:LineItem" minOccurs="1" maxOccurs="unbounded" />
+          <xsd:unique name="itemIdUniqueness">
+          <xsd:field xpath="@itemId"/>
+  - record_key: XMLD-OP-INT-0104
+    kind: integration
+    capability_key: order-processing
+    requirement: >
+      The system SHALL exchange a purchase order document containing, in order, `OrderId`, `UserId`, `EmailId`, `OrderDate`, `ShipAddress`, `BillAddress`, `TotalPrice`, `CreditCard` and one or more `LineItem`; each address holds `FirstName`, `LastName`, `Street`, `City`, `State`, `Country` and `ZipCode`; the credit card holds `CardNumber`, `ExpiryDate` and `CardType`; the document has a `locale` attribute defaulting to `en_US`.
+    confidence: medium
+    confidence_basis: >
+      One DTD states it; the DTD is the only constraint source and enforcement is in other files.
+    risk_class: financial
+    basis: >
+      Old (1.0) purchase order DTD.
+    plain_text: >
+      A purchase order carries the customer, contact email, date, shipping and billing addresses, the total price, the payment card details and at least one line item. The language defaults to US English.
+    technical_note: >
+      rsrc/schemas/PurchaseOrder.dtd, public id DTD Purchase Order 1.0. Card number travels as plain text in the document.
+    interface: true
+    stack_metadata:
+      framework: DTD
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/PurchaseOrder.dtd
+        line_start: 38
+        line_end: 41
+        excerpt: |
+          <!ELEMENT PurchaseOrder (OrderId, UserId, EmailId, OrderDate, ShipAddress, BillAddress, TotalPrice, CreditCard, LineItem+)>
+          <!ATTLIST PurchaseOrder
+          	locale CDATA "en_US"
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/PurchaseOrder.dtd
+        line_start: 52
+        line_end: 74
+        excerpt: |
+          <!ENTITY % Address "FirstName, LastName, Street, City, State, Country, ZipCode">
+          <!ELEMENT ShipAddress (%Address;)>
+          <!ELEMENT BillAddress (%Address;)>
+          <!ELEMENT CreditCard (CardNumber, ExpiryDate, CardType)>
+  - record_key: XMLD-OP-INT-0105
+    kind: integration
+    capability_key: order-processing
+    requirement: >
+      The system SHALL exchange an invoice document (old 1.0 form) containing, in order, `OrderId`, `UserId`, `OrderDate`, `ShippingDate` and one or more `LineItem`, with a `locale` attribute defaulting to `en_US`.
+    confidence: medium
+    confidence_basis: >
+      One DTD only.
+    risk_class: operational
+    basis: >
+      Old invoice DTD.
+    plain_text: >
+      An invoice lists the order number, customer, order date, shipping date and at least one line item.
+    technical_note: >
+      rsrc/schemas/Invoice.dtd imports LineItem.dtd by public id.
+    interface: true
+    stack_metadata:
+      framework: DTD
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/Invoice.dtd
+        line_start: 38
+        line_end: 44
+        excerpt: |
+          <!ENTITY % LineItem PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Line Item 1.0//EN" "LineItem.dtd">
+          <!ELEMENT Invoice (OrderId, UserId, OrderDate, ShippingDate, LineItem+)>
+          <!ATTLIST Invoice
+          	locale CDATA "en_US"
+  - record_key: XMLD-OP-INT-0106
+    kind: integration
+    capability_key: order-processing
+    requirement: >
+      The system SHALL exchange a line item (old 1.0 form) as the elements `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity` and `UnitPrice`, in that order, all text.
+    confidence: medium
+    confidence_basis: >
+      One DTD; no numeric typing is possible in a DTD.
+    risk_class: operational
+    basis: >
+      Old line item DTD.
+    plain_text: >
+      Each line item names its category, product, item, line number, quantity and unit price.
+    technical_note: >
+      rsrc/schemas/LineItem.dtd; all PCDATA, so quantity and price are not validated as numbers.
+    interface: true
+    stack_metadata:
+      framework: DTD
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/LineItem.dtd
+        line_start: 38
+        line_end: 50
+        excerpt: |
+          <!ELEMENT LineItem (CategoryId, ProductId, ItemId, LineNum, Quantity, UnitPrice)>
+          <!ELEMENT Quantity (#PCDATA)>
+          <!ELEMENT UnitPrice (#PCDATA)>
+  - record_key: XMLD-OP-INT-0107
+    kind: integration
+    capability_key: order-processing
+    requirement: >
+      The system SHALL exchange an order approval document containing one or more `Order` elements, each with an `OrderId` and an `OrderStatus` given as element text.
+    confidence: medium
+    confidence_basis: >
+      One DTD; allowed status values are not stated in it.
+    risk_class: operational
+    basis: >
+      Order approval DTD, with a FIXME comment that the status should be an attribute.
+    plain_text: >
+      An approval message reports, for each order in it, the order number and its new status.
+    technical_note: >
+      rsrc/schemas/OrderApproval.dtd. Status values are not enumerated here.
+    interface: true
+    stack_metadata:
+      framework: DTD
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/OrderApproval.dtd
+        line_start: 38
+        line_end: 45
+        excerpt: |
+          <!ELEMENT OrderApproval (Order+)>
+          <!ELEMENT Order (OrderId, OrderStatus)>
+          <!ELEMENT OrderId (#PCDATA)>
+          <!-- FIXME should be attribute -->
+          <!ELEMENT OrderStatus (#PCDATA)>
+  - record_key: XMLD-NT-INT-0108
+    kind: integration
+    capability_key: notifications
+    requirement: >
+      The system SHALL exchange a mail document containing, in order, `Address`, `Subject` and `Content`, all text.
+    confidence: medium
+    confidence_basis: >
+      One DTD.
+    risk_class: presentational
+    basis: >
+      Mail DTD.
+    plain_text: >
+      A customer email message consists of a recipient address, a subject and a body.
+    technical_note: >
+      rsrc/schemas/Mail.dtd; the catalog maps its public id to a path in the mailer component.
+    interface: true
+    stack_metadata:
+      framework: DTD
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/Mail.dtd
+        line_start: 38
+        line_end: 41
+        excerpt: |
+          <!ELEMENT Mail (Address, Subject, Content)>
+          <!ELEMENT Address (#PCDATA)>
+          <!ELEMENT Subject (#PCDATA)>
+          <!ELEMENT Content (#PCDATA)>
+  - record_key: XMLD-SF-INT-0109
+    kind: integration
+    capability_key: supplier-fulfilment
+    requirement: >
+      The system SHALL exchange a supplier order document (old 1.0 form) containing, in order, `orderid`, `orderdate`, `shipaddress` and one or more `lineitem`; the ship address holds `firstname`, `lastname`, `street`, `city`, `state`, `country` and `zip`.
+    confidence: medium
+    confidence_basis: >
+      One DTD. It declares a `lineitem` element but imports LineItem.dtd, which declares `LineItem`; the match is case-sensitive.
+    risk_class: operational
+    basis: >
+      Old supplier order DTD.
+    plain_text: >
+      A supplier order carries the order number, date, shipping name and address and at least one line item.
+    technical_note: >
+      rsrc/schemas/SupplierOrder.dtd. Element names are lower case, unlike the other old DTDs.
+    interface: true
+    stack_metadata:
+      framework: DTD
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/SupplierOrder.dtd
+        line_start: 38
+        line_end: 63
+        excerpt: |
+          <!ELEMENT SupplierOrder (orderid, orderdate, shipaddress, lineitem+)>
+          <!ENTITY % Address "firstname, lastname, street, city, state, country, zip">
+          <!ELEMENT shipaddress (%Address;)>
+          <!ENTITY % LineItem PUBLIC "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Line Item 1.0//EN" "LineItem.dtd">
+  - record_key: XMLD-DM-INT-0110
+    kind: integration
+    capability_key: data-model
+    requirement: >
+      The system SHALL resolve each exchanged-document schema by its public identifier (for example `DTD TPA-Invoice 1.0`) or, for the three TPA XSDs, by its namespace URL (for example `http://blueprints.j2ee.sun.com/TPAInvoice`), to a schema file under the application's resources, via an entity catalog.
+    confidence: high
+    confidence_basis: >
+      The same catalog appears in two files, one with the XSD mappings and one without.
+    risk_class: operational
+    basis: >
+      EntityCatalog.properties lists old DTDs, TPA DTDs, TPA XSDs and 1.1 component DTDs.
+    plain_text: >
+      Each partner document type is checked against its own definition file, found through a catalogue of names.
+    technical_note: >
+      Two copies. The one under the blueprints rsrc folder maps the XSD namespaces; rsrc/schemas copy does not. Catalog also points to purchaseorder, supplierpo, lineitem, address, contactinfo and creditcard component DTDs in other modules. The Mail 1.0 entry points to the mailer module.
+    interface: true
+    stack_metadata:
+      framework: entity resolver catalog
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/rsrc/EntityCatalog.properties
+        line_start: 9
+        line_end: 15
+        excerpt: |
+          #New TPA DTDs and XSDs
+          -//Sun\ Microsystems,\ Inc.\ -\ J2EE\ Blueprints\ Group//DTD\ TPA-Invoice\ 1.0//EN: /com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd
+          http\://blueprints.j2ee.sun.com/TPAInvoice: /com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/EntityCatalog.properties
+        line_start: 9
+        line_end: 12
+        excerpt: |
+          #New TPA DTDs
+          -//Sun\ Microsystems,\ Inc.\ -\ J2EE\ Blueprints\ Group//DTD\ TPA-Invoice\ 1.0//EN: /com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd
+findings: []
+suspected_defects:
+  - capability_key: supplier-fulfilment
+    record_keys: [XMLD-SF-INT-0109]
+    severity: low
+    category: other
+    title: Old supplier order DTD names its line item in lower case
+    description: >
+      SupplierOrder.dtd requires a lowercase lineitem element but the imported LineItem.dtd declares LineItem, so the element used is undeclared in the DTD.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/SupplierOrder.dtd
+        line_start: 38
+        line_end: 38
+      - path: legacy-source/app/src/components/xmldocuments/src/rsrc/schemas/LineItem.dtd
+        line_start: 38
+        line_end: 38
+files_without_records:
+  - path: legacy-source/app/src/components/xmldocuments/src/build.xml
+    reason: build-glue
+    note: >
+      Ant compile and jar of the module, copies the schema resources; no business behaviour.
