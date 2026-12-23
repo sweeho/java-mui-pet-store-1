@@ -1,0 +1,48 @@
+records:
+  - record_key: DDL4-DM-ENT-0001
+    kind: entity
+    capability_key: data-model
+    requirement: >
+      The system SHALL expose a read-only order status view `v_order_status` that returns, for each
+      purchase order that has a matching order manager row (inner join where `m.order_id = p.po_id`),
+      the columns `po_id`, `po_user_id`, `po_date`, `po_value` from `purchase_order` and `status`
+      from `order_manager`. A purchase order with no order manager row is not returned.
+    confidence: high
+    confidence_basis: >
+      The view is defined identically in the Cloudscape and Oracle schema scripts, so it is
+      read in two places. The definition is short and fully visible.
+    risk_class: operational
+    basis: >
+      The view definition joins the two tables on order id and projects five columns.
+    plain_text: >
+      There is an order status list that shows, for every order that has a status record, who placed
+      it, when, its value and its current status. Orders without a status record do not appear.
+    technical_note: >
+      CREATE VIEW v_order_status in both the Cloudscape and Oracle DDL scripts, identical text.
+      Inner JOIN purchase_order to order_manager.
+    interface: false
+    traces:
+      - kind: db_object
+        path: db/schema/petstore_cloudscape.sql
+        anchor: v_order_status
+        line_start: 226
+        line_end: 228
+        excerpt: |
+          CREATE VIEW v_order_status AS
+            SELECT p.po_id, p.po_user_id, p.po_date, p.po_value, m.status
+            FROM purchase_order p JOIN order_manager m ON m.order_id = p.po_id;
+      - kind: db_object
+        path: db/schema/petstore_oracle.sql
+        anchor: v_order_status
+        line_start: 226
+        line_end: 228
+        excerpt: |
+          CREATE VIEW v_order_status AS
+            SELECT p.po_id, p.po_user_id, p.po_date, p.po_value, m.status
+            FROM purchase_order p JOIN order_manager m ON m.order_id = p.po_id;
+    stack_metadata:
+      db.object: v_order_status
+      db.kind: view
+      db.reads: purchase_order, order_manager
+findings: []
+suspected_defects: []
