@@ -1,0 +1,594 @@
+records:
+  - record_key: DBB-NBO-BR-0001
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the catalog check job, report each category that has no product as a row
+      starting with `C1`.
+    confidence: high
+    confidence_basis: >
+      Stated in the file header comment and implemented by the query; one place.
+    risk_class: operational
+    basis: >
+      Query selects 'C1' and catid for categories without a product.
+    plain_text: >
+      Every category must contain at least one product; categories with none are reported.
+    technical_note: >
+      Query C1 in PS_CATALOG_CHECK uses NOT EXISTS against product on catid.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/catalog_check.sql
+        line_start: 3
+        line_end: 5
+        excerpt: |2
+          -- C1: categories with no product
+          SELECT 'C1' AS chk, c.catid FROM category c
+           WHERE NOT EXISTS (SELECT 1 FROM product p WHERE p.catid = c.catid);
+    stack_metadata:
+      job.id: "PS_CATALOG_CHECK"
+      db.object: "category, product"
+  - record_key: DBB-NBO-BR-0002
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the catalog check job, report each product that has no item as a row starting
+      with `C2`.
+    confidence: high
+    confidence_basis: >
+      Comment plus query.
+    risk_class: operational
+    basis: >
+      NOT EXISTS against item on productid.
+    plain_text: >
+      Every product must have at least one item; products without items are reported.
+    technical_note: >
+      Query C2 in PS_CATALOG_CHECK.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/catalog_check.sql
+        line_start: 6
+        line_end: 8
+        excerpt: |2
+          -- C2: products with no item
+          SELECT 'C2' AS chk, p.productid FROM product p
+           WHERE NOT EXISTS (SELECT 1 FROM item i WHERE i.productid = p.productid);
+    stack_metadata:
+      job.id: "PS_CATALOG_CHECK"
+      db.object: "product, item"
+  - record_key: DBB-NBO-BR-0003
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the catalog check job, report each item detail row whose `listprice` is below
+      its `unitcost` as a row starting with `C3` with the item id and locale.
+    confidence: high
+    confidence_basis: >
+      Comment plus query.
+    risk_class: financial
+    basis: >
+      Compares listprice with unitcost per item_details row.
+    plain_text: >
+      No item may be priced below its cost; any that are, per language, are reported.
+    technical_note: >
+      Query C3 compares listprice < unitcost on item_details.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/catalog_check.sql
+        line_start: 9
+        line_end: 10
+        excerpt: |2
+          -- C3: items priced below cost
+          SELECT 'C3' AS chk, itemid, locale FROM item_details WHERE listprice < unitcost;
+    stack_metadata:
+      job.id: "PS_CATALOG_CHECK"
+      db.object: "item_details"
+  - record_key: DBB-NBO-BR-0004
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the catalog check job, report as `C4` each item and locale pair where the
+      locale is one of its category's `category_details` locales and the item has no `item_details` row
+      for that locale.
+    confidence: medium
+    confidence_basis: >
+      Comment and query differ in how the locale set is defined, so the live set is whatever
+      category_details holds.
+    risk_class: operational
+    basis: >
+      Comment says locales the store serves; the query derives them from category_details.
+    plain_text: >
+      Every item needs a description in each language its category is offered in; missing ones are
+      reported.
+    technical_note: >
+      Query C4 joins item to category_details through product. The comment names the served locales
+      `en_US`, `ja_JP`, `zh_CN` but the query takes locales from category_details, not a fixed list.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/catalog_check.sql
+        line_start: 11
+        line_end: 14
+        excerpt: |2
+          -- C4: items missing a description for a locale the store serves (en_US, ja_JP, zh_CN)
+          SELECT 'C4' AS chk, i.itemid, l.locale FROM item i, category_details l
+           WHERE l.catid = (SELECT p.catid FROM product p WHERE p.productid = i.productid)
+             AND NOT EXISTS (SELECT 1 FROM item_details d WHERE d.itemid = i.itemid AND d.locale = l.locale);
+    stack_metadata:
+      job.id: "PS_CATALOG_CHECK"
+      db.object: "item, category_details, item_details"
+  - record_key: DBB-NBO-BR-0005
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the catalog check job, report each item that has no inventory row as a row
+      starting with `C5`.
+    confidence: high
+    confidence_basis: >
+      Comment plus query.
+    risk_class: operational
+    basis: >
+      NOT EXISTS against inventory on item_id.
+    plain_text: >
+      Every item must be stocked by the supplier; unstocked items are reported.
+    technical_note: >
+      Query C5 NOT EXISTS against inventory.item_id.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/catalog_check.sql
+        line_start: 15
+        line_end: 17
+        excerpt: |2
+          -- C5: items the supplier does not stock
+          SELECT 'C5' AS chk, i.itemid FROM item i
+           WHERE NOT EXISTS (SELECT 1 FROM inventory v WHERE v.item_id = i.itemid);
+    stack_metadata:
+      job.id: "PS_CATALOG_CHECK"
+      db.object: "inventory"
+  - record_key: DBB-NBO-BR-0006
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL fail the catalog check job with exit code `4` when any query row starts with `C1`
+      to `C5`.
+    confidence: medium
+    confidence_basis: >
+      Only the header comment states it; the enforcing wrapper is outside this shard.
+    risk_class: operational
+    basis: >
+      Header comment: each query must return 0 rows; job fails with code 4.
+    plain_text: >
+      The nightly catalog check is marked failed when any integrity problem is found.
+    technical_note: >
+      The SQL header states the script fails the job (code 4); the exit-code handling itself is in the
+      wrapper script, not in this file.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/catalog_check.sql
+        line_start: 1
+        line_end: 2
+        excerpt: |2
+          -- PS_CATALOG_CHECK: catalog integrity checks. Each query must return 0 rows;
+          -- the script fails the job (code 4) when any row starts with C1 to C5.
+    stack_metadata:
+      job.id: "PS_CATALOG_CHECK"
+  - record_key: DBB-NBO-REQ-0007
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the catalog check job, write for the log the total count of categories
+      (`categories`) and of items (`items`).
+    confidence: medium
+    confidence_basis: >
+      One clear place.
+    risk_class: presentational
+    basis: >
+      Two COUNT queries labelled for the log.
+    plain_text: >
+      The catalog check also logs how many categories and items exist.
+    technical_note: >
+      Two COUNT(*) queries.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/catalog_check.sql
+        line_start: 18
+        line_end: 20
+        excerpt: |2
+          -- Totals for the log
+          SELECT COUNT(*) AS categories FROM category;
+          SELECT COUNT(*) AS items FROM item;
+    stack_metadata:
+      job.id: "PS_CATALOG_CHECK"
+  - record_key: DBB-NBO-REQ-0008
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL back up the PetStoreDB database online by calling
+      `SYSCS_UTIL.SYSCS_BACKUP_DATABASE` into `/var/petstore/backup`, producing
+      `/var/petstore/backup/PetStoreDB`, which the script then moves to a dated folder.
+    confidence: medium
+    confidence_basis: >
+      One clear place; the dated move is only a comment.
+    risk_class: operational
+    basis: >
+      Comment and CALL statement.
+    plain_text: >
+      The database is backed up nightly while running, into a dated folder.
+    technical_note: >
+      Derby system procedure call; the move to a dated folder is described in the comment and done by the
+      wrapper script, not in this file.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/db_backup.sql
+        line_start: 1
+        line_end: 3
+        excerpt: |2
+          -- PS_DB_BACKUP: online backup of PetStoreDB.
+          -- Derby writes /var/petstore/backup/PetStoreDB; the script moves it to a dated folder.
+          CALL SYSCS_UTIL.SYSCS_BACKUP_DATABASE('/var/petstore/backup');
+    stack_metadata:
+      job.id: "PS_DB_BACKUP"
+      db.object: "PetStoreDB"
+  - record_key: DBB-NBO-REQ-0009
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the inventory report job, list supplier items whose `quantity` is below
+      `:LOW_QTY` (the value of `PS_LOW_STOCK_QTY` from `conf/env.sh`) with item id, product id, the
+      `en_US` description and quantity, ordered by quantity then item id, lowest first.
+    confidence: high
+    confidence_basis: >
+      Comment and query agree; threshold from configuration.
+    risk_class: operational
+    basis: >
+      Query filters quantity < :LOW_QTY, orders by quantity, item_id.
+    plain_text: >
+      A low-stock list is produced showing items under the configured threshold, lowest first, with the
+      English description.
+    technical_note: >
+      Join of inventory, item and item_details with locale en_US; threshold bound from env.sh.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/inventory_report.sql
+        line_start: 1
+        line_end: 8
+        excerpt: |2
+          -- PS_INVENTORY_REPORT: supplier stock below the threshold, lowest first.
+          -- :LOW_QTY is PS_LOW_STOCK_QTY from conf/env.sh.
+          SELECT i.item_id, p.productid, d.descn, i.quantity
+            FROM inventory i
+            JOIN item p ON p.itemid = i.item_id
+            JOIN item_details d ON d.itemid = i.item_id AND d.locale = 'en_US'
+           WHERE i.quantity < :LOW_QTY
+           ORDER BY i.quantity, i.item_id;
+    stack_metadata:
+      job.id: "PS_INVENTORY_REPORT"
+  - record_key: DBB-NBO-REQ-0010
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the inventory report job, also output `items_tracked` (count of inventory rows)
+      and `units_in_stock` (sum of `quantity`).
+    confidence: medium
+    confidence_basis: >
+      One place.
+    risk_class: presentational
+    basis: >
+      COUNT(*) and SUM(quantity) on inventory.
+    plain_text: >
+      The stock report ends with total items tracked and total units in stock.
+    technical_note: >
+      Aggregate query over inventory.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/inventory_report.sql
+        line_start: 10
+        line_end: 10
+        excerpt: |2
+          SELECT COUNT(*) AS items_tracked, SUM(quantity) AS units_in_stock FROM inventory;
+    stack_metadata:
+      job.id: "PS_INVENTORY_REPORT"
+  - record_key: DBB-NBO-BR-0011
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the order aging report, list as rows starting with `STUCK` each order whose
+      status is `PENDING` or `APPROVED` and whose `po_date` is before `:CUTOFF_MS` (now minus 24 hours in
+      epoch milliseconds), with po id, user id, locale, value and status, ordered by `po_date`.
+    confidence: high
+    confidence_basis: >
+      Comments explain meaning and query implements it.
+    risk_class: operational
+    basis: >
+      Query filter on status IN and po_date < :CUTOFF_MS.
+    plain_text: >
+      Orders still waiting for admin approval or for supplier invoice after 24 hours are reported as
+      stuck.
+    technical_note: >
+      Join of purchase_order and order_manager; PENDING means waiting for the admin client, APPROVED means
+      sent to the supplier with no invoice yet.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/order_aging.sql
+        line_start: 1
+        line_end: 7
+        excerpt: |2
+          -- PS_ORDER_AGING_REPORT: orders still PENDING or APPROVED after 24 hours.
+          -- PENDING = waiting for the admin client. APPROVED = sent to the supplier, no invoice yet.
+          -- :CUTOFF_MS is now minus 24 hours in epoch milliseconds. Report rows start with STUCK.
+          SELECT 'STUCK' AS chk, p.po_id, p.po_user_id, p.po_locale, p.po_value, m.status
+            FROM purchase_order p JOIN order_manager m ON m.order_id = p.po_id
+           WHERE m.status IN ('PENDING', 'APPROVED') AND p.po_date < :CUTOFF_MS
+           ORDER BY p.po_date;
+    stack_metadata:
+      job.id: "PS_ORDER_AGING_REPORT"
+      db.object: "purchase_order, order_manager"
+  - record_key: DBB-NBO-REQ-0012
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the order aging report, output the number of orders for each `order_manager`
+      status, ordered by status.
+    confidence: medium
+    confidence_basis: >
+      One place.
+    risk_class: presentational
+    basis: >
+      Group-by query.
+    plain_text: >
+      The aging report also shows how many orders are in each status.
+    technical_note: >
+      GROUP BY status.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/order_aging.sql
+        line_start: 9
+        line_end: 9
+        excerpt: |2
+          SELECT status, COUNT(*) AS orders FROM order_manager GROUP BY status ORDER BY status;
+    stack_metadata:
+      job.id: "PS_ORDER_AGING_REPORT"
+  - record_key: DBB-NBO-BR-0013
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, in the order aging report, list as rows starting with `MISMATCH` each order whose
+      supplier order `po_status` is `COMPLETED` while its `order_manager` status is not `COMPLETED`, with
+      order id, status and supplier status.
+    confidence: high
+    confidence_basis: >
+      Comment gives the cause; query implements it.
+    risk_class: operational
+    basis: >
+      Query filter s.po_status='COMPLETED' AND m.status<>'COMPLETED'.
+    plain_text: >
+      Orders the supplier has invoiced but our order processing never closed are reported, because the
+      invoice message was lost.
+    technical_note: >
+      Join of order_manager and supplier_order on po_id.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/order_aging.sql
+        line_start: 11
+        line_end: 14
+        excerpt: |2
+          -- Supplier invoiced (COMPLETED) but the OPC never closed the order: the invoice message was lost.
+          SELECT 'MISMATCH' AS chk, m.order_id, m.status, s.po_status
+            FROM order_manager m JOIN supplier_order s ON s.po_id = m.order_id
+           WHERE s.po_status = 'COMPLETED' AND m.status <> 'COMPLETED';
+    stack_metadata:
+      job.id: "PS_ORDER_AGING_REPORT"
+      db.object: "order_manager, supplier_order"
+  - record_key: DBB-NBO-REQ-0014
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL export yesterday's purchase orders (where `po_date` is at least `:LO_MS` (yesterday
+      00:00) and below `:HI_MS` (today 00:00), in epoch milliseconds) for Finance as a CSV with columns po
+      id, user id, date, locale, value, line item count and order status, ordered by po id.
+    confidence: high
+    confidence_basis: >
+      Comment and query agree.
+    risk_class: financial
+    basis: >
+      Query with date window and ordering.
+    plain_text: >
+      Each day the previous day's orders are exported to a file for Finance.
+    technical_note: >
+      Derby SYSCS_EXPORT_QUERY; bound values supplied by the wrapper script.
+    interface: true
+    traces:
+      - path: legacy-source/db/batch/order_extract.sql
+        line_start: 5
+        line_end: 12
+        excerpt: |2
+          CALL SYSCS_UTIL.SYSCS_EXPORT_QUERY(
+            'SELECT p.po_id, p.po_user_id, p.po_date, p.po_locale, p.po_value,
+                    (SELECT COUNT(*) FROM po_line_item l WHERE l.po_id = p.po_id),
+                    m.status
+               FROM purchase_order p JOIN order_manager m ON m.order_id = p.po_id
+              WHERE p.po_date >= :LO_MS AND p.po_date < :HI_MS
+              ORDER BY p.po_id',
+            ':OUT_FILE', ',', '"', 'UTF-8');
+    stack_metadata:
+      job.id: "PS_ORDER_EXTRACT"
+      db.object: "purchase_order, po_line_item, order_manager"
+  - record_key: DBB-NBO-REQ-0015
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL write the order extract with field delimiter `,`, quote character `"` and encoding
+      `UTF-8` to `:OUT_FILE`, and the script renames the file to `orders_YYYYMMDD.csv`.
+    confidence: medium
+    confidence_basis: >
+      Arguments stated in code; naming only in comment.
+    risk_class: financial
+    basis: >
+      Export call parameters and header comment.
+    plain_text: >
+      The Finance file is comma-separated, quoted, UTF-8 and named by date.
+    technical_note: >
+      Export arguments; rename is done by the wrapper script described in the comment.
+    interface: true
+    traces:
+      - path: legacy-source/db/batch/order_extract.sql
+        line_start: 1
+        line_end: 12
+        excerpt: |2
+          -- PS_ORDER_EXTRACT: export yesterday's purchase orders for Finance.
+          -- :LO_MS and :HI_MS are epoch milliseconds (yesterday 00:00 and today 00:00),
+          -- :OUT_FILE is the export target. The script binds them and renames the file
+          -- to orders_YYYYMMDD.csv.
+          CALL SYSCS_UTIL.SYSCS_EXPORT_QUERY(
+            'SELECT p.po_id, p.po_user_id, p.po_date, p.po_locale, p.po_value,
+                    (SELECT COUNT(*) FROM po_line_item l WHERE l.po_id = p.po_id),
+                    m.status
+               FROM purchase_order p JOIN order_manager m ON m.order_id = p.po_id
+              WHERE p.po_date >= :LO_MS AND p.po_date < :HI_MS
+              ORDER BY p.po_id',
+            ':OUT_FILE', ',', '"', 'UTF-8');
+    stack_metadata:
+      job.id: "PS_ORDER_EXTRACT"
+  - record_key: DBB-NBO-BR-0016
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL delete orders whose status is `COMPLETED` or `DENIED` and whose `po_date` is before
+      `:CUTOFF_MS` (retention limit, 180 days per the comment), and SHALL run this only after the order
+      extract.
+    confidence: medium
+    confidence_basis: >
+      The 180 days is only in the comment; the cutoff value is bound outside this file.
+    risk_class: regulated
+    basis: >
+      Insert-select filter and header comments.
+    plain_text: >
+      Finished or rejected orders older than 180 days are removed, only after they have been exported.
+    technical_note: >
+      Selection into a session temporary table; order-after-extract is a header comment, enforced
+      elsewhere.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/order_purge.sql
+        line_start: 1
+        line_end: 15
+        excerpt: |2
+          -- PS_ORDER_PURGE: delete COMPLETED and DENIED orders older than 180 days.
+          -- Runs only after PS_ORDER_EXTRACT so every order has been extracted first.
+          -- :CUTOFF_MS is the retention limit in epoch milliseconds.
+          AUTOCOMMIT OFF;
+          
+          DECLARE GLOBAL TEMPORARY TABLE session.purge_po
+            (po_id VARCHAR(40), contact_id VARCHAR(40), card_id VARCHAR(40), address_id VARCHAR(40))
+            ON COMMIT PRESERVE ROWS NOT LOGGED;
+          
+          INSERT INTO session.purge_po
+            SELECT p.po_id, p.contact_id, p.card_id, c.address_id
+              FROM purchase_order p
+              JOIN order_manager m ON m.order_id = p.po_id
+              JOIN contact_info c ON c.contact_id = p.contact_id
+             WHERE m.status IN ('COMPLETED', 'DENIED') AND p.po_date < :CUTOFF_MS;
+    stack_metadata:
+      job.id: "PS_ORDER_PURGE"
+      db.object: "purchase_order, order_manager"
+  - record_key: DBB-NBO-BR-0017
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      GIVEN an order has no matching `contact_info` row, WHEN the purge selects orders, THEN that order
+      SHALL NOT be selected for deletion.
+    confidence: low
+    confidence_basis: >
+      Inferred from join semantics, not stated.
+    risk_class: operational
+    basis: >
+      Inner join on contact_info.
+    plain_text: >
+      Old orders with no contact record are never purged.
+    technical_note: >
+      The inner JOIN to contact_info drops such orders.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/order_purge.sql
+        line_start: 10
+        line_end: 15
+        excerpt: |2
+          INSERT INTO session.purge_po
+            SELECT p.po_id, p.contact_id, p.card_id, c.address_id
+              FROM purchase_order p
+              JOIN order_manager m ON m.order_id = p.po_id
+              JOIN contact_info c ON c.contact_id = p.contact_id
+             WHERE m.status IN ('COMPLETED', 'DENIED') AND p.po_date < :CUTOFF_MS;
+    stack_metadata:
+      job.id: "PS_ORDER_PURGE"
+  - record_key: DBB-NBO-BR-0018
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: >
+      The system SHALL, for each selected order, delete in this order its supplier line items, supplier
+      order, order line items, order manager row, purchase order, contact info, address and credit card,
+      and SHALL commit once at the end with auto-commit off so the purge is all or nothing.
+    confidence: high
+    confidence_basis: >
+      Code is explicit; commit and AUTOCOMMIT OFF in separate lines.
+    risk_class: regulated
+    basis: >
+      Delete statements and commit.
+    plain_text: >
+      A purged order is removed completely, with its contact, address and card details, in one all-or-
+      nothing step.
+    technical_note: >
+      Eight DELETEs against the temporary table, then COMMIT.
+    interface: false
+    traces:
+      - path: legacy-source/db/batch/order_purge.sql
+        line_start: 6
+        line_end: 26
+        excerpt: |2
+          DECLARE GLOBAL TEMPORARY TABLE session.purge_po
+            (po_id VARCHAR(40), contact_id VARCHAR(40), card_id VARCHAR(40), address_id VARCHAR(40))
+            ON COMMIT PRESERVE ROWS NOT LOGGED;
+          
+          INSERT INTO session.purge_po
+            SELECT p.po_id, p.contact_id, p.card_id, c.address_id
+              FROM purchase_order p
+              JOIN order_manager m ON m.order_id = p.po_id
+              JOIN contact_info c ON c.contact_id = p.contact_id
+             WHERE m.status IN ('COMPLETED', 'DENIED') AND p.po_date < :CUTOFF_MS;
+          
+          DELETE FROM supplier_line_item WHERE po_id IN (SELECT po_id FROM session.purge_po);
+          DELETE FROM supplier_order     WHERE po_id IN (SELECT po_id FROM session.purge_po);
+          DELETE FROM po_line_item       WHERE po_id IN (SELECT po_id FROM session.purge_po);
+          DELETE FROM order_manager      WHERE order_id IN (SELECT po_id FROM session.purge_po);
+          DELETE FROM purchase_order     WHERE po_id IN (SELECT po_id FROM session.purge_po);
+          DELETE FROM contact_info       WHERE contact_id IN (SELECT contact_id FROM session.purge_po);
+          DELETE FROM address            WHERE address_id IN (SELECT address_id FROM session.purge_po);
+          DELETE FROM credit_card        WHERE card_id IN (SELECT card_id FROM session.purge_po);
+          
+          COMMIT;
+    stack_metadata:
+      job.id: "PS_ORDER_PURGE"
+      db.object: "supplier_line_item, supplier_order, po_line_item, order_manager, purchase_order, contact_info, address, credit_card"
+findings: []
+suspected_defects:
+  - capability_key: nightly-batch-operations
+    record_keys: [DBB-NBO-BR-0004]
+    severity: low
+    category: contradicts-document
+    title: Locale list in comment differs from query
+    description: >
+      The comment names fixed locales en_US, ja_JP, zh_CN; the query uses the locales held in category_details.
+    traces:
+      - path: legacy-source/db/batch/catalog_check.sql
+        line_start: 11
+        line_end: 14
+  - capability_key: nightly-batch-operations
+    record_keys: [DBB-NBO-BR-0018]
+    severity: medium
+    category: data-corruption
+    title: Purge deletes contact, address and card rows by id without checking other references
+    description: >
+      Contact info, address and credit card rows are deleted by id; if another order shared them the delete would remove data still in use or fail.
+    traces:
+      - path: legacy-source/db/batch/order_purge.sql
+        line_start: 22
+        line_end: 24
+files_without_records: []
