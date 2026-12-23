@@ -1,0 +1,594 @@
+records:
+  - record_key: PSTORE-CATALOG-SCR-C001
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL render every storefront screen through one page template chosen by locale: `/template.jsp` for en_US, `/ja/template.jsp` for ja_JP and `/zh/template.jsp`-style locale folder for zh_CN as declared in each locale's screen definition file.
+    confidence: medium
+    confidence_basis: >
+      The default-template element is one line per locale file; the zh_CN value was read from the line listing, not independently re-quoted beyond the file cited.
+    risk_class: presentational
+    basis: >
+      Each locale has its own screen definitions file whose default-template names the template page; the ja_JP variant points into a ja folder and its screens use ja-folder banner, sidebar, body, mylist and footer pages.
+    plain_text: >
+      Each language of the storefront has its own page layout, so Japanese and Chinese shoppers see pages built for their language while English shoppers see the default layout.
+    technical_note: >
+      WAF screendefinitions_<locale>.xml defines default-template; each screen fills banner, sidebar, body, mylist, footer parameters. Locale chosen at runtime by the WAF screen resolver (not in this shard).
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 43
+        line_end: 43
+        excerpt: |
+            <default-template>/template.jsp</default-template>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml
+        line_start: 43
+        line_end: 43
+        excerpt: |
+            <default-template>/ja/template.jsp</default-template>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml
+        line_start: 43
+        line_end: 43
+        excerpt: |
+            <default-template>/zh/template.jsp</default-template>
+    stack_metadata:
+      framework: WAF screen definitions
+      jsp.page: /template.jsp
+      message.locales: 2
+      locale.ja_JP: /ja/template.jsp
+  - record_key: PSTORE-CATALOG-SCR-C002
+    kind: screen
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL define 19 storefront screens (main, cart, category, product, item, update_customer, search, create_customer, order_complete, customer, enter_order_information, signoff, signon_welcome, signon, duplicate_account, signon_create, signon_error, cart_empty_order_error, general_error), each with a title; the en_US titles include `Welcome to the BluePrints Petstore`, `Cart`, `Items`, `Product`, `Item`, `Update Account`, `Search`, `Order Placed` and `Sign On`.
+    confidence: high
+    confidence_basis: >
+      Three locale files declare the same screen names with translated titles, so the structure is stated three times.
+    risk_class: presentational
+    basis: >
+      Screen definitions list per screen a title parameter and the banner, sidebar, body and footer pages; main, cart, category, product, item, update_customer, search, create_customer, order_complete, customer and signon_welcome also carry a mylist, while enter_order_information, signoff, signon, duplicate_account, signon_create, signon_error, cart_empty_order_error and general_error do not.
+    plain_text: >
+      The storefront has a fixed set of pages (home, cart, categories, products, items, search, account, sign on, order placed and error pages), each with its own title in every supported language.
+    technical_note: >
+      screendefinitions_en_US.xml lines 45-208. In ja_JP the screens category and product titles appear in a different order and several titles remain English (Cart, Create Customer, Order Placed, Sign On...). zh_CN translates all titles.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 45
+        line_end: 63
+        excerpt: |
+            <screen name="main">
+              <parameter key="title" value="Welcome to the BluePrints Petstore" direct="true"/>
+              <parameter key="banner" value="/banner.jsp" />
+              <parameter key="sidebar" value="/sidebar.jsp" />
+              <parameter key="body" value="/main.jsp" />
+              <parameter key="mylist" value="/mylist.jsp" />
+              <parameter key="advicebanner" value="/advice_banner.jsp" />
+              <parameter key="footer" value="/footer.jsp" />
+             </screen>
+
+             <screen name="cart">
+              <parameter key="title" value="Cart" direct="true"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_ja_JP.xml
+        line_start: 46
+        line_end: 46
+        excerpt: |
+            <parameter key="title" value="ようこそ" direct="true"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml
+        line_start: 46
+        line_end: 46
+        excerpt: |
+            <parameter key="title" value="欢迎您" direct="true"/>
+    stack_metadata:
+      framework: WAF screen definitions
+      message.locales: 2
+      locale.ja_JP: ようこそ
+      locale.zh_CN: 欢迎您
+  - record_key: PSTORE-ACCOUNT-RULE-C003
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL require sign-on before showing `customer.screen`, running `customer.do`, showing `enter_order_information.screen` or showing `signon_welcome.screen`; all other screens are not listed as protected.
+    confidence: medium
+    confidence_basis: >
+      One declarative file states the protected list; no role is named and enforcement code is outside this shard.
+    risk_class: regulated
+    basis: >
+      The sign-on configuration lists four security constraints, each naming one resource with no role restriction.
+    plain_text: >
+      A shopper must sign in before viewing or changing their customer details, entering order information, or reaching the signed-in welcome page.
+    technical_note: >
+      signon-config.xml security-constraint / web-resource-collection entries (not web.xml); enforced by the WAF sign-on filter.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/signon-config.xml
+        line_start: 49
+        line_end: 79
+        excerpt: |
+            <security-constraint>
+               <web-resource-collection>
+                <web-resource-name>Customer Screen</web-resource-name>
+                <url-pattern>customer.screen</url-pattern>
+               </web-resource-collection>
+             </security-constraint>
+             <security-constraint>
+               <web-resource-collection>
+                <web-resource-name>Customer Action</web-resource-name>
+                <url-pattern>customer.do</url-pattern>
+               </web-resource-collection>
+             </security-constraint>
+             <url-pattern>enter_order_information.screen</url-pattern>
+             <url-pattern>signon_welcome.screen</url-pattern>
+    stack_metadata:
+      url.pattern: customer.screen, customer.do, enter_order_information.screen, signon_welcome.screen
+  - record_key: PSTORE-ACCOUNT-WF-C004
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: >
+      GIVEN a visitor requests a protected resource WHEN sign-on is needed THEN the system SHALL show `signon.screen`, and WHEN sign-on fails THEN it SHALL show `signon_error.screen`.
+    confidence: medium
+    confidence_basis: >
+      Stated once in configuration; error page body is a separate JSP not in this shard.
+    risk_class: operational
+    basis: >
+      The sign-on configuration names the form login page and the error page.
+    plain_text: >
+      Visitors who need to sign in see the sign-on form; a failed sign-on shows a sign-on error page.
+    technical_note: >
+      signon-config.xml signon-form-login-page and signon-form-error-page. Titles: en `Sign On` / `Sign On Error`, zh_CN `登入` / `登入错误`, ja_JP titles stay English.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/signon-config.xml
+        line_start: 40
+        line_end: 47
+        excerpt: |
+             <signon-form-login-page>
+              signon.screen
+             </signon-form-login-page>
+             <!-- Error Page When Sign On fails-->
+             <signon-form-error-page>
+              signon_error.screen
+             </signon-form-error-page>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_zh_CN.xml
+        line_start: 187
+        line_end: 187
+        excerpt: |
+            <parameter key="title" value="登入错误" direct="true"/>
+    stack_metadata:
+      url.pattern: signon.screen, signon_error.screen
+      message.locales: 2
+      locale.zh_CN: 登入错误
+  - record_key: PSTORE-CART-WF-C005
+    kind: workflow
+    capability_key: shopping-cart
+    requirement: >
+      The system SHALL map the URLs `order.do` to `order_complete.screen`, `signoff.do` to `signoff.screen`, `createuser.do` to `create_customer.screen`, `customer.do` to `customer.screen`, `cart.do` to `cart.screen`; `createcustomer.do` and `changelocale.do` use a flow handler to pick the next screen, and `createcustomer.do` returns to `main.screen` on result `MAIN_SCREEN`.
+    confidence: medium
+    confidence_basis: >
+      One declarative file; action implementations are outside this shard.
+    risk_class: operational
+    basis: >
+      URL mappings pair each action URL with its result screen, a web action class and for two URLs a flow handler.
+    plain_text: >
+      Each shopper action (placing an order, signing off, creating an account, viewing customer details, using the cart, changing language) leads to a defined next page.
+    technical_note: >
+      mappings.xml url-mapping elements; filed under shopping-cart as the nearest home for a mixed storefront navigation list.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml
+        line_start: 159
+        line_end: 189
+        excerpt: |
+            <url-mapping url="order.do" screen="order_complete.screen" >
+            <url-mapping url="signoff.do" screen="signoff.screen" >
+            <url-mapping url="createuser.do" screen="create_customer.screen" >
+            <url-mapping url="createcustomer.do" useFlowHandler="true" >
+               <handler-result result="MAIN_SCREEN" screen="main.screen"/>
+            <url-mapping url="customer.do" screen="customer.screen" >
+            <url-mapping url="changelocale.do" useFlowHandler="true" >
+            <url-mapping url="cart.do" screen="cart.screen" >
+    stack_metadata:
+      framework: WAF controller
+      url.pattern: order.do, signoff.do, createuser.do, createcustomer.do, customer.do, changelocale.do, cart.do
+  - record_key: PSTORE-ACCOUNT-RULE-C006
+    kind: business-rule
+    capability_key: checkout-and-payment
+    requirement: >
+      WHEN an order is submitted with an empty shopping cart THEN the system SHALL show `cart_empty_order_error.screen`; WHEN account creation finds an existing account THEN it SHALL show `duplicate_account.screen`; WHEN any other general failure occurs THEN it SHALL show `error.screen`.
+    confidence: medium
+    confidence_basis: >
+      Declared once; the exception classes are thrown elsewhere. The target screen `error.screen` has no definition named error (the defined screen is general_error), noted below as a suspected defect.
+    risk_class: operational
+    basis: >
+      Three exception mappings send exception types to error screens.
+    plain_text: >
+      Ordering with an empty cart, creating an account that already exists, and unexpected failures each lead to their own error page.
+    technical_note: >
+      mappings.xml exception-mapping for ShoppingCartEmptyOrderException, DuplicateAccountException, GeneralFailureException. Titles: `Cart Empty Error`, `Duplicate Account`, `General Error`.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml
+        line_start: 191
+        line_end: 193
+        excerpt: |
+            <exception-mapping exception-class="com.sun.j2ee.blueprints.petstore.controller.exceptions.ShoppingCartEmptyOrderException" screen="cart_empty_order_error.screen"/>
+            <exception-mapping exception-class="com.sun.j2ee.blueprints.petstore.controller.exceptions.DuplicateAccountException" screen="duplicate_account.screen"/>
+            <exception-mapping exception-class="com.sun.j2ee.blueprints.petstore.controller.exceptions.GeneralFailureException" screen="error.screen"/>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 194
+        line_end: 208
+        excerpt: |
+            <screen name="cart_empty_order_error">
+              <parameter key="title" value="Cart Empty Error" direct="true"/>
+            <screen name="general_error">
+              <parameter key="title" value="General Error" direct="true"/>
+    stack_metadata:
+      framework: WAF exception mapping
+      message.locales: 2
+  - record_key: PSTORE-ACCOUNT-INT-C007
+    kind: integration
+    capability_key: customer-account-signon
+    requirement: >
+      The system SHALL route each controller event (order, sign on, sign off, create user, customer, change locale, cart) to its own server-side action handler.
+    confidence: medium
+    confidence_basis: >
+      Seven event mappings stated declaratively; handler behaviour is outside this shard.
+    risk_class: operational
+    basis: >
+      Event mappings pair seven event classes with seven EJB action classes.
+    plain_text: >
+      Each kind of shopper request (order, sign on, sign off, create account, customer update, language change, cart change) is handled by a dedicated back-end step.
+    technical_note: >
+      mappings.xml event-mapping elements, OrderEvent/SignOnEvent/SignOffEvent/CreateUserEvent/CustomerEvent/ChangeLocaleEvent/CartEvent to matching EJB actions.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml
+        line_start: 124
+        line_end: 157
+        excerpt: |
+            <event-class>com.sun.j2ee.blueprints.petstore.controller.events.OrderEvent</event-class>
+            <ejb-action-class>com.sun.j2ee.blueprints.petstore.controller.ejb.actions.OrderEJBAction</ejb-action-class>
+            <event-class>com.sun.j2ee.blueprints.petstore.controller.events.SignOnEvent</event-class>
+            <event-class>com.sun.j2ee.blueprints.petstore.controller.events.CartEvent</event-class>
+            <ejb-action-class>com.sun.j2ee.blueprints.petstore.controller.ejb.actions.CartEJBAction</ejb-action-class>
+    stack_metadata:
+      framework: WAF event mapping
+  - record_key: PSTORE-CATALOG-REQ-C008
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: >
+      The system SHALL read catalog data per locale: a category by locale and `catid`; all categories of a locale ordered by `name`; a product by locale and `productid`; the products of a category ordered by `name`; one item by locale and `itemid`; the items of a product by locale and `productid`.
+    confidence: high
+    confidence_basis: >
+      The same six statements are written twice (cloudscape and oracle) with equal semantics, and match the table design in the populate script.
+    risk_class: operational
+    basis: >
+      The catalog statement file holds one statement per lookup for each of the two databases, always filtered on locale.
+    plain_text: >
+      Shoppers see categories, products and items in their own language, with categories and products listed alphabetically by name.
+    technical_note: >
+      CatalogDAOSQL.xml, DAOStatements database cloudscape and oracle; methods GET_CATEGORY, GET_CATEGORIES, GET_PRODUCT, GET_PRODUCTS, GET_ITEM, GET_ITEMS. Item lookups join item, item_details, product_details and product on matching locale.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml
+        line_start: 66
+        line_end: 105
+        excerpt: |
+                    select a.catid, name, descn
+                        from (category a join category_details b on a.catid=b.catid) 
+                        where locale = ?  order by name
+                    select a.productid, name, descn
+                        from (product a join product_details b on a.productid=b.productid)
+                        where locale = ? and a.catid = ? order by name
+                    where b.locale = ? and a.itemid = ?
+                    where b.locale = ? and a.productid = ?
+      - path: legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml
+        line_start: 134
+        line_end: 143
+        excerpt: |
+                    select a.catid, name, descn
+                        from category a, category_details b
+                        where a.catid = b.catid and locale = ? order by name
+    stack_metadata:
+      db.object: category, category_details, product, product_details, item, item_details
+  - record_key: PSTORE-CATALOG-RULE-C009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: >
+      WHEN a shopper searches THEN the system SHALL return items of the shopper's locale where, for at least one search term, the lower-cased product name, the lower-cased category id or the lower-cased item description matches a `like` pattern; one group of three conditions is repeated, joined by `or`, for each further term.
+    confidence: high
+    confidence_basis: >
+      Search statement is built from fixed and repeating fragments in two database dialects with the same logic.
+    risk_class: operational
+    basis: >
+      SEARCH_ITEMS has an opening fragment with 4 parameters, a VARIABLE fragment of 3 parameters repeated per extra term, and a closing parenthesis fragment.
+    plain_text: >
+      Search finds items whose product name, category or description contains any of the words typed, in the shopper's language, ignoring upper or lower case.
+    technical_note: >
+      CatalogDAOSQL.xml SEARCH_ITEMS; fragments occurrence ONCE / VARIABLE assembled by the DAO (not in this shard). Pattern wildcards are supplied by the caller.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/CatalogDAOSQL.xml
+        line_start: 106
+        line_end: 121
+        excerpt: |
+                    <SQLStatement method="SEARCH_ITEMS">
+                        <SQLFragment parameterNb="4">
+                            where b.locale = ? and ((lower(name) like ? or lower(catid) like ? or lower(b.descn) like ?)
+                        </SQLFragment>
+                        <SQLFragment parameterNb="3" occurrence="VARIABLE">
+                            or (lower(name) like ? or lower(catid) like ? or lower(b.descn) like ?)  
+                        </SQLFragment>
+    stack_metadata:
+      db.object: item, item_details, product_details, product
+  - record_key: PSTORE-DATA-ENT-C010
+    kind: entity
+    capability_key: data-model
+    requirement: >
+      The system SHALL store the catalog in six tables: `category` (key `catid`), `category_details` (key `catid`+`locale`, `name` required up to 80 chars, `image` and `descn` optional up to 255), `product` (key `productid`, required `catid` referencing category), `product_details` (key `productid`+`locale`, `name` required up to 80), `item` (key `itemid`, required `productid` referencing product) and `item_details` (key `itemid`+`locale`, `listprice` and `unitcost` required `decimal(10,2)`, `image` and `descn` required, optional `attr1` to `attr5` up to 80 chars); ids and locale are 10 chars, fixed length `char(10)` on cloudscape and `varchar(10)` on oracle.
+    confidence: high
+    confidence_basis: >
+      Constraints are explicit DDL in two dialects, which agree except for char vs varchar.
+    risk_class: operational
+    basis: >
+      Create statements with primary keys, foreign keys and not-null constraints for each table in both database sections.
+    plain_text: >
+      Every category, product and item has a unique id, belongs to its parent, and has a name, price and cost per language; prices carry two decimals.
+    technical_note: >
+      PopulateSQL.xml cloudscape (lines 45-172) and oracle (173-300) sections; each table also has Check, Insert and Drop statements. Cloudscape item_details.image is char(255), oracle varchar(255).
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml
+        line_start: 61
+        line_end: 75
+        excerpt: |
+              <TableStatements table="category_details">
+                <CheckStatement>
+                  select * from category_details
+                </CheckStatement>
+                <CreateStatement>
+                  create table category_details (catid char(10) not null,
+                    name varchar(80) not null, image varchar(255) null,
+                    descn varchar(255) null, locale char(10) not null,
+                    constraint pk_category_details primary key (catid, locale),
+                      constraint fk_category_details_1 foreign key (catid)
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml
+        line_start: 146
+        line_end: 158
+        excerpt: |
+                  create table item_details (
+                    itemid char(10) not null,
+                    listprice decimal(10,2) not null,
+                    unitcost decimal(10,2) not null,
+                    locale char(10) not null,
+                    image char(255) not null,
+                    descn varchar(255) not null,
+                    attr1 varchar(80) null,
+                    attr2 varchar(80) null,
+                    attr3 varchar(80) null,
+                    attr4 varchar(80) null,
+                    attr5 varchar(80) null,
+                    constraint pk_item_details primary key (itemid, locale),
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml
+        line_start: 85
+        line_end: 90
+        excerpt: |
+                  create table product (
+                    productid char(10) not null,
+                    catid char(10) not null,
+                    constraint pk_product primary key (productid),
+                      constraint fk_product_1 foreign key (catid)
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/PopulateSQL.xml
+        line_start: 194
+        line_end: 196
+        excerpt: |
+                  create table category_details (catid varchar(10) not null,
+                    name varchar(80) not null, image varchar(255) null,
+                    descn varchar(255) null, locale varchar(10) not null,
+    stack_metadata:
+      db.object: category, category_details, product, product_details, item, item_details
+  - record_key: PSTORE-DATA-REQ-C011
+    kind: requirement
+    capability_key: data-model
+    requirement: >
+      The system SHALL seed sample data from `Populate-UTF8.xml`: users `j2ee`, `j2ee-ja`, `shopper` and `j2ee-zh`; customers with the same ids carrying contact info, a credit card and a profile (preferred language, favourite category, my-list and banner preferences); five categories `FISH`, `DOGS`, `REPTILES`, `CATS`, `BIRDS`; 16 products (for example `FI-SW-01` in `FISH`); and 28 items; catalog text is given in `en-US`, `ja-JP` and `zh-CN`.
+    confidence: medium
+    confidence_basis: >
+      Counts read from the file; products listed from the first 16 matching lines read; passwords exist in the file and are deliberately not quoted.
+    risk_class: operational
+    basis: >
+      The populate file holds users, customers and a catalog in three languages, validated by the DTDs.
+    plain_text: >
+      A new installation is loaded with demo shoppers, five pet categories, sixteen products and twenty-eight items, each described in English, Japanese and Chinese.
+    technical_note: >
+      Populate-UTF8.xml with an inline DOCTYPE pulling dtds/User.dtd, Customer.dtd, Category.dtd, Product.dtd, Item.dtd, CommonElements.dtd. Sample shopper profile: PreferredLanguage `en_US`, FavoriteCategory `REPTILES`, MyListPreference `true`, BannerPreference `false`. Item count from grep of Item elements; product count from grep of Product elements.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml
+        line_start: 70
+        line_end: 85
+        excerpt: |
+            <Populate>
+              <Users>
+                <User id="j2ee">
+                <User id="j2ee-ja">
+              <User id="shopper">
+                <User id="j2ee-zh">
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml
+        line_start: 204
+        line_end: 218
+        excerpt: |
+              <Catalog>
+                <Categories>
+                	<Category id="FISH">
+              	  <CategoryDetails xml:lang="en-US">
+              	    <Name>Fish</Name>
+                     	  <CategoryDetails xml:lang="ja-JP">
+              	    <Name>魚</Name>
+              	  <CategoryDetails xml:lang="zh-CN">
+              	    <Name>鱼</Name>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/Populate-UTF8.xml
+        line_start: 106
+        line_end: 112
+        excerpt: |
+                  <PreferredLanguage>en_US</PreferredLanguage>
+                  <FavoriteCategory>REPTILES</FavoriteCategory>
+                  <MyListPreference>true</MyListPreference>
+                  <BannerPreference>false</BannerPreference>
+    stack_metadata:
+      db.object: category, product, item
+      locale.ja_JP: 魚
+      locale.zh_CN: 鱼
+  - record_key: PSTORE-DATA-REQ-C012
+    kind: requirement
+    capability_key: data-model
+    requirement: >
+      The system SHALL accept populate input shaped as: Populate = Users, Customers, Catalog; each User has an `id` and one Password; each Customer references a user and has an optional Account (ContactInfo with FamilyName, GivenName, Address, Email, Phone; optional CreditCard with CardNumber, CardType, ExpiryDate) and optional Profile (PreferredLanguage, FavoriteCategory, MyListPreference, BannerPreference); Address has one or two StreetName, City, State, ZipCode and an optional Country; each Category, Product and Item has an id and one or more language-tagged details, a Product references its category and an Item its product; Item details require ListPrice, UnitCost, up to five Attribute, Image and Description.
+    confidence: high
+    confidence_basis: >
+      DTD declarations state each element and cardinality explicitly across several files.
+    risk_class: operational
+    basis: >
+      The DTDs define the permitted structure of the seed data; Category and Product details require Name with optional Image and Description.
+    plain_text: >
+      Seed files must list shoppers with name, address, email, phone and optionally a card, plus categories, products and items in each language; every product must name a category and every item a product.
+    technical_note: >
+      dtds/*.dtd, PopulateSQL.dtd (PopulateSQL holds one or more DatabaseStatements; each table has optional Check, then Create, Insert, Drop statements). xml:lang is NMTOKEN required.
+    interface: false
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Address.dtd
+        line_start: 38
+        line_end: 38
+        excerpt: |
+            <!ELEMENT Address (StreetName, StreetName?, City, State, ZipCode, Country?)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/ContactInfo.dtd
+        line_start: 38
+        line_end: 38
+        excerpt: |
+            <!ELEMENT ContactInfo (FamilyName, GivenName, Address, Email, Phone)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Account.dtd
+        line_start: 38
+        line_end: 38
+        excerpt: |
+            <!ELEMENT Account (ContactInfo, CreditCard?)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/CreditCard.dtd
+        line_start: 38
+        line_end: 38
+        excerpt: |
+            <!ELEMENT CreditCard (CardNumber, CardType, ExpiryDate)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Customer.dtd
+        line_start: 38
+        line_end: 42
+        excerpt: |
+            <!ELEMENT Customer (Account?, Profile?)>
+            <!ATTLIST Customer
+                    id IDREF #REQUIRED
+            >
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Profile.dtd
+        line_start: 38
+        line_end: 38
+        excerpt: |
+            <!ELEMENT Profile (PreferredLanguage, FavoriteCategory, MyListPreference, BannerPreference)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/User.dtd
+        line_start: 38
+        line_end: 42
+        excerpt: |
+            <!ELEMENT User (Password)>
+            <!ATTLIST User
+                    id ID #REQUIRED
+            >
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Category.dtd
+        line_start: 38
+        line_end: 42
+        excerpt: |
+            <!ELEMENT Category (CategoryDetails+)>
+            <!ATTLIST Category
+                    id ID #REQUIRED
+            >
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/CategoryDetails.dtd
+        line_start: 38
+        line_end: 38
+        excerpt: |
+            <!ELEMENT CategoryDetails (Name, Image?, Description?)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Product.dtd
+        line_start: 38
+        line_end: 43
+        excerpt: |
+            <!ELEMENT Product (ProductDetails+)>
+            <!ATTLIST Product
+                    id ID #REQUIRED
+                    category IDREF #REQUIRED
+            >
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/ProductDetails.dtd
+        line_start: 38
+        line_end: 38
+        excerpt: |
+            <!ELEMENT ProductDetails (Name, Image?, Description?)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/Item.dtd
+        line_start: 38
+        line_end: 42
+        excerpt: |
+            <!ELEMENT Item (ItemDetails+)>
+            <!ATTLIST Item
+                    id ID #REQUIRED
+                    product IDREF #REQUIRED
+            >
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/ItemDetails.dtd
+        line_start: 38
+        line_end: 38
+        excerpt: |
+            <!ELEMENT ItemDetails (ListPrice, UnitCost, Attribute?, Attribute?, Attribute?, Attribute?, Attribute?, Image, Description)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/CommonElements.dtd
+        line_start: 38
+        line_end: 40
+        excerpt: |
+            <!ELEMENT Name (#PCDATA)>
+            <!ELEMENT Image (#PCDATA)>
+            <!ELEMENT Description (#PCDATA)>
+      - path: legacy-source/app/src/apps/petstore/src/docroot/populate/dtds/PopulateSQL.dtd
+        line_start: 38
+        line_end: 45
+        excerpt: |
+            <!ELEMENT PopulateSQL (DatabaseStatements)+>
+
+            <!ELEMENT DatabaseStatements (TableStatements)+>
+            <!ATTLIST DatabaseStatements
+                    database ID #REQUIRED
+            >
+
+            <!ELEMENT TableStatements (CheckStatement?, CreateStatement, InsertStatement, DropStatement)+>
+    stack_metadata:
+      framework: DTD
+suspected_defects:
+  - capability_key: checkout-and-payment
+    record_keys: [PSTORE-ACCOUNT-RULE-C006]
+    severity: low
+    category: other
+    title: General failure maps to a screen named error, which is not defined
+    description: >
+      The general-failure exception maps to `error.screen`, but the screen definitions define `general_error` and no screen named `error`.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/mappings.xml
+        line_start: 193
+        line_end: 193
+      - path: legacy-source/app/src/apps/petstore/src/docroot/WEB-INF/screendefinitions_en_US.xml
+        line_start: 202
+        line_end: 202
+findings: []
+files_without_records:
+  - path: legacy-source/app/src/apps/petstore/src/build.bat
+    reason: build-glue
+    note: >
+      Windows wrapper that starts the Ant build.
+  - path: legacy-source/app/src/apps/petstore/src/build.sh
+    reason: build-glue
+    note: >
+      Unix wrapper that starts the Ant build.
+  - path: legacy-source/app/src/apps/petstore/src/build.xml
+    reason: build-glue
+    note: >
+      Ant compile, war, ear, verify and deploy targets with no business rule.
+  - path: legacy-source/app/src/apps/petstore/src/ejb-jar-manifest.mf
+    reason: build-glue
+    note: >
+      Class-Path list of client jars for packaging.
