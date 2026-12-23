@@ -1,0 +1,7 @@
+tool: pit
+command: cd backend && ./mvnw -B -q test-compile org.pitest:pitest-maven:mutationCoverage
+targetClasses:
+  - "com.example.app.*"
+targetTests:
+  - "com.example.app.*"
+reportPath: backend/target/pit-reports/mutations.xml
