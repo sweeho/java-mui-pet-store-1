@@ -1,0 +1,185 @@
+records:
+  - record_key: LDG-L15-1-001
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: The system SHALL run sign-on processing WHEN a session attribute is added or replaced, its name is the signed-on-user attribute and its Boolean value is true; attributes with other names or a false value SHALL be ignored and removal SHALL do nothing. On sign-on the system SHALL build a sign-on event carrying the user name from the session, set the EJB action class name from the event mapping when a mapping exists for the event class, and have the session's web controller handle the event. GIVEN an EventException occurs while handling the event, THEN the system SHALL only print `SignOnNotifier Error handling event ` to stderr and continue processing. WHEN the customer attribute in the session is null after the event, THEN the system SHALL store the customer from the component manager in the session.
+    confidence: high
+    risk_class: operational
+    plain_text: Signing on triggers a sign-on event for the user; errors in handling it are only logged; the customer is put in the session if missing.
+    technical_note: SignOnNotifier.processEvent on attributeAdded/attributeReplaced; EventException caught and printed to stderr.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/SignOnNotifier.java
+        line_start: 94
+        line_end: 137
+        excerpt: |-
+          if (name.equals(SignOnFilter.SIGNED_ON_USER)) {
+          System.err.println("SignOnNotifier Error handling event " + e);
+          session.setAttribute(PetstoreKeys.CUSTOMER, customer);
+    stack_metadata:
+      class: SignOnNotifier
+      method: processEvent(HttpSessionBindingEvent)
+      stderr: 'SignOnNotifier Error handling event '
+  - record_key: LDG-L15-1-002
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL set the session locale from the preferred language of the customer profile on sign-on. GIVEN the customer or profile is null, THEN a NullPointerException SHALL propagate. GIVEN the signed-on attribute value is not a Boolean, or the component manager is absent from the session, THEN a ClassCastException or NullPointerException SHALL propagate with no check.
+    confidence: medium
+    risk_class: operational
+    plain_text: Session language follows the customer's preferred language; missing data or wrong types cause unhandled errors.
+    technical_note: No null/type checks in processEvent; exceptions propagate.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/SignOnNotifier.java
+        line_start: 114
+        line_end: 120
+        excerpt: boolean aSignOn  = ((Boolean)se.getValue()).booleanValue();
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/SignOnNotifier.java
+        line_start: 139
+        line_end: 141
+        excerpt: Locale locale = I18nUtil.getLocaleFromString(profile.getPreferredLanguage());
+    stack_metadata:
+      class: SignOnNotifier
+      exceptions: NullPointerException, ClassCastException
+  - record_key: LDG-L15-1-003
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL return the event mapping WHEN event mappings exist in the servlet context and contain the event class's fully qualified name; otherwise it SHALL return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Looks up the event mapping by event class name; none if absent.
+    technical_note: SignOnNotifier.getEventMapping reads mappings from servlet context.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/SignOnNotifier.java
+        line_start: 152
+        line_end: 161
+        excerpt: if ((eventMappings != null) && eventMappings.containsKey(eventClassName)) {
+    stack_metadata:
+      method: getEventMapping(ServletContext, Event)
+  - record_key: LDG-L15-1-004
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL destroy the web controller for the session WHEN a session is destroyed and a web controller exists; any exception SHALL be swallowed silently.
+    confidence: high
+    risk_class: operational
+    plain_text: On session end the web controller is cleaned up; errors are ignored.
+    technical_note: DefaultComponentManager.sessionDestroyed with empty catch.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/DefaultComponentManager.java
+        line_start: 129
+        line_end: 141
+        excerpt: catch(Exception exe){
+    stack_metadata:
+      method: sessionDestroyed(HttpSessionEvent)
+  - record_key: LDG-L15-1-005
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL load URL mappings and event mappings from servlet context attributes on initialisation.
+    confidence: high
+    risk_class: operational
+    plain_text: Request processor loads its mappings at startup.
+    technical_note: RequestProcessor.init(ServletContext).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/RequestProcessor.java
+        line_start: 76
+        line_end: 79
+        excerpt: urlMappings = (HashMap)context.getAttribute(WebKeys.URL_MAPPINGS);
+    stack_metadata:
+      method: init(ServletContext)
+  - record_key: LDG-L15-1-006
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL return the URL mapping WHEN the loaded URL mappings contain the key; otherwise it SHALL return null.
+    confidence: high
+    risk_class: operational
+    plain_text: URL mapping lookup by key.
+    technical_note: RequestProcessor.getURLMapping.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/RequestProcessor.java
+        line_start: 89
+        line_end: 95
+        excerpt: if ((urlMappings != null) && urlMappings.containsKey(urlPattern)) {
+    stack_metadata:
+      method: getURLMapping(String)
+  - record_key: LDG-L15-1-007
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL return the event mapping WHEN the loaded event mappings contain the event class name; otherwise it SHALL return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Event mapping lookup by class name.
+    technical_note: RequestProcessor.getEventMapping.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/RequestProcessor.java
+        line_start: 103
+        line_end: 111
+        excerpt: if ((eventMappings != null) && eventMappings.containsKey(eventClassName)) {
+    stack_metadata:
+      method: getEventMapping(Event)
+  - record_key: LDG-L15-1-008
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL take the screen name as the part of the request URI after the last `/`; GIVEN a URI without `/`, THEN the whole URI SHALL be the screen name. WHEN no URL mapping is found for the screen name, or the mapping is not an action, THEN the system SHALL silently ignore the request: no action runs, no event is raised and no error is reported.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Screen name is the last URI segment; unmapped requests are silently ignored.
+    technical_note: The check lastPathSeparator != -1 is always true since lastIndexOf+1 is never -1.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/RequestProcessor.java
+        line_start: 119
+        line_end: 128
+        excerpt: |-
+          int lastPathSeparator = fullURL.lastIndexOf("/") + 1;
+          if (lastPathSeparator != -1) {
+          HTMLAction action = getAction(urlMapping);
+    stack_metadata:
+      method: processRequest(HttpServletRequest)
+      separator: /
+      dead check: '-1'
+  - record_key: LDG-L15-1-009
+    kind: workflow
+    capability_key: customer-account-signon
+    requirement: WHEN an action exists for the URL, the system SHALL give the action the servlet context, call doStart, call perform, have the web controller handle the resulting event, and call doEnd with the response. HTMLActionException, EventException and ServletException from the action or controller SHALL propagate to the caller; a missing component manager SHALL cause a NullPointerException. GIVEN the action returns no event, THEN the event SHALL NOT be handled and doEnd SHALL be called with a null response.
+    confidence: medium
+    risk_class: operational
+    plain_text: Actions run in a fixed sequence; errors propagate; no event means no handling.
+    technical_note: RequestProcessor.processRequest.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/RequestProcessor.java
+        line_start: 132
+        line_end: 143
+        excerpt: |-
+          action.doEnd(request, eventResponse);
+          eventResponse  = wcc.handleEvent(ev, request.getSession());
+    stack_metadata:
+      method: processRequest(HttpServletRequest)
+      'null': 'null'
+  - record_key: LDG-L15-1-010
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: 'The system SHALL load and instantiate the web action class WHEN a URL mapping exists and is an action; otherwise it SHALL return null. GIVEN any exception (including a failed cast), THEN the system SHALL print `RequestProcessor caught loading action: ` followed by the exception text to stderr and return null.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Action is loaded for action mappings; failures are logged and yield no action.
+    technical_note: RequestProcessor.getAction catches Exception.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/RequestProcessor.java
+        line_start: 161
+        line_end: 161
+        excerpt: 'System.err.println("RequestProcessor caught loading action: " + ex);'
+    stack_metadata:
+      method: getAction(URLMapping)
+      stderr: 'RequestProcessor caught loading action: '
+  - record_key: LDG-L15-1-011
+    kind: business-rule
+    capability_key: customer-account-signon
+    requirement: The system SHALL do nothing WHEN any attribute is removed from a session; removal of the signed-on attribute SHALL trigger no sign-on processing.
+    confidence: high
+    risk_class: operational
+    plain_text: Removing session attributes has no effect.
+    technical_note: SignOnNotifier.attributeRemoved is empty.
+    traces:
+      - path: legacy-source/app/src/apps/petstore/src/com/sun/j2ee/blueprints/petstore/controller/web/SignOnNotifier.java
+        line_start: 86
+        line_end: 87
+        excerpt: public void attributeRemoved(HttpSessionBindingEvent se) {}
+    stack_metadata:
+      method: attributeRemoved(HttpSessionBindingEvent)
