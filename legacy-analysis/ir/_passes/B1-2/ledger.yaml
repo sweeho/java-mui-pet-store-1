@@ -1,0 +1,1359 @@
+records:
+  - record_key: LDG-L1-13-001
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `UTF-8` as the default encoding for XML documents.
+    confidence: high
+    risk_class: operational
+    plain_text: XML documents default to UTF-8 encoding.
+    technical_note: Constant DEFAULT_ENCODING in XMLDocumentUtils.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 56
+        line_end: 56
+        excerpt: DEFAULT_ENCODING = "UTF-8"
+    stack_metadata:
+      symbol: XMLDocumentUtils.DEFAULT_ENCODING
+      value: UTF-8
+  - record_key: LDG-L1-13-002
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL locate XML schemas under the directory path `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/`.
+    confidence: high
+    risk_class: operational
+    plain_text: Schemas are loaded from a fixed directory path.
+    technical_note: Constant SCHEMAS_DIRECTORY_PATH.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 57
+        line_end: 57
+        excerpt: SCHEMAS_DIRECTORY_PATH = "/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/"
+    stack_metadata:
+      symbol: XMLDocumentUtils.SCHEMAS_DIRECTORY_PATH
+  - record_key: LDG-L1-13-003
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `http://java.sun.com/xml/jaxp/properties/schemaLanguage` as the JAXP schema language property.
+    confidence: high
+    risk_class: operational
+    plain_text: The JAXP schema language property name is fixed.
+    technical_note: Constant JAXP_SCHEMA_LANGUAGE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 58
+        line_end: 58
+        excerpt: JAXP_SCHEMA_LANGUAGE = "http://java.sun.com/xml/jaxp/properties/schemaLanguage"
+    stack_metadata:
+      symbol: XMLDocumentUtils.JAXP_SCHEMA_LANGUAGE
+  - record_key: LDG-L1-13-004
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `http://java.sun.com/xml/jaxp/properties/schemaSource` as the JAXP schema source property.
+    confidence: high
+    risk_class: operational
+    plain_text: The JAXP schema source property name is fixed.
+    technical_note: Constant JAXP_SCHEMA_SOURCE.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 59
+        line_end: 59
+        excerpt: JAXP_SCHEMA_SOURCE = "http://java.sun.com/xml/jaxp/properties/schemaSource"
+    stack_metadata:
+      symbol: XMLDocumentUtils.JAXP_SCHEMA_SOURCE
+  - record_key: LDG-L1-13-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `http://www.w3.org/2001/XMLSchema` as the W3C XML schema constant.
+    confidence: high
+    risk_class: operational
+    plain_text: The W3C XML schema constant is fixed.
+    technical_note: Constant W3C_XML_SCHEMA.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 60
+        line_end: 60
+        excerpt: W3C_XML_SCHEMA = "http://www.w3.org/2001/XMLSchema"
+    stack_metadata:
+      symbol: XMLDocumentUtils.W3C_XML_SCHEMA
+  - record_key: LDG-L1-13-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `xsi:schemaLocation` as the schema location qualified name.
+    confidence: high
+    risk_class: operational
+    plain_text: The schema location attribute name is fixed.
+    technical_note: Constant W3C_XML_SCHEMA_LOCATION_QNAME.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 61
+        line_end: 61
+        excerpt: W3C_XML_SCHEMA_LOCATION_QNAME = "xsi:schemaLocation"
+    stack_metadata:
+      symbol: XMLDocumentUtils.W3C_XML_SCHEMA_LOCATION_QNAME
+  - record_key: LDG-L1-13-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `http://www.w3.org/2001/XMLSchema-instance` as the schema instance namespace.
+    confidence: high
+    risk_class: operational
+    plain_text: The schema instance namespace is fixed.
+    technical_note: Constant W3C_XML_SCHEMA_INSTANCE_NS.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 62
+        line_end: 62
+        excerpt: W3C_XML_SCHEMA_INSTANCE_NS = "http://www.w3.org/2001/XMLSchema-instance"
+    stack_metadata:
+      symbol: XMLDocumentUtils.W3C_XML_SCHEMA_INSTANCE_NS
+  - record_key: LDG-L1-13-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL use `http://xml.org/sax/features/namespace-prefixes` as the SAX namespace-prefixes feature.
+    confidence: high
+    risk_class: operational
+    plain_text: The SAX namespace-prefixes feature name is fixed.
+    technical_note: Constant SAX_NS_PREFIXES.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 63
+        line_end: 63
+        excerpt: SAX_NS_PREFIXES = "http://xml.org/sax/features/namespace-prefixes"
+    stack_metadata:
+      symbol: XMLDocumentUtils.SAX_NS_PREFIXES
+  - record_key: LDG-L1-13-009
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN an attribute is not optional WHEN the attribute lookup returns null THEN the system SHALL throw an error with message `Attribute <name> of <tag> expected.`; otherwise it SHALL return the value, possibly an empty string. (Absent attributes yield an empty string, so the error is effectively never raised.)
+    confidence: medium
+    risk_class: operational
+    plain_text: A required attribute that is null raises an error; otherwise its value is returned, even if empty.
+    technical_note: getAttribute throws XMLDocumentException; DOM getAttribute returns empty string for absent attributes.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 69
+        line_end: 72
+        excerpt: if (value == null && !optional) {
+    stack_metadata:
+      symbol: XMLDocumentUtils.getAttribute
+      exception: XMLDocumentException
+  - record_key: LDG-L1-13-010
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'GIVEN an integer attribute WHEN parsing fails, including an empty, absent or null attribute, THEN the system SHALL throw an error with message `<tag>/@<name> attribute: value format error.` carrying the cause; the missing-attribute error SHALL pass through unchanged.'
+    confidence: medium
+    risk_class: operational
+    plain_text: A non-integer attribute value raises a format error.
+    technical_note: getAttributeAsInt catches NumberFormatException and wraps in XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 81
+        line_end: 83
+        excerpt: 'throw new XMLDocumentException(element.getTagName() + "/@" + name + " attribute: value format error.", exception);'
+    stack_metadata:
+      symbol: XMLDocumentUtils.getAttributeAsInt
+  - record_key: LDG-L1-13-011
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN a first-child lookup WHEN the first element child (the only one examined) has the given tag name THEN the system SHALL return it; otherwise it SHALL throw `<name> element expected as first child of <tag>.` if not optional, or return null if optional.
+    confidence: high
+    risk_class: operational
+    plain_text: Only the first element child is checked for the expected tag.
+    technical_note: getFirstChild throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 87
+        line_end: 100
+        excerpt: throw new XMLDocumentException(name + " element expected as first child of " + element.getTagName() + ".");
+    stack_metadata:
+      symbol: XMLDocumentUtils.getFirstChild
+  - record_key: LDG-L1-13-012
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return the first child element matching the given tag name from among all children; GIVEN none matches WHEN not optional THEN it SHALL throw `<name> element expected as child of <tag>.`, and WHEN optional THEN return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Finds the first matching child element anywhere among the children.
+    technical_note: getChild throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 102
+        line_end: 114
+        excerpt: throw new XMLDocumentException(name + " element expected as child of " + element.getTagName() + ".");
+    stack_metadata:
+      symbol: XMLDocumentUtils.getChild
+  - record_key: LDG-L1-13-013
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return the first following sibling element with the given name (defaulting to the element's own tag), skipping non-matching siblings; GIVEN none exists WHEN not optional THEN it SHALL throw `<name> element expected after <tag>.`, and WHEN optional THEN return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Finds the next sibling element with a matching name, skipping others.
+    technical_note: getSibling throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 116
+        line_end: 132
+        excerpt: throw new XMLDocumentException(name + " element expected after " + element.getTagName() + ".");
+    stack_metadata:
+      symbol: XMLDocumentUtils.getSibling
+  - record_key: LDG-L1-13-014
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return the next element sibling only if its tag matches; otherwise it SHALL throw `<name> element expected after <tag>.` if not optional, or return null if optional.
+    confidence: medium
+    risk_class: operational
+    plain_text: Only the immediately next element sibling is checked.
+    technical_note: Two-argument getNextSibling(Element, boolean) is an instance method; the named static version stops at the first element sibling.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 134
+        line_end: 136
+        excerpt: public Element getNextSibling(Element element, boolean optional) throws XMLDocumentException {
+    stack_metadata:
+      symbol: XMLDocumentUtils.getNextSibling
+  - record_key: LDG-L1-13-015
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL return the concatenation of text and CDATA children of an element; GIVEN the content is empty WHEN not optional THEN it SHALL throw `<tag> element: content expected.`; WHEN optional THEN it SHALL return an empty string with no error; WHEN a DOM exception occurs while reading text data THEN it SHALL be silently ignored.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Element text is returned; empty required content is an error.
+    technical_note: getContent swallows DOMException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 153
+        line_end: 166
+        excerpt: |-
+          if (!optional && buffer.length() == 0) {
+          } catch (DOMException e) {}
+    stack_metadata:
+      symbol: XMLDocumentUtils.getContent
+  - record_key: LDG-L1-13-016
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'GIVEN integer content WHEN it is not a valid integer THEN the system SHALL throw `<tag> element: content format error.` wrapping the cause; GIVEN optional content is empty THEN the empty string SHALL be parsed and the same error thrown, so optional has no effect for numeric content.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Invalid or empty integer content raises a format error.
+    technical_note: getContentAsInt/Float parse the empty string.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 172
+        line_end: 178
+        excerpt: return Integer.parseInt(getContent(element, optional));
+    stack_metadata:
+      symbol: XMLDocumentUtils.getContentAsInt
+  - record_key: LDG-L1-13-017
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'GIVEN float content WHEN it is not a valid float THEN the system SHALL throw `<tag> element: content format error.` wrapping the cause.'
+    confidence: high
+    risk_class: operational
+    plain_text: Invalid float content raises a format error.
+    technical_note: getContentAsFloat throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 180
+        line_end: 186
+        excerpt: return Float.parseFloat(getContent(element, optional));
+    stack_metadata:
+      symbol: XMLDocumentUtils.getContentAsFloat
+  - record_key: LDG-L1-13-018
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN a namespaced attribute is not optional WHEN the lookup returns null THEN the system SHALL throw `Attribute <name> of <tag> expected.` (effectively never, since absent attributes yield an empty string).
+    confidence: medium
+    risk_class: operational
+    plain_text: A null required namespaced attribute raises an error.
+    technical_note: getAttributeNS throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 190
+        line_end: 192
+        excerpt: if (value == null && !optional) {
+    stack_metadata:
+      symbol: XMLDocumentUtils.getAttributeNS
+  - record_key: LDG-L1-13-019
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'GIVEN a namespaced attribute WHEN it is not a valid integer THEN the system SHALL throw `<tag>/@<name> attribute: value format error.` wrapping the cause.'
+    confidence: high
+    risk_class: operational
+    plain_text: Non-integer namespaced attribute raises a format error.
+    technical_note: getAttributeAsIntNS throws XMLDocumentException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 200
+        line_end: 206
+        excerpt: return Integer.parseInt(getAttributeNS(element, nsURI, name, optional));
+    stack_metadata:
+      symbol: XMLDocumentUtils.getAttributeAsIntNS
+  - record_key: LDG-L1-13-020
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return the first element child when its local name and namespace URI match; otherwise it SHALL throw `<name> element expected as first child of <tag>.` if not optional, or return null if optional. GIVEN the child has a null namespace URI or local name THEN a null-pointer error occurs.
+    confidence: medium
+    risk_class: operational
+    plain_text: Namespace-aware first-child check.
+    technical_note: getFirstChildNS throws XMLDocumentException; NullPointerException for null namespace/local name.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 211
+        line_end: 213
+        excerpt: if (((Element) child).getLocalName().equals(name) && ((Element) child).getNamespaceURI().equals(nsURI)) {
+    stack_metadata:
+      symbol: XMLDocumentUtils.getFirstChildNS
+  - record_key: LDG-L1-13-021
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL prevent instantiation of the XML utility class from outside the class.
+    confidence: high
+    risk_class: presentational
+    plain_text: The utility class cannot be instantiated externally.
+    technical_note: Private constructor.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 65
+        line_end: 65
+        excerpt: private XMLDocumentUtils() {}
+    stack_metadata:
+      symbol: XMLDocumentUtils()
+  - record_key: LDG-L1-13-022
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return an attribute value as a string using the same optional flag as the generic attribute lookup; GIVEN the value is null and not optional THEN it SHALL throw `Attribute <name> of <tag> expected.`
+    confidence: high
+    risk_class: operational
+    plain_text: String attribute access delegates to the generic lookup.
+    technical_note: getAttributeAsString delegates to getAttribute.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 75
+        line_end: 77
+        excerpt: return getAttribute(element, name, optional);
+    stack_metadata:
+      symbol: XMLDocumentUtils.getAttributeAsString
+  - record_key: LDG-L1-13-023
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL return an element''s text content as a string using the same optional flag as the generic content lookup; GIVEN the content is empty and not optional THEN it SHALL throw `<tag> element: content expected.`'
+    confidence: high
+    risk_class: operational
+    plain_text: String content access delegates to the generic lookup.
+    technical_note: getContentAsString delegates to getContent.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 168
+        line_end: 170
+        excerpt: return getContent(element, optional);
+    stack_metadata:
+      symbol: XMLDocumentUtils.getContentAsString
+  - record_key: LDG-L1-13-024
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return a namespaced attribute value as a string using the same optional flag as the namespace attribute lookup; GIVEN the value is null and not optional THEN it SHALL throw `Attribute <name> of <tag> expected.`
+    confidence: high
+    risk_class: operational
+    plain_text: Namespaced string attribute access delegates to the namespace lookup.
+    technical_note: getAttributeAsStringNS delegates to getAttributeNS.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 196
+        line_end: 198
+        excerpt: return getAttributeNS(element, nsURI, name, optional);
+    stack_metadata:
+      symbol: XMLDocumentUtils.getAttributeAsStringNS
+  - record_key: LDG-L1-13-025
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN a sibling lookup without a name THEN the system SHALL use the element's own tag name.
+    confidence: medium
+    risk_class: operational
+    plain_text: Sibling lookup defaults to the element's own tag name.
+    technical_note: getSibling(Element, boolean) delegates with the element's tag.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 116
+        line_end: 118
+        excerpt: return getSibling(element, element.getTagName(), optional);
+    stack_metadata:
+      symbol: XMLDocumentUtils.getSibling(Element, boolean)
+  - record_key: LDG-L1-14-001
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL, when parsing an XML source without a system id, set the system id to the schemas directory path so relative URIs resolve. The system SHALL wrap any exception raised while building the parser or parsing the source in an XML document exception. GIVEN validation is on WHEN the document type public id does not match the expected public id THEN the system SHALL throw an XML document exception with message `Document not of type: ` followed by the expected public id. GIVEN validation is off THEN the system SHALL skip the document type check and return the document. The system SHALL build the parser with the validating flag, an error handler and a custom entity resolver built from the catalog URL.'
+    confidence: medium
+    risk_class: operational
+    plain_text: 'XML documents are parsed with relative references resolved against the schemas directory. Parse failures become a single XML document error. When validating, a document of the wrong type is rejected with `Document not of type: ` plus the expected id. Without validation no type check is done.'
+    technical_note: XMLDocumentUtils.fromXML(InputSource,String,URL,boolean) sets system id to SCHEMAS_DIRECTORY_PATH if absent, builds a DocumentBuilder with validating flag, error handler and CustomEntityResolver(catalog URL); checkDocumentType only when validating.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 512
+        line_end: 544
+        excerpt: |-
+          source.setSystemId(SCHEMAS_DIRECTORY_PATH);
+          builder.setEntityResolver(new CustomEntityResolver(entityCatalogURL));
+          throw new XMLDocumentException(exception);
+          throw new XMLDocumentException("Document not of type: " + dtdPublicId);
+          if (!validating || XMLDocumentUtils.checkDocumentType(document, dtdPublicId)) {
+    stack_metadata:
+      class: XMLDocumentUtils
+      constant: SCHEMAS_DIRECTORY_PATH
+      exception: XMLDocumentException
+  - record_key: LDG-L1-14-002
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL, on a fatal parse error while parsing an XML document, print `[Fatal Error]: ` followed by the message to stderr and rethrow the parse exception. The system SHALL only log warnings (`[Warning]: `) and errors (`[Error]: `) and continue parsing.'
+    confidence: high
+    risk_class: operational
+    plain_text: Fatal XML parse errors are printed and abort parsing; warnings and errors are logged and parsing goes on.
+    technical_note: Anonymous error handler XMLDocumentUtils$1.fatalError prints to stderr and rethrows SAXParseException.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 530
+        line_end: 533
+        excerpt: throw exception;
+    stack_metadata:
+      class: XMLDocumentUtils$1
+      exception: SAXParseException
+  - record_key: LDG-L1-14-003
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL create a namespace-aware document builder. GIVEN any exception occurs creating it THEN the system SHALL print the stack trace and throw an XML document exception wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Document builders are namespace-aware; creation failures are reported as an XML document error.
+    technical_note: XMLDocumentUtils.createDocumentBuilder().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 547
+        line_end: 557
+        excerpt: builderFactory.setNamespaceAware(true);
+    stack_metadata:
+      method: createDocumentBuilder
+  - record_key: LDG-L1-14-004
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL, when creating a parser with a catalog URL, delegate to parser creation using a new entity resolver built from that URL.
+    confidence: high
+    risk_class: operational
+    plain_text: A parser created from a catalog URL uses an entity resolver built from that URL.
+    technical_note: createParser(boolean,boolean,URL,String) delegates to the CustomEntityResolver overload.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 559
+        line_end: 562
+        excerpt: return createParser(validating, xsdSupport, new CustomEntityResolver(entityCatalogURL), schemaURI);
+    stack_metadata:
+      method: createParser(boolean, boolean, URL, String)
+  - record_key: LDG-L1-14-005
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL, when XSD support is true, set the W3C XML schema language and the schema source mapped via the resolver; GIVEN an unrecognized-property failure THEN the system SHALL print it to stderr and ignore it. The system SHALL always make the parser validating per the flag and namespace-aware, enable the namespace-prefixes feature (ignoring a SAX exception on it) and set the entity resolver. GIVEN any exception creating the parser THEN the system SHALL print the stack trace and throw an XML document exception wrapping the cause. WHEN the SAX parser reports a warning or error THEN the system SHALL print `[Warning]: ` or `[Error]: ` plus the message to stderr and continue.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Parsers are configured for schema validation when requested, are namespace-aware, tolerate unsupported settings, and log warnings and errors without stopping.
+    technical_note: XMLDocumentUtils.createParser(boolean,boolean,CustomEntityResolver,String) with SAXNotRecognizedException swallowed.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 568
+        line_end: 597
+        excerpt: |-
+          reader.setFeature(SAX_NS_PREFIXES, true);
+          parser.setProperty(JAXP_SCHEMA_SOURCE, entityResolver.mapEntityURI(schemaURI));
+          System.err.println("[Error]: " + exception.getMessage());
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 606
+        line_end: 609
+        excerpt: throw new XMLDocumentException(exception);
+    stack_metadata:
+      exception: XMLDocumentException
+  - record_key: LDG-L1-14-006
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'The system SHALL, on a fatal error in the SAX parser, print `[Fatal Error]: ` and rethrow the parse exception, and SHALL only log warnings and errors.'
+    confidence: high
+    risk_class: operational
+    plain_text: Fatal SAX errors are printed and rethrown; warnings and errors are only logged.
+    technical_note: XMLDocumentUtils$2.fatalError.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 599
+        line_end: 602
+        excerpt: throw exception;
+    stack_metadata:
+      class: XMLDocumentUtils$2
+  - record_key: LDG-L1-14-007
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return a new empty document from a namespace-aware builder when creating a document.
+    confidence: high
+    risk_class: operational
+    plain_text: Creating a document yields a new empty document.
+    technical_note: XMLDocumentUtils.createDocument().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 612
+        line_end: 614
+        excerpt: return createDocumentBuilder().newDocument();
+    stack_metadata:
+      method: createDocument
+  - record_key: LDG-L1-14-008
+    kind: business-rule
+    capability_key: data-model
+    requirement: The system SHALL return a new transformer when creating one. GIVEN an exception THEN the system SHALL print the stack trace and throw an XML document exception wrapping the cause.
+    confidence: high
+    risk_class: operational
+    plain_text: Transformer creation failures are reported as an XML document error.
+    technical_note: XMLDocumentUtils.createTransformer().
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 616
+        line_end: 624
+        excerpt: return transformerFactory.newTransformer();
+    stack_metadata:
+      method: createTransformer
+  - record_key: LDG-L1-14-009
+    kind: business-rule
+    capability_key: data-model
+    requirement: GIVEN a document has a doctype THEN the system SHALL accept it only if its public id is non-null and equals the expected public id. GIVEN a document has no doctype THEN the system SHALL accept it (`true`).
+    confidence: high
+    risk_class: operational
+    plain_text: A document passes the type check when its public id matches, or when it has no doctype.
+    technical_note: XMLDocumentUtils.checkDocumentType(Document,String).
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 627
+        line_end: 633
+        excerpt: |-
+          return publicId != null && publicId.equals(dtdPublicId);
+          return true; // false; Due to problem of IdentityTransformer not creating the DocType nodes
+    stack_metadata:
+      method: checkDocumentType
+  - record_key: LDG-L1-14-010
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return no locale for a null locale string. The system SHALL return the JVM default locale for `default` ignoring case. GIVEN no underscore THEN the system SHALL return no locale. GIVEN exactly one underscore THEN the system SHALL build a locale from the language and the country after the underscore, which may be empty (e.g. `en_`). GIVEN two or more underscores THEN the country stays null and the locale constructor throws a NullPointerException that is not caught.
+    confidence: medium
+    risk_class: operational
+    plain_text: Locale strings parse as language_country; `default` gives the system default; strings with no underscore give nothing; strings with two or more underscores fail.
+    technical_note: 'getLocaleFromString: the else-return-null for length check is unreachable.'
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 645
+        line_end: 654
+        excerpt: |-
+          if (localeString == null) {
+          if (localeString.toLowerCase().equals("default")) {
+          if (languageIndex  == -1) {
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 658
+        line_end: 662
+        excerpt: if (localeString.length() > languageIndex) {
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 676
+        line_end: 676
+        excerpt: return new Locale(language, country);
+    stack_metadata:
+      method: getLocaleFromString
+  - record_key: LDG-L1-14-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: GIVEN a locale string has two or more underscores THEN the system SHALL search the second underscore into the country index, leave the variant index at `-1` and never parse a variant.
+    confidence: medium
+    risk_class: operational
+    plain_text: Locale variants are never parsed.
+    technical_note: Second underscore search result stored in countryIndex; variantIndex remains -1.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 664
+        line_end: 672
+        excerpt: int variantIndex = -1;
+    stack_metadata:
+      value: '-1'
+  - record_key: LDG-L1-14-012
+    kind: workflow
+    capability_key: catalog-browsing
+    requirement: The system SHALL, on a change-locale event, store the event's locale under attribute `locale` in the state machine and return no response.
+    confidence: high
+    risk_class: presentational
+    plain_text: Changing locale saves the chosen locale in the session state.
+    technical_note: ChangeLocaleEJBAction.perform stores attribute `locale` and returns null.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/ejb/action/actions/ChangeLocaleEJBAction.java
+        line_start: 53
+        line_end: 55
+        excerpt: machine.setAttribute("locale", ce.getLocale());
+    stack_metadata:
+      class: ChangeLocaleEJBAction
+      attribute: locale
+  - record_key: LDG-L1-14-013
+    kind: business-rule
+    capability_key: data-model
+    requirement: 'WHEN the parser reports a warning or error during XML document parsing THEN the system SHALL print `[Warning]: ` or `[Error]: ` plus the message to stderr and continue.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Parse warnings and errors are logged and parsing continues.
+    technical_note: XMLDocumentUtils$1.warning/error.
+    traces:
+      - path: legacy-source/app/src/components/xmldocuments/src/com/sun/j2ee/blueprints/xmldocuments/XMLDocumentUtils.java
+        line_start: 520
+        line_end: 528
+        excerpt: 'System.err.println("[Warning]: " + exception.getMessage());'
+    stack_metadata:
+      class: XMLDocumentUtils$1
+  - record_key: LDG-L1-15-001
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: 'The system SHALL recognise these XML element and attribute names in mapping files: `url-mapping`, `event-mapping`, `exception-mapping`, `url`, `language`, `template`, `result`, `screen`, `isAction`, `requiresSignin`, `useFlowHandler`, `class`, `web-action-class`, `ejb-action-class`, `event-class`, `handler-result`, `flow-handler`, `exception-class`, `default-screen`.'
+    confidence: high
+    risk_class: operational
+    plain_text: Mapping files use a fixed vocabulary of element and attribute names.
+    technical_note: Constants declared in URLMappingsXmlDAO, including DEFAULT_SCREEN.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 72
+        line_end: 90
+        excerpt: public static final String DEFAULT_SCREEN = "default-screen";
+    stack_metadata:
+      class: URLMappingsXmlDAO
+      constant: DEFAULT_SCREEN
+  - record_key: LDG-L1-15-002
+    kind: requirement
+    capability_key: nightly-batch-operations
+    requirement: 'The system SHALL additionally recognise these names: `key`, `value`, `direct`, `screen`, `screen-name`, `parameter`.'
+    confidence: high
+    risk_class: operational
+    plain_text: More names are declared for mapping files.
+    technical_note: Constants such as SCREEN_NAME in URLMappingsXmlDAO.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 92
+        line_end: 97
+        excerpt: public static final String SCREEN_NAME = "screen-name";
+    stack_metadata:
+      class: URLMappingsXmlDAO
+      constant: SCREEN_NAME
+  - record_key: LDG-L1-15-003
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: 'The system SHALL, GIVEN a location that is a valid URL with parsable XML, open the URL, parse the XML, normalise the root element and return it. WHEN any exception occurs during load, THEN the system SHALL write to standard error, for a parse error `URLMappingsXmlDAO ** Parsing error, line N, uri X` followed by `URLMappingsXmlDAO error: <message>`, and for other exceptions `URLMappingsXmlDAO error: ` plus the exception, and SHALL return null.'
+    confidence: medium
+    risk_class: operational
+    plain_text: A mapping file is loaded and parsed; on failure an error is logged and nothing is returned.
+    technical_note: loadDocument(String); stderr output; returns null on error.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 99
+        line_end: 124
+        excerpt: |-
+          root.normalize();
+          System.err.println ("URLMappingsXmlDAO ** Parsing error" + ", line " +
+    stack_metadata:
+      method: URLMappingsXmlDAO.loadDocument(String)
+  - record_key: LDG-L1-15-004
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL build screen flow data from the exception mappings and the `default-screen` tag value. GIVEN a null root, THEN a NullPointerException SHALL occur when reading exception mappings.
+    confidence: medium
+    risk_class: operational
+    plain_text: Screen flow data is built from exception mappings and the default screen; a missing document causes a null-pointer failure.
+    technical_note: loadScreenFlowData; getTagValue is not defined in this file (inherited/undefined).
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 129
+        line_end: 132
+        excerpt: String defaultScreen  = getTagValue(root, DEFAULT_SCREEN);
+    stack_metadata:
+      method: URLMappingsXmlDAO.loadScreenFlowData(String)
+  - record_key: LDG-L1-15-005
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL load the document at the location and return its request mappings. GIVEN no loadable document (null root), WHEN request, event or exception mappings are read, THEN the system SHALL throw a NullPointerException because the null result is not checked.
+    confidence: medium
+    risk_class: operational
+    plain_text: Request mappings are loaded from a file; a missing file causes a null-pointer failure.
+    technical_note: loadRequestMappings; null from loadDocument unchecked.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 136
+        line_end: 139
+        excerpt: |-
+          return getRequestMappings(root);
+          Element root = loadDocument(location);
+                  return getRequestMappings(root);
+    stack_metadata:
+      method: URLMappingsXmlDAO.loadRequestMappings(String)
+  - record_key: LDG-L1-15-006
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL load the document at the location and return its exception mappings.
+    confidence: high
+    risk_class: operational
+    plain_text: Exception mappings are loaded from a file.
+    technical_note: loadExceptionMappings.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 142
+        line_end: 145
+        excerpt: return getExceptionMappings(root);
+    stack_metadata:
+      method: URLMappingsXmlDAO.loadExceptionMappings(String)
+  - record_key: LDG-L1-15-007
+    kind: workflow
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL load the document at the location and return its event mappings.
+    confidence: high
+    risk_class: operational
+    plain_text: Event mappings are loaded from a file.
+    technical_note: loadEventMappings.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 147
+        line_end: 150
+        excerpt: return getEventMappings(root);
+    stack_metadata:
+      method: URLMappingsXmlDAO.loadEventMappings(String)
+  - record_key: LDG-L1-15-008
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, WHEN the first tagName element has a direct child element named subTagName, return the given attribute of that child, or an empty string if the attribute is absent; otherwise it SHALL return an empty string.
+    confidence: medium
+    risk_class: operational
+    plain_text: Helper reads an attribute of a child element, defaulting to empty. It is private and unused.
+    technical_note: getSubTagAttribute is private and unused.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 163
+        line_end: 163
+        excerpt: return ((Element)child).getAttribute(attribute);
+    stack_metadata:
+      method: URLMappingsXmlDAO.getSubTagAttribute(Element,String,String,String)
+  - record_key: LDG-L1-15-009
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, for each `exception-mapping` element, map the `exception-class` attribute to the `screen` attribute; a later duplicate SHALL overwrite an earlier one.
+    confidence: high
+    risk_class: operational
+    plain_text: Each exception class maps to a screen; later duplicates win.
+    technical_note: getExceptionMappings builds a map.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 172
+        line_end: 192
+        excerpt: exceptionMappings.put(exceptionClassName, screen);
+    stack_metadata:
+      method: URLMappingsXmlDAO.getExceptionMappings(Element)
+  - record_key: LDG-L1-15-010
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: The system SHALL, WHEN the `event-class` sub-tag value is non-null and non-empty, add an event mapping keyed by event class holding the `ejb-action-class`; otherwise it SHALL skip the entry. GIVEN duplicate `event-class` entries, THEN the later entry SHALL silently overwrite the earlier.
+    confidence: medium
+    risk_class: operational
+    plain_text: Event mappings link event class to action class; empty ones are skipped and duplicates are overwritten silently.
+    technical_note: getEventMappings.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 194
+        line_end: 208
+        excerpt: eventMappings.put(eventClassName, new EventMapping(eventClassName, ejbActionClass));
+    stack_metadata:
+      method: URLMappingsXmlDAO.getEventMappings(Element)
+  - record_key: LDG-L1-15-011
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: 'The system SHALL, WHEN the `web-action-class` sub-tag value is non-null, set isAction to true; the `isAction` attribute is read but never used; `url` and `screen` are read from attributes (empty string if absent). WHEN the `useFlowHandler` attribute equals `true`, the system SHALL enable the flow handler and read the flow-handler details; otherwise it SHALL disable it. GIVEN flow-handler children, THEN the first one''s `class` attribute SHALL be the flow handler; WHEN more than one exists, the system SHALL write `Non fatal error: There can be only one <flow-handler> definition in a <url-mapping>` to stderr and continue processing.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Request mappings read the action flag, URL, screen and optional single flow handler.
+    technical_note: getRequestMappings; message to stderr.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 237
+        line_end: 259
+        excerpt: |-
+          if (webActionClass != null) isAction= true;
+          if ((useFlowHandlerString != null) && useFlowHandlerString.equals("true")) useFlowHandler = true;
+          flowHandler = flowElement.getAttribute(FLOW_HANDLER_CLASS);
+    stack_metadata:
+      method: URLMappingsXmlDAO.getRequestMappings(Element)
+  - record_key: LDG-L1-15-012
+    kind: business-rule
+    capability_key: nightly-batch-operations
+    requirement: 'GIVEN a duplicate result key, THEN the system SHALL log `*** Non Fatal errror: Screen <url> <flow-handler> key "<key>" defined more than one time`, keep the first and ignore the duplicate; the result map SHALL be created only when results exist, otherwise resultMappings stays null. WHEN a url is already in the map, the system SHALL log `*** Non Fatal errror: Screen <url> defined more than once in screen definitions file` and keep the first. The `requiresSignin` attribute is declared but never read, so mappings SHALL NOT get a sign-in requirement from this loader.'
+    confidence: medium
+    risk_class: operational
+    plain_text: Duplicate results or URLs are logged and the first is kept; sign-in requirements are never set by this loader.
+    technical_note: getRequestMappings; requiresSignin unused.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 226
+        line_end: 226
+        excerpt: boolean requiresSignin = false;
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 273
+        line_end: 274
+        excerpt: 'System.err.println("*** Non Fatal errror: Screen " + url + " <" + FLOW_HANDLER +'
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/controller/web/URLMappingsXmlDAO.java
+        line_start: 292
+        line_end: 293
+        excerpt: 'System.err.println("*** Non Fatal errror: Screen " + url +'
+    stack_metadata:
+      method: URLMappingsXmlDAO.getRequestMappings(Element)
+      attribute: requiresSignin
+  - record_key: LDG-L1-16-001
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return null WHEN the target text is null. The system SHALL, WHEN the target text is not null, trim it, write each character's low byte to a byte buffer, and decode the bytes with charset `JISAutoDetect` into a Unicode string. GIVEN the encoding is unsupported, THEN the system SHALL ignore the exception and return null.
+    confidence: high
+    risk_class: operational
+    plain_text: Japanese-encoded text is converted to proper Unicode text; null input gives null, and unsupported encoding gives null.
+    technical_note: 'I18nUtil.convertJISEncoding(String): trim, low bytes into byte array, new String(bytes, "JISAutoDetect"); UnsupportedEncodingException swallowed, returns null.'
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 65
+        line_end: 76
+        excerpt: |-
+          if (target == null) return null;
+          convertedString =  new String(bos.toByteArray(), "JISAutoDetect");
+    stack_metadata:
+      class: I18nUtil
+      method: convertJISEncoding(String)
+      charset: JISAutoDetect
+  - record_key: LDG-L1-16-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL format a currency amount so that the supplied pattern determines the fraction digits and decimal separator display; the precision and always-show-separator settings are overridden by the pattern. GIVEN the locale currency format is not a decimal format, THEN the system SHALL propagate the ClassCastException or IllegalArgumentException to the caller.
+    confidence: medium
+    risk_class: financial
+    plain_text: 'Currency formatting with a pattern: the pattern decides decimals and separator display, overriding precision.'
+    technical_note: formatCurrency(double,int,String,Locale) sets min/max fraction digits and decimalSeparatorAlwaysShown, then applyPattern(pattern) overrides. Cast to DecimalFormat may throw ClassCastException; IllegalArgumentException propagates.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 85
+        line_end: 86
+        excerpt: |-
+          df.setDecimalSeparatorAlwaysShown(true);
+                  df.applyPattern(pattern);
+    stack_metadata:
+      class: I18nUtil
+      method: formatCurrency(double,int,String,Locale)
+  - record_key: LDG-L1-16-003
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL format a number so that the supplied pattern decides the fraction digits and separator display, overriding the precision and always-show-separator settings. GIVEN a ClassCastException or IllegalArgumentException occurs, THEN the system SHALL propagate it to the caller.
+    confidence: medium
+    risk_class: presentational
+    plain_text: 'Number formatting with a pattern: the pattern overrides precision and separator settings.'
+    technical_note: formatNumber(double,int,String,Locale) sets precision and separator flag before applyPattern(pattern), which overrides them.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 95
+        line_end: 96
+        excerpt: |-
+          df.setDecimalSeparatorAlwaysShown(true);
+                  df.applyPattern(pattern);
+    stack_metadata:
+      class: I18nUtil
+      method: formatNumber(double,int,String,Locale)
+  - record_key: LDG-L1-16-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL format an amount as locale currency with exactly the given precision of fraction digits (minimum equals maximum).
+    confidence: high
+    risk_class: financial
+    plain_text: Currency amounts show exactly the requested number of decimals.
+    technical_note: 'formatCurrency(double,int,Locale): currency instance with min=max fraction digits=precision.'
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 100
+        line_end: 105
+        excerpt: nf.setMaximumFractionDigits(precision);
+    stack_metadata:
+      class: I18nUtil
+      method: formatCurrency(double,int,Locale)
+  - record_key: LDG-L1-16-005
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL format an amount as a locale number with exactly the given precision of fraction digits.
+    confidence: high
+    risk_class: presentational
+    plain_text: Numbers show exactly the requested number of decimals.
+    technical_note: 'formatNumber(double,int,Locale): number instance with fraction digits=precision.'
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 107
+        line_end: 112
+        excerpt: nf.setMaximumFractionDigits(precision);
+    stack_metadata:
+      class: I18nUtil
+      method: formatNumber(double,int,Locale)
+  - record_key: LDG-L1-16-006
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the keyword string is not null, split it into words using the default-locale word boundary rules, keep only segments that are non-blank after trimming, and return them as a list. The system SHALL return null WHEN the keyword string is null or any error occurs while parsing, and on an error SHALL log `Error while parsing search string`.
+    confidence: high
+    risk_class: operational
+    plain_text: Search text is split into words, ignoring blanks; null or failure gives no result.
+    technical_note: 'parseKeywords(String): BreakIterator.getWordInstance() default locale; returns Vector; catches Throwable, logs, returns null.'
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 115
+        line_end: 133
+        excerpt: |-
+          if (!word.trim().equals("")) keywords.addElement(word);
+          Debug.print(e, "Error while parsing search string");
+    stack_metadata:
+      class: I18nUtil
+      method: parseKeywords(String)
+      log: Error while parsing search string
+  - record_key: LDG-L1-16-007
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the keyword string is not null, split it into words using the word boundary rules of the given locale, keep only non-blank segments, and return them as a list. The system SHALL return null WHEN the keyword string is null or any error occurs, logging `Error while parsing search string`.
+    confidence: high
+    risk_class: operational
+    plain_text: Search text is split into words per the given locale, ignoring blanks; null or failure gives no result.
+    technical_note: 'parseKeywords(String,Locale): BreakIterator.getWordInstance(locale); Vector; Throwable caught, logged, null returned.'
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 137
+        line_end: 157
+        excerpt: BreakIterator breakIt = BreakIterator.getWordInstance(locale);
+    stack_metadata:
+      class: I18nUtil
+      method: parseKeywords(String,Locale)
+      log: Error while parsing search string
+  - record_key: LDG-L1-16-008
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL return null WHEN the locale string is null. The system SHALL return the JVM default locale WHEN the locale string equals `default` ignoring case. The system SHALL return null WHEN the locale string contains no underscore.
+    confidence: high
+    risk_class: operational
+    plain_text: 'Locale text is converted to a locale: null gives null, ''default'' gives the system locale, text without underscore gives null.'
+    technical_note: I18nUtil.getLocaleFromString(String) initial branches.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 169
+        line_end: 172
+        excerpt: |-
+          if (localeString == null) return null;
+          if (localeString.toLowerCase().equals("default")) return Locale.getDefault();
+          if (languageIndex  == -1) return null;
+    stack_metadata:
+      class: I18nUtil
+      method: getLocaleFromString(String)
+  - record_key: LDG-L1-16-009
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the locale string has exactly one underscore, return a locale with the text before it as language and the text after it as country. GIVEN a trailing underscore such as `en_`, THEN the country SHALL be the empty string. GIVEN two or more underscores, THEN country and variant remain null, the locale construction with a null country fails with a NullPointerException, propagated to the caller, and no usable locale is returned.
+    confidence: medium
+    risk_class: operational
+    plain_text: Locale text like en_US gives a language and country; with two or more underscores it fails.
+    technical_note: The length>languageIndex check is always true so the null return is unreachable. new Locale(language, null) throws NullPointerException on modern JVMs.
+    traces:
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 175
+        line_end: 181
+        excerpt: |-
+          if (localeString.length() > languageIndex) {
+          country = localeString.substring(languageIndex +1, localeString.length());
+      - path: legacy-source/app/src/waf/src/controller/com/sun/j2ee/blueprints/waf/util/I18nUtil.java
+        line_start: 193
+        line_end: 193
+        excerpt: return new Locale(language, country);
+    stack_metadata:
+      class: I18nUtil
+      method: getLocaleFromString(String)
+  - record_key: LDG-L1-16-010
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, WHEN the body text is not null and its trimmed lowercase value is not `true`, set the enclosing checkbox checked to true; otherwise (body is `true` or null) set checked to false. The body SHALL be cleared and not re-evaluated. GIVEN no enclosing checkbox tag exists, THEN a NullPointerException SHALL occur when setting checked.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The checked tag marks the parent checkbox checked unless its body is 'true' or empty.
+    technical_note: CheckedTag.doAfterBody(); no ancestor validation.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/CheckedTag.java
+        line_start: 52
+        line_end: 62
+        excerpt: |-
+          CheckboxTag tag
+                      = (CheckboxTag) findAncestorWithClass(this, CheckboxTag.class);
+          if (selectedValue != null && !selectedValue.trim().toLowerCase().equals("true")) {
+    stack_metadata:
+      class: CheckedTag
+      method: doAfterBody()
+  - record_key: LDG-L1-16-011
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL evaluate the body of the client state value tag buffered.
+    confidence: high
+    risk_class: presentational
+    plain_text: The tag body is evaluated into a buffer.
+    technical_note: ClientStateValueTag.doStartTag returns EVAL_BODY_BUFFERED.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateValueTag.java
+        line_start: 62
+        line_end: 64
+        excerpt: return EVAL_BODY_BUFFERED;
+    stack_metadata:
+      class: ClientStateValueTag
+      method: doStartTag()
+  - record_key: LDG-L1-16-012
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: The system SHALL, at the end tag, register the name and value as a parameter on the enclosing client state tag, then reset name and value to null. The end tag SHALL return `SKIP_BODY`. GIVEN no enclosing client state tag exists, THEN a NullPointerException SHALL occur.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Each client state value is added to its enclosing client state tag and then cleared.
+    technical_note: ClientStateValueTag.doEndTag returns SKIP_BODY rather than EVAL_PAGE/SKIP_PAGE; no check for null parent.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/ClientStateValueTag.java
+        line_start: 66
+        line_end: 73
+        excerpt: |-
+          parentTag.putParameter(name, value);
+          parentTag.putParameter(name, value);
+                  name = null;
+                  value = null;
+                  return SKIP_BODY;
+    stack_metadata:
+      class: ClientStateValueTag
+      method: doEndTag()
+      return: SKIP_BODY
+  - record_key: LDG-L1-17-001
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL evaluate the body of the input tag as buffered content when the tag starts.
+    confidence: high
+    risk_class: presentational
+    plain_text: The body of an input tag is buffered when the tag begins.
+    technical_note: InputTag.doStartTag returns EVAL_BODY_BUFFERED.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/InputTag.java
+        line_start: 74
+        line_end: 76
+        excerpt: return EVAL_BODY_BUFFERED;
+    stack_metadata:
+      class: InputTag.doStartTag
+  - record_key: LDG-L1-17-002
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, at the end of an input tag, GIVEN the tag is inside a form tag and a validation attribute is set, register the field name and type with the form as a validated field. The system SHALL always emit an element starting with `<input`, including ` type="<type>"`, and ending with `>`. WHEN size > 0 THEN it SHALL add ` size="`; WHEN name is not null THEN it SHALL add ` name="`; WHEN value is not null THEN it SHALL add ` value="` with the value not escaped.
+    confidence: high
+    risk_class: presentational
+    plain_text: Input tag registers validated fields with the enclosing form and renders an input element with optional size, name and unescaped value attributes.
+    technical_note: InputTag.doEndTag writes the markup to the JSP writer.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/InputTag.java
+        line_start: 80
+        line_end: 98
+        excerpt: |-
+          if (tag != null && validation != null) {
+          html.append(" type=\"" + type + "\"");
+          html.append(size > 0 ? (" size=\"" + size + "\"") : "");
+          html.append(name != null ? (" name=\"" + name + "\"") : "");
+          html.append(value != null ? (" value=\"" + value + "\"") : "");
+    stack_metadata:
+      class: InputTag.doEndTag
+  - record_key: LDG-L1-17-003
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL, WHEN cssClass is not null, add ` class="`, and WHEN maxlength > 0, add ` maxlength="`. WHEN an IOException occurs writing output THEN the system SHALL raise a tag exception with message prefixed `InputTag: `. After every end tag, whether or not an error occurred, the system SHALL reset value, name, type, size, validation, maxlength and cssClass to null/`0`. GIVEN the type attribute is not set, WHEN the tag ends THEN the system SHALL emit ` type="null"` literally, with no default or validation.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: Class and maxlength attributes are optional, write errors raise a tag exception, attributes reset after each use, and a missing type renders as the literal null.
+    technical_note: JspTagException thrown on IOException; reset in finally.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/InputTag.java
+        line_start: 89
+        line_end: 97
+        excerpt: |-
+          html.append(" type=\"" + type + "\"");
+          ? (" class=\"" + cssClass + "\"")
+          ? (" maxlength=\"" + maxlength + "\"")
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/InputTag.java
+        line_start: 102
+        line_end: 114
+        excerpt: |-
+          throw new JspTagException("InputTag: " + e.getMessage());
+          finally {
+                      // reset
+                      value=null;
+    stack_metadata:
+      exception: JspTagException
+  - record_key: LDG-L1-17-004
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the end tag is processed normally, evaluate the rest of the page, and SHALL emit attributes in the order size, type, name, value, class, maxlength.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Page continues after the input tag; attributes appear in a fixed order.
+    technical_note: Returns EVAL_PAGE.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/InputTag.java
+        line_start: 99
+        line_end: 100
+        excerpt: return EVAL_PAGE;
+    stack_metadata:
+      return: EVAL_PAGE
+  - record_key: LDG-L1-17-005
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the option value is non-blank and body text is non-blank, add an option to the enclosing select with the value and body text as label. WHEN the value is non-blank and body text is blank THEN it SHALL add the option using the value as label. WHEN the value is null or blank THEN it SHALL add no option, clear the body and skip it. GIVEN no enclosing select tag and a non-blank value, THEN a NullPointerException occurs because the select is not null-checked.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Option tags add choices to the enclosing select; blank values add nothing; missing select fails.
+    technical_note: OptionTag.doAfterBody; selectTag not null-checked.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/OptionTag.java
+        line_start: 57
+        line_end: 73
+        excerpt: |-
+          selectTag.putOption(value, value);
+          selectTag.putOption(value,
+          bc.clearBody();
+    stack_metadata:
+      error: NullPointerException
+  - record_key: LDG-L1-17-006
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, WHEN the body text is non-blank, set the selected value on the enclosing select to the untrimmed body text and skip the body; the body SHALL be cleared either way.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Selected tag sets the select's chosen value from its body text.
+    technical_note: SelectedTag.doAfterBody returns SKIP_BODY.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/taglibs/com/sun/j2ee/blueprints/taglibs/smart/SelectedTag.java
+        line_start: 55
+        line_end: 60
+        excerpt: tag.setSelectedValue(selectedValue);
+    stack_metadata:
+      return: SKIP_BODY
+  - record_key: LDG-L1-17-007
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, WHEN a screens registry is constructed, create an empty screen map and an empty template map and store the default template.
+    confidence: high
+    risk_class: presentational
+    plain_text: New screens registry starts empty with a default template.
+    technical_note: Screens constructor.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screens.java
+        line_start: 48
+        line_end: 52
+        excerpt: this.defaultTemplate = defaultTemplate;
+    stack_metadata:
+      class: Screens
+  - record_key: LDG-L1-17-008
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, GIVEN a screen name already present, replace it with the new screen.
+    confidence: high
+    risk_class: presentational
+    plain_text: Adding a screen with an existing name replaces it.
+    technical_note: Screens.addScreen.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screens.java
+        line_start: 58
+        line_end: 63
+        excerpt: screenMap.put(screenName, screen);
+    stack_metadata:
+      class: Screens.addScreen
+  - record_key: LDG-L1-17-009
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL, GIVEN a template name already present, replace it with the new URL.
+    confidence: high
+    risk_class: presentational
+    plain_text: Adding a template with an existing name replaces it.
+    technical_note: Screens.addTemplate.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screens.java
+        line_start: 65
+        line_end: 70
+        excerpt: templateMap.put(templateName, templateURL);
+    stack_metadata:
+      class: Screens.addTemplate
+  - record_key: LDG-L1-17-010
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL return the screen WHEN defined; otherwise it SHALL write `Screens Error: Screen <name> not defined.` to stderr and return null.'
+    confidence: high
+    risk_class: presentational
+    plain_text: Looking up an undefined screen logs an error and returns nothing.
+    technical_note: Screens.getScreen.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screens.java
+        line_start: 72
+        line_end: 80
+        excerpt: 'System.err.println("Screens Error: Screen " + screenName + " not defined.");'
+    stack_metadata:
+      class: Screens.getScreen
+  - record_key: LDG-L1-17-011
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL return whether the screen name is defined.
+    confidence: high
+    risk_class: presentational
+    plain_text: Reports whether a screen is defined.
+    technical_note: Screens.containsScreen.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screens.java
+        line_start: 82
+        line_end: 84
+        excerpt: return screenMap.containsKey(screenName);
+    stack_metadata:
+      class: Screens.containsScreen
+  - record_key: LDG-L1-17-012
+    kind: requirement
+    capability_key: data-model
+    requirement: The system SHALL return whether the template name is defined.
+    confidence: high
+    risk_class: presentational
+    plain_text: Reports whether a template is defined.
+    technical_note: Screens.containsTemplate.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screens.java
+        line_start: 86
+        line_end: 88
+        excerpt: return templateMap.containsKey(templateName);
+    stack_metadata:
+      class: Screens.containsTemplate
+  - record_key: LDG-L1-17-013
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL, WHEN the screen is defined and its template name is non-null and registered, return that template URL; if the screen''s template is null or unregistered it SHALL return the default template. WHEN the screen is not defined THEN it SHALL log `Screens:getTemplate() error: Screen <name> not defined.` to stderr and return null.'
+    confidence: high
+    risk_class: presentational
+    plain_text: Template lookup falls back to the default; undefined screens log an error.
+    technical_note: Screens.getTemplate.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screens.java
+        line_start: 91
+        line_end: 102
+        excerpt: |-
+          // return the default if template not defined for screen
+          System.err.println("Screens:getTemplate() error: Screen " + screenName + " not defined.");
+    stack_metadata:
+      class: Screens.getTemplate
+  - record_key: LDG-L1-17-014
+    kind: requirement
+    capability_key: data-model
+    requirement: 'The system SHALL produce a string form of the form `[Screens: defaultTemplate=<default>, screenMap=<screens>, templateMap=<templates>]`.'
+    confidence: high
+    risk_class: presentational
+    plain_text: String form lists default template, screen map and template map.
+    technical_note: Screens.toString.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/Screens.java
+        line_start: 105
+        line_end: 109
+        excerpt: 'return "[Screens: defaultTemplate=" + defaultTemplate + ", " +'
+    stack_metadata:
+      class: Screens.toString
+  - record_key: LDG-L1-18-001
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL, at the start of the insert tag, flush the page output first and ignore any failure of that flush, then skip the tag body. GIVEN a NullPointerException is raised while reading the current screen from the request WHEN the tag starts THEN the system SHALL fail the tag with the message `Error extracting Screen from session: ` followed by the exception. GIVEN the current screen attribute is null THEN the system SHALL NOT treat it as an error.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: 'When the insert tag starts, the page output is flushed (flush failures are ignored) and the body is skipped. If reading the current screen fails with a null-pointer error, the tag fails with ''Error extracting Screen from session: '' plus the error; a missing screen is not an error.'
+    technical_note: 'InsertTag.doStartTag flushes pageContext out, swallows exceptions, returns SKIP_BODY. NPE from getRequest().getAttribute(CURRENT_SCREEN) is caught and rethrown as JspTagException(''Error extracting Screen from session: '' + e).'
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/tags/InsertTag.java
+        line_start: 73
+        line_end: 92
+        excerpt: |-
+          pageContext.getOut().flush();
+          throw new JspTagException("Error extracting Screen from session: " + e);
+    stack_metadata:
+      class: InsertTag
+      method: doStartTag
+      exception: JspTagException
+  - record_key: LDG-L1-18-002
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'The system SHALL look up the named parameter on the current screen WHEN both the screen and the parameter name are non-null, and set direct-include mode from the found parameter''s direct flag. GIVEN either the screen or the parameter name is null WHEN the tag starts THEN the system SHALL print `InsertTag: screenManager is null` to standard error, even though the message names only the screen manager. GIVEN the lookup returns nothing THEN the parameter reference SHALL be null. GIVEN a reused tag instance WHEN the screen or parameter name is null THEN the system SHALL NOT reset the previous parameter reference and direct-include mode, so values from the earlier use persist.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: 'The tag looks up the named parameter on the current screen and takes its direct-include setting. If the screen or name is missing it prints ''InsertTag: screenManager is null'' to the error output. A failed lookup gives no parameter. Because tags are pooled, values from a previous use are not cleared when the screen or name is missing.'
+    technical_note: 'doStartTag: if (screen != null && parameter != null) parameterRef = screen.getParameter(parameter); directInclude = parameterRef.isDirect(); else System.err.println. parameterRef/directInclude not reset on pooled tag reuse.'
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/tags/InsertTag.java
+        line_start: 85
+        line_end: 90
+        excerpt: |-
+          System.err.println("InsertTag: screenManager is null");
+          if (parameterRef != null) directInclude = parameterRef.isDirect();
+    stack_metadata:
+      class: InsertTag
+      method: doStartTag
+  - record_key: LDG-L1-18-003
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: GIVEN a parameter was found and is direct WHEN the tag ends THEN the system SHALL print the parameter value literally to the page output. GIVEN a parameter was found, is not direct and has a non-null value WHEN the tag ends THEN the system SHALL include the resource at the value path via request dispatch. GIVEN a parameter was found, is not direct and its value is null THEN the system SHALL include and print nothing.
+    confidence: medium
+    risk_class: presentational
+    plain_text: At tag end, a direct parameter's value is written as-is; a non-direct parameter's value is treated as a path and that resource is included; a null value produces no output.
+    technical_note: 'InsertTag.doEndTag: directInclude -> out.print(value); else if value != null -> request dispatcher include(value).'
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/tags/InsertTag.java
+        line_start: 96
+        line_end: 99
+        excerpt: |-
+          pageContext.getOut().print(parameterRef.getValue());
+          getRequestDispatcher(parameterRef.getValue()).include(
+          if (parameterRef.getValue() != null) pageContext.getRequest().getRequestDispatcher
+    stack_metadata:
+      class: InsertTag
+      method: doEndTag
+  - record_key: LDG-L1-18-004
+    kind: business-rule
+    capability_key: catalog-browsing
+    requirement: 'GIVEN any exception occurs while ending the tag THEN the system SHALL log it to standard error with the prefix `InsertTag:doEndTag caught: ` and SHALL continue evaluating the page.'
+    confidence: medium
+    risk_class: presentational
+    plain_text: Any error at tag end is logged to the error output and swallowed; the page always continues.
+    technical_note: 'doEndTag catches Exception, prints ''InsertTag:doEndTag caught: '' + stack trace to System.err, returns EVAL_PAGE.'
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/tags/InsertTag.java
+        line_start: 101
+        line_end: 105
+        excerpt: 'System.err.println("InsertTag:doEndTag caught: " + ex);'
+    stack_metadata:
+      class: InsertTag
+      method: doEndTag
+  - record_key: LDG-L1-18-005
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: The system SHALL construct the insert tag with no state change.
+    confidence: medium
+    risk_class: presentational
+    plain_text: Creating the insert tag sets no state.
+    technical_note: Default constructor InsertTag() is empty.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/tags/InsertTag.java
+        line_start: 65
+        line_end: 67
+        excerpt: public InsertTag() {
+    stack_metadata:
+      class: InsertTag
+      method: InsertTag()
+  - record_key: LDG-L1-18-006
+    kind: requirement
+    capability_key: catalog-browsing
+    requirement: WHEN the parameter attribute is set on the insert tag THEN the system SHALL store the parameter name used to look up the screen parameter, without validation.
+    confidence: medium
+    risk_class: presentational
+    plain_text: The tag's parameter name attribute is stored as given, unchecked.
+    technical_note: setParameter(String) assigns the field; no validation.
+    traces:
+      - path: legacy-source/app/src/waf/src/view/template/com/sun/j2ee/blueprints/waf/view/template/tags/InsertTag.java
+        line_start: 69
+        line_end: 71
+        excerpt: this.parameter = parameter;
+    stack_metadata:
+      class: InsertTag
+      method: setParameter(String)
