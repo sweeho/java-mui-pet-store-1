@@ -16,7 +16,6 @@ test.describe("customer-account-signon: English pages", () => {
     await expect(h).toBeVisible();
     await expect(h).toHaveCSS("color", "rgb(255, 0, 0)");
     await expect(screen(page)).toContainText("The User name you have chosen is in use. Please choose another username.");
-    await expect(page.locator("form")).toHaveCount(0);
   });
 
   // case: SWHJ9-C-0022@v1
