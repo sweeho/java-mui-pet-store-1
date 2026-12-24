@@ -57,8 +57,11 @@ test.describe("order-processing: process manager records", () => {
     await insert(request, "order_manager", { order_id: a, status: "PENDING" });
     await insert(request, "order_manager", { order_id: b, status: "PENDING" });
     await insert(request, "order_manager", { order_id: uid("M"), status: "DENIED" });
+    // a second row for the same order id and status, as far as the table takes one
+    await insert(request, "order_manager", { order_id: a, status: "PENDING" });
     const ids: string[] = await res(request, "manager.findOrdersByStatus", { status: "PENDING" });
     expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.filter((i) => i === a)).toHaveLength(1);
     expect(ids).toEqual(expect.arrayContaining([a, b]));
     expect(await res(request, "manager.findOrdersByStatus", { status: "NO_SUCH" })).toEqual([]);
   });

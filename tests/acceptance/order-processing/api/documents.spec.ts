@@ -334,6 +334,11 @@ test.describe("order-processing: order approval documents", () => {
     expect(f.stderr?.length).toBeGreaterThan(0);
     const n = await failure(request, "purchaseOrder.fromXml", { xml: poXml(), inject: { fail: "xmlNullRootCause" } });
     expect(n.errorType).toBe("NullPointerException");
+    const a = await failure(request, "orderApproval.fromXml", { xml: "<OrderApproval><Bad/></OrderApproval>", validating: true });
+    expect(a.errorType).toBe("XMLDocumentException");
+    expect(a.stderr?.length).toBeGreaterThan(0);
+    const an = await failure(request, "orderApproval.fromXml", { xml, validating: false, inject: { fail: "xmlNullRootCause" } });
+    expect(an.errorType).toBe("NullPointerException");
   });
 });
 

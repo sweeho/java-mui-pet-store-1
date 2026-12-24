@@ -141,6 +141,12 @@ test.describe("order-processing: queue helper and transitions", () => {
     expect(f.cause).toBeTruthy();
     expect(await queue(request, "MailQueue")).toEqual([]);
     expect(await queue(request, "SupplierPurchaseOrderQueue")).toEqual(["<p1/>"]);
+    await reset(request);
+    const m = await failure(request, "orderApprovalTransition.perform", { batch: { mail: "<m/>", purchaseOrders: ["<p1/>", "<p2/>"] }, inject: { fail: "send", at: "mail" } });
+    expect(m.errorType).toBe("TransitionException");
+    expect(m.cause).toBeTruthy();
+    expect(await queue(request, "MailQueue")).toEqual([]);
+    expect(await queue(request, "SupplierPurchaseOrderQueue")).toEqual(["<p1/>", "<p2/>"]);
     const n = await failure(request, "orderApprovalTransition.perform", { batch: null });
     expect(n.errorType).toBe("NullPointerException");
   });
@@ -363,7 +369,9 @@ test.describe("order-processing: order approval handling", () => {
     expect(r.transitions).toHaveLength(1);
     expect(r.transitions[0].supplierPos).toEqual([]);
     expect(r.transitions[0].mailXml).toContain("OrderApproval");
-    expect((await failure(request, "orderApprovalMdb.onMessage", { message: approvalXml([]), inject: { fail: "transition" } })).error).toBeTruthy();
+    const f = await failure(request, "orderApprovalMdb.onMessage", { message: approvalXml([]), inject: { fail: "transition" } });
+    expect(f.error).toBeTruthy();
+    expect(f.cause).toBeTruthy();
   });
   // case: SWHJ9-C-1240@v1
   test("[SWHJ9-C-1240] status update rules for DENIED, APPROVED and a missing purchase order", async ({ request }) => {
