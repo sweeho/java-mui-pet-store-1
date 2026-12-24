@@ -28,7 +28,7 @@ const row = (page: Page, id: number) =>
   page
     .getByTestId("approve-table")
     .getByRole("row")
-    .filter({ hasText: String(id) });
+    .filter({ has: page.getByRole("cell", { name: String(id), exact: true }) });
 const pendingSetup = async (request: Parameters<typeof op>[0]) => {
   await op(request, "reset");
   await seed(request, [o(1, "PENDING"), o(2, "PENDING"), o(3, "APPROVED"), o(4, "DENIED")]);
@@ -155,7 +155,9 @@ test.describe("order-administration: admin pages and client window", () => {
     await head.click({ modifiers: ["Shift"] });
     await expect(head).toHaveAttribute("aria-sort", "descending");
     await expect(table.getByRole("textbox")).toHaveCount(0);
-    await expect(table.getByRole("columnheader")).toHaveAttribute("draggable", "false");
+    for (const h of await table.getByRole("columnheader").all()) {
+      await expect(h).toHaveAttribute("draggable", "false");
+    }
   });
 
   // case: SWHJ9-C-0338@v1
@@ -387,7 +389,10 @@ test.describe("order-administration: admin pages and client window", () => {
     await expect(page.getByTestId("approve-table")).not.toContainText("APPROVED");
     await page.getByRole("tab", { name: "View Non-Pending Orders" }).click();
     await expect(
-      page.getByTestId("orders-view-table").getByRole("row").filter({ hasText: "1" }).first(),
+      page
+        .getByTestId("orders-view-table")
+        .getByRole("row")
+        .filter({ has: page.getByRole("cell", { name: "1", exact: true }) }),
     ).toContainText("APPROVED");
     await expect(status(page)).toHaveText(/^\s*$/);
     await expect(page.getByRole("button", { name: "Refresh Data" })).toBeEnabled();
@@ -475,7 +480,7 @@ test.describe("order-administration: sales charts", () => {
     const start = page.getByTestId("chart-north-panel").getByLabel("Start Date");
     const before = await start.inputValue();
     await start.fill("garbage");
-    await page.getByRole("button", { name: "Get Data" }).click();
+    await page.getByTestId("chart-north-panel").getByRole("button", { name: "Get Data" }).click();
     await expect(dialog(page)).toContainText("Dates must be in the format of MM/dd/yyyy");
     await dialog(page).getByRole("button").first().click();
     await page.getByRole("tab", { name: "Bar Chart" }).click();
@@ -521,7 +526,7 @@ test.describe("order-administration: sales charts", () => {
     const north = page.getByTestId("chart-north-panel");
     await expect(north).toContainText("Showing total # of sales per category");
     await expect(north).toContainText("from");
-    await expect(north).toContainText("to");
+    await expect(north).toContainText(/\bto\b/);
     await expect(north.getByLabel("Start Date")).toHaveValue("1/1/2001");
     await expect(north.getByLabel("End Date")).toHaveValue("12/31/2002");
   });
@@ -536,7 +541,7 @@ test.describe("order-administration: sales charts", () => {
     const north = page.getByTestId("chart-north-panel");
     await expect(north).toContainText("Showing total % of sales per category");
     await expect(north).toContainText("from");
-    await expect(north).toContainText("to");
+    await expect(north).toContainText(/\bto\b/);
     await expect(north.getByLabel("Start Date")).toHaveValue("1/1/2001");
     await expect(north.getByLabel("End Date")).toHaveValue("12/31/2002");
     await expect(north.getByRole("button", { name: "Get Data" })).toBeVisible();
