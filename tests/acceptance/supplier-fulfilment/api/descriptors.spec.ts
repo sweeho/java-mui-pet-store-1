@@ -151,7 +151,7 @@ test.describe("supplier-fulfilment: deployment descriptors", () => {
   // case: SWHJ9-C-0871@v1
   test("[SWHJ9-C-0871] jms/opc/InvoiceTopic maps to the JNDI name specified", async ({ request }) => {
     const m = await desc(request, "resource-mappings");
-    expect(m["jms/opc/InvoiceTopic"].target).toMatch(/InvoiceTopic$/);
+    expect(m["jms/opc/InvoiceTopic"].target).toBe("jms/opc/InvoiceTopic");
   });
 
   // case: SWHJ9-C-0872@v1
@@ -176,7 +176,7 @@ test.describe("supplier-fulfilment: deployment descriptors", () => {
   test("[SWHJ9-C-0883] the order bean's jms/opc/InvoiceTopic reference resolves to the invoice topic", async ({ request }) => {
     const m = await desc(request, "resource-mappings");
     expect(m["jms/opc/InvoiceTopic"]).toMatchObject({ kind: "Topic" });
-    expect(String(m["jms/opc/InvoiceTopic"].target)).toContain("InvoiceTopic");
+    expect(m["jms/opc/InvoiceTopic"].target).toBe("jms/opc/InvoiceTopic");
   });
 
   // case: SWHJ9-C-0884@v1
