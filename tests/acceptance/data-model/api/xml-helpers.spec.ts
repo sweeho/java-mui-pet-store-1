@@ -95,7 +95,10 @@ test.describe("data-model: xml-helpers", () => {
   // case: SWHJ9-C-2302@v1
   test("[SWHJ9-C-2302] Editor created from mapped class", async ({ request }) => {
   expect(await res(request, "editorFactory.createEditor", { schema: "urn:mapped", mappings: { "urn:mapped": "com.example.Editor" } })).toMatchObject({ editorClass: "com.example.Editor" });
-  expect((await failure(request, "editorFactory.createEditor", { schema: "urn:other", mappings: {} })).error).toBe("No mapping for schema: urn:other");
+  const unmapped = await failure(request, "editorFactory.createEditor", { schema: "urn:other", mappings: {} });
+  expect(unmapped.error).toBe("No mapping for schema: urn:other");
+  // no wrapped exception
+  expect((unmapped as Record<string, unknown>).cause ?? null).toBeNull();
   });
 
   // case: SWHJ9-C-2303@v1
