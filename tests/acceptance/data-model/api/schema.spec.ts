@@ -72,6 +72,9 @@ test.describe("data-model: schema", () => {
   expect((await insert(request, "item_details", { ...base, attr1: "x".repeat(80) })).accepted).toBe(true);
   expect((await insert(request, "item_details", { ...base, locale: "ja-JP", attr1: "x".repeat(81) })).accepted).toBe(false);
   expect((await insert(request, "item_details", { ...base, locale: "zh-CN", image: null })).accepted).toBe(false);
+  expect((await insert(request, "item", { itemid: uid("EST"), productid: "NO-SUCH-PRODUCT" })).accepted, "item.productid is a foreign key to product").toBe(false);
+  expect((await insert(request, "item_details", { ...base, attr1: "dup" })).accepted, "duplicate (itemid, locale)").toBe(false);
+  expect((await insert(request, "item_details", { ...base, locale: "fr-FR" })).accepted, "same item, other locale").toBe(true);
   });
 
   // case: SWHJ9-C-1760@v1
@@ -82,6 +85,16 @@ test.describe("data-model: schema", () => {
   const full = contact(`<FamilyName>L</FamilyName><GivenName>A</GivenName>${addr()}<Email>a@b.c</Email><Phone>555</Phone>`);
   const doc = (inner: string) => `<Populate><Users/><Customers><Customer id="c"><Account>${inner}<CreditCard><CardNumber>4</CardNumber><CardType>V</CardType><ExpiryDate>01/30</ExpiryDate></CreditCard></Account><Profile/></Customer></Customers><Catalog><Categories/><Products/><Items/></Catalog></Populate>`;
   expect(await v(doc(full))).toBe(true);
+  for (const child of ["GivenName", "Email", "Address"]) {
+    const re = new RegExp(child === "Address" ? "<Address>.*</Address>" : `<${child}>[^<]*</${child}>`);
+    expect(await v(doc(full.replace(re, ""))), `${child} missing`).toBe(false);
+  }
+  for (const child of ["City", "State", "ZipCode"]) {
+    expect(await v(doc(full.replace(new RegExp(`<${child}>[^<]*</${child}>`), ""))), `${child} missing`).toBe(false);
+  }
+  for (const child of ["CardType", "ExpiryDate"]) {
+    expect(await v(doc(full).replace(new RegExp(`<${child}>[^<]*</${child}>`), "")), `${child} missing`).toBe(false);
+  }
   expect(await v(doc(contact(`<FamilyName>L</FamilyName><GivenName>A</GivenName>${addr()}<Email>a@b.c</Email>`))), "Phone missing").toBe(false);
   expect(await v(doc(contact(`<GivenName>A</GivenName>${addr()}<Email>a@b.c</Email><Phone>5</Phone>`))), "FamilyName missing").toBe(false);
   expect(await v(doc(full.replace("<StreetName>1 Main</StreetName>", "<StreetName>1</StreetName><StreetName>2</StreetName>"))), "two StreetName ok").toBe(true);
@@ -204,6 +217,9 @@ test.describe("data-model: schema", () => {
   // case: SWHJ9-C-2429@v1
   test("[SWHJ9-C-2429] ContactInfo has one Address, one-way, cascade delete", async ({ request }) => {
   await cascade(request, "contact_info", {"familyName":"L"}, "addressId", "address", {"city":"Oslo"});
+  const a = await put(request, "address", { city: "Bergen" });
+  expect(Object.keys(await get(request, "address", a.id)).filter((k) => /contact/i.test(k)), "address holds no link back to contact").toEqual([]);
+  expect(((await desc(request, "relationships")).Address ?? {}).contactInfo, "no relation from Address").toBeUndefined();
   });
 
   // case: SWHJ9-C-2430@v1
@@ -220,6 +236,8 @@ test.describe("data-model: schema", () => {
   test("[SWHJ9-C-2432] Next element sibling matched by own name and namespace", async ({ request }) => {
   expect(await res(request, "xml.getNextSiblingNS", { xml: '<r xmlns:p="urn:p"><p:a id="1"/><p:a id="2"/></r>', from: 0 })).not.toBeNull();
   expect(await res(request, "xml.getNextSiblingNS", { xml: '<r xmlns:p="urn:p" xmlns:q="urn:q"><p:a/><q:a/></r>', from: 0 })).toBeNull();
+  // a later sibling with the same name and namespace exists, but is not the very next element
+  expect(await res(request, "xml.getNextSiblingNS", { xml: '<r xmlns:p="urn:p" xmlns:q="urn:q"><p:a/><q:a/><p:a/></r>', from: 0 })).toBeNull();
   });
 
   // case: SWHJ9-C-2433@v1
@@ -340,6 +358,14 @@ test.describe("data-model: schema", () => {
   // case: SWHJ9-C-2448@v1
   test("[SWHJ9-C-2448] Customer-Account one-to-one one-way cascade", async ({ request }) => {
   await cascade(request, "customer", {"userId":"cu-2448"}, "accountId", "account", {"status":"Active"});
+  const a = await put(request, "account", { status: "Active" });
+  expect(Object.keys(await get(request, "account", a.id)).filter((k) => /customer/i.test(k)), "account holds no link back to customer").toEqual([]);
+  const rels = await desc(request, "relationships");
+  expect(rels.Account?.customer, "no relation field on the Account side").toBeUndefined();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const all = Object.values(rels).flatMap((m: any) => Object.values(m ?? {})) as { name?: string }[];
+  expect(all, "five relations").toHaveLength(5);
+  for (const r of all) expect(r.name ?? "", "relation name is empty").toBe("");
   });
 
   // case: SWHJ9-C-2449@v1

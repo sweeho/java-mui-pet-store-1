@@ -3,17 +3,35 @@ import { run, res, failure, desc, insert, put, rows, get, del, columns, uid } fr
 
 // Written from the approved cases of data-model; each test cites its case above it.
 
+type Col = Awaited<ReturnType<typeof columns>>[number];
+
+function expectColumns(c: Col[], spec: Record<string, { type: string; length?: number; nullable?: boolean }>, keyName: string) {
+  for (const [n, want] of Object.entries(spec)) {
+    const col = c.find((x) => x.name === n);
+    expect(col, `column ${n}`).toBeTruthy();
+    expect(col!.type.toUpperCase(), `${n} type`).toBe(want.type);
+    if (want.length !== undefined) expect(col!.length, `${n} length`).toBe(want.length);
+    if (want.nullable !== undefined) expect(col!.nullable, `${n} nullable`).toBe(want.nullable);
+  }
+  expect(c.filter((x) => x.key).map((x) => x.name), "primary key").toEqual([keyName]);
+}
+
+const V = { type: "VARCHAR", length: 255 };
+
 test.describe("data-model: persistence-tables", () => {
   // case: SWHJ9-C-1774@v1
   test("[SWHJ9-C-1774] ProfileEJBTable created with mandatory booleans", async ({ request }) => {
+  await res(request, "deploy.cycle", { phase: "deploy" });
   const c = await columns(request, "ProfileEJBTable");
-  const byName = Object.fromEntries(c.map((x) => [x.name, x]));
-  expect(c.length).toBeGreaterThanOrEqual(5);
-  const bools = c.filter((x) => /bool|bit/i.test(x.type));
-  expect(bools).toHaveLength(2);
-  for (const b of bools) expect(b.nullable, b.name).toBe(false);
-  for (const x of c.filter((y) => !/bool|bit/i.test(y.type) && !y.key)) expect(x.nullable, x.name).toBe(true);
-  expect(byName).toBeTruthy();
+  expectColumns(c, {
+    __PMPrimaryKey: { type: "LONGINT" },
+    __reverse_profile_userId: { ...V, nullable: true },
+    bannerPreference: { type: "BOOLEAN", nullable: false },
+    favoriteCategory: { ...V, nullable: true },
+    myListPreference: { type: "BOOLEAN", nullable: false },
+    preferredLanguage: { ...V, nullable: true },
+  }, "__PMPrimaryKey");
+  expect(c).toHaveLength(6);
   });
 
   // case: SWHJ9-C-1775@v1
@@ -131,6 +149,14 @@ test.describe("data-model: persistence-tables", () => {
 
   // case: SWHJ9-C-1790@v1
   test("[SWHJ9-C-1790] Orders, contacts, addresses related by key columns", async ({ request }) => {
+  await res(request, "deploy.cycle", { phase: "deploy" });
+  const order = await columns(request, "SupplierOrderEJBTable");
+  expect(order.find((x) => x.name === "_contactInfo___PMPrimaryKey")).toMatchObject({ type: "LONGINT" });
+  const contact = await columns(request, "ContactInfoEJBTable");
+  expect(contact.find((x) => x.name === "__reverse_contactInfo_poId")).toMatchObject({ type: "VARCHAR" });
+  expect(contact.find((x) => x.name === "_address___PMPrimaryKey")).toMatchObject({ type: "LONGINT" });
+  const address = await columns(request, "AddressEJBTable");
+  expect(address.find((x) => x.name === "__reverse_address___PMPrimaryKey")).toMatchObject({ type: "LONGINT" });
   const a = await put(request, "address", { city: "Oslo" });
   const c = await put(request, "contact_info", { familyName: "L", addressId: a.id });
   const o = await put(request, "purchase_order", { poId: uid("PO"), userId: "u1", contactInfoId: c.id });
@@ -161,27 +187,38 @@ test.describe("data-model: persistence-tables", () => {
   test("[SWHJ9-C-1992] Process manager table created keyed by order id", async ({ request }) => {
   await res(request, "deploy.cycle", { phase: "deploy" });
   const c = await columns(request, "ManagerEJBTable");
-  expect(c.length).toBeGreaterThan(0);
-  for (const name of ["orderId"]) expect(c.map((x) => x.name.toLowerCase()), name).toContain(name.toLowerCase());
-  expect(c.some((x) => x.key)).toBe(true);
+  expectColumns(c, { orderId: { ...V }, status: { ...V } }, "orderId");
   });
 
   // case: SWHJ9-C-1993@v1
   test("[SWHJ9-C-1993] Contact info table created on deploy", async ({ request }) => {
   await res(request, "deploy.cycle", { phase: "deploy" });
   const c = await columns(request, "ContactInfoEJBTable");
-  expect(c.length).toBeGreaterThan(0);
-  for (const name of ["telephone","familyName","email","givenName"]) expect(c.map((x) => x.name.toLowerCase()), name).toContain(name.toLowerCase());
-  expect(c.some((x) => x.key)).toBe(true);
+  expectColumns(c, {
+    __PMPrimaryKey: { type: "LONGINT" },
+    __reverse_contactInfo_poId: { ...V },
+    _address___PMPrimaryKey: { type: "LONGINT" },
+    email: { ...V },
+    familyName: { ...V },
+    givenName: { ...V },
+    telephone: { ...V },
+  }, "__PMPrimaryKey");
   });
 
   // case: SWHJ9-C-1994@v1
   test("[SWHJ9-C-1994] Address table created on deploy", async ({ request }) => {
   await res(request, "deploy.cycle", { phase: "deploy" });
   const c = await columns(request, "AddressEJBTable");
-  expect(c.length).toBeGreaterThan(0);
-  for (const name of ["zipCode","streetName1","streetName2","state","city","country"]) expect(c.map((x) => x.name.toLowerCase()), name).toContain(name.toLowerCase());
-  expect(c.some((x) => x.key)).toBe(true);
+  expectColumns(c, {
+    __PMPrimaryKey: { type: "LONGINT" },
+    __reverse_address___PMPrimaryKey: { type: "LONGINT" },
+    city: { ...V },
+    country: { ...V },
+    state: { ...V },
+    streetName1: { ...V },
+    streetName2: { ...V },
+    zipCode: { ...V },
+  }, "__PMPrimaryKey");
   });
 
   // case: SWHJ9-C-1995@v1
@@ -214,9 +251,16 @@ test.describe("data-model: persistence-tables", () => {
   test("[SWHJ9-C-1998] LineItemEJBTable columns and key", async ({ request }) => {
   await res(request, "deploy.cycle", { phase: "deploy" });
   const c = await columns(request, "LineItemEJBTable");
-  expect(c.length).toBeGreaterThan(0);
-  for (const name of ["categoryId","productId","itemId","lineNum","quantity","unitPrice","quantityShipped"]) expect(c.map((x) => x.name.toLowerCase()), name).toContain(name.toLowerCase());
-  expect(c.some((x) => x.key)).toBe(true);
+  expectColumns(c, {
+    __PMPrimaryKey: { type: "LONGINT" },
+    categoryId: { ...V },
+    itemId: { ...V },
+    lineNumber: { ...V },
+    productId: { ...V },
+    quantity: { type: "INTEGER", nullable: false },
+    quantityShipped: { type: "INTEGER", nullable: false },
+    unitPrice: { type: "REAL", nullable: false },
+  }, "__PMPrimaryKey");
   });
 
   // case: SWHJ9-C-1999@v1
@@ -291,10 +335,15 @@ test.describe("data-model: persistence-tables", () => {
   // case: SWHJ9-C-2008@v1
   test("[SWHJ9-C-2008] Order to line item link table created on deploy", async ({ request }) => {
   await res(request, "deploy.cycle", { phase: "deploy" });
-  const c = await columns(request, "POLineItemEJBTable");
-  expect(c.length).toBeGreaterThan(0);
-  for (const name of ["lineItemId","orderId"]) expect(c.map((x) => x.name.toLowerCase()), name).toContain(name.toLowerCase());
-  expect(c.some((x) => x.key)).toBe(true);
+  // the join table's own name is not stated: find it by its columns
+  const names: string[] = (await desc(request, "tables")).names;
+  let c: Col[] = [];
+  for (const n of names) {
+    const cols = await columns(request, n);
+    if (cols.some((x) => x.name === "_LineItemEJB___PMPrimaryKey")) c = cols;
+  }
+  expect(c.length, "a table holds _LineItemEJB___PMPrimaryKey").toBeGreaterThan(0);
+  expectColumns(c, { _LineItemEJB___PMPrimaryKey: { type: "LONGINT" }, _PurchaseOrderEJB_poId: { ...V } }, "_LineItemEJB___PMPrimaryKey");
   });
 
   // case: SWHJ9-C-2009@v1

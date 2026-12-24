@@ -66,7 +66,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-1851@v1
   test("[SWHJ9-C-1851] Print SQL by key", async ({ request }) => {
-  expect(await res(request, "sql.print", { key: "item.insert" })).toBeDefined();
+  expect(await res(request, "sql.print", { key: "item.insert" })).toMatchObject({ printed: true });
   expect((await failure(request, "sql.print", { key: "nope.nope" })).error).toBe("No statement found for: nope.nope");
   });
 
@@ -171,7 +171,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-1869@v1
   test("[SWHJ9-C-1869] Namespaced append with root document swaps name and namespace", async ({ request }) => {
-  await expectOp(request, "xml.appendChildNS", {"parent":"p","ns":"urn:x","name":"c","value":"v","useRootDocument":true}, {"passedArguments":["name","ns"]});
+  await expectOp(request, "xml.appendChildNS", {"parent":"p","ns":"urn:x","name":"c","value":"v","useRootDocument":true}, {"passedArguments":["ns","name"]});
   });
 
   // case: SWHJ9-C-1870@v1
@@ -333,7 +333,7 @@ test.describe("data-model: populate", () => {
   // case: SWHJ9-C-1894@v1
   test("[SWHJ9-C-1894] Contact post-create from data object links new address", async ({ request }) => {
   expect(await res(request, "contactInfo.postCreateFromData", { address: { city: "Oslo" } })).toMatchObject({ address: { city: "Oslo" }, newAddress: true });
-  expect((await failure(request, "contactInfo.postCreateFromData", { address: {}, inject: { fail: "lookup" } })).error).toBeTruthy();
+  expect((await failure(request, "contactInfo.postCreateFromData", { address: {}, inject: { fail: "lookup" } })).error).toContain("ContactInfoEJB error: ServiceLocator exception looking up address");
   });
 
   // case: SWHJ9-C-1895@v1
@@ -361,9 +361,11 @@ test.describe("data-model: populate", () => {
   // case: SWHJ9-C-1899@v1
   test("[SWHJ9-C-1899] Seed customers replace existing", async ({ request }) => {
   const id = uid("cust");
-  await res(request, "populate.createCustomer", { id, account: { status: "Active" }, profile: { language: "en_US" } });
-  const r = await res(request, "populate.createCustomer", { id, account: { status: "Active" }, profile: { language: "ja_JP" } });
-  expect(r).toMatchObject({ replaced: true, profile: { language: "ja_JP" } });
+  const account = { status: "Active", contactInfo: { givenName: "A", familyName: "B", email: "a@b.c", telephone: "1" }, creditCard: { cardNumber: "4", cardType: "VISA", expiryDate: "01/30" } };
+  const profile = { language: "ja_JP", favoriteCategory: "REPTILES", myList: true, banner: false };
+  await res(request, "populate.createCustomer", { id, account, profile: { language: "en_US" } });
+  const r = await res(request, "populate.createCustomer", { id, account, profile });
+  expect(r).toMatchObject({ replaced: true, account, profile });
   expect(await res(request, "populate.createCustomer", { id: uid("cust") })).toMatchObject({ replaced: false });
   });
 
@@ -623,7 +625,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2371@v1
   test("[SWHJ9-C-2371] Execute SQL by key", async ({ request }) => {
-  expect(await res(request, "sql.execute", { key: "category.check" })).toBeDefined();
+  expect(await res(request, "sql.execute", { key: "category.check" })).toMatchObject({ executed: true });
   expect((await failure(request, "sql.execute", { key: "nope.nope" })).error).toBe("No statement found for: nope.nope");
   });
 
@@ -725,9 +727,7 @@ test.describe("data-model: populate", () => {
   // case: SWHJ9-C-2386@v1
   test("[SWHJ9-C-2386] Address text form", async ({ request }) => {
   const s = await res(request, "address.toString", { streetName1: "1 Main", streetName2: "Apt", city: "Oslo", state: "CA", zipCode: "94", country: "US" });
-  expect(s).toMatch(/^\[.*\]$/);
-  expect(s).toContain("streeName1");
-  expect(s.indexOf("streeName1")).toBeLessThan(s.indexOf("Oslo"));
+  expect(s).toBe("Address[streeName1=1 Main, streetName2=Apt, city=Oslo, state=CA, zipCode=94, country=US]");
   });
 
   // case: SWHJ9-C-2387@v1
@@ -856,7 +856,7 @@ test.describe("data-model: populate", () => {
   // case: SWHJ9-C-2409@v1
   test("[SWHJ9-C-2409] Contact post-create attaches empty address", async ({ request }) => {
   expect(await res(request, "contactInfo.postCreateEmpty", {})).toMatchObject({ address: { city: null }, addressAttached: true });
-  expect((await failure(request, "contactInfo.postCreateEmpty", { inject: { fail: "lookup" } })).error).toBeTruthy();
+  expect((await failure(request, "contactInfo.postCreateEmpty", { inject: { fail: "lookup" } })).error).toContain("ContactInfoEJB error: ServiceLocator exception looking up address");
   });
 
   // case: SWHJ9-C-2410@v1
