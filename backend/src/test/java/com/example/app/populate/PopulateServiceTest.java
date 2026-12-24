@@ -29,6 +29,13 @@ class PopulateServiceTest {
   @Test
   @DisplayName("[SWHJ9-C-1887] [SWHJ9-C-1846] populate loads only when forced or when not loaded")
   void populatesOnlyWhenNeeded() {
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM sys.tables WHERE schema_id = SCHEMA_ID(?) AND name = 'category'",
+                Integer.class,
+                schema.name()))
+        .as("the catalog tables exist")
+        .isOne();
     jdbc.update("DELETE FROM " + schema.name() + ".customer");
     jdbc.update("DELETE FROM " + schema.name() + ".item_details");
     jdbc.update("DELETE FROM " + schema.name() + ".item");

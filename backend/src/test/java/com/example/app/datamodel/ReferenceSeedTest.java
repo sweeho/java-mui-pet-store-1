@@ -24,6 +24,19 @@ class ReferenceSeedTest {
   @Autowired private JdbcTemplate jdbc;
   @Autowired private ThrowawayDatabase.Schema schema;
 
+  private void requireTables(String... tables) {
+    for (String table : tables) {
+      assertThat(
+              jdbc.queryForObject(
+                  "SELECT count(*) FROM sys.tables WHERE schema_id = SCHEMA_ID(?) AND name = ?",
+                  Integer.class,
+                  schema.name(),
+                  table))
+          .as(table + " exists")
+          .isOne();
+    }
+  }
+
   private int count(String sql, Object... args) {
     return jdbc.queryForObject(
         sql.replace("{s}", schema.name()), Integer.class, args);
@@ -32,6 +45,7 @@ class ReferenceSeedTest {
   @Test
   @DisplayName("[SWHJ9-C-1902] [SWHJ9-C-1907] [SWHJ9-C-2422] seed has 5 categories, 16 products and 28 items in three languages")
   void catalogCounts() {
+    requireTables("category", "product", "item", "category_details", "item_details");
     assertThat(count("SELECT count(*) FROM {s}.category")).isEqualTo(5);
     assertThat(count("SELECT count(*) FROM {s}.product")).isEqualTo(16);
     assertThat(count("SELECT count(*) FROM {s}.item")).isEqualTo(28);
@@ -57,6 +71,7 @@ class ReferenceSeedTest {
   @Test
   @DisplayName("[SWHJ9-C-2461] seed item prices per locale")
   void itemPrices() {
+    requireTables("item_details");
     assertThat(
             jdbc.queryForObject(
                 "SELECT listprice FROM " + schema.name()
@@ -74,6 +89,7 @@ class ReferenceSeedTest {
   @Test
   @DisplayName("[SWHJ9-C-1903] seed sign-on users hold hashed passwords")
   void users() {
+    requireTables("signon_user");
     assertThat(
             jdbc.queryForList(
                 "SELECT username FROM " + schema.name() + ".signon_user ORDER BY username",
@@ -90,6 +106,7 @@ class ReferenceSeedTest {
   @Test
   @DisplayName("[SWHJ9-C-1904] seed customers prefer their language and REPTILES")
   void customerProfiles() {
+    requireTables("customer", "profile");
     List<String> rows =
         jdbc.queryForList(
             "SELECT c.user_id + ':' + p.preferred_language + ':' + p.favorite_category + ':'"

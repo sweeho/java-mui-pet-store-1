@@ -88,6 +88,7 @@ class DataModelSchemaTest {
   }
 
   private void order(String id, String user) {
+    assertThat(columns("purchase_order")).as("purchase_order exists").isNotEmpty();
     jdbc.update(
         "INSERT INTO " + t("address") + " (address_id, street_name1, city, state, zip_code, country)"
             + " VALUES (?, 's', 'c', 'st', 'z', 'US')",
