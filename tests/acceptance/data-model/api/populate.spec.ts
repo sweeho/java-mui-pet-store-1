@@ -922,6 +922,9 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2419@v1
   test("[SWHJ9-C-2419] Seed customer created from XML", async ({ request }) => {
-  expect(await res(request, "seed.parseCustomer", { xml: '<Customer id="c9"><Account/><Profile/></Customer>', create: true })).toMatchObject({ id: "c9", created: true });
+  const r = await res(request, "seed.parseCustomer", { xml: '<Customer id="c9"><Account><ContactInfo><FamilyName>L</FamilyName></ContactInfo><CreditCard><CardNumber>4</CardNumber></CreditCard></Account><Profile><PreferredLanguage>en-US</PreferredLanguage><FavoriteCategory>REPTILES</FavoriteCategory><MyListPreference>true</MyListPreference><BannerPreference>false</BannerPreference></Profile></Customer>', create: true });
+  expect(r).toMatchObject({ id: "c9", created: true });
+  expect(r.account).toMatchObject({ contactInfo: { familyName: "L" }, creditCard: { cardNumber: "4" } });
+  expect(r.profile).toMatchObject({ language: expect.stringMatching(/^en.US$/), favoriteCategory: "REPTILES", myList: true, banner: false });
   });
 });
