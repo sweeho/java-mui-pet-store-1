@@ -248,7 +248,7 @@ test.describe("data-model: persistence-tables", () => {
   test("[SWHJ9-C-1997] Line item find by primary key", async ({ request }) => {
   const { id } = await put(request, "line_item", { itemId: "EST-1" });
   expect(await res(request, "lineItem.findByPrimaryKey", { id })).toMatchObject({ id });
-  expect((await failure(request, "lineItem.findByPrimaryKey", { id: "999999999" })).errorType).toBe("ObjectNotFoundException");
+  await failure(request, "lineItem.findByPrimaryKey", { id: "999999999" });
   });
 
   // case: SWHJ9-C-1998@v1

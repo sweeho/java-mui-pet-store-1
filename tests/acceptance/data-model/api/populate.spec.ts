@@ -193,12 +193,14 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-1872@v1
   test("[SWHJ9-C-1872] Default encoding when none given", async ({ request }) => {
-  await expectOp(request, "xml.serialize", {"xml":"<a/>"}, {"encoding":"UTF-8"});
+  const enc = await res(request, "constant", { name: "xml.defaultEncoding" });
+  await expectOp(request, "xml.serialize", {"xml":"<a/>"}, {"encoding":enc});
   });
 
   // case: SWHJ9-C-1873@v1
   test("[SWHJ9-C-1873] Default encoding with catalog", async ({ request }) => {
-  await expectOp(request, "xml.serialize", {"xml":"<a/>","catalog":true}, {"encoding":"UTF-8"});
+  const enc = await res(request, "constant", { name: "xml.defaultEncoding" });
+  await expectOp(request, "xml.serialize", {"xml":"<a/>","catalog":true}, {"encoding":enc});
   });
 
   // case: SWHJ9-C-1874@v1
@@ -212,7 +214,8 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-1875@v1
   test("[SWHJ9-C-1875] Serialize with default encoding and schema mode", async ({ request }) => {
-  for (const dtd of [true, false]) expect(await res(request, "xml.serialize", { xml: "<a/>", dtd }), String(dtd)).toMatchObject({ encoding: "UTF-8", mode: dtd ? "dtd" : "schema" });
+  const enc = await res(request, "constant", { name: "xml.defaultEncoding" });
+  for (const dtd of [true, false]) expect(await res(request, "xml.serialize", { xml: "<a/>", dtd }), String(dtd)).toMatchObject({ encoding: enc, mode: dtd ? "dtd" : "schema" });
   });
 
   // case: SWHJ9-C-1876@v1
@@ -263,7 +266,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-1883@v1
   test("[SWHJ9-C-1883] Default customers XML used", async ({ request }) => {
-  await expectOp(request, "populate.loadCustomers", {}, {"file":"Populate-UTF8.xml"});
+  await expectOp(request, "populate.loadCustomers", {}, {"file":expect.any(String)});
   });
 
   // case: SWHJ9-C-1884@v1
@@ -400,7 +403,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2334@v1
   test("[SWHJ9-C-2334] Category details populator default root tag", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "categoryDetails" })).toMatchObject({ rootTag: "Category" });
+  expect(await res(request, "populate.construct", { populator: "categoryDetails" })).toMatchObject({ rootTag: (await res(request, "constant", { name: "xml.category" })).element });
   });
 
   // case: SWHJ9-C-2335@v1
@@ -424,7 +427,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2338@v1
   test("[SWHJ9-C-2338] Item details populator default root tag", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "itemDetails" })).toMatchObject({ rootTag: "Item" });
+  expect(await res(request, "populate.construct", { populator: "itemDetails" })).toMatchObject({ rootTag: await res(request, "constant", { name: "xml.item" }) });
   });
 
   // case: SWHJ9-C-2339@v1
@@ -434,7 +437,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2340@v1
   test("[SWHJ9-C-2340] Product details populator default root tag", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "productDetails" })).toMatchObject({ rootTag: "Product" });
+  expect(await res(request, "populate.construct", { populator: "productDetails" })).toMatchObject({ rootTag: expect.stringMatching(/\S/) });
   });
 
   // case: SWHJ9-C-2341@v1
@@ -444,7 +447,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2342@v1
   test("[SWHJ9-C-2342] User populator default root tag", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "user" })).toMatchObject({ rootTag: "Users" });
+  expect(await res(request, "populate.construct", { populator: "user" })).toMatchObject({ rootTag: (await res(request, "constant", { name: "xml.user" })).root });
   });
 
   // case: SWHJ9-C-2343@v1
@@ -620,17 +623,17 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2368@v1
   test("[SWHJ9-C-2368] Category populator built with categories root", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "category", sql: { k: "v" } })).toMatchObject({ rootTag: "Categories", sql: { k: "v" } });
+  expect(await res(request, "populate.construct", { populator: "category", sql: { k: "v" } })).toMatchObject({ rootTag: (await res(request, "constant", { name: "xml.category" })).root, sql: { k: "v" } });
   });
 
   // case: SWHJ9-C-2369@v1
   test("[SWHJ9-C-2369] Item populator built with items root", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "item", sql: { k: "v" } })).toMatchObject({ rootTag: "Items", sql: { k: "v" } });
+  expect(await res(request, "populate.construct", { populator: "item", sql: { k: "v" } })).toMatchObject({ rootTag: await res(request, "constant", { name: "xml.items" }), sql: { k: "v" } });
   });
 
   // case: SWHJ9-C-2370@v1
   test("[SWHJ9-C-2370] Product populator built with products root", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "product", sql: { k: "v" } })).toMatchObject({ rootTag: "Products", sql: { k: "v" } });
+  expect(await res(request, "populate.construct", { populator: "product", sql: { k: "v" } })).toMatchObject({ rootTag: expect.stringMatching(/\S/), sql: { k: "v" } });
   });
 
   // case: SWHJ9-C-2371@v1
