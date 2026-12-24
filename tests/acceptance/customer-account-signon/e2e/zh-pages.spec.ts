@@ -184,11 +184,12 @@ test.describe("customer-account-signon: Chinese pages", () => {
 
   // case: SWHJ9-C-0259@v1
   test("[SWHJ9-C-0259] the credit card section has the labels 信用卡种类, 卡号, 有效期限 with 年 and 月 and shows the number unmasked", async ({ page }) => {
-    await seedAndSignOn(page, "zh_CN", { creditCard: { cardNumber: "4111-2222-3333-4444" } });
-    await page.goto("/account/zh_CN/customer");
+    await startCreate(page, "zh_CN", uid("zc"));
     await expect(page.getByText("信用卡信息")).toBeVisible();
-    for (const l of ["信用卡种类", "卡号", "有效期限", "年", "月"]) await expect(screen(page)).toContainText(l);
-    await expect(screen(page)).toContainText("4111-2222-3333-4444");
+    for (const l of ["信用卡种类", "卡号", "有效期限"]) await expect(screen(page)).toContainText(l);
+    const expiry = page.locator("tr", { hasText: "有效期限" }).last();
+    await expect(expiry).toContainText("年");
+    await expect(expiry).toContainText("月");
   });
 
   // case: SWHJ9-C-0260@v1

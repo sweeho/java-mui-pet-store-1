@@ -18,6 +18,9 @@ import { expect, type APIRequestContext } from "@playwright/test";
 //                                       (Pet Store screens) or ?family=waf (WAF screens, upper case)
 //   GET  /api/account/flow/{path}       the request mapping of a path: { screen, handler,
 //                                       signInRequired }
+//   session.idle { scope: "storefront" | "application", userName?, minutes } -> { expired }   a session
+//                                       idle for that many minutes (a clock the test does not wait on)
+//   filterChain.process { path, params } -> { order: [filter names in the order they ran] }
 //   POST /api/account/db/insert         { table, row } -> { accepted, error? }; a constraint violation
 //                                       is accepted:false, never a 5xx
 //   POST /api/account/db/rows           { table, where? } -> { rows: [...] }

@@ -173,7 +173,7 @@ test.describe("customer-account-signon: English pages", () => {
     await expect(screen(page)).toContainText("You are signed out.");
     await expect(screen(page)).toContainText("Thank you for shopping.");
     await expect(screen(page)).toContainText("You may sign in again.");
-    const link = page.getByRole("link", { name: "sign in" });
+    const link = screen(page).getByRole("link", { name: "sign in", exact: true });
     expect(await link.getAttribute("href")).toMatch(/signon_welcome/);
   });
 
@@ -239,6 +239,12 @@ test.describe("customer-account-signon: English pages", () => {
     await context.clearCookies();
     await open(page, "en_US", "signon");
     await expect(field(page, "j_username")).not.toHaveValue("cookieuser");
+    // a cookie that is present with an empty value still counts as set: the object is tested, not its value
+    await context.clearCookies();
+    await context.addCookies([{ name: "bp_signon", value: "", url: "http://localhost:5181" }]);
+    await open(page, "en_US", "signon");
+    await expect(field(page, "j_username")).toHaveValue("");
+    await expect(field(page, "j_password")).toHaveValue("");
   });
 
   // case: SWHJ9-C-0250@v1

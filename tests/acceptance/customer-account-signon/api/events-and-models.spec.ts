@@ -223,7 +223,9 @@ test.describe("customer-account-signon: entity callbacks", () => {
     expect(b.error).toBeUndefined();
     expect(b.result.status).toBe("active");
     expect(b.result.contactInfo).toMatchObject({ givenName: "A" });
-    expect(b.returned ?? null).toBeNull();
+    expect(b.result.creditCard).toMatchObject({ cardNumber: "9" });
+    // the create operation's own return value is reported as `returned`; it must be present and null
+    expect(b).toHaveProperty("returned", null);
   });
 
   // case: SWHJ9-C-0290@v1

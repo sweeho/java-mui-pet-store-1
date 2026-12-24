@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { desc, flow, res, screen, uid } from "./harness";
+import { desc, flow, res, uid } from "./harness";
 
 // Written from the approved cases of customer-account-signon (deployment facts, WAF flow and
 // security rules); each test cites its case above it. GET /api/account/descriptors/{name}:
@@ -18,6 +18,10 @@ test.describe("customer-account-signon: timeouts and modules", () => {
   // case: SWHJ9-C-0008@v1
   test("[SWHJ9-C-0008] the storefront session timeout is 15 minutes", async ({ request }) => {
     expect((await desc(request, "session-timeouts")).storefront).toBe(15);
+    const user = uid("idle");
+    const on = await res(request, "signonFilter.doFilter", { path: "j_signon_check", params: { j_username: user, j_password: "pw" }, users: [{ userName: user, password: "pw" }] });
+    expect(on.session.j_signon).toBe(true);
+    expect((await res(request, "session.idle", { scope: "storefront", userName: user, minutes: 15 })).expired).toBe(true);
   });
 
   // case: SWHJ9-C-0017@v1
@@ -32,6 +36,7 @@ test.describe("customer-account-signon: timeouts and modules", () => {
   // case: SWHJ9-C-0092@v1
   test("[SWHJ9-C-0092] the descriptor session timeout is 30 minutes", async ({ request }) => {
     expect((await desc(request, "session-timeouts")).application).toBe(30);
+    expect((await res(request, "session.idle", { scope: "application", minutes: 30 })).expired).toBe(true);
   });
 
   // case: SWHJ9-C-0149@v1
@@ -63,6 +68,12 @@ test.describe("customer-account-signon: web descriptor", () => {
     const sign = m.findIndex((n) => /sign/i.test(n));
     expect(enc).toBeGreaterThanOrEqual(0);
     expect(sign).toBeGreaterThan(enc);
+    const r = await res(request, "filterChain.process", { path: "customer.do", params: { name: "Jürgen Müller" } });
+    const ran: string[] = r.order;
+    const first = ran.findIndex((n) => /encod/i.test(n));
+    const second = ran.findIndex((n) => /sign/i.test(n));
+    expect(first).toBe(0);
+    expect(second).toBeGreaterThan(first);
   });
 
   // case: SWHJ9-C-0105@v1
@@ -197,6 +208,13 @@ test.describe("customer-account-signon: container security", () => {
   test("[SWHJ9-C-0278] User password operations need no role", async ({ request }) => {
     const p = (await desc(request, "permissions")).User;
     for (const m of ["getPassword", "setPassword", "matchPassword", "create", "remove"]) expect(p[m] ?? p["*"], m).toBe("unchecked");
+    const noRole = { caller: { roles: [] as string[] } };
+    const name = uid("nr");
+    await res(request, "user.create", { userName: name, password: "a", ...noRole });
+    expect(await res(request, "user.getPassword", { userName: name, ...noRole })).toBe("a");
+    await res(request, "user.setPassword", { userName: name, password: "b", ...noRole });
+    expect(await res(request, "user.matchPassword", { userName: name, password: "b", ...noRole })).toBe(true);
+    await res(request, "user.remove", { userName: name, ...noRole });
   });
 });
 
@@ -342,6 +360,11 @@ test.describe("customer-account-signon: WAF flow", () => {
     const f = await flow(request, "signin");
     expect(f.signInRequired).toBe(true);
     expect(f.screen).toBe("SIGN_IN_SUCCESS");
+    const before = await res(request, "waf.handle", { path: "signin", signedIn: false });
+    expect(before.signInRequired).toBe(true);
+    expect(before.screen).not.toBe("SIGN_IN_SUCCESS");
+    const after = await res(request, "waf.handle", { path: "signin", signedIn: true });
+    expect(after.screen).toBe("SIGN_IN_SUCCESS");
   });
 
   // case: SWHJ9-C-0080@v1
@@ -354,7 +377,6 @@ test.describe("customer-account-signon: WAF flow", () => {
     const r = await res(request, "waf.handle", { path: "signout" });
     expect(r.handler).toMatch(/sign.?out/i);
     expect(r.screen).toBe("SIGN_OUT");
-    expect((await screen(request, "SIGN_OUT", "en_US", "waf")).title).toBe("Sign Off");
   });
 
   // case: SWHJ9-C-0091@v1

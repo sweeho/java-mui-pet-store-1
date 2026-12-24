@@ -6,6 +6,14 @@ import { field, open, screen, seedAndSignOn, seedCustomer, signOn, startCreate, 
 
 const opt = (page: import("@playwright/test").Page, name: string) => field(page, name).locator("option");
 
+const VALUES: Record<string, string> = { given_name_a: "太郎", family_name_a: "山田", zipcode_a: "100-0001", city_a: "山村市", address_1_a: "月町 1234", address_2_a: "二丁目" };
+
+/** Fills every named field, leaves `blank` empty, and submits the page's first form. */
+async function submitBlanking(page: import("@playwright/test").Page, names: string[], blank: string) {
+  for (const n of names) await field(page, n).fill(n === blank ? "" : VALUES[n]);
+  await page.locator('form [type="submit"]').first().click();
+}
+
 test.describe("customer-account-signon: Japanese pages", () => {
   // case: SWHJ9-C-0024@v1
   test("[SWHJ9-C-0024] the create page is titled 顧客情報 with 連絡先, POSTs action create and offers the default name fields", async ({ page }) => {
@@ -47,14 +55,21 @@ test.describe("customer-account-signon: Japanese pages", () => {
   test("[SWHJ9-C-0026] the given name is validated, the family name is not, and 郵便番号 shares its label's cell, prefilled and validated", async ({ page }) => {
     await seedAndSignOn(page, "ja_JP", { contactInfo: { zip: "123-4567" } });
     await page.goto("/account/ja_JP/customer.do");
-    await expect(field(page, "given_name_a")).toHaveAttribute("data-validate", /true|1/);
-    expect(await field(page, "family_name_a").getAttribute("data-validate")).toMatch(/false|0|^$/);
     const cell = page.locator("td", { has: field(page, "zipcode_a") });
     await expect(cell).toContainText("郵便番号");
     await expect(field(page, "zipcode_a")).toHaveValue("123-4567");
     await expect(field(page, "zipcode_a")).toHaveAttribute("size", "12");
     await expect(field(page, "zipcode_a")).toHaveAttribute("maxlength", "12");
-    await expect(field(page, "zipcode_a")).toHaveAttribute("data-validate", /true|1/);
+    // submitting: a blank given name or postal code is refused (no POST), a blank family name is sent
+    const posts: string[] = [];
+    page.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
+    const names = ["given_name_a", "family_name_a", "zipcode_a"];
+    await submitBlanking(page, names, "given_name_a");
+    await submitBlanking(page, names, "zipcode_a");
+    const sent = page.waitForRequest((r) => r.method() === "POST");
+    await submitBlanking(page, names, "family_name_a");
+    await sent;
+    expect(posts).toHaveLength(1);
   });
 
   // case: SWHJ9-C-0117@v1
@@ -110,9 +125,16 @@ test.describe("customer-account-signon: Japanese pages", () => {
       await expect(field(page, n)).toHaveAttribute("size", "55");
       await expect(field(page, n)).toHaveAttribute("maxlength", "70");
     }
-    await expect(field(page, "city_a")).toHaveAttribute("data-validate", /true|1/);
-    await expect(field(page, "address_1_a")).toHaveAttribute("data-validate", /true|1/);
-    expect(await field(page, "address_2_a").getAttribute("data-validate")).toMatch(/false|0|^$/);
+    // submitting: a blank city or street is refused (no POST), a blank second street line is sent
+    const posts: string[] = [];
+    page.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
+    const names = ["city_a", "address_1_a", "address_2_a"];
+    await submitBlanking(page, names, "city_a");
+    await submitBlanking(page, names, "address_1_a");
+    const sent = page.waitForRequest((r) => r.method() === "POST");
+    await submitBlanking(page, names, "address_2_a");
+    await sent;
+    expect(posts).toHaveLength(1);
     await expect(page.getByText("国名")).toBeVisible();
     await expect(opt(page, "country_a")).toHaveText(["アメリカ", "カナダ", "日本", "中国"]);
   });

@@ -291,13 +291,13 @@ test.describe("customer-account-signon: customer actions and facade", () => {
   test("[SWHJ9-C-0228] action=create builds a CREATE customer event from the _a contact fields, card and profile, and records the pending type; update records none", async ({ request }) => {
     const fields = { given_name_a: "Duke", family_name_a: "B", city_a: "Sunville", card_number: "0100", language: "en_US", favorite_category: "DOGS" };
     const c = await res(request, "customerAction.perform", { action: "create", fields });
-    expect(c.event.actionType).toBe(2);
-    expect(c.event.contactInfo).toMatchObject({ givenName: "Duke", familyName: "B", city: "Sunville" });
-    expect(c.event.creditCard.cardNumber).toBe("0100");
-    expect(c.pendingEventType).not.toBe(-1);
-    const u = await res(request, "customerAction.perform", { action: "update", fields, pendingEventType: -1 });
-    expect(u.event.actionType).toBe(1);
-    expect(u.pendingEventType).toBe(-1);
+    expect(c.event.type).toBe("CREATE");
+    const built = JSON.stringify(c.event);
+    for (const v of ["Duke", "Sunville", "0100", "DOGS"]) expect(built, v).toContain(v);
+    expect(c.pendingEventType).toBe("CREATE");
+    const u = await res(request, "customerAction.perform", { action: "update", fields, pendingEventType: null });
+    expect(u.event.type).toBe("UPDATE");
+    expect(u.pendingEventType ?? null).toBeNull();
   });
 
   // case: SWHJ9-C-0229@v1
