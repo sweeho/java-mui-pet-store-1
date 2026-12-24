@@ -15,7 +15,18 @@ test.describe("customer-account-signon: English pages", () => {
     const h = page.getByRole("heading", { name: "User Creation Error!" });
     await expect(h).toBeVisible();
     await expect(h).toHaveCSS("color", "rgb(255, 0, 0)");
-    await expect(screen(page)).toContainText("The User name you have chosen is in use. Please choose another username.");
+    const msg = "The User name you have chosen is in use. Please choose another username.";
+    await expect(screen(page)).toContainText(msg);
+    // the message follows the heading
+    const text = (await screen(page).innerText()).replace(/\s+/g, " ");
+    expect(text.indexOf("User Creation Error!")).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf(msg)).toBeGreaterThan(text.indexOf("User Creation Error!"));
+    // the page itself does not check the name: opened directly (no such user exists) it shows the same
+    await open(page, "en_US", "duplicate");
+    const h2 = page.getByRole("heading", { name: "User Creation Error!" });
+    await expect(h2).toBeVisible();
+    await expect(h2).toHaveCSS("color", "rgb(255, 0, 0)");
+    await expect(screen(page)).toContainText(msg);
   });
 
   // case: SWHJ9-C-0022@v1
