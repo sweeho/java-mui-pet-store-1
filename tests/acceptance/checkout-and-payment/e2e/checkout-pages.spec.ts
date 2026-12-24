@@ -187,11 +187,11 @@ test.describe("checkout-and-payment: Japanese order pages", () => {
     await expect(s).toBeVisible();
     await expect(page.getByRole("button", { name: "送信" })).toBeVisible();
     for (const sec of [b, s]) {
-      await expect(sec.getByLabel("姓")).toHaveAttribute("maxlength", "30");
-      await expect(sec.getByLabel("名")).toHaveAttribute("maxlength", "30");
+      await expect(sec.getByLabel("姓", { exact: true })).toHaveAttribute("maxlength", "30");
+      await expect(sec.getByLabel("名", { exact: true })).toHaveAttribute("maxlength", "30");
       await expect(sec.getByLabel("郵便番号")).toHaveAttribute("maxlength", "12");
-      await expect(sec.getByLabel("姓")).toHaveValue("Lee");
-      await expect(sec.getByLabel("名")).toHaveValue("Ann");
+      await expect(sec.getByLabel("姓", { exact: true })).toHaveValue("Lee");
+      await expect(sec.getByLabel("名", { exact: true })).toHaveValue("Ann");
       await expect(sec.getByLabel("郵便番号")).toHaveValue("94000");
       await expect(field(sec, "telephone_number")).toHaveValue("555-0100");
       await expect(field(sec, "email")).toHaveValue("ann@example.com");
