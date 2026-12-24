@@ -33,9 +33,15 @@ test.describe("catalog-browsing: Chinese pages", () => {
     await go(page, "zh_CN", "category", { category_id: "DOGS" });
     expect(await screenOf(page).getByRole("link").filter({ hasText: /\S/ }).count()).toBeGreaterThan(0);
     const first = await screenOf(page).textContent();
+    const dnext = await hrefOf(screenOf(page).getByRole("link", { name: "后一页" }));
+    expect(dnext).toMatch(/start=2(&|$)/);
+    expect(dnext).toMatch(/count=2(&|$)/);
     await clearCaches(page.request);
     await go(page, "zh_CN", "category", { category_id: "DOGS", start: 2, count: 2 });
     expect(await screenOf(page).textContent()).not.toBe(first);
+    const dprev = await hrefOf(screenOf(page).getByRole("link", { name: "前一页" }));
+    expect(dprev).toMatch(/start=0(&|$)/);
+    expect(dprev).toMatch(/count=2(&|$)/);
     await clearCaches(page.request);
     const r = await page.goto("/catalog/zh_CN/category?category_id=DOGS&count=2&start=abc");
     expect(r?.status()).toBeLessThan(500);
@@ -49,6 +55,11 @@ test.describe("catalog-browsing: Chinese pages", () => {
     await expect(s).toContainText("你的请求无法完成！服务器端发生以下错误！");
     await expect(s).toContainText("请与管理员联系，谢谢！");
     await expect(s.locator("b", { hasText: "zz" })).toBeVisible();
+    const col = await s.locator("b", { hasText: "zz" }).evaluate((e) => getComputedStyle(e).color);
+    const [r0, g0, b0] = col.match(/\d+/g)!.map(Number);
+    expect(r0).toBeGreaterThan(200);
+    expect(g0).toBeLessThan(60);
+    expect(b0).toBeLessThan(60);
     await expect(s.getByTestId("stack-trace")).toBeVisible();
     await go(page, "zh_CN", "error");
     await expect(screenOf(page)).toContainText("Exception UNAVAILABLE: Tracing Stack...");
@@ -118,6 +129,7 @@ test.describe("catalog-browsing: Chinese pages", () => {
     await expect(s.locator("b", { hasText: "bulldog" })).toBeVisible();
     await expect(s).toContainText("所有匹配的结果：");
     expect(await hrefOf(s.getByRole("link", { name: /Attr EST-6/ }))).toContain("EST-6");
+    expect((await s.textContent()) ?? "").toMatch(/[¥￥]\s?16\.50/);
     expect(await hrefOf(s.getByRole("link", { name: "加入购物筐" }).first())).toContain("action=purchase");
   });
 

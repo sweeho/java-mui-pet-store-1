@@ -189,6 +189,9 @@ test.describe("catalog-browsing: queries", () => {
     expect(i.catid).toBe("DOGS");
     expect(i.productid).toBe("K9-BD-01");
     expect(i.itemid ?? i.itemId).toBe("EST-6");
+    expect(i.image).toBe("EST-6.gif");
+    expect(i.image).toBe((i.image as string).trim());
+    expect(i.name).toBe("Bulldog");
     expect(typeof i.listprice).toBe("number");
     expect(typeof i.unitcost).toBe("number");
     expect(await res(request, "catalog.getItem", { locale: "en_US", itemId: "NOPE" })).toBeNull();
@@ -215,6 +218,10 @@ test.describe("catalog-browsing: queries", () => {
     const p = (await s(0, 2)).result as PageResult;
     expect(p).toMatchObject({ start: 0, hasNext: true });
     expect(p.list).toHaveLength(2);
+    for (const i of p.list) {
+      for (const f of ["catid", "productid", "image", "name"]) expect(i[f], f).toBe((i[f] as string).trim());
+      expect(i.name).toBe("Bulldog");
+    }
     expect(((await s(0, 0)).result as PageResult).list).toHaveLength(1);
     expect(((await s(0, 3)).result as PageResult).hasNext, "count exhausted exactly at the final row").toBe(false);
     expect((await s(7, 2)).result).toMatchObject({ list: [], start: 0, hasNext: false });

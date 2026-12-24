@@ -264,6 +264,12 @@ test.describe("catalog-browsing: English pages", () => {
     await clearCaches(page.request);
     await go(page, "en_US", "product", { product_id: "FI-SW-01", start: "x", count: "y" });
     await expect(screenOf(page)).toContainText("Items for this Product");
+    await clearCaches(page.request);
+    await go(page, "en_US", "product", { product_id: "K9-BD-01", start: 99, count: 2 });
+    await expect(screenOf(page)).toContainText("Items for this Product");
+    await expect(screenOf(page).getByRole("link", { name: /Attr EST-/ })).toHaveCount(0);
+    await expect(screenOf(page)).not.toContainText("Bulldog");
+    expect(await screenOf(page).locator("tr").filter({ has: page.locator("td") }).count()).toBeLessThanOrEqual(1);
   });
 
   // case: SWHJ9-C-1431@v1
@@ -374,10 +380,14 @@ test.describe("catalog-browsing: English pages", () => {
   test("[SWHJ9-C-1701] every page lays out title, banner, then sidebar 20%, body 60% and mylist, then advicebanner and footer, as UTF-8 on white", async ({ page }) => {
     const r = await page.goto("/catalog/en_US/main");
     expect(r?.headers()["content-type"]).toContain("text/html;charset=UTF-8");
+    await expect(page).toHaveTitle(/\S/);
     const y = async (n: string) => (await region(page, n).boundingBox())!.y;
     expect(await y("banner")).toBeLessThan(await y("sidebar"));
     expect(await y("sidebar")).toBeLessThan(await y("advicebanner"));
     expect(await y("advicebanner")).toBeLessThanOrEqual(await y("footer"));
+    const x = async (n: string) => (await region(page, n).boundingBox())!.x;
+    expect(await x("sidebar")).toBeLessThan(await x("body"));
+    expect(await x("body")).toBeLessThan(await x("mylist"));
     const w = async (n: string) => (await region(page, n).boundingBox())!.width;
     const total = (await page.locator("table").first().boundingBox())!.width;
     expect(Math.abs((await w("sidebar")) / total - 0.2)).toBeLessThan(0.03);

@@ -54,6 +54,12 @@ test.describe("catalog-browsing: Japanese pages", () => {
     await expect(s).toContainText("あなたのリクエストは正常に終了しませんでした。サーバで以下のエラーが 発生しました。");
     await expect(s).toContainText("システム管理者にお問い合わせ下さい。");
     await expect(s.locator("i", { hasText: "kaboom" })).toBeVisible();
+    const red = await s.locator("i", { hasText: "kaboom" }).evaluate((e) => ({ c: getComputedStyle(e).color, w: getComputedStyle(e).fontWeight, p: getComputedStyle(e.parentElement!).fontWeight }));
+    const [r0, g0, b0] = red.c.match(/\d+/g)!.map(Number);
+    expect(r0).toBeGreaterThan(200);
+    expect(g0).toBeLessThan(60);
+    expect(b0).toBeLessThan(60);
+    expect(Math.max(Number(red.w), Number(red.p))).toBeGreaterThanOrEqual(700);
     await expect(s.getByTestId("stack-trace")).toBeVisible();
     await go(page, "ja_JP", "error");
     await expect(screenOf(page)).toContainText("Exception UNAVAILABLE: Tracing Stack...");
@@ -204,8 +210,10 @@ test.describe("catalog-browsing: Japanese pages", () => {
     const next = await hrefOf(s.getByRole("link", { name: "次へ" }));
     expect(next).toContain("start=2");
     expect(next).toContain("count=2");
+    expect(decodeURIComponent(next)).toContain("keywords=ブルドッグ");
     await go(page, "ja_JP", "search", { keywords: "ブルドッグ", start: 2, count: 2 });
     const prev = await hrefOf(screenOf(page).getByRole("link", { name: "前へ" }));
+    expect(decodeURIComponent(prev)).toContain("keywords=ブルドッグ");
     expect(prev).toContain("start=0");
     expect(prev).toContain("count=2");
   });
