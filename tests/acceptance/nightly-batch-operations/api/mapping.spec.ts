@@ -191,6 +191,9 @@ test.describe("nightly-batch-operations: URL mapping and mapping-file loader", (
     const urls = await mapping(request, "request-mappings", { xml });
     expect(urls.error ?? null).toBeNull();
     expect(urls.result["/b"].screen).toBe("sb");
+    // the result element (key, value, direct, screen-name, parameter) is read: a result map is created only when results exist
+    expect(urls.result["/b"].resultMappings).not.toBeNull();
+    expect(Object.keys(urls.result["/b"].resultMappings ?? {}).length).toBeGreaterThan(0);
   });
 
   // case: SWHJ9-C-0610@v1
