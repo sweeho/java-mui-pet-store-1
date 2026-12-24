@@ -1,0 +1,217 @@
+{
+  "key": "SWHJ9-MCK-15",
+  "mockup": "artifacts/SWHJ9-S-0001/design/mobile-site-shell-mobile.html",
+  "url": "http://localhost:5173/catalog",
+  "width": 390,
+  "at": "2026-12-24T21:48:47.649Z",
+  "pixelDifference": 0.3517,
+  "pageHeights": {
+    "mockup": 900,
+    "built": 900
+  },
+  "fonts": {
+    "mockup": {
+      "Arial": "loaded",
+      "system-ui": "loaded"
+    },
+    "built": {
+      "Arial": "loaded",
+      "system-ui": "loaded"
+    },
+    "builtNotLoaded": []
+  },
+  "differences": [
+    {
+      "kind": "style",
+      "text": "Open navigation",
+      "prop": "size",
+      "mockup": "13.3333px",
+      "built": "24px"
+    },
+    {
+      "kind": "missing",
+      "text": "2",
+      "mockup": "a at 334,4"
+    },
+    {
+      "kind": "missing",
+      "text": "Home / Catalog",
+      "mockup": "div at 16,72"
+    },
+    {
+      "kind": "missing",
+      "text": "Loading the catalog…",
+      "mockup": "div at 16,168"
+    },
+    {
+      "kind": "style",
+      "text": "Pet Store · © 2026",
+      "prop": "position",
+      "mockup": "16,741",
+      "built": "16,787"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "size",
+      "mockup": "12px",
+      "built": "24px"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "color",
+      "mockup": "rgb(30, 90, 168)",
+      "built": "rgb(28, 36, 48)"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "radius",
+      "mockup": "0px",
+      "built": "50%"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "box",
+      "mockup": "22x32",
+      "built": "48x48"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "position",
+      "mockup": "72,769",
+      "built": "334,4"
+    },
+    {
+      "kind": "style",
+      "text": "Account",
+      "prop": "position",
+      "mockup": "109,769",
+      "built": "109,815"
+    },
+    {
+      "kind": "style",
+      "text": "Orders",
+      "prop": "position",
+      "mockup": "167,769",
+      "built": "167,815"
+    },
+    {
+      "kind": "style",
+      "text": "Suppliers",
+      "prop": "position",
+      "mockup": "217,769",
+      "built": "217,815"
+    },
+    {
+      "kind": "style",
+      "text": "English · 日本語 · 中文",
+      "prop": "position",
+      "mockup": "16,811",
+      "built": "16,867"
+    },
+    {
+      "kind": "missing",
+      "text": "Close navigation",
+      "mockup": "button at 244,4"
+    },
+    {
+      "kind": "missing",
+      "text": "LANGUAGE",
+      "mockup": "div at 12,68"
+    },
+    {
+      "kind": "missing",
+      "text": "English",
+      "mockup": "a at 13,94"
+    },
+    {
+      "kind": "missing",
+      "text": "日本語",
+      "mockup": "a at 104,94"
+    },
+    {
+      "kind": "missing",
+      "text": "中文",
+      "mockup": "a at 195,94"
+    },
+    {
+      "kind": "missing",
+      "text": "STORE",
+      "mockup": "div at 12,147"
+    },
+    {
+      "kind": "missing",
+      "text": "Checkout",
+      "mockup": "a at 12,327"
+    },
+    {
+      "kind": "missing",
+      "text": "OPERATIONS",
+      "mockup": "div at 12,423"
+    },
+    {
+      "kind": "missing",
+      "text": "Notifications",
+      "mockup": "a at 12,554"
+    },
+    {
+      "kind": "missing",
+      "text": "Nightly jobs",
+      "mockup": "a at 12,602"
+    },
+    {
+      "kind": "missing",
+      "text": "Reference data",
+      "mockup": "a at 12,650"
+    },
+    {
+      "kind": "missing",
+      "text": "MT",
+      "mockup": "span at 16,743"
+    },
+    {
+      "kind": "missing",
+      "text": "Maya Signed in as customer",
+      "mockup": "div at 54,738"
+    },
+    {
+      "kind": "missing",
+      "text": "Maya",
+      "mockup": "b at 54,738"
+    },
+    {
+      "kind": "missing",
+      "text": "Sign out",
+      "mockup": "button at 154,784"
+    },
+    {
+      "kind": "extra",
+      "text": "/",
+      "built": "li at 55,73"
+    },
+    {
+      "kind": "extra",
+      "text": "We couldn't load Catalog",
+      "built": "h2 at 97,314"
+    },
+    {
+      "kind": "extra",
+      "text": "Something went wrong on our side. Try again in a moment.",
+      "built": "p at 41,345"
+    },
+    {
+      "kind": "extra",
+      "text": "Try again",
+      "built": "button at 41,410"
+    },
+    {
+      "kind": "extra",
+      "text": "Back to home",
+      "built": "a at 41,470"
+    }
+  ]
+}

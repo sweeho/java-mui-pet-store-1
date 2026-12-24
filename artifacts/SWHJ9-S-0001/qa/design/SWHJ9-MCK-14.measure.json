@@ -1,0 +1,347 @@
+{
+  "key": "SWHJ9-MCK-14",
+  "mockup": "artifacts/SWHJ9-S-0001/design/mobile-landing-page-mobile.html",
+  "url": "http://localhost:5173/",
+  "width": 390,
+  "at": "2026-12-24T21:48:46.091Z",
+  "pixelDifference": 0.1572,
+  "pageHeights": {
+    "mockup": 900,
+    "built": 1429
+  },
+  "fonts": {
+    "mockup": {
+      "Arial": "loaded",
+      "system-ui": "loaded"
+    },
+    "built": {
+      "Arial": "loaded",
+      "system-ui": "loaded"
+    },
+    "builtNotLoaded": []
+  },
+  "differences": [
+    {
+      "kind": "style",
+      "text": "Open navigation",
+      "prop": "size",
+      "mockup": "13.3333px",
+      "built": "24px"
+    },
+    {
+      "kind": "missing",
+      "text": "2",
+      "mockup": "a at 334,4"
+    },
+    {
+      "kind": "style",
+      "text": "Browse the catalog",
+      "prop": "box",
+      "mockup": "324x48",
+      "built": "324x36"
+    },
+    {
+      "kind": "style",
+      "text": "Browse the catalog",
+      "prop": "position",
+      "mockup": "33,241",
+      "built": "33,266"
+    },
+    {
+      "kind": "style",
+      "text": "SHOP",
+      "prop": "position",
+      "mockup": "16,330",
+      "built": "16,343"
+    },
+    {
+      "kind": "style",
+      "text": "Catalog — browse and search Fish, dogs, cats, reptiles and birds. Search by keyword.",
+      "prop": "position",
+      "mockup": "16,359",
+      "built": "17,372"
+    },
+    {
+      "kind": "style",
+      "text": "Catalog — browse and search",
+      "prop": "position",
+      "mockup": "77,372",
+      "built": "77,384"
+    },
+    {
+      "kind": "style",
+      "text": "Fish, dogs, cats, reptiles and birds. Search by keyword.",
+      "prop": "position",
+      "mockup": "77,395",
+      "built": "77,404"
+    },
+    {
+      "kind": "style",
+      "text": "Cart — your shopping cart Change quantities, remove items and see your total.",
+      "prop": "position",
+      "mockup": "16,451",
+      "built": "17,463"
+    },
+    {
+      "kind": "style",
+      "text": "Cart — your shopping cart",
+      "prop": "position",
+      "mockup": "77,464",
+      "built": "77,475"
+    },
+    {
+      "kind": "style",
+      "text": "Change quantities, remove items and see your total.",
+      "prop": "position",
+      "mockup": "77,486",
+      "built": "77,495"
+    },
+    {
+      "kind": "style",
+      "text": "Checkout — billing, shipping and payment Enter addresses and card details, then place the order.",
+      "prop": "position",
+      "mockup": "16,542",
+      "built": "17,555"
+    },
+    {
+      "kind": "style",
+      "text": "Checkout — billing, shipping and payment",
+      "prop": "position",
+      "mockup": "77,555",
+      "built": "77,567"
+    },
+    {
+      "kind": "style",
+      "text": "Enter addresses and card details, then place the order.",
+      "prop": "position",
+      "mockup": "77,597",
+      "built": "77,607"
+    },
+    {
+      "kind": "style",
+      "text": "Account — sign in and profile Create an account, choose your language and favourite category.",
+      "prop": "position",
+      "mockup": "16,653",
+      "built": "17,666"
+    },
+    {
+      "kind": "style",
+      "text": "Account — sign in and profile",
+      "prop": "position",
+      "mockup": "77,666",
+      "built": "77,678"
+    },
+    {
+      "kind": "style",
+      "text": "Create an account, choose your language and favourite category.",
+      "prop": "position",
+      "mockup": "77,688",
+      "built": "77,699"
+    },
+    {
+      "kind": "style",
+      "text": "STORE OPERATIONS Administrators",
+      "prop": "position",
+      "mockup": "16,760",
+      "built": "16,773"
+    },
+    {
+      "kind": "style",
+      "text": "Administrators",
+      "prop": "position",
+      "mockup": "142,760",
+      "built": "142,774"
+    },
+    {
+      "kind": "missing",
+      "text": "Orders — approve, deny and sales charts Review pending orders and sales by category.",
+      "mockup": "a at 16,794"
+    },
+    {
+      "kind": "missing",
+      "text": "Orders — approve, deny and sales charts",
+      "mockup": "p at 77,807"
+    },
+    {
+      "kind": "missing",
+      "text": "Review pending orders and sales by category.",
+      "mockup": "p at 77,850"
+    },
+    {
+      "kind": "style",
+      "text": "Suppliers — fulfilment and inventory Ship received orders and update stock.",
+      "prop": "position",
+      "mockup": "16,888",
+      "built": "17,899"
+    },
+    {
+      "kind": "style",
+      "text": "Suppliers — fulfilment and inventory",
+      "prop": "position",
+      "mockup": "77,901",
+      "built": "77,912"
+    },
+    {
+      "kind": "style",
+      "text": "Ship received orders and update stock.",
+      "prop": "position",
+      "mockup": "77,923",
+      "built": "77,932"
+    },
+    {
+      "kind": "style",
+      "text": "Notifications — order mail Turn confirmation, approval and completion mail on or off.",
+      "prop": "position",
+      "mockup": "16,962",
+      "built": "17,973"
+    },
+    {
+      "kind": "style",
+      "text": "Notifications — order mail",
+      "prop": "position",
+      "mockup": "77,975",
+      "built": "77,985"
+    },
+    {
+      "kind": "style",
+      "text": "Turn confirmation, approval and completion mail on or off.",
+      "prop": "position",
+      "mockup": "77,997",
+      "built": "77,1006"
+    },
+    {
+      "kind": "style",
+      "text": "Nightly jobs — batch runs and logs Backup, order extract, reports, purge and checks.",
+      "prop": "position",
+      "mockup": "16,1053",
+      "built": "17,1065"
+    },
+    {
+      "kind": "style",
+      "text": "Nightly jobs — batch runs and logs",
+      "prop": "position",
+      "mockup": "77,1066",
+      "built": "77,1077"
+    },
+    {
+      "kind": "style",
+      "text": "Backup, order extract, reports, purge and checks.",
+      "prop": "position",
+      "mockup": "77,1088",
+      "built": "77,1097"
+    },
+    {
+      "kind": "style",
+      "text": "Reference data — schema and seed data Categories, products and items in three locales.",
+      "prop": "position",
+      "mockup": "16,1144",
+      "built": "17,1156"
+    },
+    {
+      "kind": "style",
+      "text": "Reference data — schema and seed data",
+      "prop": "position",
+      "mockup": "77,1157",
+      "built": "77,1168"
+    },
+    {
+      "kind": "style",
+      "text": "Categories, products and items in three locales.",
+      "prop": "position",
+      "mockup": "77,1200",
+      "built": "77,1209"
+    },
+    {
+      "kind": "style",
+      "text": "Pet Store · © 2026",
+      "prop": "position",
+      "mockup": "16,1288",
+      "built": "16,1316"
+    },
+    {
+      "kind": "style",
+      "text": "Catalog",
+      "prop": "position",
+      "mockup": "16,1316",
+      "built": "16,1343"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "size",
+      "mockup": "12px",
+      "built": "24px"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "color",
+      "mockup": "rgb(30, 90, 168)",
+      "built": "rgb(28, 36, 48)"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "radius",
+      "mockup": "0px",
+      "built": "50%"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "box",
+      "mockup": "22x32",
+      "built": "48x48"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "position",
+      "mockup": "72,1316",
+      "built": "334,4"
+    },
+    {
+      "kind": "style",
+      "text": "Account",
+      "prop": "position",
+      "mockup": "109,1316",
+      "built": "109,1343"
+    },
+    {
+      "kind": "style",
+      "text": "Orders",
+      "prop": "position",
+      "mockup": "167,1316",
+      "built": "167,1343"
+    },
+    {
+      "kind": "style",
+      "text": "Suppliers",
+      "prop": "position",
+      "mockup": "217,1316",
+      "built": "217,1343"
+    },
+    {
+      "kind": "style",
+      "text": "English · 日本語 · 中文",
+      "prop": "position",
+      "mockup": "16,1358",
+      "built": "16,1395"
+    },
+    {
+      "kind": "extra",
+      "text": "Orders — order administration Approve or deny pending orders and see sales by category.",
+      "built": "a at 17,808"
+    },
+    {
+      "kind": "extra",
+      "text": "Orders — order administration",
+      "built": "p at 77,820"
+    },
+    {
+      "kind": "extra",
+      "text": "Approve or deny pending orders and see sales by category.",
+      "built": "p at 77,840"
+    }
+  ]
+}
