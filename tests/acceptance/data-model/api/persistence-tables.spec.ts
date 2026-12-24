@@ -78,15 +78,16 @@ test.describe("data-model: persistence-tables", () => {
   // case: SWHJ9-C-1782@v1
   test("[SWHJ9-C-1782] Parse errors and warnings are printed and parsing continues", async ({ request }) => {
   const b = await run(request, "xml.parse", { xml: "<a><b></a>", handler: "populate", reportOnly: true });
-  expect(b.stderr?.length ?? 0).toBeGreaterThan(0);
+  expect(b.stderr?.some((l) => l.startsWith("[Error]: "))).toBe(true);
+  const w = await run(request, "xml.parseWarning", { handler: "populate" });
+  expect(w.stderr?.some((l) => l.startsWith("[Warning]: "))).toBe(true);
   expect((await res(request, "xml.parseWarning", { handler: "populate" })).continued).toBe(true);
   });
 
   // case: SWHJ9-C-1783@v1
   test("[SWHJ9-C-1783] Repeated names stored under indexed keys", async ({ request }) => {
   const r = await res(request, "handler.storeRepeated", { name: "n", values: ["a", "b"] });
-  expect(Object.keys(r.target)).toHaveLength(2);
-  expect(Object.values(r.target)).toEqual(["a", "b"]);
+  expect(r.target).toMatchObject({ n: "a", "n[0]": "a", "n[1]": "b" });
   });
 
   // case: SWHJ9-C-1784@v1
@@ -99,7 +100,15 @@ test.describe("data-model: persistence-tables", () => {
   test("[SWHJ9-C-1788] LineItemEJBTable created on deploy, dropped on undeploy", async ({ request }) => {
   await res(request, "deploy.cycle", { phase: "deploy" });
   const c = await columns(request, "LineItemEJBTable");
-  expect(c.length, "LineItemEJBTable has columns").toBeGreaterThan(0);
+  const by = (n: string) => c.find((x) => x.name === n);
+  for (const n of ["categoryId", "itemId", "lineNumber", "productId"]) {
+    expect(by(n), n).toMatchObject({ type: "VARCHAR", length: 255, nullable: true });
+  }
+  expect(by("__PMPrimaryKey")).toMatchObject({ type: "LONGINT" });
+  expect(by("quantity")).toMatchObject({ type: "INTEGER", nullable: false });
+  expect(by("quantityShipped")).toMatchObject({ type: "INTEGER", nullable: false });
+  expect(by("unitPrice")).toMatchObject({ type: "REAL", nullable: false });
+  expect(c.find((x) => x.key)?.name, "primary key").toBe("__PMPrimaryKey");
   await res(request, "deploy.cycle", { phase: "undeploy" });
   expect((await desc(request, "tables")).names).not.toContain("LineItemEJBTable");
   await res(request, "deploy.cycle", { phase: "deploy" });
@@ -109,7 +118,12 @@ test.describe("data-model: persistence-tables", () => {
   test("[SWHJ9-C-1789] SupplierOrderEJBTable created and dropped", async ({ request }) => {
   await res(request, "deploy.cycle", { phase: "deploy" });
   const c = await columns(request, "SupplierOrderEJBTable");
-  expect(c.length, "SupplierOrderEJBTable has columns").toBeGreaterThan(0);
+  const by = (n: string) => c.find((x) => x.name === n);
+  expect(by("_contactInfo___PMPrimaryKey")).toMatchObject({ type: "LONGINT", nullable: true });
+  expect(by("poDate")).toMatchObject({ type: "LONGINT", nullable: false });
+  expect(by("poId")).toMatchObject({ type: "VARCHAR", length: 255 });
+  expect(by("poStatus")).toMatchObject({ type: "VARCHAR", length: 255, nullable: true });
+  expect(c.find((x) => x.key)?.name, "primary key").toBe("poId");
   await res(request, "deploy.cycle", { phase: "undeploy" });
   expect((await desc(request, "tables")).names).not.toContain("SupplierOrderEJBTable");
   await res(request, "deploy.cycle", { phase: "deploy" });

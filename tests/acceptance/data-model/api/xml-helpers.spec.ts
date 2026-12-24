@@ -111,7 +111,7 @@ test.describe("data-model: xml-helpers", () => {
 
   // case: SWHJ9-C-2305@v1
   test("[SWHJ9-C-2305] Schemas directory path", async ({ request }) => {
-  expect(await res(request, "constant", { name: "xml.schemasDirectory" })).toMatch(/schemas/);
+  expect(await res(request, "constant", { name: "xml.schemasDirectory" })).toBe("/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/");
   });
 
   // case: SWHJ9-C-2306@v1
@@ -162,12 +162,12 @@ test.describe("data-model: xml-helpers", () => {
 
   // case: SWHJ9-C-2315@v1
   test("[SWHJ9-C-2315] Invalid float content raises format error", async ({ request }) => {
-  expect((await failure(request, "xml.getFloat", { xml: "<a>x</a>" })).errorType).toBe("NumberFormatException");
+  expect((await failure(request, "xml.getFloat", { xml: "<a>x</a>" })).error).toMatch(/element: content format error\./);
   });
 
   // case: SWHJ9-C-2316@v1
   test("[SWHJ9-C-2316] Non-integer namespaced attribute format error", async ({ request }) => {
-  expect((await failure(request, "xml.getIntAttributeNS", { name: "q", ns: "urn:x", value: "x" })).errorType).toBe("NumberFormatException");
+  expect((await failure(request, "xml.getIntAttributeNS", { name: "q", ns: "urn:x", value: "x" })).error).toMatch(/\/@q attribute: value format error\./);
   });
 
   // case: SWHJ9-C-2317@v1

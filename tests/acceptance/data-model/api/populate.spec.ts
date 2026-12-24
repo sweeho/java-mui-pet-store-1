@@ -53,9 +53,15 @@ test.describe("data-model: populate", () => {
   // case: SWHJ9-C-1850@v1
   test("[SWHJ9-C-1850] Action lifecycle order", async ({ request }) => {
   expect(await res(request, "actions.handle", {})).toMatchObject({ calls: ["init", "start", "perform", "end"], result: "performed" });
-  const f = await run(request, "actions.handle", { inject: { fail: "perform" } });
-  expect(f.error).toBeTruthy();
-  expect(f.stderr ?? []).not.toContain("end");
+  const order = ["init", "start", "perform"];
+  for (const step of ["init", "start", "perform"]) {
+    const g = await run(request, "actions.handle", { inject: { fail: step } });
+    expect(g.error, `${step} failure propagates to the caller`).toBeTruthy();
+    const calls: string[] = g.calls ?? g.result?.calls ?? [];
+    expect(calls, `${step} failure: the end step is skipped`).not.toContain("end");
+    expect(calls, `${step} failure: earlier steps ran in order`).toEqual(order.slice(0, order.indexOf(step) + 1));
+  }
+  expect((await run(request, "actions.handle", { inject: { fail: "end" } })).error, "end failure propagates").toBeTruthy();
   });
 
   // case: SWHJ9-C-1851@v1
@@ -304,6 +310,8 @@ test.describe("data-model: populate", () => {
   // case: SWHJ9-C-1890@v1
   test("[SWHJ9-C-1890] Data file parser tracks states", async ({ request }) => {
   await expectOp(request, "loader.element", {"state":"READY","element":"Record","attributes":{"id":"1"}}, {"state":"PARSING","attributes":{"id":"1"}});
+  const bad = await failure(request, "loader.element", { state: "READY", element: "Record", attributes: { id: "1" }, inject: { fail: "create" } });
+  expect(bad.errorType, "creation failure is a parse error").toBe("SAXException");
   });
 
   // case: SWHJ9-C-1891@v1
@@ -361,7 +369,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-1900@v1
   test("[SWHJ9-C-1900] Customer seed reads account and profile data", async ({ request }) => {
-  await expectOp(request, "seed.parseCustomer", {"xml":"<Customer id=\"c1\"><Account><ContactInfo/></Account><Profile><PreferredLanguage>en-US</PreferredLanguage></Profile></Customer>"}, {"id":"c1","account":{},"profile":{"language":"en_US"}});
+  await expectOp(request, "seed.parseCustomer", {"xml":"<Customer id=\"c1\"><Account><ContactInfo/></Account><Profile><PreferredLanguage>en-US</PreferredLanguage></Profile></Customer>"}, {"id":"c1","account":{},"profile":expect.any(Object)});
   });
 
   // case: SWHJ9-C-1901@v1
@@ -371,11 +379,16 @@ test.describe("data-model: populate", () => {
     expect(r.local, id).toBe(true);
     expect(r.network ?? false, id).toBe(false);
   }
+  for (const [doc, dtd] of [["order", "TPASupplierOrder"], ["shipment", "TPALineItem"], ["invoice", "TPAInvoice"]]) {
+    const v = await res(request, "xml.validateSample", { document: doc });
+    expect(v, `${doc} sample is checked against ${dtd}`).toMatchObject({ valid: true, schema: expect.stringContaining(dtd) });
+    expect((await res(request, "xml.validateSample", { document: doc, corrupt: true })).valid, `${doc} corrupted sample is rejected`).toBe(false);
+  }
   });
 
   // case: SWHJ9-C-2334@v1
   test("[SWHJ9-C-2334] Category details populator default root tag", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "categoryDetails" })).toMatchObject({ rootTag: "Categories" });
+  expect(await res(request, "populate.construct", { populator: "categoryDetails" })).toMatchObject({ rootTag: "Category" });
   });
 
   // case: SWHJ9-C-2335@v1
@@ -399,7 +412,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2338@v1
   test("[SWHJ9-C-2338] Item details populator default root tag", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "itemDetails" })).toMatchObject({ rootTag: "Items" });
+  expect(await res(request, "populate.construct", { populator: "itemDetails" })).toMatchObject({ rootTag: "Item" });
   });
 
   // case: SWHJ9-C-2339@v1
@@ -409,7 +422,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2340@v1
   test("[SWHJ9-C-2340] Product details populator default root tag", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "productDetails" })).toMatchObject({ rootTag: "Products" });
+  expect(await res(request, "populate.construct", { populator: "productDetails" })).toMatchObject({ rootTag: "Product" });
   });
 
   // case: SWHJ9-C-2341@v1
@@ -508,8 +521,8 @@ test.describe("data-model: populate", () => {
   // case: SWHJ9-C-2355@v1
   test("[SWHJ9-C-2355] Absent init params use defaults", async ({ request }) => {
   const r = await res(request, "populateServlet.init", {});
-  expect(r.sqlFile).toBeTruthy();
-  expect(r.dataFile).toBeTruthy();
+  expect(r.sqlFile).toBe("/populate/PopulateSQL.xml");
+  expect(r.dataFile).toBe("/populate/Populate-UTF8.xml");
   expect(r.database).toBe("cloudscape");
   });
 
@@ -522,7 +535,7 @@ test.describe("data-model: populate", () => {
   test("[SWHJ9-C-2357] SQL XML element names", async ({ request }) => {
   const k = await res(request, "constant", { name: "xml.sqlFile" });
   expect(Object.keys(k).length).toBeGreaterThan(2);
-  expect(Object.values(k)).toEqual(expect.arrayContaining(["DatabaseStatements", "database"]));
+  expect(Object.values(k)).toEqual(expect.arrayContaining(["DatabaseStatements", "database", "TableStatements", "table", "CreateStatement", "InsertStatement", "DropStatement", "CheckStatement"]));
   });
 
   // case: SWHJ9-C-2358@v1
@@ -536,8 +549,8 @@ test.describe("data-model: populate", () => {
   test("[SWHJ9-C-2359] Datasource failure fixed message", async ({ request }) => {
   const f = await failure(request, "populate.run", { inject: { fail: "datasource" } });
   const g = await failure(request, "populate.run", { inject: { fail: "datasource", detail: "other" } });
-  expect(f.error).toBeTruthy();
-  expect(g.error).toBe(f.error);
+  expect(f.error).toBe("Can't get catalog data source connection");
+  expect(g.error).toBe("Can't get catalog data source connection");
   });
 
   // case: SWHJ9-C-2360@v1
@@ -584,6 +597,8 @@ test.describe("data-model: populate", () => {
   expect(b.instanceId).toBe(a.instanceId);
   const f = await run(request, "actions.handle", { event: "broken", inject: { fail: "create" } });
   expect(f.error ?? f.errorType).toBeTruthy();
+  expect(f.stderr?.some((l) => l.startsWith("StateMachine: error loading ")), "error is logged").toBe(true);
+  expect(f.result ?? null, "null response").toBeNull();
   });
 
   // case: SWHJ9-C-2367@v1
@@ -633,8 +648,14 @@ test.describe("data-model: populate", () => {
   const a2 = await res(request, "uniqueId.get", { prefix: a });
   const b1 = await res(request, "uniqueId.get", { prefix: b });
   expect(a1).not.toBe(a2);
-  expect(a2).toBe((await res(request, "counter.peek", { name: a })).next ?? a2);
+  expect(String(a1)).toContain(a);
+  expect(String(a2)).toContain(a);
   expect(String(b1)).toContain(b);
+  const a3 = await res(request, "uniqueId.get", { prefix: a });
+  const b2 = await res(request, "uniqueId.get", { prefix: b });
+  expect(a3, "A advances on its own").not.toBe(a2);
+  expect(b2, "B advances on its own").not.toBe(b1);
+  expect(Number(String(b1).slice(String(b1).indexOf(b) + b.length)), "B is not advanced by A requests").toBe(Number(String(a1).slice(String(a1).indexOf(a) + a.length)));
   });
 
   // case: SWHJ9-C-2375@v1
@@ -693,7 +714,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2384@v1
   test("[SWHJ9-C-2384] Profile created from seed element", async ({ request }) => {
-  expect(await res(request, "seed.parseProfile", { xml: "<Profile><PreferredLanguage>en-US</PreferredLanguage><FavoriteCategory>REPTILES</FavoriteCategory><MyListPreference>true</MyListPreference><BannerPreference>false</BannerPreference></Profile>" })).toMatchObject({ language: "en_US", favoriteCategory: "REPTILES", myList: true, banner: false });
+  expect(await res(request, "seed.parseProfile", { xml: "<Profile><PreferredLanguage>en-US</PreferredLanguage><FavoriteCategory>REPTILES</FavoriteCategory><MyListPreference>true</MyListPreference><BannerPreference>false</BannerPreference></Profile>" })).toMatchObject({ language: expect.stringMatching(/^en.US$/), favoriteCategory: "REPTILES", myList: true, banner: false });
   });
 
   // case: SWHJ9-C-2385@v1

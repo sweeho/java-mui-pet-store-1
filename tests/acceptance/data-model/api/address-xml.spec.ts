@@ -7,7 +7,8 @@ test.describe("data-model: address-xml", () => {
   // case: SWHJ9-C-1750@v1
   test("[SWHJ9-C-1750] Address XML uses fixed DTD id and element names", async ({ request }) => {
   const x = await res(request, "address.toXml", {"streetName1":"1 Main","streetName2":"Apt 2","city":"Oslo","state":"CA","zipCode":"94000","country":"US"});
-  expect(x.publicId).toMatch(/DTD Address/);
+  expect(x.publicId).toBe("-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Address 1.1//EN");
+  expect(x.systemId).toBe("/com/sun/j2ee/blueprints/address/rsrc/schemas/Address.dtd");
   for (const el of ["Address", "StreetName", "City", "State", "ZipCode", "Country"]) expect(x.xml, el).toContain(`<${el}>`);
   });
 

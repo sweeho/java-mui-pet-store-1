@@ -28,5 +28,8 @@ test.describe("data-model: exceptions", () => {
   // case: SWHJ9-C-2203@v1
   test("[SWHJ9-C-2203] Locator error text from cause", async ({ request }) => {
   expect(await res(request, "serviceLocatorException.getMessage", { cause: "inner" })).toBe("inner");
+  const none = await res(request, "serviceLocatorException.getMessage", {});
+  expect(none, "without a cause the default text is returned").toBeTruthy();
+  expect(none).not.toBe("inner");
   });
 });

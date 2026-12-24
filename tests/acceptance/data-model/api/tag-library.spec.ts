@@ -185,9 +185,7 @@ test.describe("data-model: tag-library", () => {
   // case: SWHJ9-C-1946@v1
   test("[SWHJ9-C-1946] Screen flow data text form", async ({ request }) => {
   const s = await res(request, "screenFlow.toString", { mappings: { "java.lang.Exception": "/err" }, defaultScreen: "/main" });
-  expect(s).toContain("/main");
-  expect(s.indexOf("/main")).toBeLessThan(s.indexOf("/err"));
-  expect(s).toContain("java.lang.Exception");
+  expect(s).toMatch(/^ScreenFlowData: \{defaultScreen=\/main, exceptionMappings=\{?java\.lang\.Exception=\/err\}?\}$/);
   });
 
   // case: SWHJ9-C-1947@v1
@@ -250,10 +248,17 @@ test.describe("data-model: tag-library", () => {
   // case: SWHJ9-C-1958@v1
   test("[SWHJ9-C-1958] client_cache_link renders link carrying parameters", async ({ request }) => {
   const r = await res(request, "tag.clientCacheLink", { id: "l", targetURL: "/t", encodeRequestParameters: true, params: { a: "1" } });
-  expect(r.html).toContain('type="hidden"');
-  expect(r.html).toContain("a");
-  const img = await res(request, "tag.clientCacheLink", { id: "l", targetURL: "/t", imageURL: "/i.gif", alt: "x" });
+  const hidden = (html: string) => [...html.matchAll(/<input[^>]*type="hidden"[^>]*value="([^"]*)"/g)].map((m) => Buffer.from(m[1], "base64").toString("latin1"));
+  expect(r.html).toContain("<form");
+  expect(hidden(r.html).some((v) => v.includes("a") && v.includes("1")), "parameter a=1 is carried Base64-encoded").toBe(true);
+  expect(r.html).not.toContain('value="1"');
+  const btn = await res(request, "tag.clientCacheLink", { id: "l", targetURL: "/t", buttonText: "Go", params: { a: "1" } });
+  expect(btn.html).toMatch(/<(input|button)[^>]*>/);
+  expect(btn.html).toContain("Go");
+  expect(hidden(btn.html).some((v) => v.includes("a") && v.includes("1")), "button variant carries the parameter").toBe(true);
+  const img = await res(request, "tag.clientCacheLink", { id: "l", targetURL: "/t", imageURL: "/i.gif", alt: "x", params: { a: "1" } });
   expect(img.html).toContain("/i.gif");
+  expect(hidden(img.html).some((v) => v.includes("a") && v.includes("1")), "image variant carries the parameter").toBe(true);
   });
 
   // case: SWHJ9-C-1959@v1
@@ -293,7 +298,11 @@ test.describe("data-model: tag-library", () => {
 
   // case: SWHJ9-C-1966@v1
   test("[SWHJ9-C-1966] param tag supplies link parameter", async ({ request }) => {
-  expect((await res(request, "tag.clientCacheLink", { id: "l", targetURL: "/t", params: { k: "v" } })).html).toContain("k");
+  const html: string = (await res(request, "tag.clientCacheLink", { id: "l", targetURL: "/t", params: { kparam: "vvalue" } })).html;
+  const decoded = [...html.matchAll(/<input[^>]*type="hidden"[^>]*value="([^"]*)"/g)].map((m) => Buffer.from(m[1], "base64").toString("latin1"));
+  expect(decoded.some((v) => v.includes("kparam") && v.includes("vvalue")), "the param reaches the link's hidden variables").toBe(true);
+  const none = (await res(request, "tag.clientCacheLink", { id: "l", targetURL: "/t" })).html as string;
+  expect(none.includes("kparam")).toBe(false);
   });
 
   // case: SWHJ9-C-1967@v1

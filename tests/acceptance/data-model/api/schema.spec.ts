@@ -176,8 +176,14 @@ test.describe("data-model: schema", () => {
   test("[SWHJ9-C-2427] Purchase order table created with plain card numbers", async ({ request }) => {
   await res(request, "deploy.cycle", { phase: "deploy" });
   const c = await columns(request, "PurchaseOrderEJBTable");
-  expect(c.some((x) => x.key)).toBe(true);
-  expect(c.some((x) => /contact|credit/i.test(x.name) && x.key === true)).toBe(false);
+  const by = (n: string) => c.find((x) => x.name === n);
+  expect(by("_contactInfo___PMPrimaryKey")).toMatchObject({ type: "LONGINT" });
+  expect(by("_creditCard___PMPrimaryKey")).toMatchObject({ type: "LONGINT" });
+  expect(by("poDate")).toMatchObject({ type: "LONGINT", nullable: false });
+  expect(by("poValue")).toMatchObject({ type: "REAL", nullable: false });
+  for (const n of ["poEmailId", "poId", "poLocale", "poUserId"]) expect(by(n), n).toMatchObject({ type: "VARCHAR", length: 255 });
+  expect(c.filter((x) => x.key).map((x) => x.name), "primary key is poId").toEqual(["poId"]);
+  expect((await desc(request, "tables")).foreignKeys?.PurchaseOrderEJBTable ?? [], "no foreign key constraints").toEqual([]);
   const card = "4111111111111111";
   const { id } = await put(request, "purchase_order", { poId: uid("PO"), userId: "u1", cardNumber: card });
   expect((await get(request, "purchase_order", id)).cardNumber).toBe(card);
@@ -189,6 +195,10 @@ test.describe("data-model: schema", () => {
   expect(c.find((x) => x.name === "__PMPrimaryKey")).toMatchObject({ key: true, type: expect.stringMatching(/long|bigint/i) });
   for (const x of c.filter((y) => !y.key)) expect(x.nullable, x.name).toBe(true);
   expect((await insert(request, "CreditCardEJBTable", { cardNumber: null, cardType: null, expiryDate: null })).accepted).toBe(true);
+  for (const n of ["__reverse_creditCard_poId", "cardNumber", "cardType", "expiryDate"]) expect(c.find((x) => x.name === n), n).toMatchObject({ type: "VARCHAR", length: 255 });
+  const plain = "4111111111111111";
+  const stored = await put(request, "CreditCardEJBTable", { cardNumber: plain, cardType: "VISA", expiryDate: "01/30" });
+  expect((await get(request, "CreditCardEJBTable", stored.id)).cardNumber, "card number stored and read back as plain text").toBe(plain);
   });
 
   // case: SWHJ9-C-2429@v1
@@ -260,6 +270,9 @@ test.describe("data-model: schema", () => {
 
   // case: SWHJ9-C-2440@v1
   test("[SWHJ9-C-2440] /Populate has no security constraint", async ({ request }) => {
+  const open = await request.get("/Populate", { failOnStatusCode: false, maxRedirects: 0 });
+  expect([401, 403], "/Populate is not refused to an unauthenticated caller").not.toContain(open.status());
+  expect(open.headers()["location"] ?? "", "no redirect to a login page").not.toMatch(/login|sign/i);
   const r = await request.get("/api/data-model/descriptors/web");
   expect(r.status()).toBe(200);
   const web = await r.json();
@@ -381,6 +394,8 @@ test.describe("data-model: schema", () => {
   expect((await failure(request, "uniqueId.get", { prefix: uid("F"), inject: { fail: "create" } })).error).toBeTruthy();
   const both = await Promise.all([run(request, "uniqueId.get", { prefix: uid("S"), race: true }), run(request, "uniqueId.get", { prefix: uid("S"), race: true })]);
   expect(both.length).toBe(2);
+  expect(both.some((b) => b.error === undefined), "at least one request creates the counter").toBe(true);
+  for (const b of both) if (b.error !== undefined) expect(b.error, "a losing request fails with the specified message").toMatch(/^Could not create counter .+\. Error: /);
   });
 
   // case: SWHJ9-C-2456@v1

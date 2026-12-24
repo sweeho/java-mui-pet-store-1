@@ -74,6 +74,9 @@ test.describe("data-model: screens", () => {
     const vp = page.viewportSize()!;
     expect(banner!.y + banner!.height).toBeLessThanOrEqual(table!.y + 1);
     expect(footer!.y).toBeGreaterThanOrEqual(table!.y + table!.height - 1);
+    for (const [n, b] of [["banner", banner!], ["footer", footer!]] as const) {
+      expect(Math.abs(b.x + b.width / 2 - (table!.x + table!.width / 2)), `${n} is centered`).toBeLessThanOrEqual(2);
+    }
     expect(Math.round(table!.width)).toBe(vp.width);
     expect(table!.height).toBeGreaterThanOrEqual(vp.height - banner!.height - footer!.height - 2);
     expect(await page.getByTestId("layout-table").evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe("0px");
