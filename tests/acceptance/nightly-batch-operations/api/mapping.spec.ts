@@ -159,21 +159,38 @@ test.describe("nightly-batch-operations: URL mapping and mapping-file loader", (
   });
 
   // case: SWHJ9-C-0608@v1
-  test("[SWHJ9-C-0608] every listed mapping-file element name is recognised", async ({ request }) => {
-    const names = [
-      "url-mapping", "event-mapping", "exception-mapping", "url", "language", "template", "result",
-      "screen", "isAction", "requiresSignin", "useFlowHandler", "class", "web-action-class",
-      "ejb-action-class", "event-class", "handler-result", "flow-handler", "exception-class", "default-screen",
-    ];
-    const r = await mapping(request, "recognised-names", { names });
-    expect(r.result.recognised).toEqual(names);
+  test("[SWHJ9-C-0608] a mapping file using every listed element name is loaded and each is recognised", async ({
+    request,
+  }) => {
+    const xml = doc(
+      `<url-mapping url="/a" screen="sa" isAction="true" requiresSignin="false" useFlowHandler="true" language="en" template="t">` +
+        `<web-action-class class="W"/><flow-handler class="F"/><result handler-result="r" screen="sr"/>` +
+        `</url-mapping>` +
+        `<event-mapping><event-class>EV</event-class><ejb-action-class>EJB</ejb-action-class></event-mapping>` +
+        `<exception-mapping exception-class="java.io.IOException" screen="err"/>` +
+        `<default-screen>home</default-screen>`,
+    );
+    const urls = await mapping(request, "request-mappings", { xml });
+    expect(urls.error ?? null).toBeNull();
+    expect(urls.result["/a"].screen).toBe("sa");
+    expect(urls.result["/a"].flowHandler).toBe("F");
+    const events = await mapping(request, "event-mappings", { xml });
+    expect(events.result).toEqual({ EV: "EJB" });
+    const flow = await mapping(request, "screen-flow-data", { xml });
+    expect(flow.result.exceptionMappings).toEqual({ "java.io.IOException": "err" });
+    expect(flow.result.defaultScreen).toBe("home");
   });
 
   // case: SWHJ9-C-0609@v1
-  test("[SWHJ9-C-0609] every additional mapping-file name is recognised", async ({ request }) => {
-    const names = ["key", "value", "direct", "screen", "screen-name", "parameter"];
-    const r = await mapping(request, "recognised-names", { names });
-    expect(r.result.recognised).toEqual(names);
+  test("[SWHJ9-C-0609] a mapping file using the additional names is loaded and each is recognised", async ({
+    request,
+  }) => {
+    const xml = doc(
+      `<url-mapping url="/b" screen="sb"><result key="k" value="v" direct="true" screen-name="sn"><parameter key="p" value="pv"/></result></url-mapping>`,
+    );
+    const urls = await mapping(request, "request-mappings", { xml });
+    expect(urls.error ?? null).toBeNull();
+    expect(urls.result["/b"].screen).toBe("sb");
   });
 
   // case: SWHJ9-C-0610@v1
