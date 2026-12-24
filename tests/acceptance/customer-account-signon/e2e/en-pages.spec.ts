@@ -221,6 +221,9 @@ test.describe("customer-account-signon: English pages", () => {
     await open(page, "en_US", "signon");
     const form = page.locator('form[action*="createuser"]');
     await expect(form.locator("[required]")).toHaveCount(0);
+    const pw = form.locator('input[type="password"]');
+    await pw.nth(0).fill("first-password");
+    await pw.nth(1).fill("different-password");
     const sent = page.waitForRequest((r) => /createuser/.test(r.url()));
     await form.locator('[type="submit"]').first().click();
     await sent;

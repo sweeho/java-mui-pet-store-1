@@ -58,7 +58,7 @@ test.describe("customer-account-signon: Chinese pages", () => {
   // case: SWHJ9-C-0032@v1
   test("[SWHJ9-C-0032] the zh_CN customer page's language select offers en_US 英語, ja_JP 日文, zh_CN 中文, preselected from the profile", async ({ page }) => {
     await seedAndSignOn(page, "zh_CN", { profileInfo: { preferredLanguage: "ja_JP", favoriteCategory: "FISH" } });
-    await page.goto("/account/zh_CN/customer.do");
+    await page.goto("/account/zh_CN/edit");
     await expect(page.getByText("概要信息")).toBeVisible();
     await expect(page.getByText("我希望我的PetStore使用以下的语言：")).toBeVisible();
     await expect(opt(page, "language")).toHaveText(["英語", "日文", "中文"]);
