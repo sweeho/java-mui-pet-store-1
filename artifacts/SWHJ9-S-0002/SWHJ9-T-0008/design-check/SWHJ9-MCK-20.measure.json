@@ -1,0 +1,594 @@
+{
+  "key": "SWHJ9-MCK-20",
+  "mockup": "artifacts/SWHJ9-S-0002/design/mobile-populating-page.html",
+  "url": "http://127.0.0.1:5173/populating",
+  "width": 390,
+  "at": "2026-12-24T23:15:10.125Z",
+  "pixelDifference": 0.2107,
+  "pageHeights": {
+    "mockup": 1003,
+    "built": 1252
+  },
+  "fonts": {
+    "mockup": {
+      "system-ui": "loaded",
+      "Material Symbols Outlined": "loaded",
+      "ui-monospace": "NOT LOADED: falls back"
+    },
+    "built": {
+      "Arial": "loaded",
+      "system-ui": "loaded",
+      "monospace": "loaded"
+    },
+    "builtNotLoaded": []
+  },
+  "differences": [
+    {
+      "kind": "missing",
+      "text": "menu",
+      "mockup": "button at 4,4"
+    },
+    {
+      "kind": "missing",
+      "text": "pets Java Pet Store",
+      "mockup": "a at 56,14"
+    },
+    {
+      "kind": "missing",
+      "text": "pets",
+      "mockup": "span at 61,19"
+    },
+    {
+      "kind": "missing",
+      "text": "Sign in",
+      "mockup": "button at 302,8"
+    },
+    {
+      "kind": "missing",
+      "text": "Java Pet Store",
+      "mockup": "a at -284,21"
+    },
+    {
+      "kind": "missing",
+      "text": "close",
+      "mockup": "button at -60,8"
+    },
+    {
+      "kind": "missing",
+      "text": "Shop",
+      "mockup": "div at -288,56"
+    },
+    {
+      "kind": "missing",
+      "text": "home Home",
+      "mockup": "a at -288,95"
+    },
+    {
+      "kind": "style",
+      "text": "home",
+      "prop": "text",
+      "mockup": "home",
+      "built": "Home"
+    },
+    {
+      "kind": "style",
+      "text": "home",
+      "prop": "font",
+      "mockup": "Material Symbols Outlined",
+      "built": "system-ui"
+    },
+    {
+      "kind": "style",
+      "text": "home",
+      "prop": "size",
+      "mockup": "20px",
+      "built": "12px"
+    },
+    {
+      "kind": "style",
+      "text": "home",
+      "prop": "color",
+      "mockup": "rgb(90, 100, 115)",
+      "built": "rgb(30, 90, 168)"
+    },
+    {
+      "kind": "style",
+      "text": "home",
+      "prop": "position",
+      "mockup": "-276,109",
+      "built": "16,73"
+    },
+    {
+      "kind": "missing",
+      "text": "storefront Catalog",
+      "mockup": "a at -288,143"
+    },
+    {
+      "kind": "missing",
+      "text": "storefront",
+      "mockup": "span at -276,157"
+    },
+    {
+      "kind": "missing",
+      "text": "shopping_cart Cart",
+      "mockup": "a at -288,191"
+    },
+    {
+      "kind": "missing",
+      "text": "shopping_cart",
+      "mockup": "span at -276,205"
+    },
+    {
+      "kind": "missing",
+      "text": "credit_card Checkout",
+      "mockup": "a at -288,239"
+    },
+    {
+      "kind": "missing",
+      "text": "credit_card",
+      "mockup": "span at -276,253"
+    },
+    {
+      "kind": "missing",
+      "text": "person Account",
+      "mockup": "a at -288,287"
+    },
+    {
+      "kind": "missing",
+      "text": "person",
+      "mockup": "span at -276,301"
+    },
+    {
+      "kind": "missing",
+      "text": "Run the store",
+      "mockup": "div at -288,335"
+    },
+    {
+      "kind": "missing",
+      "text": "fact_check Orders",
+      "mockup": "a at -288,375"
+    },
+    {
+      "kind": "missing",
+      "text": "fact_check",
+      "mockup": "span at -276,389"
+    },
+    {
+      "kind": "missing",
+      "text": "local_shipping Suppliers",
+      "mockup": "a at -288,423"
+    },
+    {
+      "kind": "missing",
+      "text": "local_shipping",
+      "mockup": "span at -276,437"
+    },
+    {
+      "kind": "missing",
+      "text": "mail Notifications",
+      "mockup": "a at -288,471"
+    },
+    {
+      "kind": "missing",
+      "text": "mail",
+      "mockup": "span at -276,485"
+    },
+    {
+      "kind": "missing",
+      "text": "Operations",
+      "mockup": "div at -288,519"
+    },
+    {
+      "kind": "missing",
+      "text": "schedule Nightly jobs",
+      "mockup": "a at -288,558"
+    },
+    {
+      "kind": "missing",
+      "text": "schedule",
+      "mockup": "span at -276,572"
+    },
+    {
+      "kind": "missing",
+      "text": "database Reference data",
+      "mockup": "a at -288,606"
+    },
+    {
+      "kind": "style",
+      "text": "database",
+      "prop": "text",
+      "mockup": "database",
+      "built": "Database"
+    },
+    {
+      "kind": "style",
+      "text": "database",
+      "prop": "font",
+      "mockup": "Material Symbols Outlined",
+      "built": "system-ui"
+    },
+    {
+      "kind": "style",
+      "text": "database",
+      "prop": "size",
+      "mockup": "20px",
+      "built": "13px"
+    },
+    {
+      "kind": "style",
+      "text": "database",
+      "prop": "color",
+      "mockup": "rgb(255, 255, 255)",
+      "built": "rgb(90, 100, 115)"
+    },
+    {
+      "kind": "style",
+      "text": "database",
+      "prop": "background",
+      "mockup": "rgb(30, 90, 168)",
+      "built": "rgb(255, 255, 255)"
+    },
+    {
+      "kind": "style",
+      "text": "database",
+      "prop": "box",
+      "mockup": "20x20",
+      "built": "55x19"
+    },
+    {
+      "kind": "style",
+      "text": "database",
+      "prop": "position",
+      "mockup": "-276,620",
+      "built": "33,870"
+    },
+    {
+      "kind": "style",
+      "text": "Reference data",
+      "prop": "color",
+      "mockup": "rgb(90, 100, 115)",
+      "built": "rgb(30, 90, 168)"
+    },
+    {
+      "kind": "style",
+      "text": "Loading the store data",
+      "prop": "size",
+      "mockup": "22px",
+      "built": "24px"
+    },
+    {
+      "kind": "style",
+      "text": "Progress",
+      "prop": "position",
+      "mockup": "33,221",
+      "built": "33,286"
+    },
+    {
+      "kind": "missing",
+      "text": "3 of 5 steps",
+      "mockup": "span at 263,223"
+    },
+    {
+      "kind": "missing",
+      "text": "info",
+      "mockup": "span at 33,272"
+    },
+    {
+      "kind": "missing",
+      "text": "Please wait. Leaving this page does not stop the load.",
+      "mockup": "span at 61,272"
+    },
+    {
+      "kind": "missing",
+      "text": "check",
+      "mockup": "span at 37,326"
+    },
+    {
+      "kind": "style",
+      "text": "Tables, keys and checks",
+      "prop": "position",
+      "mockup": "73,322",
+      "built": "73,389"
+    },
+    {
+      "kind": "style",
+      "text": "Categories, products, items, inventory, orders, accounts and counters",
+      "prop": "position",
+      "mockup": "73,344",
+      "built": "73,411"
+    },
+    {
+      "kind": "missing",
+      "text": "Done",
+      "mockup": "span at 298,324"
+    },
+    {
+      "kind": "style",
+      "text": "Categories en_US ja_JP zh_CN",
+      "prop": "position",
+      "mockup": "73,400",
+      "built": "73,467"
+    },
+    {
+      "kind": "style",
+      "text": "en_US",
+      "prop": "color",
+      "mockup": "rgb(90, 100, 115)",
+      "built": "rgb(28, 36, 48)"
+    },
+    {
+      "kind": "style",
+      "text": "en_US",
+      "prop": "position",
+      "mockup": "73,424",
+      "built": "80,489"
+    },
+    {
+      "kind": "style",
+      "text": "ja_JP",
+      "prop": "color",
+      "mockup": "rgb(90, 100, 115)",
+      "built": "rgb(28, 36, 48)"
+    },
+    {
+      "kind": "style",
+      "text": "ja_JP",
+      "prop": "position",
+      "mockup": "122,424",
+      "built": "131,489"
+    },
+    {
+      "kind": "style",
+      "text": "zh_CN",
+      "prop": "color",
+      "mockup": "rgb(90, 100, 115)",
+      "built": "rgb(28, 36, 48)"
+    },
+    {
+      "kind": "style",
+      "text": "zh_CN",
+      "prop": "position",
+      "mockup": "165,424",
+      "built": "176,489"
+    },
+    {
+      "kind": "style",
+      "text": "Birds, Fish, Dogs, Reptiles, Cats",
+      "prop": "position",
+      "mockup": "73,446",
+      "built": "73,509"
+    },
+    {
+      "kind": "style",
+      "text": "Products en_US ja_JP zh_CN",
+      "prop": "box",
+      "mockup": "213x44",
+      "built": "212x20"
+    },
+    {
+      "kind": "style",
+      "text": "Products en_US ja_JP zh_CN",
+      "prop": "position",
+      "mockup": "73,481",
+      "built": "73,545"
+    },
+    {
+      "kind": "style",
+      "text": "Names and descriptions for each category",
+      "prop": "position",
+      "mockup": "73,527",
+      "built": "73,567"
+    },
+    {
+      "kind": "missing",
+      "text": "progress_activity",
+      "mockup": "span at 36,586"
+    },
+    {
+      "kind": "style",
+      "text": "Items and inventory en_US ja_JP zh_CN",
+      "prop": "position",
+      "mockup": "73,583",
+      "built": "73,622"
+    },
+    {
+      "kind": "style",
+      "text": "List prices, unit costs, attributes and stock quantities",
+      "prop": "position",
+      "mockup": "73,629",
+      "built": "73,665"
+    },
+    {
+      "kind": "style",
+      "text": "Loading",
+      "prop": "weight",
+      "mockup": "600",
+      "built": "400"
+    },
+    {
+      "kind": "style",
+      "text": "Loading",
+      "prop": "background",
+      "mockup": "rgb(232, 240, 251)",
+      "built": "rgb(255, 255, 255)"
+    },
+    {
+      "kind": "style",
+      "text": "Loading",
+      "prop": "position",
+      "mockup": "284,585",
+      "built": "298,409"
+    },
+    {
+      "kind": "style",
+      "text": "Users and customer accounts",
+      "prop": "position",
+      "mockup": "73,685",
+      "built": "73,721"
+    },
+    {
+      "kind": "style",
+      "text": "Sign-on users, contact details, language and favourite category",
+      "prop": "box",
+      "mockup": "167x36",
+      "built": "211x36"
+    },
+    {
+      "kind": "style",
+      "text": "Sign-on users, contact details, language and favourite category",
+      "prop": "position",
+      "mockup": "73,707",
+      "built": "73,743"
+    },
+    {
+      "kind": "missing",
+      "text": "Waiting",
+      "mockup": "span at 285,687"
+    },
+    {
+      "kind": "missing",
+      "text": "What gets loaded expand_more",
+      "mockup": "summary at 33,800"
+    },
+    {
+      "kind": "missing",
+      "text": "expand_more",
+      "mockup": "span at 337,802"
+    },
+    {
+      "kind": "missing",
+      "text": "arrow_forward Go to the landing page",
+      "mockup": "a at 16,857"
+    },
+    {
+      "kind": "missing",
+      "text": "arrow_forward",
+      "mockup": "span at 112,871"
+    },
+    {
+      "kind": "missing",
+      "text": "© 2026 Java Pet Store · Modernised demonstration application",
+      "mockup": "span at 16,938"
+    },
+    {
+      "kind": "missing",
+      "text": "Accessibility",
+      "mockup": "a at 63,963"
+    },
+    {
+      "kind": "missing",
+      "text": "Privacy",
+      "mockup": "a at 143,963"
+    },
+    {
+      "kind": "extra",
+      "text": "Open navigation",
+      "built": "button at 8,4"
+    },
+    {
+      "kind": "extra",
+      "text": "Pet Store",
+      "built": "a at 64,14"
+    },
+    {
+      "kind": "extra",
+      "text": "Cart",
+      "built": "a at 334,4"
+    },
+    {
+      "kind": "extra",
+      "text": "Go to the landing page",
+      "built": "a at 16,209"
+    },
+    {
+      "kind": "extra",
+      "text": "0 of 5 steps",
+      "built": "p at 263,287"
+    },
+    {
+      "kind": "extra",
+      "text": "Please wait while the Java Pet Store Supplier Application is being populated...",
+      "built": "p at 33,335"
+    },
+    {
+      "kind": "extra",
+      "text": "What gets loaded",
+      "built": "h3 at 33,848"
+    },
+    {
+      "kind": "extra",
+      "text": "PetStoreDB",
+      "built": "dd at 100,870"
+    },
+    {
+      "kind": "extra",
+      "text": "Locales",
+      "built": "dt at 33,896"
+    },
+    {
+      "kind": "extra",
+      "text": "English (en_US), Japanese (ja_JP), Chinese (zh_CN)",
+      "built": "dd at 100,896"
+    },
+    {
+      "kind": "extra",
+      "text": "Source",
+      "built": "dt at 33,942"
+    },
+    {
+      "kind": "extra",
+      "text": "The one seed-data definition shipped with the store",
+      "built": "dd at 100,942"
+    },
+    {
+      "kind": "extra",
+      "text": "When",
+      "built": "dt at 33,988"
+    },
+    {
+      "kind": "extra",
+      "text": "Only while the store has no data. Existing data is never overwritten.",
+      "built": "dd at 100,988"
+    },
+    {
+      "kind": "extra",
+      "text": "Java™ Pet Store Demo 1.3.2 Java BluePrints for the Enterprise",
+      "built": "p at 33,1041"
+    },
+    {
+      "kind": "extra",
+      "text": "Java BluePrints for the Enterprise",
+      "built": "a at 33,1072"
+    },
+    {
+      "kind": "extra",
+      "text": "Pet Store · © 2026",
+      "built": "span at 16,1139"
+    },
+    {
+      "kind": "extra",
+      "text": "Catalog",
+      "built": "a at 16,1167"
+    },
+    {
+      "kind": "extra",
+      "text": "Account",
+      "built": "a at 109,1167"
+    },
+    {
+      "kind": "extra",
+      "text": "Orders",
+      "built": "a at 167,1167"
+    },
+    {
+      "kind": "extra",
+      "text": "Suppliers",
+      "built": "a at 217,1167"
+    },
+    {
+      "kind": "extra",
+      "text": "English · 日本語 · 中文",
+      "built": "span at 16,1219"
+    }
+  ]
+}
