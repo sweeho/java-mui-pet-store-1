@@ -356,7 +356,7 @@ test.describe("customer-account-signon: customer actions and facade", () => {
 
   // case: SWHJ9-C-0046@v1
   test("[SWHJ9-C-0046] a missing customer or profile makes a NullPointerException propagate", async ({ request }) => {
-    expect((await failure(request, "customerEventHandler.handle", { actionType: 1, userId: "missing", profile: null })).errorType).toBe("NullPointerException");
+    expect((await failure(request, "signonEventHandler.handle", { userName: uid("nocust") })).errorType).toBe("NullPointerException");
   });
 
   // case: SWHJ9-C-0062@v1

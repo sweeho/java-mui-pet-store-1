@@ -56,13 +56,17 @@ test.describe("customer-account-signon: Chinese pages", () => {
   });
 
   // case: SWHJ9-C-0032@v1
-  test("[SWHJ9-C-0032] the create page's language select offers en_US 英語, ja_JP 日文, zh_CN 中文 and the favorite categories", async ({ page }) => {
-    await startCreate(page, "zh_CN", uid("zl"));
+  test("[SWHJ9-C-0032] the zh_CN customer page's language select offers en_US 英語, ja_JP 日文, zh_CN 中文, preselected from the profile", async ({ page }) => {
+    await seedAndSignOn(page, "zh_CN", { profileInfo: { preferredLanguage: "ja_JP", favoriteCategory: "FISH" } });
+    await page.goto("/account/zh_CN/customer.do");
+    await expect(page.getByText("概要信息")).toBeVisible();
+    await expect(page.getByText("我希望我的PetStore使用以下的语言：")).toBeVisible();
     await expect(opt(page, "language")).toHaveText(["英語", "日文", "中文"]);
     await expect(opt(page, "language").nth(0)).toHaveAttribute("value", "en_US");
+    await expect(opt(page, "language").nth(1)).toHaveAttribute("value", "ja_JP");
+    await expect(opt(page, "language").nth(2)).toHaveAttribute("value", "zh_CN");
+    await expect(field(page, "language")).toHaveValue("ja_JP");
     await expect(opt(page, "favorite_category")).toHaveText(["鸟", "猫", "狗", "鱼", "爬虫类"]);
-    await expect(page.getByText("是的，我希望使用MyList功能。")).toBeVisible();
-    await expect(page.getByText("是的，我希望使用Pet Banner的提示功能。")).toBeVisible();
   });
 
   // case: SWHJ9-C-0128@v1

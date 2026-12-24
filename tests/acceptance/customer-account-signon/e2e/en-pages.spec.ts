@@ -31,8 +31,20 @@ test.describe("customer-account-signon: English pages", () => {
     await expect(field(page, "given_name_a")).toHaveValue("Jo");
     await expect(field(page, "given_name_a")).toHaveAttribute("size", "30");
     await expect(field(page, "given_name_a")).toHaveAttribute("maxlength", "30");
+    await expect(field(page, "family_name_a")).toHaveValue("Ng");
+    await expect(field(page, "family_name_a")).toHaveAttribute("size", "30");
+    await expect(field(page, "family_name_a")).toHaveAttribute("maxlength", "30");
+    await expect(field(page, "address_1_a")).toHaveValue("1 A St");
     await expect(field(page, "address_1_a")).toHaveAttribute("size", "55");
     await expect(field(page, "address_1_a")).toHaveAttribute("maxlength", "70");
+    for (const n of ["address_2_a", "city_a"]) {
+      await expect(field(page, n)).toHaveAttribute("size", "55");
+      await expect(field(page, n)).toHaveAttribute("maxlength", "70");
+    }
+    await expect(field(page, "city_a")).toHaveValue("Town");
+    await expect(field(page, "zipcode_a")).toHaveValue("77001");
+    for (const n of ["given_name_a", "address_1_a", "city_a", "zipcode_a"]) await expect(field(page, n), n).toHaveAttribute("data-validate", /true|1/);
+    for (const n of ["family_name_a", "address_2_a"]) expect(await field(page, n).getAttribute("data-validate"), n).toMatch(/false|0|^$/);
     await expect(field(page, "zipcode_a")).toHaveAttribute("size", "12");
     await expect(field(page, "zipcode_a")).toHaveAttribute("maxlength", "12");
     await expect(opt(page, "state_a")).toHaveText(["California", "New York", "Texas"]);
@@ -49,6 +61,7 @@ test.describe("customer-account-signon: English pages", () => {
     for (const n of ["telephone_a", "email_a"]) {
       await expect(field(page, n)).toHaveAttribute("size", "12");
       await expect(field(page, n)).toHaveAttribute("maxlength", "70");
+      await expect(field(page, n)).toHaveAttribute("data-validate", /true|1/);
     }
   });
 

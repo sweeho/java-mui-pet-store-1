@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { desc, flow, res, uid } from "./harness";
+import { desc, flow, res, run, uid } from "./harness";
 
 // Written from the approved cases of customer-account-signon (deployment facts, WAF flow and
 // security rules); each test cites its case above it. GET /api/account/descriptors/{name}:
@@ -194,6 +194,9 @@ test.describe("customer-account-signon: container security", () => {
     expect(p.ContactInfo["*"]).toBe("unchecked");
     expect(p.Address ?? null).toBeNull();
     expect((await desc(request, "security")).modules.admin.roles).not.toContain("Address");
+    const noRole = { caller: { roles: [] as string[] } };
+    const r = await res(request, "account.create", { accountId: uid("ci"), status: "active", contactInfo: { givenName: "A", city: "Town" }, creditCard: { cardNumber: "1" }, postCreate: true, ...noRole });
+    expect(r.contactInfo).toMatchObject({ givenName: "A", city: "Town" });
   });
 
   // case: SWHJ9-C-0275@v1
@@ -202,6 +205,13 @@ test.describe("customer-account-signon: container security", () => {
     for (const b of ["Profile", "Address", "ContactInfo", "CreditCard"]) expect(p[b]?.["*"] ?? p[b], b).toBe("unchecked");
     expect(p.Customer ?? null).toBeNull();
     expect(p.Account ?? null).toBeNull();
+    const noRole = { caller: { roles: [] as string[] } };
+    const prof = await run(request, "profile.create", { preferredLanguage: "ja_JP", favoriteCategory: "DOGS", myListPreference: true, bannerPreference: false, ...noRole });
+    expect(prof.error).toBeUndefined();
+    expect(prof.state).toMatchObject({ preferredLanguage: "ja_JP", favoriteCategory: "DOGS" });
+    const acct = await res(request, "account.create", { accountId: uid("ac"), status: "active", contactInfo: { givenName: "B", address1: "1 A St" }, creditCard: { cardNumber: "7" }, postCreate: true, ...noRole });
+    expect(acct.contactInfo).toMatchObject({ givenName: "B", address1: "1 A St" });
+    expect(acct.creditCard).toMatchObject({ cardNumber: "7" });
   });
 
   // case: SWHJ9-C-0278@v1
