@@ -849,10 +849,13 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
   // case: SWHJ9-C-1055@v1
   test("[SWHJ9-C-1055] null order and shipping dates fail with a null pointer", async ({ request }) => {
     for (const op of ["supplier-order-doc/set-order-date", "invoice-doc/set-shipping-date"]) {
-      const msg = await fails(request, op, { epochMs: null });
-      expect(msg.length).toBeGreaterThan(0);
+      const b = await run(request, op, { epochMs: null });
+      expect(b.error, op).toBeTruthy();
+      expect(b.errorType, op).toBe("NullPointerException");
     }
-    expect((await run(request, "invoice-doc/set-order-date", { epochMs: null })).error).toBeTruthy();
+    const inv = await run(request, "invoice-doc/set-order-date", { epochMs: null });
+    expect(inv.error).toBeTruthy();
+    expect(inv.errorType).toBe("NullPointerException");
   });
 
   // case: SWHJ9-C-1056@v1

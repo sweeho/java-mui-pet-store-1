@@ -103,6 +103,9 @@ test.describe("supplier-fulfilment: line item XML and relationship table", () =>
     expect(r.xml).toContain('quantity="2"');
     expect(r.xml).toContain('unitPrice="10.0"');
     expect(r.xml).toContain('categoryId="C"');
+    expect(r.xml).toContain('productId="P"');
+    expect(r.xml).toContain('itemId="I"');
+    expect(r.xml).toContain('lineNo="1"');
   });
 
 });
