@@ -194,10 +194,17 @@ test.describe("order-administration: admin pages and client window", () => {
     page,
   }) => {
     await openClient(page);
-    await expect(
-      page.getByTestId("orders-view-panel").getByTestId("orders-view-table"),
-    ).toBeVisible();
-    await expect(page.getByTestId("orders-view-table").getByRole("row")).toHaveCount(3); // header + APPROVED + DENIED
+    const panel = page.getByTestId("orders-view-panel");
+    const table = panel.getByTestId("orders-view-table");
+    await expect(table).toBeVisible();
+    await expect(table.getByRole("row")).toHaveCount(3); // header + APPROVED + DENIED
+    // Lowered soft bevel border.
+    await expect(panel).toHaveCSS("border-top-style", /inset|groove/);
+    // Border layout: the table is in the centre of the panel.
+    const p = (await panel.boundingBox())!;
+    const t = (await table.boundingBox())!;
+    expect(Math.abs(t.x + t.width / 2 - (p.x + p.width / 2))).toBeLessThan(p.width / 4);
+    expect(Math.abs(t.y + t.height / 2 - (p.y + p.height / 2))).toBeLessThan(p.height / 2);
   });
 
   // case: SWHJ9-C-0356@v1
@@ -279,11 +286,26 @@ test.describe("order-administration: admin pages and client window", () => {
   }) => {
     await openClient(page);
     await page.getByRole("tab", { name: "Process Pending Orders" }).click();
-    const head = page.getByTestId("approve-table").getByRole("columnheader", { name: "Amount" });
+    const table = page.getByTestId("approve-table");
+    const head = table.getByRole("columnheader", { name: "Amount" });
     await head.click();
     await expect(head).toHaveAttribute("aria-sort", "ascending");
+    for (const h of await table.getByRole("columnheader").all()) {
+      await expect(h).toHaveAttribute("draggable", "false");
+    }
     await row(page, 1).click();
     await expect(row(page, 1)).toHaveAttribute("aria-selected", "true");
+    // Etched border, inside a scroll pane.
+    const pane = page.getByTestId("approve-scroll-pane");
+    await expect(pane).toBeVisible();
+    await expect(pane.getByTestId("approve-table")).toBeVisible();
+    await expect(pane).toHaveCSS("overflow-y", /auto|scroll/);
+    await expect(pane).toHaveCSS("border-top-style", /groove|ridge/);
+    // The status renderer colours the status cells.
+    const bg = await row(page, 1)
+      .getByTestId("status-cell")
+      .evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(bg).not.toBe("rgba(0, 0, 0, 0)");
   });
 
   // case: SWHJ9-C-0489@v1
@@ -353,11 +375,32 @@ test.describe("order-administration: admin pages and client window", () => {
   // case: SWHJ9-C-0464@v1
   test("[SWHJ9-C-0464] a refresh response clears the status message and enables the actions", async ({
     page,
+    request,
   }) => {
     await openClient(page);
+    await seed(request, [
+      o(1, "PENDING"),
+      o(2, "PENDING"),
+      o(3, "APPROVED"),
+      o(4, "DENIED"),
+      o(5, "APPROVED"),
+    ]);
+    await page.route("**/api/admin/appl-request**", async (route) => {
+      await new Promise((r) => setTimeout(r, 400));
+      await route.continue();
+    });
     await page.getByRole("button", { name: "Refresh Data" }).click();
+    await expect(status(page)).toHaveText("Retrieving data from the server...");
+    await expect(page.getByRole("button", { name: "Refresh Data" })).toBeDisabled();
+    // The response arrives: status cleared, data replaced, actions enabled.
     await expect(status(page)).toHaveText(/^\s*$/);
+    await expect(
+      page.getByTestId("orders-view-table").getByRole("cell", { name: "5", exact: true }),
+    ).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Refresh Data" })).toBeEnabled();
+    await page.getByRole("tab", { name: "Process Pending Orders" }).click();
+    await expect(row(page, 1)).toBeVisible();
+    await expect(row(page, 2)).toBeVisible();
   });
 
   // case: SWHJ9-C-0465@v1
@@ -717,16 +760,20 @@ test.describe("order-administration: client behaviour", () => {
   test("[SWHJ9-C-0503] the client is offered in English and German with statuses left unlocalised in German", async ({
     page,
   }) => {
+    // English is the default.
+    await openClient(page);
+    const tabs = page.getByRole("tab");
+    await expect(tabs.filter({ hasText: "Process Pending Orders" })).toHaveCount(1);
+    const english = await tabs.allTextContents();
+    // German is offered: the same window shows different text.
     await page.goto("/admin/client?lang=de");
-    await page
-      .getByRole("tab", { name: /bestell|offen|nicht/i })
-      .first()
-      .click()
-      .catch(() => undefined);
+    await expect(page.getByTestId("orders-view-table")).toBeVisible();
+    await expect(tabs.filter({ hasText: "Process Pending Orders" })).toHaveCount(0);
+    expect(await tabs.allTextContents()).not.toEqual(english);
+    // The order statuses stay unlocalised in German.
     await expect(page.getByTestId("orders-view-table")).toContainText("APPROVED");
     await expect(page.getByTestId("orders-view-table")).not.toContainText("Angenommen");
-    await page.goto("/admin/client?lang=en");
-    await expect(page).toHaveTitle("Pet Store Administration");
+    await expect(page.getByTestId("orders-view-table")).not.toContainText("Abgelehnt");
   });
 
   // case: SWHJ9-C-0521@v1
