@@ -158,7 +158,7 @@ test.describe("order-processing: queue helper and transitions", () => {
   });
   // case: SWHJ9-C-1328@v1
   test("[SWHJ9-C-1328] a lookup failure in setup is rethrown as a transition failure wrapping the cause", async ({ request }) => {
-    const f = await failure(request, "invoiceTransition.setup", { inject: { fail: "lookup" } });
+    const f = await failure(request, "orderApprovalTransition.setup", { inject: { fail: "lookup" } });
     expect(f.errorType).toBe("TransitionException");
     expect(f.cause?.type).toBeTruthy();
   });
