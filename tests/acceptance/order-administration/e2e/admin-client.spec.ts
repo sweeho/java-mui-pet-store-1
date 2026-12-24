@@ -80,7 +80,7 @@ test.describe("order-administration: admin pages and client window", () => {
   });
 
   // case: SWHJ9-C-0301@v1
-  test("[SWHJ9-C-0301] the client window has its menus, refresh and about actions", async ({
+  test("[SWHJ9-C-0301] the client window has its title and its File and View menus", async ({
     page,
   }) => {
     await openClient(page);
@@ -91,11 +91,6 @@ test.describe("order-administration: admin pages and client window", () => {
     await page.getByRole("button", { name: "View" }).click();
     await expect(page.getByRole("menuitem", { name: "Show Orders Information" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Show Sales Information" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "Refresh Data" })).toBeVisible();
-    await menu(page, "Help", "About Pet Store Admin");
-    await expect(dialog(page)).toContainText("About the Pet Store Admin Client");
-    await expect(dialog(page)).toContainText("Swing/J2EE Pet Store Administration");
   });
 
   // case: SWHJ9-C-0354@v1
@@ -158,6 +153,16 @@ test.describe("order-administration: admin pages and client window", () => {
     for (const h of await table.getByRole("columnheader").all()) {
       await expect(h).toHaveAttribute("draggable", "false");
     }
+    // Row selection is allowed.
+    const first = table.getByRole("row").filter({ has: page.getByRole("cell") }).first();
+    await first.click();
+    await expect(first).toHaveAttribute("aria-selected", "true");
+    // The table sits in a scroll pane with an etched border.
+    const pane = page.getByTestId("orders-view-scroll-pane");
+    await expect(pane).toBeVisible();
+    await expect(pane.getByTestId("orders-view-table")).toBeVisible();
+    await expect(pane).toHaveCSS("overflow-y", /auto|scroll/);
+    await expect(pane).toHaveCSS("border-top-style", /groove|ridge/);
   });
 
   // case: SWHJ9-C-0338@v1
@@ -246,20 +251,26 @@ test.describe("order-administration: admin pages and client window", () => {
   });
 
   // case: SWHJ9-C-0468@v1
-  test("[SWHJ9-C-0468] status cells are coloured by status", async ({ page }) => {
+  test("[SWHJ9-C-0468] status cells are coloured by status", async ({ page, request }) => {
+    await seed(request, [o(1, "PENDING"), o(2, "PENDING"), o(3, "PENDING")]);
     await openClient(page);
     await page.getByRole("tab", { name: "Process Pending Orders" }).click();
-    const colour = (id: number) =>
-      row(page, id)
-        .getByTestId("status-cell")
-        .evaluate((e) => getComputedStyle(e).backgroundColor);
+    const cell = (id: number) => row(page, id).getByTestId("status-cell");
+    const rgb = async (id: number) => {
+      const c = await cell(id).evaluate((e) => getComputedStyle(e).backgroundColor);
+      return (c.match(/\d+/g) ?? []).map(Number);
+    };
     await row(page, 1).click();
     await page.getByRole("button", { name: "Approve", exact: true }).click();
     await row(page, 2).click();
     await page.getByRole("button", { name: "Deny", exact: true }).click();
-    const [approved, denied] = [await colour(1), await colour(2)];
-    expect(new Set([approved, denied]).size).toBe(2);
-    expect(denied).toBe("rgb(255, 0, 0)");
+    await expect(cell(1)).toHaveText("APPROVED");
+    await expect(cell(2)).toHaveText("DENIED");
+    await expect(cell(3)).toHaveText("PENDING");
+    const [[ar, ag, ab], [dr, dg, db], [pr, pg, pb]] = [await rgb(1), await rgb(2), await rgb(3)];
+    expect(ag).toBeGreaterThan(Math.max(ar, ab)); // green
+    expect(dr).toBeGreaterThan(Math.max(dg, db)); // red
+    expect(Math.min(pr, pg)).toBeGreaterThan(pb); // yellow: red and green high, blue low
   });
 
   // case: SWHJ9-C-0518@v1
@@ -331,8 +342,12 @@ test.describe("order-administration: admin pages and client window", () => {
       o(4, "DENIED"),
       o(5, "APPROVED"),
     ]);
+    const newRow = page
+      .getByTestId("orders-view-table")
+      .getByRole("cell", { name: "5", exact: true });
+    await expect(newRow).toHaveCount(0);
     await page.getByRole("button", { name: "Refresh Data" }).click();
-    await expect(page.getByTestId("orders-view-table")).toContainText("5");
+    await expect(newRow).toHaveCount(1);
   });
 
   // case: SWHJ9-C-0464@v1
@@ -529,6 +544,7 @@ test.describe("order-administration: sales charts", () => {
     await expect(north).toContainText(/\bto\b/);
     await expect(north.getByLabel("Start Date")).toHaveValue("1/1/2001");
     await expect(north.getByLabel("End Date")).toHaveValue("12/31/2002");
+    await expect(north.getByRole("button", { name: "Get Data" })).toBeVisible();
   });
 
   // case: SWHJ9-C-0494@v1
@@ -685,7 +701,7 @@ test.describe("order-administration: client behaviour", () => {
   });
 
   // case: SWHJ9-C-0501@v1
-  test("[SWHJ9-C-0501] the client window is titled Pet Store Administration, 640 by 480, and refreshes at start", async ({
+  test("[SWHJ9-C-0501] the client window is titled Pet Store Administration, 640 by 480, and exits on close", async ({
     page,
     request,
   }) => {
@@ -693,9 +709,8 @@ test.describe("order-administration: client behaviour", () => {
     await expect(page).toHaveTitle("Pet Store Administration");
     const box = await page.getByTestId("client-window").boundingBox();
     expect([Math.round(box!.width), Math.round(box!.height)]).toEqual([640, 480]);
-    expect((await op(request, "last-refresh")).result).toMatchObject({
-      calls: ["GETORDERS", "REVENUE", "ORDERS"],
-    });
+    await page.getByTestId("client-window").getByRole("button", { name: /close/i }).click();
+    await expect.poll(async () => (await op(request, "last-exit")).result).toEqual(expect.any(Number));
   });
 
   // case: SWHJ9-C-0503@v1

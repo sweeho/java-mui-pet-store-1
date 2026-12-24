@@ -182,13 +182,22 @@ test.describe("order-administration: rich-client XML endpoint and admin request 
   });
 
   // case: SWHJ9-C-0510@v1
-  test("[SWHJ9-C-0510] the admin request processor is restricted to the administrator role", async () => {
+  test("[SWHJ9-C-0510] the admin request processor is restricted to the administrator role", async ({
+    request,
+  }) => {
     const anon = await fresh();
     for (const method of ["get", "post"] as const) {
       const res = await anon[method]("/api/admin/request-processor");
       expect([401, 403]).toContain(res.status());
     }
     await anon.dispose();
+    // The default context carries the administrator role: both methods are allowed.
+    const get = await request.get("/api/admin/request-processor", { maxRedirects: 0 });
+    expect([401, 403]).not.toContain(get.status());
+    const post = await request.post("/api/admin/request-processor", {
+      form: { currentScreen: "manageorders" },
+    });
+    expect([401, 403]).not.toContain(post.status());
   });
 
   // case: SWHJ9-C-0414@v1

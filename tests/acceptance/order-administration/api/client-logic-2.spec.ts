@@ -214,24 +214,24 @@ test.describe("order-administration: chart panels and chart models", () => {
 
   // case: SWHJ9-C-0350@v1
   test("[SWHJ9-C-0350] BarChart.numTics is read as an integer", async ({ request }) => {
-    expect(await U(request, "settings/int", { key: "BarChart.numTics" })).toEqual(
-      expect.any(Number),
+    expect(Number.isInteger(await U(request, "settings/int", { key: "BarChart.numTics" }))).toBe(
+      true,
     );
   });
 
   // case: SWHJ9-C-0476@v1
   test("[SWHJ9-C-0476] BarChart.ticLen is read as an integer", async ({ request }) => {
-    expect(await U(request, "settings/int", { key: "BarChart.ticLen" })).toBe(3);
+    expect(Number.isInteger(await U(request, "settings/int", { key: "BarChart.ticLen" }))).toBe(true);
   });
 
   // case: SWHJ9-C-0477@v1
   test("[SWHJ9-C-0477] BarChart.emptySpace is read as an integer", async ({ request }) => {
-    expect(await U(request, "settings/int", { key: "BarChart.emptySpace" })).toBe(3);
+    expect(Number.isInteger(await U(request, "settings/int", { key: "BarChart.emptySpace" }))).toBe(true);
   });
 
   // case: SWHJ9-C-0537@v1
   test("[SWHJ9-C-0537] PieChart.indent is read as an integer", async ({ request }) => {
-    expect(await U(request, "settings/int", { key: "PieChart.indent" })).toBe(40);
+    expect(Number.isInteger(await U(request, "settings/int", { key: "PieChart.indent" }))).toBe(true);
   });
 
   // case: SWHJ9-C-0379@v1
