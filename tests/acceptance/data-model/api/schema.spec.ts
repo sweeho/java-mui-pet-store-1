@@ -20,6 +20,8 @@ test.describe("data-model: schema", () => {
   expect(await res(request, "db.explain", { lookup: "product-by-category" })).toMatchObject({ index: "ix_product_catid" });
   expect(await res(request, "db.explain", { lookup: "item-by-product" })).toMatchObject({ index: "ix_item_productid" });
   expect(await res(request, "db.explain", { lookup: "order-by-status" })).toMatchObject({ index: "ix_order_manager_status" });
+  expect(await res(request, "db.explain", { lookup: "order-by-user" })).toMatchObject({ index: "ix_po_user" });
+  expect(await res(request, "db.explain", { lookup: "order-by-date" })).toMatchObject({ index: "ix_po_date" });
   });
 
   // case: SWHJ9-C-1722@v1
@@ -352,7 +354,7 @@ test.describe("data-model: schema", () => {
   // case: SWHJ9-C-2447@v1
   test("[SWHJ9-C-2447] ContactInfo and Address container-managed non-reentrant", async ({ request }) => {
   const b = await desc(request, "beans");
-  for (const n of ["ContactInfo", "Address"]) expect(b[n], n).toMatchObject({ persistence: "Container", reentrant: false });
+  for (const n of ["ContactInfo", "Address"]) expect(b[n], n).toMatchObject({ persistence: "Container", reentrant: false, primKeyClass: "java.lang.Object" });
   });
 
   // case: SWHJ9-C-2448@v1
@@ -408,6 +410,10 @@ test.describe("data-model: schema", () => {
   test("[SWHJ9-C-2454] Loader off state starts at root element", async ({ request }) => {
   expect(await res(request, "loader.startRoot", { state: "OFF" })).toMatchObject({ state: "READY", contextCleared: true });
   expect(await res(request, "loader.startElement", { state: "PARSING", attributes: { a: "1" } })).toMatchObject({ attributes: { a: "1" } });
+  // Off state, element before the root: attributes not stored, start event still passed on.
+  const off = await res(request, "loader.startElement", { state: "OFF", attributes: { a: "1" } });
+  expect(off.attributes ?? {}).toEqual({});
+  expect(off).toMatchObject({ startForwarded: true });
   expect(await res(request, "loader.startRecord", { lazy: false })).toMatchObject({ collecting: true, startForwarded: false });
   });
 

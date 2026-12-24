@@ -366,12 +366,22 @@ test.describe("data-model: populate", () => {
   await res(request, "populate.createCustomer", { id, account, profile: { language: "en_US" } });
   const r = await res(request, "populate.createCustomer", { id, account, profile });
   expect(r).toMatchObject({ replaced: true, account, profile });
-  expect(await res(request, "populate.createCustomer", { id: uid("cust") })).toMatchObject({ replaced: false });
+  // The supplied source account and profile are removed once copied.
+  expect(r).toMatchObject({ sourceAccountRemoved: true, sourceProfileRemoved: true });
+  // Without account and profile: nothing is copied, nothing to remove, and the customer is created with defaults.
+  const bare = await res(request, "populate.createCustomer", { id: uid("cust") });
+  expect(bare).toMatchObject({ replaced: false, account: expect.any(Object), profile: expect.any(Object) });
+  expect(bare.sourceAccountRemoved ?? false).toBe(false);
+  expect(bare.sourceProfileRemoved ?? false).toBe(false);
   });
 
   // case: SWHJ9-C-1900@v1
   test("[SWHJ9-C-1900] Customer seed reads account and profile data", async ({ request }) => {
-  await expectOp(request, "seed.parseCustomer", {"xml":"<Customer id=\"c1\"><Account><ContactInfo/></Account><Profile><PreferredLanguage>en-US</PreferredLanguage></Profile></Customer>"}, {"id":"c1","account":{},"profile":expect.any(Object)});
+  const r = await res(request, "seed.parseCustomer", { xml: '<Customer id="c1"><Account><ContactInfo><FamilyName>L</FamilyName></ContactInfo><CreditCard><CardNumber>4</CardNumber></CreditCard></Account><Profile><PreferredLanguage>en-US</PreferredLanguage><FavoriteCategory>REPTILES</FavoriteCategory><MyListPreference>true</MyListPreference><BannerPreference>false</BannerPreference></Profile></Customer>' });
+  expect(r.id).toBe("c1");
+  // The account populator then the profile populator read their parts of the same customer element.
+  expect(r.account).toMatchObject({ contactInfo: { familyName: "L" }, creditCard: { cardNumber: "4" } });
+  expect(r.profile).toMatchObject({ language: expect.stringMatching(/^en.US$/), favoriteCategory: "REPTILES", myList: true, banner: false });
   });
 
   // case: SWHJ9-C-1901@v1
@@ -625,7 +635,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2371@v1
   test("[SWHJ9-C-2371] Execute SQL by key", async ({ request }) => {
-  expect(await res(request, "sql.execute", { key: "category.check" })).toMatchObject({ executed: true });
+  expect(await res(request, "sql.execute", { key: "category.check" })).toMatchObject({ executed: true, result: expect.anything() });
   expect((await failure(request, "sql.execute", { key: "nope.nope" })).error).toBe("No statement found for: nope.nope");
   });
 

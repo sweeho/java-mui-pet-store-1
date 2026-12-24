@@ -167,10 +167,14 @@ test.describe("data-model: persistence-tables", () => {
   // case: SWHJ9-C-1791@v1
   test("[SWHJ9-C-1791] Inventory table holds item id key and mandatory quantity", async ({ request }) => {
   const c = await columns(request, "InventoryEJBTable");
-  expect(c.find((x) => x.name.toLowerCase() === "itemid")).toMatchObject({ key: true });
-  const q = c.find((x) => x.name.toLowerCase() === "qty" || x.name.toLowerCase() === "quantity");
-  expect(q).toMatchObject({ nullable: false });
-  expect(await insert(request, "InventoryEJBTable", { itemId: uid("EST"), qty: null })).toMatchObject({ accepted: false });
+  expect(c.find((x) => x.name === "itemId")).toMatchObject({ type: "VARCHAR", length: 255, key: true });
+  expect(c.filter((x) => x.key).map((x) => x.name), "itemId is the only key").toEqual(["itemId"]);
+  expect(c.find((x) => x.name === "quantity")).toMatchObject({ type: "INTEGER", nullable: false });
+  // The same column name accepts a real value, so the refusals below come from the missing quantity.
+  expect(await insert(request, "InventoryEJBTable", { itemId: uid("EST"), quantity: 3 })).toMatchObject({ accepted: true });
+  expect(await insert(request, "InventoryEJBTable", { itemId: uid("EST"), quantity: null })).toMatchObject({ accepted: false });
+  // No default value: leaving quantity out is refused too.
+  expect(await insert(request, "InventoryEJBTable", { itemId: uid("EST") })).toMatchObject({ accepted: false });
   });
 
   // case: SWHJ9-C-1792@v1
