@@ -194,7 +194,7 @@ test.describe("supplier-fulfilment: deployment descriptors", () => {
   // case: SWHJ9-C-0886@v1
   test("[SWHJ9-C-0886] ejb/OrderFulfillmentFacade resolves to the facade", async ({ request }) => {
     const m = await desc(request, "resource-mappings");
-    expect(String(m["ejb/OrderFulfillmentFacade"].target)).toContain("OrderFulfillmentFacade");
+    expect(m["ejb/OrderFulfillmentFacade"].target).toBe("ejb/supplier/OrderFulfillment/OrderFulfillmentFacade");
   });
 
   // case: SWHJ9-C-0887@v1
@@ -219,7 +219,7 @@ test.describe("supplier-fulfilment: deployment descriptors", () => {
   // case: SWHJ9-C-0896@v1
   test("[SWHJ9-C-0896] the OPC application includes the purchase order module", async ({ request }) => {
     const m = await desc(request, "modules");
-    expect(Object.keys(m).some((k) => /purchaseorder|supplierpo/i.test(k))).toBe(true);
+    expect(Object.keys(m)).toContain("po-ejb.jar");
   });
 
   // case: SWHJ9-C-0897@v1

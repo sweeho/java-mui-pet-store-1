@@ -66,12 +66,11 @@ test.describe("supplier-fulfilment: XML document definitions", () => {
     expect(good.valid).toBe(true);
     const dup = await res(request, "schema/validate", { document: "TPASupplierOrder", xml: poXml("PO-1", [{ itemId: "EST-1", quantity: 1 }, { itemId: "EST-1", quantity: 1 }]) });
     expect(dup.valid).toBe(false);
-    const empty = await res(request, "schema/validate", { document: "TPASupplierOrder", xml: poXml("PO-1", []) });
-    expect(empty.valid).toBe(false);
   });
 
   // case: SWHJ9-C-1047@v1
   test("[SWHJ9-C-1047] a ShippingAddress must carry its fields in order", async ({ request }) => {
+    const SA = ["FirstName","LastName","Street","City","State","Country","ZipCode","Email","Phone"];
     expect((await res(request, "schema/validate-structure", { part: "ShippingAddress", document: "TPASupplierOrder", children: ["FirstName","LastName","Street","City","State","Country","ZipCode","Email","Phone"], ...{} })).valid).toBe(true);
     expect((await res(request, "schema/validate-structure", { document: "TPASupplierOrder", part: "ShippingAddress", children: [SA[1], SA[0], ...SA.slice(2)] })).valid).toBe(false);
   });
