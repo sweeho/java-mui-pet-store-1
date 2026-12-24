@@ -102,8 +102,15 @@ test.describe("customer-account-signon: admin and supplier login pages", () => {
     const r = await page.request.get("/account/admin/logout", { maxRedirects: 0 });
     expect(r.status()).toBe(200);
     expect(await r.text()).toMatch(/index\.html|<html/i);
+    // sign in through the prefilled form, then log out
+    await page.goto("/account/admin/login");
+    await page.locator('form [type="submit"], form input[type="image"]').first().click();
     await page.goto("/account/admin/logout");
     await expect(page).toHaveURL(/\/account\/admin\/logout/);
     await expect(page.locator("body")).not.toBeEmpty();
+    // the session is gone: the protected entry point asks for the login again
+    await page.goto("/account/admin/AdminRequestProcessor");
+    await expect(page.locator("form")).toHaveAttribute("action", /j_security_check/);
+    await expect(field(page, "j_username")).toHaveCount(1);
   });
 });

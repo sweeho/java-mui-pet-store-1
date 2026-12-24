@@ -73,8 +73,8 @@ test.describe("customer-account-signon: Chinese pages", () => {
     await expect(opt(page, "credit_card_type").nth(2)).toHaveAttribute("value", "Blue Jay Club");
     await expect(field(page, "credit_card_number")).toHaveValue("0100-0001-0001");
     await expect(field(page, "credit_card_number")).toHaveAttribute("maxlength", "30");
-    await expect(page.getByText("卡号")).toBeVisible();
-    await expect(page.getByText("有效期限")).toBeVisible();
+    await expect(page.getByText(/^\s*卡号\s*[::]?\s*$/)).toHaveCount(1);
+    await expect(page.getByText(/^\s*有效期限\s*[::]?\s*$/)).toHaveCount(1);
     await expect(opt(page, "expiry_year")).toHaveText(["2001", "2002", "2003", "2004"]);
     await expect(opt(page, "expiry_month")).toHaveText(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")));
   });

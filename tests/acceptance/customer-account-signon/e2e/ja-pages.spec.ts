@@ -169,6 +169,14 @@ test.describe("customer-account-signon: Japanese pages", () => {
     for (const i of await form.locator("input[type=text], input[type=password]").all()) await expect(i).toHaveAttribute("size", "15");
     await expect(form.getByRole("button", { name: "新規ユーザ登録" })).toBeVisible();
     await expect(form.locator("[required]")).toHaveCount(0);
+    // the two password fields differ, yet the form is accepted: no password match is checked
+    const name = uid("jm");
+    await form.locator("input[type=text]").first().fill(name);
+    await form.locator("input[type=password]").nth(0).fill("pw");
+    await form.locator("input[type=password]").nth(1).fill("different");
+    await form.getByRole("button", { name: "新規ユーザ登録" }).click();
+    await expect(page).toHaveTitle(/顧客情報/);
+    await expect(page.locator('input[name="action"][value="create"]')).toHaveCount(1);
   });
 
   // case: SWHJ9-C-0253@v1
