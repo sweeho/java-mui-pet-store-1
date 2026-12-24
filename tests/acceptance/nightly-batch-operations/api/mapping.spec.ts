@@ -73,7 +73,9 @@ test.describe("nightly-batch-operations: URL mapping and mapping-file loader", (
   }) => {
     const r = await mapping(request, "load-document", { xml: "<root><unclosed></root>" });
     expect(r.result).toBeNull();
-    expect(r.stderr.join("\n")).toContain("URLMappingsXmlDAO");
+    const err = r.stderr.join("\n");
+    expect(err).toMatch(/URLMappingsXmlDAO \*\* Parsing error, line \d+, uri /);
+    expect(err).toMatch(/URLMappingsXmlDAO error: ./);
   });
 
   // case: SWHJ9-C-0587@v1
@@ -174,6 +176,11 @@ test.describe("nightly-batch-operations: URL mapping and mapping-file loader", (
     expect(urls.error ?? null).toBeNull();
     expect(urls.result["/a"].screen).toBe("sa");
     expect(urls.result["/a"].flowHandler).toBe("F");
+    expect(urls.result["/a"].isAction).toBe(true);
+    expect(urls.result["/a"].useFlowHandler).toBe(true);
+    expect(urls.result["/a"].webActionClass).toBe("W");
+    // the result element (handler-result, screen) is read
+    expect(Object.keys(urls.result["/a"].resultMappings ?? {}).length).toBeGreaterThan(0);
     const events = await mapping(request, "event-mappings", { xml });
     expect(events.result).toEqual({ EV: "EJB" });
     const flow = await mapping(request, "screen-flow-data", { xml });
