@@ -27,7 +27,7 @@ describe("LandingPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Pet Store" })).toBeDefined();
     for (const [key, name, href] of AREAS) {
       const link = screen.getByRole("link", { name });
-      expect(link.getAttribute("href"), key).toBe(href);
+      expect(`${key} ${String(link.getAttribute("href"))}`).toBe(`${key} ${href}`);
     }
   });
 

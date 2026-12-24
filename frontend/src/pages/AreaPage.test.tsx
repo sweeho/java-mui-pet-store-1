@@ -21,7 +21,7 @@ describe("AreaPage", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("[SWHJ9-C-2465] renders the shared empty frame when the area has no data", async () => {
-    const fetchMock = vi.fn(async () => Response.json([]));
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => Response.json([]));
     vi.stubGlobal("fetch", fetchMock);
     page();
     expect(await screen.findByTestId("empty-frame")).toBeDefined();
@@ -39,7 +39,7 @@ describe("AreaPage", () => {
 
   it("[SWHJ9-C-2466] renders the shared error frame and Try again refetches the same request", async () => {
     let calls = 0;
-    const fetchMock = vi.fn(async () => {
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => {
       calls += 1;
       return calls === 1
         ? new Response("{}", { status: 500 })
@@ -52,6 +52,25 @@ describe("AreaPage", () => {
     expect(await screen.findByText("Angelfish")).toBeDefined();
     expect(screen.queryByTestId("error-frame")).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the access-denied frame, with no retry, when an operations page is refused", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 401 })),
+    );
+    page("orders");
+    expect(await screen.findByTestId("access-denied-frame")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
+  it("shows the error frame when a store page is refused", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 401 })),
+    );
+    page("catalog");
+    expect(await screen.findByTestId("error-frame")).toBeDefined();
   });
 
   it("lists the name or title of each item", async () => {

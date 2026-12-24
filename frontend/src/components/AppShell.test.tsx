@@ -91,7 +91,7 @@ describe("AppShell", () => {
       "Nightly jobs",
       "Reference data",
     ]) {
-      expect(within(nav).getByRole("link", { name: label }), label).toBeDefined();
+      expect(within(nav).getByRole("link", { name: label })).toBeDefined();
     }
   });
 

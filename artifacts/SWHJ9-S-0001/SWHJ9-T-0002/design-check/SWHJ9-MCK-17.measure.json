@@ -1,0 +1,147 @@
+{
+  "key": "SWHJ9-MCK-17",
+  "mockup": "artifacts/SWHJ9-S-0001/design/mobile-error-state-mobile.html",
+  "url": "http://127.0.0.1:5192/orders",
+  "width": 390,
+  "at": "2026-12-24T21:37:28.720Z",
+  "pixelDifference": 0.1116,
+  "pageHeights": {
+    "mockup": 844,
+    "built": 844
+  },
+  "fonts": {
+    "mockup": {
+      "Arial": "loaded",
+      "system-ui": "loaded",
+      "ui-monospace": "NOT LOADED: falls back"
+    },
+    "built": {
+      "Arial": "loaded",
+      "system-ui": "loaded"
+    },
+    "builtNotLoaded": []
+  },
+  "differences": [
+    {
+      "kind": "style",
+      "text": "Open navigation",
+      "prop": "size",
+      "mockup": "13.3333px",
+      "built": "24px"
+    },
+    {
+      "kind": "missing",
+      "text": "2",
+      "mockup": "a at 334,4"
+    },
+    {
+      "kind": "missing",
+      "text": "Home / Orders",
+      "mockup": "div at 16,72"
+    },
+    {
+      "kind": "style",
+      "text": "We couldn't load Orders",
+      "prop": "position",
+      "mockup": "100,309",
+      "built": "100,334"
+    },
+    {
+      "kind": "missing",
+      "text": "Something went wrong on our side. Try again in a moment — if it keeps happening, quote the request ID below.",
+      "mockup": "p at 33,343"
+    },
+    {
+      "kind": "missing",
+      "text": "Request ID 7f3c9a21-4b8e-4d10-9c2f-1a6e0b5d83c4",
+      "mockup": "p at 54,416"
+    },
+    {
+      "kind": "style",
+      "text": "Try again",
+      "prop": "position",
+      "mockup": "33,457",
+      "built": "41,430"
+    },
+    {
+      "kind": "style",
+      "text": "Back to home",
+      "prop": "position",
+      "mockup": "33,517",
+      "built": "41,490"
+    },
+    {
+      "kind": "style",
+      "text": "Pet Store · © 2026",
+      "prop": "position",
+      "mockup": "16,741",
+      "built": "16,731"
+    },
+    {
+      "kind": "style",
+      "text": "Catalog",
+      "prop": "position",
+      "mockup": "16,769",
+      "built": "16,759"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "size",
+      "mockup": "12px",
+      "built": "24px"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "color",
+      "mockup": "rgb(30, 90, 168)",
+      "built": "rgb(28, 36, 48)"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "radius",
+      "mockup": "0px",
+      "built": "50%"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "box",
+      "mockup": "22x32",
+      "built": "48x48"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "position",
+      "mockup": "72,769",
+      "built": "334,4"
+    },
+    {
+      "kind": "style",
+      "text": "Account",
+      "prop": "position",
+      "mockup": "109,769",
+      "built": "109,759"
+    },
+    {
+      "kind": "style",
+      "text": "Suppliers",
+      "prop": "position",
+      "mockup": "217,769",
+      "built": "217,759"
+    },
+    {
+      "kind": "extra",
+      "text": "/",
+      "built": "li at 55,73"
+    },
+    {
+      "kind": "extra",
+      "text": "Something went wrong on our side. Try again in a moment.",
+      "built": "p at 41,365"
+    }
+  ]
+}
