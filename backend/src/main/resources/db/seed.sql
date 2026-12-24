@@ -1,5 +1,291 @@
--- The rows a fresh throwaway database starts with. {schema} is this process's own schema.
-INSERT INTO {schema}.app_user (id, name, email) VALUES
-  (1, N'Ada Lovelace', N'ada@example.com'),
-  (2, N'Alan Turing', N'alan@example.com');
+-- Reference data (db/seed.sql): sample users, the catalog in en_US, ja_JP and zh_CN, supplier stock, and the
+-- four sign-on users with their customers. {schema} is this process's own schema. Every statement is
+-- repeatable: the populate operation runs this file again to restore the seed, and rows the seed
+-- owns are removed first. Passwords are bcrypt hashes of the legacy sample passwords.
+DELETE FROM {schema}.customer WHERE user_id IN (N'j2ee',N'j2ee-ja',N'shopper',N'j2ee-zh')
+GO
+DELETE FROM {schema}.account WHERE account_id LIKE 'seed-%'
+DELETE FROM {schema}.profile WHERE profile_id LIKE 'seed-%'
+DELETE FROM {schema}.contact_info WHERE contact_id LIKE 'seed-%'
+DELETE FROM {schema}.address WHERE address_id LIKE 'seed-%'
+DELETE FROM {schema}.credit_card WHERE card_id LIKE 'seed-%'
+DELETE FROM {schema}.signon_user WHERE username IN (N'j2ee',N'j2ee-ja',N'shopper',N'j2ee-zh')
+DELETE FROM {schema}.inventory WHERE item_id LIKE 'EST-%'
+DELETE FROM {schema}.item_details WHERE itemid LIKE 'EST-%'
+DELETE FROM {schema}.item WHERE itemid LIKE 'EST-%'
+DELETE FROM {schema}.product_details WHERE productid IN (N'FI-SW-01',N'FI-SW-02',N'FI-FW-01',N'FI-FW-02',N'K9-BD-01',N'K9-PO-02',N'K9-DL-01',N'K9-RT-01',N'K9-RT-02',N'K9-CW-01',N'RP-SN-01',N'RP-LI-02',N'FL-DSH-01',N'FL-DLH-02',N'AV-CB-01',N'AV-SB-02')
+DELETE FROM {schema}.product WHERE productid IN (N'FI-SW-01',N'FI-SW-02',N'FI-FW-01',N'FI-FW-02',N'K9-BD-01',N'K9-PO-02',N'K9-DL-01',N'K9-RT-01',N'K9-RT-02',N'K9-CW-01',N'RP-SN-01',N'RP-LI-02',N'FL-DSH-01',N'FL-DLH-02',N'AV-CB-01',N'AV-SB-02')
+DELETE FROM {schema}.category_details WHERE catid IN (N'FISH',N'DOGS',N'REPTILES',N'CATS',N'BIRDS')
+DELETE FROM {schema}.category WHERE catid IN (N'FISH',N'DOGS',N'REPTILES',N'CATS',N'BIRDS')
+GO
+INSERT INTO {schema}.app_user (id, name, email)
+SELECT v.id, v.name, v.email FROM (VALUES (1, N'Ada Lovelace', N'ada@example.com'),
+  (2, N'Alan Turing', N'alan@example.com')) AS v(id, name, email)
+WHERE NOT EXISTS (SELECT 1 FROM {schema}.app_user u WHERE u.id = v.id)
+GO
+INSERT INTO {schema}.category (catid) VALUES (N'FISH'), (N'DOGS'), (N'REPTILES'), (N'CATS'), (N'BIRDS')
+INSERT INTO {schema}.category_details (catid, locale, name, image, descn) VALUES
+  (N'FISH', N'en_US', N'Fish', N'../images/fish_icon.gif', N'Fish'),
+  (N'FISH', N'ja_JP', N'魚', N'../images/fish_icon.gif', N'魚'),
+  (N'FISH', N'zh_CN', N'鱼', N'../images/fish_icon.gif', N'鱼'),
+  (N'DOGS', N'en_US', N'Dogs', N'../images/dogs_icon.gif', N'Dogs'),
+  (N'DOGS', N'ja_JP', N'犬', N'../images/dogs_icon.gif', N'犬'),
+  (N'DOGS', N'zh_CN', N'狗', N'../images/dogs_icon.gif', N'狗'),
+  (N'REPTILES', N'en_US', N'Reptiles', N'../images/reptiles_icon.gif', N'Reptiles'),
+  (N'REPTILES', N'ja_JP', N'爬虫類', N'../images/reptiles_icon.gif', N'爬虫類'),
+  (N'REPTILES', N'zh_CN', N'爬行动物', N'../images/reptiles_icon.gif', N'爬行动物'),
+  (N'CATS', N'en_US', N'Cats', N'../images/cats_icon.gif', N'Cats'),
+  (N'CATS', N'ja_JP', N'猫', N'../images/cats_icon.gif', N'猫'),
+  (N'CATS', N'zh_CN', N'猫', N'../images/cats_icon.gif', N'猫'),
+  (N'BIRDS', N'en_US', N'Birds', N'../images/birds_icon.gif', N'Birds'),
+  (N'BIRDS', N'ja_JP', N'鳥', N'../images/birds_icon.gif', N'鳥'),
+  (N'BIRDS', N'zh_CN', N'鸟', N'../images/birds_icon.gif', N'鸟')
+GO
+INSERT INTO {schema}.product (productid, catid) VALUES
+  (N'FI-SW-01', N'FISH'),
+  (N'FI-SW-02', N'FISH'),
+  (N'FI-FW-01', N'FISH'),
+  (N'FI-FW-02', N'FISH'),
+  (N'K9-BD-01', N'DOGS'),
+  (N'K9-PO-02', N'DOGS'),
+  (N'K9-DL-01', N'DOGS'),
+  (N'K9-RT-01', N'DOGS'),
+  (N'K9-RT-02', N'DOGS'),
+  (N'K9-CW-01', N'DOGS'),
+  (N'RP-SN-01', N'REPTILES'),
+  (N'RP-LI-02', N'REPTILES'),
+  (N'FL-DSH-01', N'CATS'),
+  (N'FL-DLH-02', N'CATS'),
+  (N'AV-CB-01', N'BIRDS'),
+  (N'AV-SB-02', N'BIRDS')
+INSERT INTO {schema}.product_details (productid, locale, name, image, descn) VALUES
+  (N'FI-SW-01', N'en_US', N'Angelfish', N'../images/fi-sw-01.gif', N'Salt Water fish from Australia'),
+  (N'FI-SW-01', N'ja_JP', N'エンゼルフィッシュ', N'../images/fi-sw-01.gif', N'オーストラリア産の海水魚'),
+  (N'FI-SW-01', N'zh_CN', N'神仙鱼', N'../images/fi-sw-01.gif', N'来自澳大利亚的海水鱼'),
+  (N'FI-SW-02', N'en_US', N'Tiger Shark', N'../images/fi-sw-02.gif', N'Salt Water fish from Australia'),
+  (N'FI-SW-02', N'ja_JP', N'タイガーシャーク', N'../images/fi-sw-02.gif', N'オーストラリア産の海水魚'),
+  (N'FI-SW-02', N'zh_CN', N'虎鲨', N'../images/fi-sw-02.gif', N'来自澳大利亚的海水鱼'),
+  (N'FI-FW-01', N'en_US', N'Koi', N'../images/fi-fw-01.gif', N'Fresh Water fish from Japan'),
+  (N'FI-FW-01', N'ja_JP', N'コイ', N'../images/fi-fw-01.gif', N'日本産の淡水魚'),
+  (N'FI-FW-01', N'zh_CN', N'锦鲤', N'../images/fi-fw-01.gif', N'来自日本的淡水鱼'),
+  (N'FI-FW-02', N'en_US', N'Goldfish', N'../images/fi-fw-02.gif', N'Fresh Water fish from China'),
+  (N'FI-FW-02', N'ja_JP', N'金魚', N'../images/fi-fw-02.gif', N'中国産の淡水魚'),
+  (N'FI-FW-02', N'zh_CN', N'金鱼', N'../images/fi-fw-02.gif', N'来自中国的淡水鱼'),
+  (N'K9-BD-01', N'en_US', N'Bulldog', N'../images/k9-bd-01.gif', N'Friendly dog from England'),
+  (N'K9-BD-01', N'ja_JP', N'ブルドッグ', N'../images/k9-bd-01.gif', N'イギリス産の人なつこい犬'),
+  (N'K9-BD-01', N'zh_CN', N'斗牛犬', N'../images/k9-bd-01.gif', N'来自英国的友善犬'),
+  (N'K9-PO-02', N'en_US', N'Poodle', N'../images/k9-po-02.gif', N'Cute dog from France'),
+  (N'K9-PO-02', N'ja_JP', N'プードル', N'../images/k9-po-02.gif', N'フランス産のかわいい犬'),
+  (N'K9-PO-02', N'zh_CN', N'贵宾犬', N'../images/k9-po-02.gif', N'来自法国的可爱犬'),
+  (N'K9-DL-01', N'en_US', N'Dalmation', N'../images/k9-dl-01.gif', N'Great dog for a Fire Station'),
+  (N'K9-DL-01', N'ja_JP', N'ダルメシアン', N'../images/k9-dl-01.gif', N'消防署に最適の犬'),
+  (N'K9-DL-01', N'zh_CN', N'斑点狗', N'../images/k9-dl-01.gif', N'适合消防站的好狗'),
+  (N'K9-RT-01', N'en_US', N'Golden Retriever', N'../images/k9-rt-01.gif', N'Great family dog'),
+  (N'K9-RT-01', N'ja_JP', N'ゴールデンレトリーバー', N'../images/k9-rt-01.gif', N'家族向きの犬'),
+  (N'K9-RT-01', N'zh_CN', N'金毛寻回犬', N'../images/k9-rt-01.gif', N'适合家庭的好狗'),
+  (N'K9-RT-02', N'en_US', N'Labrador Retriever', N'../images/k9-rt-02.gif', N'Great hunting dog'),
+  (N'K9-RT-02', N'ja_JP', N'ラブラドールレトリーバー', N'../images/k9-rt-02.gif', N'狩猟に最適の犬'),
+  (N'K9-RT-02', N'zh_CN', N'拉布拉多犬', N'../images/k9-rt-02.gif', N'出色的猎犬'),
+  (N'K9-CW-01', N'en_US', N'Chihuahua', N'../images/k9-cw-01.gif', N'Great companion dog'),
+  (N'K9-CW-01', N'ja_JP', N'チワワ', N'../images/k9-cw-01.gif', N'良い伴侶犬'),
+  (N'K9-CW-01', N'zh_CN', N'吉娃娃', N'../images/k9-cw-01.gif', N'出色的伴侣犬'),
+  (N'RP-SN-01', N'en_US', N'Rattlesnake', N'../images/rp-sn-01.gif', N'Doubles as a watch dog'),
+  (N'RP-SN-01', N'ja_JP', N'ガラガラヘビ', N'../images/rp-sn-01.gif', N'番犬にもなる蛇'),
+  (N'RP-SN-01', N'zh_CN', N'响尾蛇', N'../images/rp-sn-01.gif', N'兼作看门狗的蛇'),
+  (N'RP-LI-02', N'en_US', N'Iguana', N'../images/rp-li-02.gif', N'Friendly green friend'),
+  (N'RP-LI-02', N'ja_JP', N'イグアナ', N'../images/rp-li-02.gif', N'人なつこい緑の友達'),
+  (N'RP-LI-02', N'zh_CN', N'鬣蜥', N'../images/rp-li-02.gif', N'友善的绿色朋友'),
+  (N'FL-DSH-01', N'en_US', N'Manx', N'../images/fl-dsh-01.gif', N'Great for reducing mouse populations'),
+  (N'FL-DSH-01', N'ja_JP', N'マンクス', N'../images/fl-dsh-01.gif', N'ネズミ退治に最適'),
+  (N'FL-DSH-01', N'zh_CN', N'马恩岛猫', N'../images/fl-dsh-01.gif', N'灭鼠能手'),
+  (N'FL-DLH-02', N'en_US', N'Persian', N'../images/fl-dlh-02.gif', N'Friendly house cat, doubles as a princess'),
+  (N'FL-DLH-02', N'ja_JP', N'ペルシャ猫', N'../images/fl-dlh-02.gif', N'家庭向きの猫'),
+  (N'FL-DLH-02', N'zh_CN', N'波斯猫', N'../images/fl-dlh-02.gif', N'友善的家猫'),
+  (N'AV-CB-01', N'en_US', N'Amazon Parrot', N'../images/av-cb-01.gif', N'Great companion for up to 75 years'),
+  (N'AV-CB-01', N'ja_JP', N'アマゾンオウム', N'../images/av-cb-01.gif', N'75年も付き合える伴侶'),
+  (N'AV-CB-01', N'zh_CN', N'亚马逊鹦鹉', N'../images/av-cb-01.gif', N'可相伴75年的伙伴'),
+  (N'AV-SB-02', N'en_US', N'Finch', N'../images/av-sb-02.gif', N'Great stress reliever'),
+  (N'AV-SB-02', N'ja_JP', N'フィンチ', N'../images/av-sb-02.gif', N'ストレス解消に最適'),
+  (N'AV-SB-02', N'zh_CN', N'雀科鸟', N'../images/av-sb-02.gif', N'出色的减压伙伴')
+GO
+INSERT INTO {schema}.item (itemid, productid) VALUES
+  (N'EST-1', N'FI-SW-01'),
+  (N'EST-2', N'FI-SW-01'),
+  (N'EST-3', N'FI-SW-02'),
+  (N'EST-4', N'FI-FW-01'),
+  (N'EST-5', N'FI-FW-02'),
+  (N'EST-6', N'K9-BD-01'),
+  (N'EST-7', N'K9-BD-01'),
+  (N'EST-8', N'K9-PO-02'),
+  (N'EST-9', N'K9-PO-02'),
+  (N'EST-10', N'K9-DL-01'),
+  (N'EST-11', N'K9-DL-01'),
+  (N'EST-12', N'K9-RT-01'),
+  (N'EST-13', N'K9-RT-01'),
+  (N'EST-14', N'K9-RT-02'),
+  (N'EST-15', N'K9-CW-01'),
+  (N'EST-16', N'K9-CW-01'),
+  (N'EST-17', N'RP-SN-01'),
+  (N'EST-18', N'RP-SN-01'),
+  (N'EST-19', N'RP-LI-02'),
+  (N'EST-20', N'FL-DSH-01'),
+  (N'EST-21', N'FL-DSH-01'),
+  (N'EST-22', N'FL-DLH-02'),
+  (N'EST-23', N'FL-DLH-02'),
+  (N'EST-24', N'AV-CB-01'),
+  (N'EST-25', N'AV-CB-01'),
+  (N'EST-26', N'AV-SB-02'),
+  (N'EST-27', N'AV-SB-02'),
+  (N'EST-28', N'AV-SB-02')
+GO
+INSERT INTO {schema}.item_details (itemid, locale, listprice, unitcost, image, descn, attr1) VALUES
+  (N'EST-1', N'en_US', 16.50, 10.00, N'../images/fi-sw-01.gif', N'Large Angelfish', N'Large'),
+  (N'EST-1', N'ja_JP', 1815.00, 1100.00, N'../images/fi-sw-01.gif', N'大きなエンゼルフィッシュ', N'大'),
+  (N'EST-1', N'zh_CN', 115.50, 70.00, N'../images/fi-sw-01.gif', N'大神仙鱼', N'大'),
+  (N'EST-2', N'en_US', 16.50, 10.00, N'../images/fi-sw-01.gif', N'Small Angelfish', N'Small'),
+  (N'EST-2', N'ja_JP', 1815.00, 1100.00, N'../images/fi-sw-01.gif', N'小さなエンゼルフィッシュ', N'小'),
+  (N'EST-2', N'zh_CN', 115.50, 70.00, N'../images/fi-sw-01.gif', N'小神仙鱼', N'小'),
+  (N'EST-3', N'en_US', 18.50, 12.00, N'../images/fi-sw-02.gif', N'Toothless Tiger Shark', N'Toothless'),
+  (N'EST-3', N'ja_JP', 2035.00, 1320.00, N'../images/fi-sw-02.gif', N'歯のないタイガーシャーク', N'歯なし'),
+  (N'EST-3', N'zh_CN', 129.50, 84.00, N'../images/fi-sw-02.gif', N'无齿虎鲨', N'无齿'),
+  (N'EST-4', N'en_US', 18.50, 12.00, N'../images/fi-fw-01.gif', N'Spotted Koi', N'Spotted'),
+  (N'EST-4', N'ja_JP', 2035.00, 1320.00, N'../images/fi-fw-01.gif', N'斑点のコイ', N'斑点'),
+  (N'EST-4', N'zh_CN', 129.50, 84.00, N'../images/fi-fw-01.gif', N'斑点锦鲤', N'斑点'),
+  (N'EST-5', N'en_US', 6.50, 2.00, N'../images/fi-fw-02.gif', N'Spotted Goldfish', N'Spotted'),
+  (N'EST-5', N'ja_JP', 715.00, 220.00, N'../images/fi-fw-02.gif', N'斑点の金魚', N'斑点'),
+  (N'EST-5', N'zh_CN', 45.50, 14.00, N'../images/fi-fw-02.gif', N'斑点金鱼', N'斑点'),
+  (N'EST-6', N'en_US', 18.50, 12.00, N'../images/k9-bd-01.gif', N'Male Adult Bulldog', N'Male'),
+  (N'EST-6', N'ja_JP', 2035.00, 1320.00, N'../images/k9-bd-01.gif', N'成犬のオスのブルドッグ', N'オス'),
+  (N'EST-6', N'zh_CN', 129.50, 84.00, N'../images/k9-bd-01.gif', N'成年公斗牛犬', N'公'),
+  (N'EST-7', N'en_US', 18.50, 12.00, N'../images/k9-bd-01.gif', N'Female Puppy Bulldog', N'Female'),
+  (N'EST-7', N'ja_JP', 2035.00, 1320.00, N'../images/k9-bd-01.gif', N'子犬のメスのブルドッグ', N'メス'),
+  (N'EST-7', N'zh_CN', 129.50, 84.00, N'../images/k9-bd-01.gif', N'幼年母斗牛犬', N'母'),
+  (N'EST-8', N'en_US', 18.50, 12.00, N'../images/k9-po-02.gif', N'Male Puppy Poodle', N'Male'),
+  (N'EST-8', N'ja_JP', 2035.00, 1320.00, N'../images/k9-po-02.gif', N'子犬のオスのプードル', N'オス'),
+  (N'EST-8', N'zh_CN', 129.50, 84.00, N'../images/k9-po-02.gif', N'幼年公贵宾犬', N'公'),
+  (N'EST-9', N'en_US', 18.50, 12.00, N'../images/k9-po-02.gif', N'Female Puppy Poodle', N'Female'),
+  (N'EST-9', N'ja_JP', 2035.00, 1320.00, N'../images/k9-po-02.gif', N'子犬のメスのプードル', N'メス'),
+  (N'EST-9', N'zh_CN', 129.50, 84.00, N'../images/k9-po-02.gif', N'幼年母贵宾犬', N'母'),
+  (N'EST-10', N'en_US', 18.50, 12.00, N'../images/k9-dl-01.gif', N'Spotted Adult Female Dalmation', N'Female'),
+  (N'EST-10', N'ja_JP', 2035.00, 1320.00, N'../images/k9-dl-01.gif', N'斑点のある成犬のメスのダルメシアン', N'メス'),
+  (N'EST-10', N'zh_CN', 129.50, 84.00, N'../images/k9-dl-01.gif', N'成年斑点母斑点狗', N'母'),
+  (N'EST-11', N'en_US', 18.50, 12.00, N'../images/k9-dl-01.gif', N'Spotted Adult Male Dalmation', N'Male'),
+  (N'EST-11', N'ja_JP', 2035.00, 1320.00, N'../images/k9-dl-01.gif', N'斑点のある成犬のオスのダルメシアン', N'オス'),
+  (N'EST-11', N'zh_CN', 129.50, 84.00, N'../images/k9-dl-01.gif', N'成年斑点公斑点狗', N'公'),
+  (N'EST-12', N'en_US', 155.29, 92.00, N'../images/k9-rt-01.gif', N'Male Adult Golden Retriever', N'Male'),
+  (N'EST-12', N'ja_JP', 17081.90, 10120.00, N'../images/k9-rt-01.gif', N'成犬のオスのゴールデンレトリーバー', N'オス'),
+  (N'EST-12', N'zh_CN', 1087.03, 644.00, N'../images/k9-rt-01.gif', N'成年公金毛寻回犬', N'公'),
+  (N'EST-13', N'en_US', 155.29, 92.00, N'../images/k9-rt-01.gif', N'Female Puppy Golden Retriever', N'Female'),
+  (N'EST-13', N'ja_JP', 17081.90, 10120.00, N'../images/k9-rt-01.gif', N'子犬のメスのゴールデンレトリーバー', N'メス'),
+  (N'EST-13', N'zh_CN', 1087.03, 644.00, N'../images/k9-rt-01.gif', N'幼年母金毛寻回犬', N'母'),
+  (N'EST-14', N'en_US', 135.50, 88.00, N'../images/k9-rt-02.gif', N'Male Puppy Labrador Retriever', N'Male'),
+  (N'EST-14', N'ja_JP', 14905.00, 9680.00, N'../images/k9-rt-02.gif', N'子犬のオスのラブラドールレトリーバー', N'オス'),
+  (N'EST-14', N'zh_CN', 948.50, 616.00, N'../images/k9-rt-02.gif', N'幼年公拉布拉多犬', N'公'),
+  (N'EST-15', N'en_US', 125.50, 80.00, N'../images/k9-cw-01.gif', N'Male Adult Chihuahua', N'Male'),
+  (N'EST-15', N'zh_CN', 878.50, 560.00, N'../images/k9-cw-01.gif', N'成年公吉娃娃', N'公'),
+  (N'EST-16', N'en_US', 125.50, 80.00, N'../images/k9-cw-01.gif', N'Female Puppy Chihuahua', N'Female'),
+  (N'EST-16', N'ja_JP', 13805.00, 8800.00, N'../images/k9-cw-01.gif', N'子犬のメスのチワワ', N'メス'),
+  (N'EST-16', N'zh_CN', 878.50, 560.00, N'../images/k9-cw-01.gif', N'幼年母吉娃娃', N'母'),
+  (N'EST-17', N'en_US', 18.50, 12.00, N'../images/rp-sn-01.gif', N'Venomless Rattlesnake', N'Venomless'),
+  (N'EST-17', N'ja_JP', 2035.00, 1320.00, N'../images/rp-sn-01.gif', N'毒のないガラガラヘビ', N'毒なし'),
+  (N'EST-17', N'zh_CN', 129.50, 84.00, N'../images/rp-sn-01.gif', N'无毒响尾蛇', N'无毒'),
+  (N'EST-18', N'en_US', 18.50, 12.00, N'../images/rp-sn-01.gif', N'Rattleless Rattlesnake', N'Rattleless'),
+  (N'EST-18', N'ja_JP', 2035.00, 1320.00, N'../images/rp-sn-01.gif', N'ガラガラのないガラガラヘビ', N'ガラガラなし'),
+  (N'EST-18', N'zh_CN', 129.50, 84.00, N'../images/rp-sn-01.gif', N'无响环响尾蛇', N'无响环'),
+  (N'EST-19', N'en_US', 18.50, 12.00, N'../images/rp-li-02.gif', N'Green Adult Iguana', N'Green'),
+  (N'EST-19', N'ja_JP', 2035.00, 1320.00, N'../images/rp-li-02.gif', N'緑の成体イグアナ', N'緑'),
+  (N'EST-19', N'zh_CN', 129.50, 84.00, N'../images/rp-li-02.gif', N'成年绿鬣蜥', N'绿'),
+  (N'EST-20', N'en_US', 58.92, 37.00, N'../images/fl-dsh-01.gif', N'Tailless Manx', N'Tailless'),
+  (N'EST-20', N'ja_JP', 6481.20, 4070.00, N'../images/fl-dsh-01.gif', N'尻尾のないマンクス', N'尻尾なし'),
+  (N'EST-20', N'zh_CN', 412.44, 259.00, N'../images/fl-dsh-01.gif', N'无尾马恩岛猫', N'无尾'),
+  (N'EST-21', N'en_US', 23.50, 15.00, N'../images/fl-dsh-01.gif', N'With Tail Manx', N'With tail'),
+  (N'EST-21', N'ja_JP', 2585.00, 1650.00, N'../images/fl-dsh-01.gif', N'尻尾のあるマンクス', N'尻尾あり'),
+  (N'EST-21', N'zh_CN', 164.50, 105.00, N'../images/fl-dsh-01.gif', N'有尾马恩岛猫', N'有尾'),
+  (N'EST-22', N'en_US', 93.50, 60.00, N'../images/fl-dlh-02.gif', N'Adult Female Persian', N'Female'),
+  (N'EST-22', N'ja_JP', 10285.00, 6600.00, N'../images/fl-dlh-02.gif', N'成猫のメスのペルシャ猫', N'メス'),
+  (N'EST-22', N'zh_CN', 654.50, 420.00, N'../images/fl-dlh-02.gif', N'成年母波斯猫', N'母'),
+  (N'EST-23', N'en_US', 93.50, 60.00, N'../images/fl-dlh-02.gif', N'Adult Male Persian', N'Male'),
+  (N'EST-23', N'ja_JP', 10285.00, 6600.00, N'../images/fl-dlh-02.gif', N'成猫のオスのペルシャ猫', N'オス'),
+  (N'EST-23', N'zh_CN', 654.50, 420.00, N'../images/fl-dlh-02.gif', N'成年公波斯猫', N'公'),
+  (N'EST-24', N'en_US', 193.50, 120.00, N'../images/av-cb-01.gif', N'Adult Male Amazon Parrot', N'Male'),
+  (N'EST-24', N'ja_JP', 21285.00, 13200.00, N'../images/av-cb-01.gif', N'成鳥のオスのアマゾンオウム', N'オス'),
+  (N'EST-24', N'zh_CN', 1354.50, 840.00, N'../images/av-cb-01.gif', N'成年公亚马逊鹦鹉', N'公'),
+  (N'EST-25', N'en_US', 193.50, 120.00, N'../images/av-cb-01.gif', N'Adult Female Amazon Parrot', N'Female'),
+  (N'EST-25', N'ja_JP', 21285.00, 13200.00, N'../images/av-cb-01.gif', N'成鳥のメスのアマゾンオウム', N'メス'),
+  (N'EST-25', N'zh_CN', 1354.50, 840.00, N'../images/av-cb-01.gif', N'成年母亚马逊鹦鹉', N'母'),
+  (N'EST-26', N'en_US', 15.50, 10.00, N'../images/av-sb-02.gif', N'Adult Male Finch', N'Male'),
+  (N'EST-26', N'ja_JP', 990.00, 1100.00, N'../images/av-sb-02.gif', N'成鳥のオスのフィンチ', N'オス'),
+  (N'EST-26', N'zh_CN', 108.50, 70.00, N'../images/av-sb-02.gif', N'成年公雀科鸟', N'公'),
+  (N'EST-27', N'en_US', 15.50, 10.00, N'../images/av-sb-02.gif', N'Adult Female Finch', N'Female'),
+  (N'EST-27', N'ja_JP', 1705.00, 1100.00, N'../images/av-sb-02.gif', N'成鳥のメスのフィンチ', N'メス'),
+  (N'EST-27', N'zh_CN', 108.50, 70.00, N'../images/av-sb-02.gif', N'成年母雀科鸟', N'母'),
+  (N'EST-28', N'en_US', 12.50, 8.00, N'../images/av-sb-02.gif', N'Fledgling Finch', N'Young'),
+  (N'EST-28', N'ja_JP', 1375.00, 880.00, N'../images/av-sb-02.gif', N'巣立ち前のフィンチ', N'若鳥'),
+  (N'EST-28', N'zh_CN', 87.50, 56.00, N'../images/av-sb-02.gif', N'雏雀科鸟', N'幼')
+GO
+INSERT INTO {schema}.inventory (item_id, quantity) VALUES
+  (N'EST-1', 10000),
+  (N'EST-2', 10000),
+  (N'EST-3', 10000),
+  (N'EST-4', 10000),
+  (N'EST-5', 10000),
+  (N'EST-6', 10000),
+  (N'EST-7', 10000),
+  (N'EST-8', 10000),
+  (N'EST-9', 10000),
+  (N'EST-10', 10000),
+  (N'EST-11', 10000),
+  (N'EST-12', 10000),
+  (N'EST-13', 10000),
+  (N'EST-14', 10000),
+  (N'EST-15', 10000),
+  (N'EST-16', 10000),
+  (N'EST-17', 10000),
+  (N'EST-18', 10000),
+  (N'EST-19', 10000),
+  (N'EST-20', 10000),
+  (N'EST-21', 10000),
+  (N'EST-22', 10000),
+  (N'EST-23', 10000),
+  (N'EST-24', 10000),
+  (N'EST-25', 10000),
+  (N'EST-26', 10000),
+  (N'EST-27', 10000),
+  (N'EST-28', 10000)
+GO
+INSERT INTO {schema}.signon_user (username, password) VALUES
+  (N'j2ee', N'$2a$10$ZoaRnPZGUWvMo9XCLLtb0OmZKIkG0jcopiCveNVFzVOEr4gcVvnGW'),
+  (N'j2ee-ja', N'$2a$10$ZoaRnPZGUWvMo9XCLLtb0OmZKIkG0jcopiCveNVFzVOEr4gcVvnGW'),
+  (N'shopper', N'$2a$10$QNlKp9ts/nQt8JO8CkufL.IdZDID1k7SlaxjgWa2dLT/DCSYDeGuG'),
+  (N'j2ee-zh', N'$2a$10$ZoaRnPZGUWvMo9XCLLtb0OmZKIkG0jcopiCveNVFzVOEr4gcVvnGW')
+INSERT INTO {schema}.address (address_id, street_name1, street_name2, city, state, zip_code, country) VALUES
+  (N'seed-addr-j2ee', N'901 San Antonio Road', NULL, N'Palo Alto', N'CA', N'94303', N'USA'),
+  (N'seed-addr-j2ee-ja', N'901 San Antonio Road', NULL, N'Palo Alto', N'CA', N'94303', N'USA'),
+  (N'seed-addr-shopper', N'901 San Antonio Road', NULL, N'Palo Alto', N'CA', N'94303', N'USA'),
+  (N'seed-addr-j2ee-zh', N'901 San Antonio Road', NULL, N'Palo Alto', N'CA', N'94303', N'USA')
+INSERT INTO {schema}.contact_info (contact_id, family_name, given_name, telephone, email, address_id) VALUES
+  (N'seed-contact-j2ee', N'Pet', N'Shopper', N'555-555-5555', N'j2ee@example.com', N'seed-addr-j2ee'),
+  (N'seed-contact-j2ee-ja', N'山田', N'太郎', N'555-555-5555', N'j2ee-ja@example.com', N'seed-addr-j2ee-ja'),
+  (N'seed-contact-shopper', N'Jane', N'Shopper', N'555-555-5555', N'shopper@example.com', N'seed-addr-shopper'),
+  (N'seed-contact-j2ee-zh', N'王', N'小明', N'555-555-5555', N'j2ee-zh@example.com', N'seed-addr-j2ee-zh')
+INSERT INTO {schema}.credit_card (card_id, card_number, card_type, expiry_date) VALUES
+  (N'seed-card-j2ee', N'4444-4444-4444-4444', N'Visa', N'04/30'),
+  (N'seed-card-j2ee-ja', N'4444-4444-4444-4444', N'Visa', N'04/30'),
+  (N'seed-card-shopper', N'4444-4444-4444-4444', N'Visa', N'04/30'),
+  (N'seed-card-j2ee-zh', N'4444-4444-4444-4444', N'Visa', N'04/30')
+INSERT INTO {schema}.account (account_id, status, contact_id, card_id) VALUES
+  (N'seed-account-j2ee', 'Active', N'seed-contact-j2ee', N'seed-card-j2ee'),
+  (N'seed-account-j2ee-ja', 'Active', N'seed-contact-j2ee-ja', N'seed-card-j2ee-ja'),
+  (N'seed-account-shopper', 'Active', N'seed-contact-shopper', N'seed-card-shopper'),
+  (N'seed-account-j2ee-zh', 'Active', N'seed-contact-j2ee-zh', N'seed-card-j2ee-zh')
+INSERT INTO {schema}.profile (profile_id, preferred_language, favorite_category, my_list_preference, banner_preference) VALUES
+  (N'seed-profile-j2ee', N'en_US', 'REPTILES', 1, 0),
+  (N'seed-profile-j2ee-ja', N'ja_JP', 'REPTILES', 1, 0),
+  (N'seed-profile-shopper', N'en_US', 'REPTILES', 1, 0),
+  (N'seed-profile-j2ee-zh', N'zh_CN', 'REPTILES', 1, 0)
+INSERT INTO {schema}.customer (user_id, account_id, profile_id) VALUES
+  (N'j2ee', N'seed-account-j2ee', N'seed-profile-j2ee'),
+  (N'j2ee-ja', N'seed-account-j2ee-ja', N'seed-profile-j2ee-ja'),
+  (N'shopper', N'seed-account-shopper', N'seed-profile-shopper'),
+  (N'j2ee-zh', N'seed-account-j2ee-zh', N'seed-profile-j2ee-zh')
 GO

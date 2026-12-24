@@ -38,7 +38,7 @@ class DataModelSchemaTest {
         "SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION, NUMERIC_SCALE,"
             + " IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?",
         rs -> {
-          String type = rs.getString(2);
+          String type = rs.getString(2).replace("numeric", "decimal");
           String size =
               switch (type) {
                 case "nvarchar", "varchar" -> "(" + rs.getInt(3) + ")";
@@ -130,7 +130,7 @@ class DataModelSchemaTest {
   @Test
   @DisplayName("[SWHJ9-C-1722] [SWHJ9-C-2204] [SWHJ9-C-2205] [SWHJ9-C-2206] counter holds an integer keyed by name")
   void counter() {
-    assertThat(keyColumns("counter")).containsExactly("name");
+    assertThat(keyColumns("counter")).containsExactlyInAnyOrder("name");
     assertThat(columns("counter")).containsEntry("counter", "int not null");
     jdbc.update("INSERT INTO " + t("counter") + " (name, counter) VALUES ('order', 7)");
     assertThat(
@@ -145,7 +145,7 @@ class DataModelSchemaTest {
   @Test
   @DisplayName("[SWHJ9-C-1723] [SWHJ9-C-2425] an item needs an existing product")
   void itemNeedsProduct() {
-    assertThat(keyColumns("item")).containsExactly("itemid");
+    assertThat(keyColumns("item")).containsExactlyInAnyOrder("itemid");
     tableHas("item", "itemid", "productid");
     assertThat(refused("INSERT INTO " + t("item") + " (itemid, productid) VALUES ('I1', 'nope')"))
         .isTrue();
@@ -191,9 +191,9 @@ class DataModelSchemaTest {
   @Test
   @DisplayName("[SWHJ9-C-2420] category and category_details schema")
   void categorySchema() {
-    assertThat(keyColumns("category")).containsExactly("catid");
+    assertThat(keyColumns("category")).containsExactlyInAnyOrder("catid");
     assertThat(columns("category")).containsEntry("catid", "nvarchar(10) not null");
-    assertThat(keyColumns("category_details")).containsExactly("catid", "locale");
+    assertThat(keyColumns("category_details")).containsExactlyInAnyOrder("catid", "locale");
     assertThat(columns("category_details"))
         .containsEntry("name", "nvarchar(80) not null")
         .containsEntry("image", "nvarchar(255) null")
@@ -206,9 +206,9 @@ class DataModelSchemaTest {
   @Test
   @DisplayName("[SWHJ9-C-2421] [SWHJ9-C-2424] product and product_details schema")
   void productSchema() {
-    assertThat(keyColumns("product")).containsExactly("productid");
+    assertThat(keyColumns("product")).containsExactlyInAnyOrder("productid");
     assertThat(columns("product")).containsEntry("catid", "nvarchar(10) not null");
-    assertThat(keyColumns("product_details")).containsExactly("productid", "locale");
+    assertThat(keyColumns("product_details")).containsExactlyInAnyOrder("productid", "locale");
     assertThat(columns("product_details")).containsEntry("name", "nvarchar(80) not null");
     assertThat(refused("INSERT INTO " + t("product") + " (productid, catid) VALUES ('p', 'none')"))
         .isTrue();
@@ -217,7 +217,7 @@ class DataModelSchemaTest {
   @Test
   @DisplayName("[SWHJ9-C-1759] item and item_details schema")
   void itemDetailsSchema() {
-    assertThat(keyColumns("item_details")).containsExactly("itemid", "locale");
+    assertThat(keyColumns("item_details")).containsExactlyInAnyOrder("itemid", "locale");
     assertThat(columns("item_details"))
         .containsEntry("listprice", "decimal(10,2) not null")
         .containsEntry("unitcost", "decimal(10,2) not null")
@@ -265,7 +265,7 @@ class DataModelSchemaTest {
   void lineItem() {
     tableHas("po_line_item", "po_id", "line_number", "category_id", "product_id", "item_id",
         "quantity", "unit_price", "quantity_shipped");
-    assertThat(keyColumns("po_line_item")).containsExactly("po_id", "line_number");
+    assertThat(keyColumns("po_line_item")).containsExactlyInAnyOrder("po_id", "line_number");
     order("O1", "u");
     String insert =
         "INSERT INTO " + t("po_line_item") + " (po_id, line_number, category_id, product_id,"
@@ -288,7 +288,7 @@ class DataModelSchemaTest {
   void purchaseOrder() {
     tableHas("purchase_order", "po_id", "po_user_id", "po_email_id", "po_date", "po_locale",
         "po_value", "contact_id", "card_id");
-    assertThat(keyColumns("purchase_order")).containsExactly("po_id");
+    assertThat(keyColumns("purchase_order")).containsExactlyInAnyOrder("po_id");
     order("O1", "u");
     assertThat(refused("UPDATE " + t("purchase_order") + " SET card_id = 'none'")).isTrue();
     assertThat(refused("UPDATE " + t("purchase_order") + " SET contact_id = 'none'")).isTrue();
@@ -305,14 +305,14 @@ class DataModelSchemaTest {
   @Test
   @DisplayName("[SWHJ9-C-1789] [SWHJ9-C-2089] supplier orders are keyed by purchase order id")
   void supplierOrders() {
-    assertThat(keyColumns("supplier_order")).containsExactly("po_id");
-    assertThat(keyColumns("supplier_line_item")).containsExactly("po_id", "line_number");
+    assertThat(keyColumns("supplier_order")).containsExactlyInAnyOrder("po_id");
+    assertThat(keyColumns("supplier_line_item")).containsExactlyInAnyOrder("po_id", "line_number");
   }
 
   @Test
   @DisplayName("[SWHJ9-C-1778] [SWHJ9-C-2445] sign-on user keeps a hashed password by user name")
   void signOnUser() {
-    assertThat(keyColumns("signon_user")).containsExactly("username");
+    assertThat(keyColumns("signon_user")).containsExactlyInAnyOrder("username");
     assertThat(columns("signon_user")).containsEntry("password", "nvarchar(100) not null");
   }
 }

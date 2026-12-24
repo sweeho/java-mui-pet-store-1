@@ -41,7 +41,9 @@ describe("PopulatingPage", () => {
     ).toBeDefined();
     expect(screen.getByRole("heading", { level: 1, name: "Loading the store data" })).toBeDefined();
     expect(screen.getByText("0 of 5 steps")).toBeDefined();
-    expect(screen.getByRole("link", { name: /go to the landing page/i }).getAttribute("aria-disabled")).toBe("true");
+    expect(
+      screen.getByRole("link", { name: /go to the landing page/i }).getAttribute("aria-disabled"),
+    ).toBe("true");
   });
 
   it("[SWHJ9-C-1785] asks the backend to populate, then offers the landing page", async () => {
@@ -50,7 +52,9 @@ describe("PopulatingPage", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     page("/populating?forcefully=true");
-    expect(await screen.findByRole("heading", { level: 1, name: "Store data loaded" })).toBeDefined();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Store data loaded" }),
+    ).toBeDefined();
     expect(screen.getByText("5 of 5 steps")).toBeDefined();
     expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/api\/populate\?forcefully=true$/);
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe("POST");
@@ -65,7 +69,9 @@ describe("PopulatingPage", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     page();
-    expect(await screen.findByRole("heading", { level: 1, name: "Store data loaded" })).toBeDefined();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Store data loaded" }),
+    ).toBeDefined();
     expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/api\/populate\?forcefully=false$/);
   });
 

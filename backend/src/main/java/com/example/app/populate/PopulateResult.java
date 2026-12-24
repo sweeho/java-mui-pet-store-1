@@ -1,24 +1,4 @@
 package com.example.app.populate;
 
-import com.example.app.VortexNotImplemented;
-
-/** What a populate run did. */
-public class PopulateResult {
-  public PopulateResult(boolean loaded, int categories, int products, int items) {}
-
-  public boolean loaded() {
-    throw new VortexNotImplemented();
-  }
-
-  public int categories() {
-    throw new VortexNotImplemented();
-  }
-
-  public int products() {
-    throw new VortexNotImplemented();
-  }
-
-  public int items() {
-    throw new VortexNotImplemented();
-  }
-}
+/** What a populate run did: whether it loaded the seed, and the catalog rows the store now holds. */
+public record PopulateResult(boolean loaded, int categories, int products, int items) {}
