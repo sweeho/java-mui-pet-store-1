@@ -109,6 +109,7 @@ test.describe("catalog-browsing: Chinese pages", () => {
     await go(page, "zh_CN", "product", { product_id: "K9-BD-01" });
     const s = screenOf(page);
     expect(await hrefOf(s.getByRole("link", { name: /Attr EST-6/ }))).toContain("EST-6");
+    await expect(s).toContainText("Item EST-6 zh_CN");
     expect(((await s.textContent()) ?? "")).toMatch(/[¥￥]\s?\d/);
     expect(await hrefOf(s.getByRole("link", { name: "加入购物筐" }).first())).toContain("action=purchase");
     const next = await hrefOf(s.getByRole("link", { name: "后一页" }));
@@ -216,7 +217,7 @@ test.describe("catalog-browsing: Chinese pages", () => {
   test("[SWHJ9-C-1705] the Chinese item page sets zh_CN, titles with attribute and product name, shows 价格表价格： and 给您的价格： in zh_CN currency and 加入购物筐", async ({ page }) => {
     await go(page, "zh_CN", "item", { item_id: "EST-6" });
     const s = screenOf(page);
-    await expect(page).toHaveTitle(/Attr EST-6/);
+    await expect(page).toHaveTitle(/Attr EST-6\s*Bulldog/);
     await expect(s.locator('img[src*="EST-6.gif"]')).toBeVisible();
     await expect(s).toContainText("价格表价格：");
     await expect(s).toContainText("给您的价格：");
@@ -269,6 +270,9 @@ test.describe("catalog-browsing: Chinese pages", () => {
     await expect(region(page, "banner").locator("xpath=ancestor-or-self::td[1]")).toHaveAttribute("colspan", "3");
     await expect(region(page, "advicebanner").locator("xpath=ancestor-or-self::td[1]")).toHaveAttribute("colspan", "3");
     await expect(region(page, "footer").locator("xpath=ancestor-or-self::td[1]")).toHaveAttribute("colspan", "3");
+    await expect(region(page, "banner").locator('xpath=ancestor-or-self::*[self::td or self::tr][@height="100"]').first()).toBeAttached();
+    const x = async (n: string) => (await region(page, n).boundingBox())!.x;
+    expect(await x("body")).toBeLessThan(await x("mylist"));
     const w = async (n: string) => (await region(page, n).boundingBox())!.width;
     const total = (await table.boundingBox())!.width;
     expect(Math.abs((await w("sidebar")) / total - 0.2)).toBeLessThan(0.03);
