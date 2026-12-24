@@ -159,19 +159,22 @@ test.describe("checkout-and-payment: Japanese order pages", () => {
     const mail = page.getByLabel("E-Mail アドレス").first();
     await expect(mail).toHaveValue("someone@somecompany.com");
     await expect(mail).toHaveAttribute("maxlength", "70");
-    await expect(page.getByText("クレジットカード情報")).toBeVisible();
-    const type = page.getByLabel("クレジットカード種別");
+    const card = section(page, "クレジットカード情報");
+    await expect(card).toBeVisible();
+    const type = card.getByLabel("クレジットカード種別", { exact: true });
     expect(await options(type)).toEqual(["Java(TM) Card", "Duke Express", "Meow Card"]);
     expect(await optionValues(type)).toEqual(["Java(TM) Card", "Duke Express", "Blue Jay Club"]);
-    const num = page.getByLabel("カード番号");
+    const num = card.getByLabel("カード番号", { exact: true });
     await expect(num).toHaveAttribute("size", "30");
     await expect(num).toHaveAttribute("maxlength", "30");
     await expect(num).toHaveValue("0100-0001-0001");
-    const exp = page.getByText("有効期限");
-    await expect(exp).toBeVisible();
-    const months = page.locator('select[name*="month" i]').first();
+    await expect(card.getByText("有効期限", { exact: true })).toBeVisible();
+    const months = card.locator('select[name*="month" i]');
+    await expect(months).toHaveCount(1);
     expect(await options(months)).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")));
-    expect(await options(page.locator('select[name*="year" i]').first())).toEqual(["2001", "2002", "2003", "2004"]);
+    const years = card.locator('select[name*="year" i]');
+    await expect(years).toHaveCount(1);
+    expect(await options(years)).toEqual(["2001", "2002", "2003", "2004"]);
   });
 
   // case: SWHJ9-C-1084@v1
@@ -220,13 +223,15 @@ test.describe("checkout-and-payment: Japanese order pages", () => {
   // case: SWHJ9-C-1185@v1
   test("[SWHJ9-C-1185] the Japanese card section has type, number and expiry selects", async ({ page }) => {
     await open(page, "ja_JP", {}, "enter-order-information");
-    expect(await options(page.getByLabel("クレジットカード種別"))).toEqual(["Java(TM) Card", "Duke Express", "Meow Card"]);
-    const num = page.getByLabel("カード番号");
+    const card = section(page, "クレジットカード情報");
+    await expect(card).toBeVisible();
+    expect(await options(card.getByLabel("クレジットカード種別", { exact: true }))).toEqual(["Java(TM) Card", "Duke Express", "Meow Card"]);
+    const num = card.getByLabel("カード番号", { exact: true });
     await expect(num).toHaveAttribute("size", "30");
     await expect(num).toHaveAttribute("maxlength", "30");
-    await expect(page.getByText("有効期限")).toBeVisible();
-    expect(await options(page.getByLabel("月:"))).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")));
-    expect(await options(page.getByLabel("年:"))).toEqual(["2002", "2003", "2004", "2005"]);
+    await expect(card.getByText("有効期限", { exact: true })).toBeVisible();
+    expect(await options(card.getByLabel("月:", { exact: true }))).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")));
+    expect(await options(card.getByLabel("年:", { exact: true }))).toEqual(["2002", "2003", "2004", "2005"]);
   });
 
   // case: SWHJ9-C-1186@v1
@@ -261,7 +266,7 @@ test.describe("checkout-and-payment: Japanese order pages", () => {
     await expect(page.getByText("注文が完了しました")).toBeVisible();
     await expect(page.getByText(/あなたの注文 Id は\s*\S+\s*です。/)).toBeVisible();
     await expect(page.getByText(/ann@example\.com\s*宛に確認メールが届きます/)).toBeVisible();
-    await expect(page.getByText("すぐに")).toBeVisible();
+    await expect(screenName(page)).toContainText("すぐに");
     await expect(page.getByText("Java ペット屋さんデモをご利用いただきましてありがとうございました。")).toBeVisible();
   });
 });
