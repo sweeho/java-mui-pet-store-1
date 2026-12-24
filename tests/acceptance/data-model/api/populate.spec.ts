@@ -266,7 +266,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-1883@v1
   test("[SWHJ9-C-1883] Default customers XML used", async ({ request }) => {
-  await expectOp(request, "populate.loadCustomers", {}, {"file":expect.any(String)});
+  await expectOp(request, "populate.loadCustomers", {}, {"file":expect.stringMatching(/customers?\.xml$/i)});
   });
 
   // case: SWHJ9-C-1884@v1
@@ -437,7 +437,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2340@v1
   test("[SWHJ9-C-2340] Product details populator default root tag", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "productDetails" })).toMatchObject({ rootTag: expect.stringMatching(/\S/) });
+  expect(await res(request, "populate.construct", { populator: "productDetails" })).toMatchObject({ rootTag: rootOf(await res(request, "constant", { name: "xml.product" })) });
   });
 
   // case: SWHJ9-C-2341@v1
@@ -633,7 +633,7 @@ test.describe("data-model: populate", () => {
 
   // case: SWHJ9-C-2370@v1
   test("[SWHJ9-C-2370] Product populator built with products root", async ({ request }) => {
-  expect(await res(request, "populate.construct", { populator: "product", sql: { k: "v" } })).toMatchObject({ rootTag: expect.stringMatching(/\S/), sql: { k: "v" } });
+  expect(await res(request, "populate.construct", { populator: "product", sql: { k: "v" } })).toMatchObject({ rootTag: rootOf(await res(request, "constant", { name: "xml.products" })), sql: { k: "v" } });
   });
 
   // case: SWHJ9-C-2371@v1
@@ -931,3 +931,8 @@ test.describe("data-model: populate", () => {
   expect(r.profile).toMatchObject({ language: expect.stringMatching(/^en.US$/), favoriteCategory: "REPTILES", myList: true, banner: false });
   });
 });
+
+// a root-tag constant is a plain tag or an object carrying it as `root`
+function rootOf(k: string | { root: string }): string {
+  return typeof k === "string" ? k : k.root;
+}
