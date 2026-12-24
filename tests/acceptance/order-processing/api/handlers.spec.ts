@@ -396,6 +396,7 @@ test.describe("order-processing: order approval handling", () => {
   test("[SWHJ9-C-1375] a creation failure of the approval handler wraps the cause", async ({ request }) => {
     for (const fail of ["transition", "serviceLocator", "create", "xml"]) {
       const f = await failure(request, "orderApprovalMdb.ejbCreate", { inject: { fail } });
+      expect(f.errorType, fail).toBe("EJBException");
       expect(f.cause, fail).toBeTruthy();
     }
   });
