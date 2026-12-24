@@ -117,20 +117,33 @@ test.describe("site-shell", () => {
     page,
   }) => {
     await page.goto("/");
-    let calls = 0;
+    // The first /api request the page makes fails; every later request to that same URL succeeds
+    // with one item, so a real refetch shows content rather than the empty frame.
+    let failedUrl: string | null = null;
+    let retried = 0;
     await page.route("**/api/**", (route) => {
-      calls += 1;
-      return calls === 1
-        ? route.fulfill({ status: 500, contentType: "application/json", body: "{}" })
-        : route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+      const url = route.request().url();
+      if (failedUrl === null) {
+        failedUrl = url;
+        return route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
+      }
+      if (url === failedUrl) retried += 1;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify([{ id: 1, name: "Acceptance item", title: "Acceptance item" }]),
+      });
     });
     await page.getByRole("link", { name: /catalog/i }).first().click();
     await expect(errorFrame(page)).toBeVisible();
     const retry = errorFrame(page).getByRole("button", { name: /retry|try again/i });
     await expect(retry).toBeVisible();
-    const before = calls;
     await retry.click();
-    await expect.poll(() => calls).toBeGreaterThan(before);
+    // Retry refetches the page's own data query, not just any request.
+    await expect.poll(() => retried).toBeGreaterThan(0);
+    // On success the content shows: neither shared frame remains.
     await expect(errorFrame(page)).toBeHidden();
+    await expect(emptyFrame(page)).toBeHidden();
+    await expect(page.getByRole("main")).toContainText(/Acceptance item/);
   });
 });
