@@ -679,11 +679,24 @@ test.describe("order-administration: client behaviour", () => {
   // case: SWHJ9-C-0346@v1
   test("[SWHJ9-C-0346] the About dialog is created once and shown", async ({ page }) => {
     await openClient(page);
-    await menu(page, "Help", "About Pet Store Admin");
-    await expect(dialog(page)).toHaveCount(1);
+    const about = page.getByRole("button", { name: "About Pet Store Admin" });
+    const expectShownCentered = async () => {
+      await expect(dialog(page)).toHaveCount(1);
+      await expect(dialog(page)).toBeVisible();
+      await expect(dialog(page)).toContainText("About the Pet Store Admin Client");
+      await expect(dialog(page)).toContainText("Swing/J2EE Pet Store Administration");
+      await expect(dialog(page)).toContainText("Client App Demo");
+      const box = (await dialog(page).boundingBox())!;
+      const view = page.viewportSize()!;
+      expect(Math.abs(box.x + box.width / 2 - view.width / 2)).toBeLessThanOrEqual(2);
+      expect(Math.abs(box.y + box.height / 2 - view.height / 2)).toBeLessThanOrEqual(2);
+    };
+    await about.click();
+    await expectShownCentered();
     await dialog(page).getByRole("button").first().click();
-    await menu(page, "Help", "About Pet Store Admin");
-    await expect(dialog(page)).toHaveCount(1);
+    await expect(dialog(page)).toHaveCount(0);
+    await about.click();
+    await expectShownCentered();
     expect(await page.getByTestId("about-dialog").count()).toBe(1);
   });
 
