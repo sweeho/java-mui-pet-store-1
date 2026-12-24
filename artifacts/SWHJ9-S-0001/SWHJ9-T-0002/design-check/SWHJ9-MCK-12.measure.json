@@ -1,0 +1,128 @@
+{
+  "key": "SWHJ9-MCK-12",
+  "mockup": "artifacts/SWHJ9-S-0001/design/default-error-state.html",
+  "url": "http://127.0.0.1:5192/orders",
+  "width": 1440,
+  "at": "2026-12-24T21:37:09.643Z",
+  "pixelDifference": 0.0286,
+  "pageHeights": {
+    "mockup": 900,
+    "built": 900
+  },
+  "fonts": {
+    "mockup": {
+      "system-ui": "loaded",
+      "ui-monospace": "NOT LOADED: falls back"
+    },
+    "built": {
+      "system-ui": "loaded"
+    },
+    "builtNotLoaded": []
+  },
+  "differences": [
+    {
+      "kind": "style",
+      "text": "English",
+      "prop": "position",
+      "mockup": "1058,10",
+      "built": "1209,10"
+    },
+    {
+      "kind": "missing",
+      "text": "Cart (2)",
+      "mockup": "a at 1196,10"
+    },
+    {
+      "kind": "missing",
+      "text": "K Kenji",
+      "mockup": "button at 1310,10"
+    },
+    {
+      "kind": "missing",
+      "text": "K",
+      "mockup": "span at 1315,14"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "weight",
+      "mockup": "500",
+      "built": "600"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "color",
+      "mockup": "rgb(28, 36, 48)",
+      "built": "rgb(30, 90, 168)"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "box",
+      "mockup": "215x40",
+      "built": "83x36"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "position",
+      "mockup": "12,175",
+      "built": "1341,10"
+    },
+    {
+      "kind": "missing",
+      "text": "KS",
+      "mockup": "span at 24,856"
+    },
+    {
+      "kind": "missing",
+      "text": "Kenji Sato Signed in as admin",
+      "mockup": "div at 62,852"
+    },
+    {
+      "kind": "missing",
+      "text": "Kenji Sato",
+      "mockup": "b at 62,852"
+    },
+    {
+      "kind": "missing",
+      "text": "Home / Orders",
+      "mockup": "div at 264,80"
+    },
+    {
+      "kind": "missing",
+      "text": "Something went wrong on our side. Try again in a moment — if it keeps happening, quote the request ID below.",
+      "mockup": "p at 620,355"
+    },
+    {
+      "kind": "missing",
+      "text": "Request ID 7f3c9a21-4b8e-4d10-9c2f-1a6e0b5d83c4",
+      "mockup": "p at 699,407"
+    },
+    {
+      "kind": "style",
+      "text": "Try again",
+      "prop": "position",
+      "mockup": "718,449",
+      "built": "720,397"
+    },
+    {
+      "kind": "style",
+      "text": "Back to home",
+      "prop": "position",
+      "mockup": "844,449",
+      "built": "842,397"
+    },
+    {
+      "kind": "extra",
+      "text": "/",
+      "built": "li at 303,81"
+    },
+    {
+      "kind": "extra",
+      "text": "Something went wrong on our side. Try again in a moment.",
+      "built": "p at 660,353"
+    }
+  ]
+}
