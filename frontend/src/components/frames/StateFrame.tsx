@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 export interface StateFrameProps {
   testId?: string;
@@ -23,7 +23,7 @@ export function StateFrame({
   message,
   children,
 }: StateFrameProps) {
-  const headingId = `${testId ?? "state"}-heading`;
+  const headingId = useId();
   return (
     <Box
       component="section"

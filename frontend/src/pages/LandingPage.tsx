@@ -94,7 +94,7 @@ const sectionHeading = {
 /** The page at "/": the way into every primary area. */
 export function LandingPage() {
   const theme = useTheme();
-  const wide = useMediaQuery(theme.breakpoints.up("md"));
+  const wide = useMediaQuery(theme.breakpoints.up("md"), { noSsr: true });
   return (
     <>
       <Box sx={{ mb: { xs: 2, md: 3 } }}>

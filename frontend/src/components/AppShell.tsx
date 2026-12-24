@@ -267,7 +267,7 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
 /** The page every route sits in: header, left rail, the page, footer. */
 export function AppShell() {
   const theme = useTheme();
-  const wide = useMediaQuery(theme.breakpoints.up("md"));
+  const wide = useMediaQuery(theme.breakpoints.up("md"), { noSsr: true });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [languageTag, setLanguageTag] = useState<string>("en");
   const language = LANGUAGES.find((l) => l.tag === languageTag) ?? LANGUAGES[0];
