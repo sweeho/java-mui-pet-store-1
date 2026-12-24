@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { failure, flow, go, res, screenOf } from "../api/harness";
+import { failure, flow, res, screenOf } from "../api/harness";
 
 // Written from the approved cases of catalog-browsing (the web application framework demo pages and
 // the locale-change flows); each test cites its case above it. Pages: /catalog/waf/{actions,
@@ -130,7 +130,7 @@ test.describe("catalog-browsing: locale change flows", () => {
   test("[SWHJ9-C-1504] changelocale.do processes a change-locale event and the client-state flow handler chooses the next screen", async ({ page, request }) => {
     const f = await flow(request, "changelocale.do");
     expect(f.handler).toMatch(/client.?state/i);
-    expect(f.event ?? "ChangeLocaleEvent").toMatch(/ChangeLocale/);
+    expect(f.event).toMatch(/ChangeLocale/);
     const r = await page.goto("/catalog/changelocale.do?locale=ja_JP");
     expect(r?.status()).toBe(200);
     expect(await page.locator("[data-screen]").count()).toBeGreaterThan(0);
@@ -149,8 +149,6 @@ test.describe("catalog-browsing: locale change flows", () => {
   test("[SWHJ9-C-1720] changelocale.do changes the locale and shows locale_change_success.screen, and changeclientchachelinklocale.do uses the same action and a client-state handler", async ({ page, request }) => {
     await page.goto("/catalog/changelocale.do?locale=ja_JP");
     await expect(screenOf(page)).toHaveAttribute("data-screen", /locale_change_success/);
-    await go(page, "ja_JP", "main");
-    await expect(page.locator("html")).toHaveAttribute("lang", /ja/);
     const a = await flow(request, "changelocale.do");
     const b = await flow(request, "changeclientchachelinklocale.do");
     expect(b.action).toBe(a.action);

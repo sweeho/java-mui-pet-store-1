@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clearCaches, desc, go, region, screenOf, update, profile } from "../api/harness";
+import { clearCaches, desc, go, region, screen, screenOf, update, profile } from "../api/harness";
 import { seedOnce } from "../api/seed";
 
 // Written from the approved cases of catalog-browsing (English storefront pages and shared chrome);
@@ -377,10 +377,12 @@ test.describe("catalog-browsing: English pages", () => {
   });
 
   // case: SWHJ9-C-1701@v1
-  test("[SWHJ9-C-1701] every page lays out title, banner, then sidebar 20%, body 60% and mylist, then advicebanner and footer, as UTF-8 on white", async ({ page }) => {
+  test("[SWHJ9-C-1701] every page lays out title, banner, then sidebar 20%, body 60% and mylist, then advicebanner and footer, as UTF-8 on white", async ({ page, request }) => {
     const r = await page.goto("/catalog/en_US/main");
     expect(r?.headers()["content-type"]).toContain("text/html;charset=UTF-8");
-    await expect(page).toHaveTitle(/\S/);
+    const title = (await screen(request, "main", "en_US")).title;
+    expect(title).toBeTruthy();
+    await expect(region(page, "title")).toContainText(title);
     const y = async (n: string) => (await region(page, n).boundingBox())!.y;
     expect(await y("banner")).toBeLessThan(await y("sidebar"));
     expect(await y("sidebar")).toBeLessThan(await y("advicebanner"));

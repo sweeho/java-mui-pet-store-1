@@ -121,6 +121,8 @@ test.describe("catalog-browsing: Japanese pages", () => {
     const r = await page.goto("/catalog/ja_JP/main");
     expect(r?.headers()["content-type"]).toContain("text/html;charset=UTF-8");
     const box = async (n: string) => (await region(page, n).boundingBox())!;
+    await expect(region(page, "title")).toBeVisible();
+    expect((await box("title")).y).toBeLessThanOrEqual((await box("banner")).y);
     expect((await box("banner")).y).toBeLessThan((await box("sidebar")).y);
     expect((await box("sidebar")).x).toBeLessThan((await box("body")).x);
     expect((await box("body")).x).toBeLessThan((await box("mylist")).x);

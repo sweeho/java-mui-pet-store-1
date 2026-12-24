@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clearCaches, desc, go, profile, region, screenOf } from "../api/harness";
+import { clearCaches, desc, go, profile, region, screenOf, update } from "../api/harness";
 import { seedOnce } from "../api/seed";
 
 // Written from the approved cases of catalog-browsing (Simplified Chinese storefront pages); each
@@ -31,17 +31,18 @@ test.describe("catalog-browsing: Chinese pages", () => {
   // case: SWHJ9-C-1435@v1
   test("[SWHJ9-C-1435] the Chinese category page copies start and count from the request when count is present, otherwise 0 and 2, in zh_CN", async ({ page }) => {
     await go(page, "zh_CN", "category", { category_id: "DOGS" });
-    expect(await screenOf(page).getByRole("link").filter({ hasText: /\S/ }).count()).toBeGreaterThan(0);
-    const first = await screenOf(page).textContent();
-    const dnext = await hrefOf(screenOf(page).getByRole("link", { name: "后一页" }));
-    expect(dnext).toMatch(/start=2(&|$)/);
-    expect(dnext).toMatch(/count=2(&|$)/);
+    const s = screenOf(page);
+    expect(await s.locator('a[href*="product_id="]').count()).toBe(2);
+    await expect(s).toContainText("Bulldog");
+    await expect(s).not.toContainText("Poodle");
     await clearCaches(page.request);
     await go(page, "zh_CN", "category", { category_id: "DOGS", start: 2, count: 2 });
-    expect(await screenOf(page).textContent()).not.toBe(first);
-    const dprev = await hrefOf(screenOf(page).getByRole("link", { name: "前一页" }));
-    expect(dprev).toMatch(/start=0(&|$)/);
-    expect(dprev).toMatch(/count=2(&|$)/);
+    await expect(screenOf(page)).toContainText("Poodle");
+    await expect(screenOf(page)).not.toContainText("Bulldog");
+    await clearCaches(page.request);
+    await go(page, "zh_CN", "category", { category_id: "DOGS", start: 3, count: 1 });
+    expect(await screenOf(page).locator('a[href*="product_id="]').count()).toBe(1);
+    await expect(screenOf(page)).toContainText("Retriever");
     await clearCaches(page.request);
     const r = await page.goto("/catalog/zh_CN/category?category_id=DOGS&count=2&start=abc");
     expect(r?.status()).toBeLessThan(500);
@@ -176,8 +177,24 @@ test.describe("catalog-browsing: Chinese pages", () => {
     await expect(s).toContainText("这个种类的商品");
     const links = s.locator('a[href*="product_id="]');
     expect(await links.count()).toBe(2);
-    expect(await hrefOf(links.first())).toContain("product_id=K9-");
-    expect(await s.locator("script").count()).toBe(0);
+    expect(await hrefOf(links.first())).toContain("product_id=K9-BD-01");
+    await expect(links.first()).toHaveText("Bulldog");
+    await expect(links.nth(1)).toHaveText("Dalmation");
+    await expect(s).toContainText("Friendly dog from England (zh)");
+    await expect(s).toContainText("Great dog for a Fire Station (zh)");
+    const key = { productid: "K9-BD-01", locale: "zh_CN" };
+    try {
+      await update(page.request, "product_details", key, { name: "<b>Bull</b>", descn: "<i>wild</i> & loud" });
+      await clearCaches(page.request);
+      await go(page, "zh_CN", "category", { category_id: "DOGS" });
+      const t = screenOf(page);
+      await expect(t.locator('a[href*="product_id=K9-BD-01"]')).toHaveText("<b>Bull</b>");
+      await expect(t).toContainText("<i>wild</i> & loud");
+      expect(await t.locator("b, i").count()).toBe(0);
+    } finally {
+      await update(page.request, "product_details", key, { name: "Bulldog", descn: "Friendly dog from England (zh)" });
+      await clearCaches(page.request);
+    }
   });
 
   // case: SWHJ9-C-1704@v1

@@ -165,7 +165,10 @@ test.describe("catalog-browsing: SQL statements file", () => {
     expect(ok.result.database).toBe("cloudscape");
     const f = await run(request, "sql.loadFile", { fileName: "missing.xml", database: "cloudscape", inject: { fail: "io", message: "cannot read" } });
     expect(f.errorType).toBe("CatalogSystemException");
-    expect((f.stderr ?? []).join("\n")).toContain("cannot read");
+    const err = (f.stderr ?? []).join("\n");
+    expect(err).toContain("cannot read");
+    // a printed stack trace: the exception line followed by at least one "at <frame>" line
+    expect(err).toMatch(/\n\s+at\s+\S+/);
   });
 
   // case: SWHJ9-C-1462@v1
