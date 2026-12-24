@@ -36,6 +36,7 @@ test.describe("order-administration: rich-client XML endpoint and admin request 
   }) => {
     await op(request, "inject", { ordersForStatus: "null" });
     const r = await appl(request, "<Type>GETORDERS</Type><Status>DENIED</Status>");
+    expect(r.text).toContain("null");
     expect(r.text).not.toContain("<Order>");
     expect(r.text).not.toContain("<Status>");
   });

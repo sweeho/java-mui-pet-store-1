@@ -149,10 +149,11 @@ test.describe("order-administration: admin pages and client window", () => {
   }) => {
     await openClient(page);
     const table = page.getByTestId("orders-view-table");
-    await expect(table.getByRole("columnheader", { name: "ID" })).toHaveAttribute(
-      "aria-sort",
-      /none|ascending|descending/,
-    );
+    const head = table.getByRole("columnheader", { name: "ID" });
+    await head.click();
+    await expect(head).toHaveAttribute("aria-sort", "ascending");
+    await head.click({ modifiers: ["Shift"] });
+    await expect(head).toHaveAttribute("aria-sort", "descending");
     await expect(table.getByRole("textbox")).toHaveCount(0);
     await expect(table.getByRole("columnheader")).toHaveAttribute("draggable", "false");
   });
@@ -449,13 +450,19 @@ test.describe("order-administration: sales charts", () => {
   // case: SWHJ9-C-0297@v1
   test("[SWHJ9-C-0297] a sales date not in MM/dd/yyyy shows the Error dialog and the chart is unchanged", async ({
     page,
+    request,
   }) => {
     await openClient(page);
     await openSales(page);
-    await page.getByLabel("Start Date").first().fill("2002-01-01");
-    await page.getByRole("button", { name: "Get Data" }).first().click();
+    await page.getByTestId("chart-north-panel").getByLabel("Start Date").fill("2002-01-01");
+    await page.getByTestId("chart-north-panel").getByRole("button", { name: "Get Data" }).click();
     await expect(dialog(page)).toContainText("Error");
     await expect(dialog(page)).toContainText("Dates must be in the format of MM/dd/yyyy");
+    expect((await op(request, "last-chart-request")).result).toBeNull();
+    await dialog(page).getByRole("button").first().click();
+    await expect(page.getByTestId("chart-north-panel").getByLabel("End Date")).toHaveValue(
+      "12/31/2002",
+    );
   });
 
   // case: SWHJ9-C-0485@v1
@@ -465,14 +472,14 @@ test.describe("order-administration: sales charts", () => {
     await openClient(page);
     await openSales(page);
     await page.getByRole("tab", { name: "Bar Chart" }).click();
-    const start = page.getByLabel("Start Date");
+    const start = page.getByTestId("chart-north-panel").getByLabel("Start Date");
     const before = await start.inputValue();
     await start.fill("garbage");
     await page.getByRole("button", { name: "Get Data" }).click();
     await expect(dialog(page)).toContainText("Dates must be in the format of MM/dd/yyyy");
     await dialog(page).getByRole("button").first().click();
     await page.getByRole("tab", { name: "Bar Chart" }).click();
-    expect(await page.getByLabel("Start Date").inputValue()).toBe(before);
+    expect(await page.getByTestId("chart-north-panel").getByLabel("Start Date").inputValue()).toBe(before);
   });
 
   // case: SWHJ9-C-0490@v1
@@ -483,8 +490,8 @@ test.describe("order-administration: sales charts", () => {
     await openClient(page);
     await openSales(page);
     await page.getByRole("tab", { name: "Pie Chart" }).click();
-    await page.getByLabel("End Date").fill("31/31/xx");
-    await page.getByRole("button", { name: "Get Data" }).click();
+    await page.getByTestId("chart-north-panel").getByLabel("End Date").fill("31/31/xx");
+    await page.getByTestId("chart-north-panel").getByRole("button", { name: "Get Data" }).click();
     await expect(dialog(page)).toContainText("Dates must be in the format of MM/dd/yyyy");
     expect((await op(request, "last-chart-request")).result).toBeNull();
   });
@@ -497,9 +504,9 @@ test.describe("order-administration: sales charts", () => {
     await openSales(page);
     await page.getByRole("tab", { name: "Pie Chart" }).click();
     await expect(page.getByText("Showing total % of sales per category")).toBeVisible();
-    await expect(page.getByLabel("Start Date")).toBeVisible();
-    await expect(page.getByLabel("End Date")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Get Data" })).toBeVisible();
+    await expect(page.getByTestId("chart-north-panel").getByLabel("Start Date")).toBeVisible();
+    await expect(page.getByTestId("chart-north-panel").getByLabel("End Date")).toBeVisible();
+    await expect(page.getByTestId("chart-north-panel").getByRole("button", { name: "Get Data" })).toBeVisible();
     await page.getByRole("tab", { name: "Bar Chart" }).click();
     await expect(page.getByText("Showing total # of sales per category")).toBeVisible();
   });
@@ -528,6 +535,8 @@ test.describe("order-administration: sales charts", () => {
     await page.getByRole("tab", { name: "Pie Chart" }).click();
     const north = page.getByTestId("chart-north-panel");
     await expect(north).toContainText("Showing total % of sales per category");
+    await expect(north).toContainText("from");
+    await expect(north).toContainText("to");
     await expect(north.getByLabel("Start Date")).toHaveValue("1/1/2001");
     await expect(north.getByLabel("End Date")).toHaveValue("12/31/2002");
     await expect(north.getByRole("button", { name: "Get Data" })).toBeVisible();
@@ -541,9 +550,9 @@ test.describe("order-administration: sales charts", () => {
     await openClient(page);
     await openSales(page);
     await page.getByRole("tab", { name: "Bar Chart" }).click();
-    await page.getByLabel("Start Date").fill("02/01/2002");
-    await page.getByLabel("End Date").fill("03/01/2002");
-    await page.getByRole("button", { name: "Get Data" }).click();
+    await page.getByTestId("chart-north-panel").getByLabel("Start Date").fill("02/01/2002");
+    await page.getByTestId("chart-north-panel").getByLabel("End Date").fill("03/01/2002");
+    await page.getByTestId("chart-north-panel").getByRole("button", { name: "Get Data" }).click();
     await expect
       .poll(async () => (await op(request, "last-chart-request")).result)
       .toMatchObject({ type: "ORDERS", start: "02/01/2002", end: "03/01/2002" });
@@ -557,9 +566,9 @@ test.describe("order-administration: sales charts", () => {
     await openClient(page);
     await openSales(page);
     await page.getByRole("tab", { name: "Pie Chart" }).click();
-    await page.getByLabel("Start Date").fill("02/01/2002");
-    await page.getByLabel("End Date").fill("03/01/2002");
-    await page.getByRole("button", { name: "Get Data" }).click();
+    await page.getByTestId("chart-north-panel").getByLabel("Start Date").fill("02/01/2002");
+    await page.getByTestId("chart-north-panel").getByLabel("End Date").fill("03/01/2002");
+    await page.getByTestId("chart-north-panel").getByRole("button", { name: "Get Data" }).click();
     await expect
       .poll(async () => (await op(request, "last-chart-request")).result)
       .toMatchObject({ type: "REVENUE", start: "02/01/2002", end: "03/01/2002" });
