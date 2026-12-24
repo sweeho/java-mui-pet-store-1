@@ -409,6 +409,11 @@ test.describe("order-administration: admin pages and client window", () => {
   }) => {
     await openClient(page);
     await openSales(page);
+    let warned = false;
+    page.on("dialog", async (d) => {
+      warned = true;
+      await d.dismiss();
+    });
     await page.route("**/api/admin/appl-request**", async (route) => {
       await new Promise((r) => setTimeout(r, 400));
       await route.continue();
@@ -416,6 +421,12 @@ test.describe("order-administration: admin pages and client window", () => {
     await page.getByRole("button", { name: "Get Data" }).first().click();
     await expect(status(page)).toHaveText("Retrieving data from the server...");
     await expect(page.getByRole("button", { name: "Refresh Data" })).toBeDisabled();
+    // No warning appears before the request: it runs and completes.
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(status(page)).toHaveText(/^\s*$/);
+    await expect(page.getByRole("button", { name: "Refresh Data" })).toBeEnabled();
+    expect(warned).toBe(false);
+    await expect(dialog(page)).toHaveCount(0);
   });
 
   // case: SWHJ9-C-0481@v1
@@ -703,11 +714,17 @@ test.describe("order-administration: client behaviour", () => {
   // case: SWHJ9-C-0371@v1
   test("[SWHJ9-C-0371] the About dialog is 320 by 150 and not resizable", async ({ page }) => {
     await openClient(page);
-    await menu(page, "Help", "About Pet Store Admin");
-    const box = await dialog(page).boundingBox();
-    expect(Math.round(box!.width)).toBe(320);
-    expect(Math.round(box!.height)).toBe(150);
+    await page.getByRole("button", { name: "About Pet Store Admin" }).click();
+    await expect(dialog(page)).toBeVisible();
+    const box = (await dialog(page).boundingBox())!;
+    expect(Math.round(box.width)).toBe(320);
+    expect(Math.round(box.height)).toBe(150);
     await expect(dialog(page)).toHaveAttribute("data-resizable", "false");
+    // The display text label is at the north (top) of the content.
+    const label = dialog(page).getByText("About the Pet Store Admin Client");
+    await expect(label).toBeVisible();
+    const lb = (await label.boundingBox())!;
+    expect(lb.y + lb.height / 2).toBeLessThan(box.y + box.height / 2);
   });
 
   // case: SWHJ9-C-0396@v1
@@ -802,8 +819,12 @@ test.describe("order-administration: client behaviour", () => {
     await expect(toggles.first()).toHaveAttribute("aria-pressed", "true");
     await expect(toggles.first()).toHaveAttribute("title", /.+/);
     await expect(toggles.first()).toHaveText("");
+    await expect(toggles.nth(1)).toHaveAttribute("aria-pressed", "false");
+    await expect(toggles.nth(1)).toHaveAttribute("title", /.+/);
+    await expect(toggles.nth(1)).toHaveText("");
     await toggles.nth(1).click();
     await expect(toggles.first()).toHaveAttribute("aria-pressed", "false");
+    await expect(toggles.nth(1)).toHaveAttribute("aria-pressed", "true");
     await expect(bar.getByRole("separator")).toHaveCount(1);
   });
 });
