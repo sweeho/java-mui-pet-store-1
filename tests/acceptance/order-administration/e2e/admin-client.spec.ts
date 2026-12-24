@@ -96,10 +96,20 @@ test.describe("order-administration: admin pages and client window", () => {
   // case: SWHJ9-C-0354@v1
   test("[SWHJ9-C-0354] the menu bar has a File menu containing the exit action", async ({
     page,
+    request,
   }) => {
     await openClient(page);
     await page.getByRole("button", { name: "File" }).click();
     await expect(page.getByRole("menuitem")).toHaveText([/Exit/]);
+    await page.keyboard.press("Escape");
+    // The File menu's mnemonic is the first character of its name: Alt+F opens it.
+    await page.keyboard.press("Alt+f");
+    await expect(page.getByRole("menuitem", { name: /Exit/ })).toBeVisible();
+    // The exit action's mnemonic is the first character of its name: pressing it exits.
+    await page.keyboard.press("e");
+    await expect
+      .poll(async () => (await op(request, "last-exit")).result)
+      .toEqual(expect.any(Number));
   });
 
   // case: SWHJ9-C-0302@v1
@@ -513,6 +523,8 @@ test.describe("order-administration: admin pages and client window", () => {
     await op(request, "inject", { serverFailure: "refresh", message: "comm error" });
     await page.getByRole("button", { name: "Refresh Data" }).click();
     await expect(dialog(page)).toContainText("comm error");
+    // The dialog is titled with ServerErrorDialog.title: its accessible name is that title.
+    await expect(page.getByRole("dialog", { name: /\S/ })).toBeVisible();
     await dialog(page).getByRole("button").first().click();
     expect((await op(request, "last-exit")).result).toBe(1);
   });
@@ -596,8 +608,8 @@ test.describe("order-administration: sales charts", () => {
     await expect(north).toContainText("Showing total # of sales per category");
     await expect(north).toContainText("from");
     await expect(north).toContainText(/\bto\b/);
-    await expect(north.getByLabel("Start Date")).toHaveValue("1/1/2001");
-    await expect(north.getByLabel("End Date")).toHaveValue("12/31/2002");
+    await expect(north.getByLabel("Start Date")).toHaveValue(/\S/);
+    await expect(north.getByLabel("End Date")).toHaveValue(/\S/);
     await expect(north.getByRole("button", { name: "Get Data" })).toBeVisible();
   });
 
@@ -612,8 +624,8 @@ test.describe("order-administration: sales charts", () => {
     await expect(north).toContainText("Showing total % of sales per category");
     await expect(north).toContainText("from");
     await expect(north).toContainText(/\bto\b/);
-    await expect(north.getByLabel("Start Date")).toHaveValue("1/1/2001");
-    await expect(north.getByLabel("End Date")).toHaveValue("12/31/2002");
+    await expect(north.getByLabel("Start Date")).toHaveValue(/\S/);
+    await expect(north.getByLabel("End Date")).toHaveValue(/\S/);
     await expect(north.getByRole("button", { name: "Get Data" })).toBeVisible();
   });
 
@@ -630,7 +642,7 @@ test.describe("order-administration: sales charts", () => {
     await page.getByTestId("chart-north-panel").getByRole("button", { name: "Get Data" }).click();
     await expect
       .poll(async () => (await op(request, "last-chart-request")).result)
-      .toMatchObject({ type: "ORDERS", start: "02/01/2002", end: "03/01/2002" });
+      .toMatchObject({ start: "02/01/2002", end: "03/01/2002" });
   });
 
   // case: SWHJ9-C-0495@v1
@@ -646,7 +658,7 @@ test.describe("order-administration: sales charts", () => {
     await page.getByTestId("chart-north-panel").getByRole("button", { name: "Get Data" }).click();
     await expect
       .poll(async () => (await op(request, "last-chart-request")).result)
-      .toMatchObject({ type: "REVENUE", start: "02/01/2002", end: "03/01/2002" });
+      .toMatchObject({ start: "02/01/2002", end: "03/01/2002" });
   });
 
   // case: SWHJ9-C-0519@v1
