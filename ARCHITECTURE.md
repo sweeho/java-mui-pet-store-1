@@ -17,6 +17,14 @@
 | Hosting and delivery     | GitHub Actions; the image runs wherever a container runs                                                                                                                                                                                      |
 | Observability            | Spring Boot Actuator, Micrometer with its Prometheus registry, JSON logs (Logback, Elastic Common Schema)                                                                                                                                     |
 
+## Topology
+
+Users reach the React frontend (a single-page app served by the Spring Boot jar), which calls the
+Spring Boot API under `/api` with a bearer token. The API reads and writes SQL Server over TLS with
+connect and statement time limits, fetches signing keys from Entra ID (the OpenID Connect provider,
+which also signs users in through the browser), and sends order and batch-failure mail through an
+SMTP relay that is not built here.
+
 ## Data flow
 
 The browser loads the frontend. In development Vite serves it and sends `/api` to the backend; in
@@ -54,3 +62,10 @@ served carries its `trace.id` (`TraceIdFilter`: the caller's `traceparent` trace
 one, answered in `X-Trace-Id`). The image serves the built frontend; a path under `assets/` or with
 a dot is a file, any other path not under `/api`, `/actuator` or `/v3` loads the page
 (`SpaController`).
+
+## Key Decisions
+
+- **One frontend shell; a capability adds a route, never its own chrome.** The route table in the
+  frontend is the single list of primary areas, used by the rail, the landing page and the router.
+  Rationale: nine capabilities share navigation and page states. Authored in change
+  `swhj9-i-0001-bootstrap-landing-page-and`.
