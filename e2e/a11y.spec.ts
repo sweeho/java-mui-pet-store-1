@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { expectNoSeriousA11yViolations } from "./a11y";
 
 /**
@@ -12,9 +12,12 @@ for (const size of [
   { name: "phone", width: 375, height: 812 },
   { name: "desktop", width: 1280, height: 720 },
 ]) {
-  test(`home page has no serious accessibility violations (${size.name})`, async ({ page }) => {
-    await page.setViewportSize({ width: size.width, height: size.height });
-    await page.goto("/");
-    await expectNoSeriousA11yViolations(page);
-  });
+  for (const route of ["/", "/catalog"]) {
+    test(`${route} has no serious accessibility violations (${size.name})`, async ({ page }) => {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await page.goto(route);
+      await expect(page.getByRole("main")).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+    });
+  }
 }

@@ -1,0 +1,136 @@
+{
+  "key": "SWHJ9-MCK-18",
+  "mockup": "artifacts/SWHJ9-S-0001/design/mobile-access-denied-mobile.html",
+  "url": "http://127.0.0.1:5193/orders",
+  "width": 390,
+  "at": "2026-12-24T21:37:30.304Z",
+  "pixelDifference": 0.1041,
+  "pageHeights": {
+    "mockup": 844,
+    "built": 844
+  },
+  "fonts": {
+    "mockup": {
+      "Arial": "loaded",
+      "system-ui": "loaded"
+    },
+    "built": {
+      "Arial": "loaded",
+      "system-ui": "loaded"
+    },
+    "builtNotLoaded": []
+  },
+  "differences": [
+    {
+      "kind": "style",
+      "text": "Open navigation",
+      "prop": "size",
+      "mockup": "13.3333px",
+      "built": "24px"
+    },
+    {
+      "kind": "missing",
+      "text": "2",
+      "mockup": "a at 334,4"
+    },
+    {
+      "kind": "missing",
+      "text": "Home / Orders",
+      "mockup": "div at 16,72"
+    },
+    {
+      "kind": "style",
+      "text": "You don't have access to Orders",
+      "prop": "position",
+      "mockup": "67,309",
+      "built": "67,334"
+    },
+    {
+      "kind": "style",
+      "text": "This area is for store administrators. Sign in with an administrator account, or go back to the store.",
+      "prop": "position",
+      "mockup": "33,343",
+      "built": "41,365"
+    },
+    {
+      "kind": "missing",
+      "text": "Sign in as administrator",
+      "mockup": "button at 33,408"
+    },
+    {
+      "kind": "style",
+      "text": "Back to home",
+      "prop": "position",
+      "mockup": "33,468",
+      "built": "41,430"
+    },
+    {
+      "kind": "style",
+      "text": "Pet Store · © 2026",
+      "prop": "position",
+      "mockup": "16,741",
+      "built": "16,731"
+    },
+    {
+      "kind": "style",
+      "text": "Catalog",
+      "prop": "position",
+      "mockup": "16,769",
+      "built": "16,759"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "size",
+      "mockup": "12px",
+      "built": "24px"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "color",
+      "mockup": "rgb(30, 90, 168)",
+      "built": "rgb(28, 36, 48)"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "radius",
+      "mockup": "0px",
+      "built": "50%"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "box",
+      "mockup": "22x32",
+      "built": "48x48"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "position",
+      "mockup": "72,769",
+      "built": "334,4"
+    },
+    {
+      "kind": "style",
+      "text": "Account",
+      "prop": "position",
+      "mockup": "109,769",
+      "built": "109,759"
+    },
+    {
+      "kind": "style",
+      "text": "Suppliers",
+      "prop": "position",
+      "mockup": "217,769",
+      "built": "217,759"
+    },
+    {
+      "kind": "extra",
+      "text": "/",
+      "built": "li at 55,73"
+    }
+  ]
+}

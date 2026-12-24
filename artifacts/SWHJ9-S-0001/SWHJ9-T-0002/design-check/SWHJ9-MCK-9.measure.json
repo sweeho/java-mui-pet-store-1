@@ -1,0 +1,108 @@
+{
+  "key": "SWHJ9-MCK-9",
+  "mockup": "artifacts/SWHJ9-S-0001/design/default-landing-page.html",
+  "url": "http://127.0.0.1:5191/",
+  "width": 1440,
+  "at": "2026-12-24T21:37:06.394Z",
+  "pixelDifference": 0.0482,
+  "pageHeights": {
+    "mockup": 900,
+    "built": 900
+  },
+  "fonts": {
+    "mockup": {
+      "system-ui": "loaded"
+    },
+    "built": {
+      "system-ui": "loaded"
+    },
+    "builtNotLoaded": []
+  },
+  "differences": [
+    {
+      "kind": "style",
+      "text": "English",
+      "prop": "position",
+      "mockup": "1088,10",
+      "built": "1209,10"
+    },
+    {
+      "kind": "missing",
+      "text": "Cart (2)",
+      "mockup": "a at 1226,10"
+    },
+    {
+      "kind": "missing",
+      "text": "Sign in",
+      "mockup": "button at 1340,10"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "weight",
+      "mockup": "500",
+      "built": "600"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "color",
+      "mockup": "rgb(28, 36, 48)",
+      "built": "rgb(30, 90, 168)"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "box",
+      "mockup": "215x40",
+      "built": "83x36"
+    },
+    {
+      "kind": "style",
+      "text": "Cart",
+      "prop": "position",
+      "mockup": "12,175",
+      "built": "1341,10"
+    },
+    {
+      "kind": "missing",
+      "text": "Not signed in Sign in to check out",
+      "mockup": "div at 62,852"
+    },
+    {
+      "kind": "missing",
+      "text": "Not signed in",
+      "mockup": "b at 62,852"
+    },
+    {
+      "kind": "missing",
+      "text": "Orders — approve, deny and sales charts Review pending orders and sales by category.",
+      "mockup": "a at 264,583"
+    },
+    {
+      "kind": "missing",
+      "text": "Orders — approve, deny and sales charts",
+      "mockup": "p at 281,648"
+    },
+    {
+      "kind": "missing",
+      "text": "Review pending orders and sales by category.",
+      "mockup": "p at 281,693"
+    },
+    {
+      "kind": "extra",
+      "text": "Orders — order administration Approve or deny pending orders and see sales by category.",
+      "built": "a at 265,583"
+    },
+    {
+      "kind": "extra",
+      "text": "Orders — order administration",
+      "built": "p at 281,647"
+    },
+    {
+      "kind": "extra",
+      "text": "Approve or deny pending orders and see sales by category.",
+      "built": "p at 281,691"
+    }
+  ]
+}
