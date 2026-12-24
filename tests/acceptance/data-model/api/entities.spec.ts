@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { res, failure, desc, insert, put, rows, get, roundTrip, cascade, expectTx, uid } from "./harness";
+import { res, failure, desc, insert, put, rows, get, columns, roundTrip, cascade, expectTx, uid } from "./harness";
 
 // Written from the approved cases of data-model; each test cites its case above it.
 
@@ -201,6 +201,9 @@ test.describe("data-model: entities", () => {
   // case: SWHJ9-C-2160@v1
   test("[SWHJ9-C-2160] Address holds seven fields in order entity", async ({ request }) => {
   await roundTrip(request, "address", {"zipCode":"94000","streetName1":"1 Main","streetName2":"Apt 2","state":"CA","city":"Oslo","country":"US"});
+  const c = await columns(request, "address");
+  expect(new Set(c.map((x) => x.name.toLowerCase())).size, "seven stored fields: key plus six").toBe(7);
+  expect(c.some((x) => x.key)).toBe(true);
   });
 
   // case: SWHJ9-C-2161@v1

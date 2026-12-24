@@ -35,6 +35,7 @@ test.describe("data-model: descriptors", () => {
   test("[SWHJ9-C-1796] ContactInfo removal is transactional, others undeclared", async ({ request }) => {
   const t = await desc(request, "transactions");
   expect(["Required", "RequiresNew", "Mandatory"]).toContain(t.ContactInfo?.remove);
+  expect(Object.keys(t.ContactInfo ?? {}).filter((m) => m !== "remove"), "no other ContactInfo operation declares a transaction").toEqual([]);
   });
 
   // case: SWHJ9-C-1797@v1
@@ -374,6 +375,13 @@ test.describe("data-model: descriptors", () => {
     const r = await res(request, "locator.lookup", { kind, name: "n" });
     expect(r.type, kind).toBe(kind);
     expect(r.cached, kind).toBe(false);
+  }
+  // url and string settings are never cached: a repeat lookup still reports uncached.
+  // queue, topic and dataSource are cached from the second lookup on (C-2295, C-2297, C-2298), so only their first lookup is uncached.
+  for (const kind of ["url", "string"]) {
+    const name = uid(kind);
+    await res(request, "locator.lookup", { kind, name });
+    expect((await res(request, "locator.lookup", { kind, name })).cached, `${kind} repeat`).toBe(false);
   }
   });
 

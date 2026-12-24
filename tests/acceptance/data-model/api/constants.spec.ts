@@ -514,6 +514,9 @@ test.describe("data-model: constants", () => {
   // case: SWHJ9-C-2093@v1
   test("[SWHJ9-C-2093] Address persists seven fields", async ({ request }) => {
   await roundTrip(request, "address", {"zipCode":"94000","streetName1":"1 Main","streetName2":"Apt 2","state":"CA","city":"Oslo","country":"US"});
+  const c = await columns(request, "address");
+  expect(new Set(c.map((x) => x.name.toLowerCase())).size, "seven stored fields: key plus six").toBe(7);
+  expect(c.some((x) => x.key)).toBe(true);
   });
 
   // case: SWHJ9-C-2094@v1

@@ -150,6 +150,7 @@ test.describe("data-model: seed", () => {
   const ds = await desc(request, "datasources");
   for (const n of ["jdbc/petstore/PetStoreDB", "jdbc/supplier/SupplierDB", "jdbc/opc/OPCDB"]) expect(ds.names, n).toContain(n);
   expect(new Set(ds.databases).size).toBe(3);
+  for (const k of ["petstore", "supplier", "opc"]) expect(ds[k]?.xa, `${k} is an XA datasource`).toBe(true);
   });
 
   // case: SWHJ9-C-1909@v1
