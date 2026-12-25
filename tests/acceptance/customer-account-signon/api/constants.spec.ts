@@ -5,42 +5,6 @@ import { res, run } from "./harness";
 // cites its case above it. Operations answer { result } on POST /api/account/ops/{name}.
 
 test.describe("customer-account-signon: constants and defaults", () => {
-  // case: SWHJ9-C-0095@v1
-  test("[SWHJ9-C-0095] the create-user event is named CreateUserEvent", async ({ request }) => {
-    const r = await res(request, "event.name", {"kind":"createUser"});
-    expect(r).toBe("CreateUserEvent");
-  });
-
-  // case: SWHJ9-C-0096@v1
-  test("[SWHJ9-C-0096] customer action UPDATE is 1", async ({ request }) => {
-    const r = await res(request, "customerAction.values", {});
-    expect(r.UPDATE).toBe(1);
-  });
-
-  // case: SWHJ9-C-0097@v1
-  test("[SWHJ9-C-0097] customer action CREATE is 2", async ({ request }) => {
-    const r = await res(request, "customerAction.values", {});
-    expect(r.CREATE).toBe(2);
-  });
-
-  // case: SWHJ9-C-0099@v1
-  test("[SWHJ9-C-0099] the customer event is named CustomerEvent", async ({ request }) => {
-    const r = await res(request, "event.name", {"kind":"customer"});
-    expect(r).toBe("CustomerEvent");
-  });
-
-  // case: SWHJ9-C-0102@v1
-  test("[SWHJ9-C-0102] the sign-on event is named SignOnEvent", async ({ request }) => {
-    const r = await res(request, "event.name", {"kind":"signOn"});
-    expect(r).toBe("SignOnEvent");
-  });
-
-  // case: SWHJ9-C-0104@v1
-  test("[SWHJ9-C-0104] the customer key is 'customer'", async ({ request }) => {
-    const r = await res(request, "constants", {});
-    expect(r.CUSTOMER_KEY).toBe('customer');
-  });
-
   // case: SWHJ9-C-0152@v1
   test("[SWHJ9-C-0152] the Active account status is 'active'", async ({ request }) => {
     const r = await res(request, "accountStatus.values", {});

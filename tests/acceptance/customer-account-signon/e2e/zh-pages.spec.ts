@@ -7,11 +7,6 @@ import { field, screen, seedAndSignOn, seedCustomer, signOn, startCreate, uid } 
 const opt = (page: import("@playwright/test").Page, name: string) => field(page, name).locator("option");
 
 test.describe("customer-account-signon: Chinese pages", () => {
-
-
-
-
-
   // case: SWHJ9-C-0129@v1
   test("[SWHJ9-C-0129] the summary language select is labelled 我喜欢的 PetStore 语言界面是 and defaults to zh_CN", async ({ page }) => {
     await startCreate(page, "zh_CN", uid("zs"));
@@ -22,9 +17,6 @@ test.describe("customer-account-signon: Chinese pages", () => {
     await expect(page.getByText("我喜欢的宠物种类是")).toBeVisible();
     await expect(field(page, "favorite_category")).toHaveValue("BIRDS");
   });
-
-
-
 
   // case: SWHJ9-C-0133@v1
   test("[SWHJ9-C-0133] the city, street, country, telephone and e-mail fields of the Chinese edit page", async ({ page }) => {
@@ -38,7 +30,6 @@ test.describe("customer-account-signon: Chinese pages", () => {
     await expect(field(page, "country_a")).toHaveValue("Canada");
   });
 
-
   // case: SWHJ9-C-0135@v1
   test("[SWHJ9-C-0135] a failed Chinese sign-on shows 登录错误！, the two texts and a link back to sign-on", async ({ page }) => {
     await signOn(page, "zh_CN", uid("ghost"), "nope");
@@ -47,7 +38,5 @@ test.describe("customer-account-signon: Chinese pages", () => {
     await expect(page.getByText("您输入的用户名和密码不正确！请再次输入！")).toBeVisible();
     await expect(page.getByRole("link", { name: "返回登录页" })).toHaveAttribute("href", /signon/);
   });
-
-
 
 });

@@ -8,9 +8,6 @@ import { field, screen } from "./helpers";
 // j_security_check with j_username and j_password.
 
 test.describe("customer-account-signon: admin and supplier login pages", () => {
-
-
-
   // case: SWHJ9-C-0150@v1
   test("[SWHJ9-C-0150] after a failed supplier login the Login Error page offers the return link", async ({ page }) => {
     await page.goto("/account/supplier/login");
@@ -22,9 +19,5 @@ test.describe("customer-account-signon: admin and supplier login pages", () => {
     await expect(page.getByText("Please check your Username and Password.")).toBeVisible();
     await expect(page.getByRole("link", { name: "Return to Sign in Page" })).toBeVisible();
   });
-
-
-
-
 
 });

@@ -7,13 +7,6 @@ import { field, open, screen, seedAndSignOn, seedCustomer, signOn, startCreate, 
 const opt = (page: import("@playwright/test").Page, name: string) => field(page, name).locator("option");
 
 test.describe("customer-account-signon: English pages", () => {
-
-
-
-
-
-
-
   // case: SWHJ9-C-0114@v1
   test("[SWHJ9-C-0114] the create form's Profile Information has language, category, two unchecked boxes and Submit", async ({ page }) => {
     await startCreate(page, "en_US", uid("new"));
@@ -32,8 +25,6 @@ test.describe("customer-account-signon: English pages", () => {
     await expect(page.getByText("Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Submit" })).toBeVisible();
   });
-
-
 
   // case: SWHJ9-C-0116@v1
   test("[SWHJ9-C-0116] the edit page's profile section has language, category and preference checkboxes checked per profile", async ({ page }) => {
@@ -80,14 +71,6 @@ test.describe("customer-account-signon: English pages", () => {
     await expect(screen(page)).toContainText("There were errors signing you in. The user name and password you entered were not found in our records. Please try again.");
   });
 
-
-
-
-
-
-
-
-
   // case: SWHJ9-C-0255@v1
   test("[SWHJ9-C-0255] the email input is 12 characters wide yet accepts 70", async ({ page }) => {
     await seedAndSignOn(page, "en_US");
@@ -99,10 +82,5 @@ test.describe("customer-account-signon: English pages", () => {
     await e.fill(long);
     await expect(e).toHaveValue(long);
   });
-
-
-
-
-
 
 });

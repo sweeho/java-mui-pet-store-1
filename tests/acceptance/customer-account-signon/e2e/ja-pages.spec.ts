@@ -15,9 +15,6 @@ async function submitBlanking(page: import("@playwright/test").Page, names: stri
 }
 
 test.describe("customer-account-signon: Japanese pages", () => {
-
-
-
   // case: SWHJ9-C-0117@v1
   test("[SWHJ9-C-0117] under プロフィール情報 the preferred language and favorite category are non-editable selects with the profile value selected", async ({ page }) => {
     await seedAndSignOn(page, "ja_JP", { profileInfo: { preferredLanguage: "ja_JP", favoriteCategory: "DOGS" } });
@@ -46,7 +43,6 @@ test.describe("customer-account-signon: Japanese pages", () => {
     await expect(screen(page).getByText("いいえ", { exact: true }).first()).toHaveCSS("color", "rgb(255, 0, 0)");
   });
 
-
   // case: SWHJ9-C-0120@v1
   test("[SWHJ9-C-0120] the prefecture, city, street and country fields of the edit page", async ({ page }) => {
     await seedAndSignOn(page, "ja_JP", { contactInfo: { state: "大阪府" } });
@@ -73,7 +69,6 @@ test.describe("customer-account-signon: Japanese pages", () => {
     await expect(page.getByText("国名")).toBeVisible();
     await expect(opt(page, "country_a")).toHaveText(["アメリカ", "カナダ", "日本", "中国"]);
   });
-
 
   // case: SWHJ9-C-0122@v1
   test("[SWHJ9-C-0122] the Japanese sign-off page shows the thanks in green and the farewell", async ({ page }) => {
@@ -106,8 +101,6 @@ test.describe("customer-account-signon: Japanese pages", () => {
     await expect(page.getByText("ユーザ名とパスワードのご確認をお願いします。")).toBeVisible();
     await expect(page.getByRole("link", { name: "ログインページに戻る" })).toHaveAttribute("href", /signon/);
   });
-
-
 
   // case: SWHJ9-C-0254@v1
   test("[SWHJ9-C-0254] the Japanese duplicate-account page shows a red English 'Error:', a rule and the Japanese message", async ({ page }) => {
