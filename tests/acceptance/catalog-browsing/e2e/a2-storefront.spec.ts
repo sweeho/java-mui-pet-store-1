@@ -258,6 +258,7 @@ test.describe("catalog-browsing: a2 Chinese pages", () => {
     await expect(f).toContainText("我喜欢的商品列表");
     await expect(f).toContainText("在这里您可以购买您喜欢的商品");
     await expect(f.getByRole("link")).toHaveCount(10);
+    await expect(f.getByRole("link", { name: /前一页|后一页|Previous|Next/ })).toHaveCount(0);
   });
   // case: SWHJ9-C-2951@v1
   test("[SWHJ9-C-2951] nothing is shown when the favorites preference is not true", async ({ page }) => {
