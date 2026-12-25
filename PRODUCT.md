@@ -1,6 +1,6 @@
 # Pet Store Modernisation to Java MUI
 
-_PRD v4 · approved 2026-12-23 · by sweeho@gmail.com. Published from the Design Workbench — edit it there, not here._
+_PRD v5 · approved 2026-12-25 · by sweeho@gmail.com. Published from the Design Workbench — edit it there, not here._
 
 ## Summary
 
