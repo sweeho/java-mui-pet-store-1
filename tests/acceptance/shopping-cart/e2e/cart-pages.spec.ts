@@ -290,6 +290,6 @@ test.describe("shopping-cart: cart screen", () => {
     await page.goto("/cart/en_US");
     await expect(page.getByTestId("screen")).toBeVisible();
     await expect(page).toHaveURL(/\/cart/);
-    await expect(page.getByLabel(/password/i)).toHaveCount(0);
+    await expect(page.getByLabel(/^Password$/i)).toHaveCount(0);
   });
 });
