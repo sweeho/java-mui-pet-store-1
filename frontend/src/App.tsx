@@ -9,6 +9,7 @@ import { retryUnlessRefused, type AuthConfig } from "./lib/api";
 import { AccountPage } from "./pages/AccountPage";
 import { AreaPage } from "./pages/AreaPage";
 import { LandingPage } from "./pages/LandingPage";
+import { PopulatingPage } from "./pages/PopulatingPage";
 import { AREAS } from "./routes";
 import { theme } from "./theme";
 
@@ -23,6 +24,8 @@ const router = createBrowserRouter(
       children: [
         { path: "/", element: <LandingPage /> },
         { path: "/account", element: <AccountPage /> },
+        { path: "/populating", element: <PopulatingPage /> },
+        { path: "/data-model/populating", element: <PopulatingPage /> },
         ...AREAS.filter((a) => a.path !== "/account").map((a) => ({
           path: a.path,
           element: <AreaPage area={a.path.slice(1)} />,

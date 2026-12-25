@@ -75,7 +75,11 @@ class DatabaseObjectsTest {
         other,
         new ByteArrayResource(
             ("CREATE TABLE {schema}.app_user (id bigint PRIMARY KEY, name nvarchar(200),"
-                    + " email nvarchar(320))\nGO\n")
+                    + " email nvarchar(320))\nGO\n"
+                    + "CREATE TABLE {schema}.purchase_order (po_id nvarchar(40) PRIMARY KEY,"
+                    + " po_user_id nvarchar(50), po_date bigint, po_value decimal(12,2))\nGO\n"
+                    + "CREATE TABLE {schema}.order_manager (order_id nvarchar(40) PRIMARY KEY,"
+                    + " status nvarchar(20))\nGO\n")
                 .getBytes(StandardCharsets.UTF_8)),
         new ClassPathResource("db/objects.sql"));
     ThrowawayDatabase.dropSchema(dataSource, other);

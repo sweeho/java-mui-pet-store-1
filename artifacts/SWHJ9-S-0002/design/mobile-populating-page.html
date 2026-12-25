@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Populating page</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0" rel="stylesheet"><style>:root{--p:#1E5AA8;--pl:#E8F0FB;--pd:#163F78;--ok:#2E7D32;--okl:#E8F5E9;--t:#1C2430;--t2:#5A6473;--div:#E3E7ED;--bg:#F6F8FB;--paper:#fff;--r:8px}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;color:var(--t);background:var(--bg);line-height:1.45}
+.ic{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:20px;line-height:1;display:inline-block;width:20px;height:20px;overflow:hidden;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;flex:none}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:var(--r);font-weight:600;font-size:14px;cursor:pointer;border:1px solid transparent;text-decoration:none;white-space:nowrap}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:var(--pd)}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--p);color:#fff;display:grid;place-items:center}
+.logo .ic{font-variation-settings:'FILL' 1}
+.nav-g{font-size:12px;font-weight:600;color:var(--t2);padding:16px 12px 6px;letter-spacing:.02em}
+.nav a{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:var(--r);text-decoration:none;color:var(--t);cursor:pointer;font-size:14px}
+.nav a .ic{color:var(--t2)}.nav a:hover{background:var(--bg)}
+.nav a.on{background:var(--p);color:#fff;font-weight:600}.nav a.on .ic{color:#fff}
+.crumbs{font-size:12px;color:var(--t2);display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.crumbs a{color:var(--p);text-decoration:none;cursor:pointer}.crumbs a:hover{text-decoration:underline}
+h1{font-size:22px;font-weight:600;line-height:1.25}
+.lede{color:var(--t2);margin-top:4px}
+.card{background:var(--paper);border:1px solid var(--div);border-radius:var(--r);padding:16px}
+.bar{height:8px;border-radius:4px;background:var(--pl);overflow:hidden}.bar i{display:block;height:100%;background:var(--p);border-radius:4px;transition:width .4s}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.done{background:var(--okl);color:var(--ok)}.pill.run{background:var(--pl);color:var(--p)}.pill.wait{background:var(--bg);color:var(--t2);border:1px solid var(--div)}
+.mono{font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:13px}
+.steps{list-style:none;padding:0}
+.steps li{display:flex;align-items:flex-start;gap:12px;min-height:56px;border-top:1px solid var(--div);padding:8px 0}
+.steps li:first-child{border-top:0}
+.steps .si{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--bg);color:var(--t2)}
+.steps li.done .si{background:var(--okl);color:var(--ok)}.steps li.run .si{background:var(--pl);color:var(--p)}
+.steps b{font-weight:600;display:block}.steps .sd{color:var(--t2);font-size:12px}
+.steps .sx{flex:1;min-width:0}.steps .pill{margin-top:2px}
+@keyframes spin{to{transform:rotate(360deg)}}.steps li.run .si .ic{animation:spin 1.2s linear infinite}
+.loc{display:flex;gap:4px;margin:4px 0 0}.loc span{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bg);border:1px solid var(--div);color:var(--t2)}
+.note{display:flex;gap:8px;align-items:flex-start;color:var(--t2);font-size:13px}
+.mtop{position:sticky;top:0;z-index:3;height:56px;background:var(--paper);border-bottom:1px solid var(--div);display:flex;align-items:center;gap:4px;padding:0 4px}
+.iconbtn{width:48px;height:48px;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--t)}.iconbtn:hover{background:var(--bg)}
+.mtop .brand{flex:1}.mtop .btn{height:40px;margin-right:8px}
+.mmain{padding:16px}
+.mfoot{border-top:1px solid var(--div);background:var(--paper);padding:16px;color:var(--t2);font-size:12px;display:flex;flex-direction:column;gap:8px}
+.mfoot div{display:flex;gap:16px}.mfoot a{color:var(--t2);text-decoration:none;min-height:24px;cursor:pointer}
+.scrim{position:fixed;inset:0;background:rgba(28,36,48,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:300px;background:var(--paper);z-index:10;transform:translateX(-100%);transition:transform .2s;display:flex;flex-direction:column;padding:8px 12px 16px;overflow:auto}
+body.open .scrim{opacity:1;pointer-events:auto}body.open .drawer{transform:none}
+.drawer .dh{display:flex;align-items:center;justify-content:space-between;height:48px;padding-left:4px}
+.drawer .nav a{height:48px}
+.prog{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.prog h2{font-size:16px;font-weight:600}
+details.card summary{cursor:pointer;font-weight:600;min-height:24px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:13px;margin-top:12px}details.card dt{color:var(--t2)}
+</style></head><body>
+<header class="mtop"><button class="iconbtn" id="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="drawer"><span class="ic">menu</span></button>
+<a class="brand" data-goto="Landing page · Mobile"><span class="logo" style="width:28px;height:28px"><span class="ic" aria-hidden="true" style="font-size:18px;width:18px;height:18px">pets</span></span>Java Pet Store</a>
+<button class="btn btn-p" type="button">Sign in</button></header>
+<div class="scrim" id="scrim"></div><aside class="drawer" id="drawer" aria-label="Navigation"><div class="dh"><a class="brand" data-goto="Landing page · Mobile">Java Pet Store</a><button class="iconbtn" id="close" type="button" aria-label="Close navigation"><span class="ic">close</span></button></div><nav class="nav" aria-label="Main"><div class="nav-g">Shop</div><a data-goto="Landing page · Mobile"><span class="ic" aria-hidden="true">home</span>Home</a><a><span class="ic" aria-hidden="true">storefront</span>Catalog</a><a><span class="ic" aria-hidden="true">shopping_cart</span>Cart</a><a><span class="ic" aria-hidden="true">credit_card</span>Checkout</a><a><span class="ic" aria-hidden="true">person</span>Account</a><div class="nav-g">Run the store</div><a><span class="ic" aria-hidden="true">fact_check</span>Orders</a><a><span class="ic" aria-hidden="true">local_shipping</span>Suppliers</a><a><span class="ic" aria-hidden="true">mail</span>Notifications</a><div class="nav-g">Operations</div><a><span class="ic" aria-hidden="true">schedule</span>Nightly jobs</a><a class="on" aria-current="page" data-goto="Populating page · Mobile"><span class="ic" aria-hidden="true">database</span>Reference data</a></nav></aside>
+<main class="mmain"><nav class="crumbs" aria-label="Breadcrumb"><a data-goto="Landing page · Mobile">Home</a><span aria-hidden="true">/</span><span>Reference data</span><span aria-hidden="true">/</span><span aria-current="page">Populating</span></nav><h1 id="hd">Loading the store data</h1><p class="lede" style="margin-bottom:16px">The store's database is empty, so the catalog, inventory and starter accounts are being loaded. This happens once.</p>
+<section class="card" aria-labelledby="ph" style="margin-bottom:12px"><div class="prog"><h2 id="ph">Progress</h2><span class="mono" id="cnt" style="color:var(--t2)">3 of 5 steps</span></div>
+<div class="bar" role="progressbar" aria-label="Loading store data" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><i id="bar" style="width:60%"></i></div>
+<p class="note" style="margin:12px 0 4px" aria-live="polite"><span class="ic" aria-hidden="true" style="font-size:18px">info</span><span id="st">Please wait. Leaving this page does not stop the load.</span></p>
+<ol class="steps" id="steps">
+<li class="done"><span class="si"><span class="ic" aria-hidden="true">check</span></span><span class="sx"><b>Tables, keys and checks</b><span class="sd">Categories, products, items, inventory, orders, accounts and counters</span></span><span class="pill done">Done</span></li>
+<li class="done"><span class="si"><span class="ic" aria-hidden="true">check</span></span><span class="sx"><b>Categories <span class="loc"><span>en_US</span><span>ja_JP</span><span>zh_CN</span></span></b><span class="sd">Birds, Fish, Dogs, Reptiles, Cats</span></span><span class="pill done">Done</span></li>
+<li class="done"><span class="si"><span class="ic" aria-hidden="true">check</span></span><span class="sx"><b>Products <span class="loc"><span>en_US</span><span>ja_JP</span><span>zh_CN</span></span></b><span class="sd">Names and descriptions for each category</span></span><span class="pill done">Done</span></li>
+<li class="run"><span class="si"><span class="ic" aria-hidden="true">progress_activity</span></span><span class="sx"><b>Items and inventory <span class="loc"><span>en_US</span><span>ja_JP</span><span>zh_CN</span></span></b><span class="sd">List prices, unit costs, attributes and stock quantities</span></span><span class="pill run">Loading</span></li>
+<li class="wait"><span class="si"><span class="ic" aria-hidden="true">schedule</span></span><span class="sx"><b>Users and customer accounts</b><span class="sd">Sign-on users, contact details, language and favourite category</span></span><span class="pill wait">Waiting</span></li>
+</ol>
+</section>
+<details class="card" style="margin-bottom:16px"><summary>What gets loaded <span class="ic" aria-hidden="true">expand_more</span></summary><dl><dt>Database</dt><dd class="mono">PetStoreDB</dd><dt>Locales</dt><dd>English (en_US), Japanese (ja_JP), Chinese (zh_CN)</dd><dt>Source</dt><dd>The one seed-data definition shipped with the store</dd><dt>When</dt><dd>Only while the store has no data. Existing data is never overwritten.</dd></dl></details>
+<a class="btn btn-p" id="go" aria-disabled="true" data-goto="Landing page · Mobile" style="width:100%;justify-content:center;height:48px"><span class="ic" aria-hidden="true">arrow_forward</span>Go to the landing page</a></main>
+<footer class="mfoot"><span>© 2026 Java Pet Store · Modernised demonstration application</span><div><a data-goto="Landing page · Mobile">Home</a><a>Accessibility</a><a>Privacy</a></div></footer>
+<script>(function(){var b=document.body,m=document.getElementById('menu');function o(x){b.classList.toggle('open',x);m.setAttribute('aria-expanded',x)}m.onclick=function(){o(true)};document.getElementById('close').onclick=function(){o(false)};document.getElementById('scrim').onclick=function(){o(false)};})();</script><script>
+(function(){var li=[].slice.call(document.querySelectorAll('#steps li')),n=li.length,bar=document.getElementById('bar'),cnt=document.getElementById('cnt'),go=document.getElementById('go'),st=document.getElementById('st');
+function set(el,s){el.className=s;var ic=el.querySelector('.si .ic'),p=el.querySelector('.pill');ic.textContent=s=='done'?'check':s=='run'?'progress_activity':'schedule';p.className='pill '+s;p.textContent=s=='done'?'Done':s=='run'?'Loading':'Waiting';}
+function tick(){var i=li.findIndex(function(e){return e.className=='run'});if(i<0)return;set(li[i],'done');if(i+1<n){set(li[i+1],'run')}var d=li.filter(function(e){return e.className=='done'}).length;bar.style.width=(d/n*100)+'%';cnt.textContent=d+' of '+n+' steps';
+if(d==n){st.textContent='The store data is ready.';go.removeAttribute('aria-disabled');document.getElementById('hd').textContent='Store data loaded';}else setTimeout(tick,1600);}
+setTimeout(tick,1600);})();
+</script>
+</body></html>

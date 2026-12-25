@@ -25,6 +25,21 @@ connect and statement time limits, fetches signing keys from Entra ID (the OpenI
 which also signs users in through the browser), and sends order and batch-failure mail through an
 SMTP relay that is not built here.
 
+## Data model
+
+One SQL Server schema holds all persistent data; every capability reads and writes it through Spring
+Data repositories (the schema is the entities: `backend/src/main/resources/db/schema.sql`, views in
+`db/objects.sql`, reference rows in `db/seed.sql`). Entity groups:
+
+- Catalog: category, product, item, each with a per-locale details row keyed (id, locale) for
+  en_US, ja_JP and zh_CN; inventory per item; counters keyed by name.
+- Customers: customer, account, profile, contact info, address, credit card.
+- Orders: purchase order, line item, order status (view `v_order_status`), supplier order.
+
+The database enforces keys and foreign keys, order status in PENDING, APPROVED, DENIED or COMPLETED,
+line quantity of at least 1, inventory of at least 0 and shipped quantity not above quantity.
+Behaviour is specified in `openspec/specs/data-model/` once the sprint lands.
+
 ## Data flow
 
 The browser loads the frontend. In development Vite serves it and sends `/api` to the backend; in
@@ -69,3 +84,6 @@ a dot is a file, any other path not under `/api`, `/actuator` or `/v3` loads the
   frontend is the single list of primary areas, used by the rail, the landing page and the router.
   Rationale: nine capabilities share navigation and page states. Authored in change
   `swhj9-i-0001-bootstrap-landing-page-and`.
+- **The database enforces data rules; code is not the only check.** Status sets, quantity limits
+  and foreign keys are constraints in the schema file. Rationale: every capability and the nightly
+  jobs write the same tables. Authored in change `swhj9-i-0002-data-model-and-reference-da`.

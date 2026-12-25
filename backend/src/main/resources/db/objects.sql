@@ -18,3 +18,7 @@ BEGIN
     WHERE u.email COLLATE Latin1_General_CS_AS <> LOWER(u.email);
 END
 GO
+CREATE VIEW {schema}.v_order_status AS
+  SELECT p.po_id, p.po_user_id, p.po_date, p.po_value, m.status
+  FROM {schema}.purchase_order p JOIN {schema}.order_manager m ON m.order_id = p.po_id
+GO
