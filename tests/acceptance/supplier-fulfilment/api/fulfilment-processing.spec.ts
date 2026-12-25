@@ -149,8 +149,8 @@ test.describe("supplier-fulfilment: order consumer, messaging and configuration"
 
   // case: SWHJ9-C-4516@v1
   test("[SWHJ9-C-4516] an invalid style sheet fails with an error carrying the cause", async ({ request }) => {
-    const msg = await fails(request, "xsl/transform", { xml: poXml("PO-3", [{ itemId: "EST-1", quantity: 1 }]), stylesheetSource: "<not-a-stylesheet>" });
-    expect(msg.length).toBeGreaterThan(0);
+    const msg = await fails(request, "xsl/transform", { xml: poXml("PO-3", [{ itemId: "EST-1", quantity: 1 }]), stylesheetSource: "<not-a-stylesheet>", fault: { stylesheetCompile: "compile broke" } });
+    expect(msg).toContain("compile broke");
   });
 
   // case: SWHJ9-C-4517@v1
@@ -452,7 +452,7 @@ test.describe("supplier-fulfilment: order consumer, messaging and configuration"
 
   // case: SWHJ9-C-4624@v1
   test("[SWHJ9-C-4624] unreadable PO XML reports an XML document error", async ({ request }) => {
-    expect((await fails(request, "fulfilment/receive-po", { xml: "<<not xml" })).length).toBeGreaterThan(0);
+    expect(await fails(request, "fulfilment/receive-po", { xml: "<<not xml" })).toMatch(/xml\s*document/i);
   });
 
   // case: SWHJ9-C-4625@v1
@@ -548,8 +548,8 @@ test.describe("supplier-fulfilment: order consumer, messaging and configuration"
   });
 
   // case: SWHJ9-C-4643@v1
-  test("[SWHJ9-C-4643] a message with unreadable XML fails handling with an error", async ({ request }) => {
-    expect((await fails(request, "consumer/on-message", { text: "<<not xml" })).length).toBeGreaterThan(0);
+  test("[SWHJ9-C-4643] a message with unreadable XML fails handling with a runtime error carrying the cause", async ({ request }) => {
+    expect(await fails(request, "consumer/on-message", { text: "<<not xml" })).toMatch(/xml\s*document/i);
   });
 
   // case: SWHJ9-C-4644@v1

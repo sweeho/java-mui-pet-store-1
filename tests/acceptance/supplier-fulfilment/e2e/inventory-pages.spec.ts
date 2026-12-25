@@ -203,9 +203,11 @@ test.describe("supplier-fulfilment: inventory and supplier pages", () => {
   });
 
   // case: SWHJ9-C-4670@v1
-  test("[SWHJ9-C-4670] a valid update changes the inventory and shows the inventory-updated page", async ({ page }) => {
+  test("[SWHJ9-C-4670] a valid update changes the inventory, processes pending orders and shows the inventory-updated page", async ({ page }) => {
     await reset(page);
-    await seed(page, "EST-1", 10);
+    await seed(page, "EST-1", 0);
+    const po = `PO-4670-${Date.now().toString(36)}`;
+    await page.request.post("/api/supplier/ops/supplier-order/create-from-data", { data: { poId: po, poDate: 1773537000000, shippingDate: 1773537000000, lines: [{ itemId: "EST-1", quantity: 2 }] } });
     await asAdmin(page);
     await page.goto("/supplier/inventory");
     const row = page.getByRole("row").filter({ hasText: "EST-1" });
@@ -214,7 +216,9 @@ test.describe("supplier-fulfilment: inventory and supplier pages", () => {
     await page.locator("form").evaluate((f) => (f as HTMLFormElement).requestSubmit());
     await expect(page.getByText("Inventory was updated successfully !!!!!")).toBeVisible();
     const stock = await page.request.get("/api/supplier/db/rows/inventory", { params: { itemId: "EST-1" } });
-    expect((await stock.json())[0].quantity).toBe(33);
+    expect((await stock.json())[0].quantity).toBe(31);
+    const order = await page.request.get("/api/supplier/db/rows/supplier_order", { params: { poId: po } });
+    expect((await order.json())[0].po_status).toBe("COMPLETED");
   });
 
   // case: SWHJ9-C-4671@v1
