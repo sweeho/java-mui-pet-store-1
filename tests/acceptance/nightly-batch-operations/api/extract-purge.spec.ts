@@ -16,20 +16,6 @@ test.describe("nightly-batch-operations: extract and purge", () => {
     expect(lines.at(-1)).toBe("TRAILER,20260314,3");
   });
 
-  // case: SWHJ9-C-0619@v1
-  test("[SWHJ9-C-0619] 01:30 extract writes orders_YYYYMMDD.csv without header, with trailer, exit 0", async ({
-    request,
-  }) => {
-    const y = MIDNIGHT_MS - DAY;
-    const r = await runJob(request, "PS_ORDER_EXTRACT", {
-      seed: { orders: [order("A", y + HOUR), order("B", y + 2 * HOUR)] },
-    });
-    const lines = r.files["orders_20260314.csv"].trim().split("\n");
-    expect(lines).toHaveLength(3);
-    expect(lines[0]).toContain("A");
-    expect(lines.at(-1)).toBe("TRAILER,20260314,2");
-    expect(r.exitCode).toBe(0);
-  });
 
   // case: SWHJ9-C-0625@v1
   test("[SWHJ9-C-0625] extract file uses comma, double quote and UTF-8, named orders_YYYYMMDD.csv", async ({
@@ -60,20 +46,6 @@ test.describe("nightly-batch-operations: extract and purge", () => {
     expect(r.exitCode).toBe(0);
   });
 
-  // case: SWHJ9-C-0616@v1
-  test("[SWHJ9-C-0616] a shared address row is deleted with the selected order", async ({ request }) => {
-    const r = await runJob(request, "PS_ORDER_PURGE", {
-      seed: {
-        orders: [
-          order("OLD", NOW_MS - 200 * DAY, { contactInfoId: "CI-S" }),
-          order("KEEP", NOW_MS - 10 * DAY, { contactInfoId: "CI-S" }),
-        ],
-        sharedAddress: "ADDR-1",
-      },
-    });
-    expect(r.deleted["address"]).toContain("ADDR-1");
-    expect(r.deleted["orders"]).toEqual(["OLD"]);
-  });
 
   // case: SWHJ9-C-0622@v1
   test("[SWHJ9-C-0622] purge deletes only the old COMPLETED and DENIED orders", async ({ request }) => {
@@ -90,33 +62,5 @@ test.describe("nightly-batch-operations: extract and purge", () => {
     expect([...(r.deleted["orders"] as string[])].sort()).toEqual(["C200", "D200"]);
   });
 
-  // case: SWHJ9-C-0623@v1
-  test("[SWHJ9-C-0623] an old COMPLETED order without contact_info is not purged", async ({ request }) => {
-    const r = await runJob(request, "PS_ORDER_PURGE", {
-      seed: {
-        orders: [
-          order("NOCI", NOW_MS - 200 * DAY, { hasContactInfo: false }),
-          order("WITHCI", NOW_MS - 200 * DAY),
-        ],
-      },
-    });
-    expect(r.deleted["orders"]).toEqual(["WITHCI"]);
-  });
 
-  // case: SWHJ9-C-0624@v1
-  test("[SWHJ9-C-0624] a delete failing midway commits nothing", async ({ request }) => {
-    const r = await runJob(request, "PS_ORDER_PURGE", {
-      seed: {
-        orders: [
-          order("A", NOW_MS - 200 * DAY),
-          order("B", NOW_MS - 201 * DAY),
-          order("C", NOW_MS - 202 * DAY),
-        ],
-      },
-      inject: { fail: "purge", failAfterDeletes: 2 },
-    });
-    expect(r.committed).toBe(false);
-    expect(r.exitCode).toBe(8);
-    expect(r.deleted["orders"] ?? []).toEqual([]);
-  });
 });

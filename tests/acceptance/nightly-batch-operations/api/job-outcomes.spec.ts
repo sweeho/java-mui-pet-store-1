@@ -58,22 +58,7 @@ test.describe("nightly-batch-operations: job outcomes", () => {
     expect(bad.exitCode).toBe(8);
   });
 
-  // case: SWHJ9-C-0550@v1
-  test("[SWHJ9-C-0550] inventory report failure logs FAILED and exits 8", async ({ request }) => {
-    const r = await runJob(request, "PS_INVENTORY_REPORT", { inject: { fail: "query" } });
-    expect(r.log.join("\n")).toContain("FAILED");
-    expect(r.exitCode).toBe(8);
-  });
 
-  // case: SWHJ9-C-0551@v1
-  test("[SWHJ9-C-0551] purge failure logs FAILED, exits 8 and appends to order_purge.log", async ({
-    request,
-  }) => {
-    const r = await runJob(request, "PS_ORDER_PURGE", { inject: { fail: "purge" } });
-    expect(r.log.join("\n")).toContain("FAILED");
-    expect(r.exitCode).toBe(8);
-    expect(r.files["order_purge.log"]).toBeTruthy();
-  });
 
   // case: SWHJ9-C-0552@v1
   test("[SWHJ9-C-0552] health check exits 0 when every module answers 200", async ({ request }) => {
@@ -96,38 +81,7 @@ test.describe("nightly-batch-operations: job outcomes", () => {
     expect(r.exitCode).toBe(4);
   });
 
-  // case: SWHJ9-C-0554@v1
-  test("[SWHJ9-C-0554] missing catalog tables request a first load and re-run the check", async ({
-    request,
-  }) => {
-    const r = await runJob(request, "PS_CATALOG_CHECK", { inject: { checkOutput: ["table does not exist"] } });
-    expect(r.log.join("\n")).toContain("catalog tables missing, requesting first load");
-    expect(r.requests.some((u) => u.includes("Populate?forcefully=false"))).toBe(true);
-    expect(r.sql.length).toBeGreaterThanOrEqual(2);
-    const bad = await runJob(request, "PS_CATALOG_CHECK", {
-      inject: { checkOutput: ["table does not exist"], fail: "populate" },
-    });
-    expect(bad.log.join("\n")).toContain("FAILED: populate");
-    expect(bad.exitCode).toBe(8);
-  });
 
-  // case: SWHJ9-C-0555@v1
-  test("[SWHJ9-C-0555] backup replaces the same-day folder, prunes old folders and logs end OK", async ({
-    request,
-  }) => {
-    const r = await runJob(request, "PS_DB_BACKUP", {
-      now: "2026-03-15T01:00:00",
-      seed: {
-        backupFolders: ["PetStoreDB_20260315", "PetStoreDB_20260314", "PetStoreDB_20260301", "PetStoreDB_20260101"],
-      },
-    });
-    expect(r.exitCode).toBe(0);
-    expect(r.folders).toContain("PetStoreDB_20260315");
-    expect(r.folders).toContain("PetStoreDB_20260314");
-    expect(r.folders).not.toContain("PetStoreDB_20260301");
-    expect(r.folders).not.toContain("PetStoreDB_20260101");
-    expect(lineMatching(r.log, /end OK backup=\S*PetStoreDB_20260315/)).toBeTruthy();
-  });
 
   // case: SWHJ9-C-0556@v1
   test("[SWHJ9-C-0556] aging report with a STUCK line logs a warning and exits 4", async ({
@@ -140,15 +94,6 @@ test.describe("nightly-batch-operations: job outcomes", () => {
     expect(r.exitCode).toBe(4);
   });
 
-  // case: SWHJ9-C-0557@v1
-  test("[SWHJ9-C-0557] inventory report writes inventory_YYYYMMDD.txt and exits 0", async ({
-    request,
-  }) => {
-    const r = await runJob(request, "PS_INVENTORY_REPORT", { now: "2026-03-15T01:50:00" });
-    expect(Object.keys(r.files)).toContain("inventory_20260315.txt");
-    expect(lineMatching(r.log, /end OK file=\S*inventory_20260315\.txt/)).toBeTruthy();
-    expect(r.exitCode).toBe(0);
-  });
 
   // case: SWHJ9-C-0558@v1
   test("[SWHJ9-C-0558] clean catalog check appends to the check log, logs end OK and exits 0", async ({

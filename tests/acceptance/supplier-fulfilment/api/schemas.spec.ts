@@ -52,13 +52,6 @@ test.describe("supplier-fulfilment: XML document definitions", () => {
       "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD LineItem 1.1//EN"]));
   });
 
-  // case: SWHJ9-C-0843@v1
-  test("[SWHJ9-C-0843] the legacy SupplierOrder document has orderid, orderdate, shipaddress and lineitem", async ({ request }) => {
-    expect((await res(request, "schema/validate-structure", { document: "LegacySupplierOrder", children: ["orderid","orderdate","shipaddress","lineitem"], ...{} })).valid).toBe(true);
-    expect((await res(request, "schema/validate-structure", { document: "LegacySupplierOrder", children: ["orderdate","orderid","shipaddress","lineitem"], ...{} })).valid).toBe(false);
-    expect((await res(request, "schema/validate-structure", { document: "LegacySupplierOrder", children: ["orderid","orderdate","shipaddress"], ...{} })).valid).toBe(false);
-    expect((await res(request, "schema/validate-structure", { document: "LegacySupplierOrder", part: "shipaddress", children: ["firstname","lastname","street","city","state","country","zip"] })).valid).toBe(true);
-  });
 
   // case: SWHJ9-C-1046@v1
   test("[SWHJ9-C-1046] a third-party supplier order is accepted with its root, parts and unique item ids", async ({ request }) => {

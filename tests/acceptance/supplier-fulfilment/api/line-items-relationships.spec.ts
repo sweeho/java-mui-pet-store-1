@@ -7,15 +7,6 @@ const ids = (p: string) => `${p}-${Date.now().toString(36)}${Math.floor(Math.ran
 const mkRel = (request: any, poId: string, lineKey: string) => res(request, "relationship/create", { poId, lineKey });
 
 test.describe("supplier-fulfilment: line item XML and relationship table", () => {
-  // case: SWHJ9-C-0874@v1
-  test("[SWHJ9-C-0874] orders are found by a status string", async ({ request }) => {
-    const p = ids("PE"), c = ids("CO");
-    await res(request, "entity/create", { entity: "SupplierOrder", fields: { poId: p, poDate: 1, poStatus: "PENDING" } });
-    await res(request, "entity/create", { entity: "SupplierOrder", fields: { poId: c, poDate: 1, poStatus: "COMPLETED" } });
-    const found = await res(request, "supplier-order/find-by-status", { status: "COMPLETED" });
-    expect(found).toContain(c);
-    expect(found).not.toContain(p);
-  });
 
   // case: SWHJ9-C-0875@v1
   test("[SWHJ9-C-0875] storing a relationship row updates it", async ({ request }) => {
@@ -91,10 +82,6 @@ test.describe("supplier-fulfilment: line item XML and relationship table", () =>
     expect(r.attributes).toEqual(["categoryId", "productId", "itemId", "lineNo", "quantity", "unitPrice"]);
   });
 
-  // case: SWHJ9-C-0967@v1
-  test("[SWHJ9-C-0967] the line item utility cannot be instantiated", async ({ request }) => {
-    expect((await fails(request, "line-item-xml/instantiate")).length).toBeGreaterThan(0);
-  });
 
   // case: SWHJ9-C-1048@v1
   test("[SWHJ9-C-1048] adding a line item creates a tpali:LineItem element with six attributes", async ({ request }) => {

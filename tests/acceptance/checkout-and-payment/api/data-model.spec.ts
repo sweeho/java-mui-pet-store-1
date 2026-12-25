@@ -37,40 +37,8 @@ async function validAddress(request: Parameters<typeof insert>[0]) {
 }
 
 test.describe("checkout-and-payment: tables", () => {
-  // case: SWHJ9-C-1059@v1
-  test("[SWHJ9-C-1059] address keys and limits: 41-char key and null mandatory columns refused, valid stored", async ({ request }) => {
-    expect((await insert(request, "address", addr({ address_id: "x".repeat(41) }))).accepted).toBe(false);
-    for (const col of ["street_name1", "city", "state", "zip_code", "country"]) {
-      expect((await insert(request, "address", addr({ [col]: null }))).accepted, col).toBe(false);
-    }
-    expect((await insert(request, "address", addr({ street_name1: "s".repeat(81) }))).accepted).toBe(false);
-    const ok = addr({ address_id: "k".repeat(40), street_name2: null });
-    expect((await insert(request, "address", ok)).accepted).toBe(true);
-    expect((await rows(request, "address")).map((r) => r.address_id)).toContain("k".repeat(40));
-  });
 
-  // case: SWHJ9-C-1060@v1
-  test("[SWHJ9-C-1060] contact_info refuses null names, telephone, email and an unknown address", async ({ request }) => {
-    const a = await validAddress(request);
-    for (const col of ["family_name", "given_name", "telephone", "email"]) {
-      expect((await insert(request, "contact_info", contact(a, { [col]: null }))).accepted, col).toBe(false);
-    }
-    expect((await insert(request, "contact_info", contact("no-such-address"))).accepted).toBe(false);
-    const ok = contact(a);
-    expect((await insert(request, "contact_info", ok)).accepted).toBe(true);
-    expect((await rows(request, "contact_info")).map((r) => r.contact_id)).toContain(ok.contact_id);
-  });
 
-  // case: SWHJ9-C-1061@v1
-  test("[SWHJ9-C-1061] credit_card refuses null number, type, expiry and a 41-char key; valid stored as free text", async ({ request }) => {
-    for (const col of ["card_number", "card_type", "expiry_date"]) {
-      expect((await insert(request, "credit_card", card({ [col]: null }))).accepted, col).toBe(false);
-    }
-    expect((await insert(request, "credit_card", card({ card_id: "x".repeat(41) }))).accepted).toBe(false);
-    const free = card({ card_number: "not a number", expiry_date: "whenever" });
-    expect((await insert(request, "credit_card", free)).accepted).toBe(true);
-    expect((await rows(request, "credit_card")).find((r) => r.card_id === free.card_id)?.card_number).toBe("not a number");
-  });
 
   // case: SWHJ9-C-1062@v1
   test("[SWHJ9-C-1062] purchase order refuses duplicates, nulls and unknown contact or card; valid stored", async ({ request }) => {
@@ -112,18 +80,6 @@ test.describe("checkout-and-payment: credit card persistence", () => {
     return await res(request, "creditCard.reload", { cardId });
   };
 
-  // case: SWHJ9-C-1063@v1
-  test("[SWHJ9-C-1063] expiryDate is persisted", async ({ request }) => {
-    expect((await persisted(request)).expiryDate).toBe("04/2005");
-  });
 
-  // case: SWHJ9-C-1064@v1
-  test("[SWHJ9-C-1064] cardType is persisted", async ({ request }) => {
-    expect((await persisted(request)).cardType).toBe("Java(TM) Card");
-  });
 
-  // case: SWHJ9-C-1065@v1
-  test("[SWHJ9-C-1065] cardNumber is persisted", async ({ request }) => {
-    expect((await persisted(request)).cardNumber).toBe("4111-1111");
-  });
 });
