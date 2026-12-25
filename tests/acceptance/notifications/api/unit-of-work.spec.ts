@@ -294,12 +294,11 @@ test.describe("notifications: queue arrival", () => {
 
   // case: SWHJ9-C-3952@v1
   test("[SWHJ9-C-3952] with no invoice published nothing is built or queued", async ({ request }) => {
-    // Nothing is published: the invoice topic is wired to the invoice mail handler, which queues on the mail queue, and both hold nothing.
-    const wiring = JSON.stringify(await desc(request, "message-driven"));
-    expect(wiring).toContain("InvoiceTopic");
-    expect(wiring).toContain("MailQueue");
+    // Nothing is published; time passes, and no invoice mail is built or queued.
+    await new Promise((resolve) => setTimeout(resolve, 2000));
     expect(await queue(request, "InvoiceTopic")).toEqual([]);
     expect(await queue(request, "MailQueue")).toEqual([]);
+    expect(await outbox(request)).toEqual([]);
   });
 
   // case: SWHJ9-C-3953@v1
@@ -313,11 +312,10 @@ test.describe("notifications: queue arrival", () => {
 
   // case: SWHJ9-C-3954@v1
   test("[SWHJ9-C-3954] with an empty approval queue nothing is built or queued", async ({ request }) => {
-    // No message is on the approval queue: it is wired to the approval mail handler, which queues on the mail queue, and both hold nothing.
-    const wiring = JSON.stringify(await desc(request, "message-driven"));
-    expect(wiring).toContain("MailOrderApprovalQueue");
-    expect(wiring).toContain("MailQueue");
+    // No message is on the approval queue; time passes, and no approval mail is built or queued.
+    await new Promise((resolve) => setTimeout(resolve, 2000));
     expect(await queue(request, "MailOrderApprovalQueue")).toEqual([]);
     expect(await queue(request, "MailQueue")).toEqual([]);
+    expect(await outbox(request)).toEqual([]);
   });
 });
