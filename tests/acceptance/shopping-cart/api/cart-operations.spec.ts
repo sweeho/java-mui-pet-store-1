@@ -207,7 +207,9 @@ test.describe("shopping-cart: items from the catalog", () => {
     // still carries an entry for the item that is visibly not a looked-up item (no catalog values).
     const failed = body.error ?? body.errorType;
     if (failed) {
-      expect(JSON.stringify(body), "the failure names the item that could not be looked up").toContain("EST-2");
+      const text = JSON.stringify(body);
+      expect(text, "the failure names the item that could not be looked up").toContain("EST-2");
+      expect(text, "the failure says the item could not be looked up").toMatch(/look(ed)?\s?up|lookup|catalog|not found|could not|unable|fail/i);
     } else {
       const items: Array<Record<string, unknown>> = body.result?.items ?? [];
       const entry = items.find((i) => Object.values(i).includes("EST-2"));
@@ -215,6 +217,7 @@ test.describe("shopping-cart: items from the catalog", () => {
       const values = Object.values(entry as Record<string, unknown>);
       expect(values, "the item is not presented as a successful lookup").not.toContain("Small Tiger Shark");
       expect(values).not.toContain("FI-SW-02");
+      expect(JSON.stringify(entry), "the entry itself says the lookup failed").toMatch(/look(ed)?\s?up|lookup|not found|could not|unable|unavailable|fail|error|missing/i);
     }
   });
 });
