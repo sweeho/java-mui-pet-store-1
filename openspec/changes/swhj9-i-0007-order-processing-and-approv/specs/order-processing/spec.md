@@ -88,60 +88,95 @@ ID: SWHJ9-R-0896.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL define a legacy invoice document with root `Invoice` (attribute `locale` defaulting to `en_US`) containing, in order, `OrderId`, `UserId`, `OrderDate`, `ShippingDate` and one or more `LineItem`, where `LineItem` holds `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity` and `UnitPrice` as child elements.
 
-### Requirement: SHALL [LDG-L2-2-014]
+### Requirement: Send a checked invoice message to the completed-order mail queue [LDG-L2-2-014]
 ID: SWHJ9-R-3062
 Recovered from: LDG-L2-2-014
-The system SHALL, WHEN setting up the invoice transition, look up the queue connection factory and the completed-order mail queue and build a queue helper. GIVEN the lookup fails, THEN the system SHALL raise a transition failure. The invoice transition SHALL send its message to the completed-order mail queue, despite source comments referring to order approval.
+The system SHALL, WHEN the invoice transition is set up, obtain the messaging connection and the completed-order mail queue. GIVEN either cannot be obtained, THEN the system SHALL fail with a transition failure that carries the cause. WHEN the invoice transition is performed, the system SHALL check the message first and SHALL send it to the completed-order mail queue only if it is not empty. The system SHALL never send an empty message.
 
-#### Scenario: LDG-L2-2-014 holds
-ID: SWHJ9-R-3062.01
-- **GIVEN** the lookup fails,
-- **WHEN** setting up the invoice transition, look up the queue connection factory and the completed-order mail queue and build a queue helper
-- **THEN** the system SHALL raise a transition failure. The invoice transition SHALL send its message to the completed-order mail queue, despite source comments referring to order approval.
+#### Scenario: Message sent
+- **GIVEN** an invoice transition that is set up and a message with content
+- **WHEN** the transition is performed
+- **THEN** the message is sent to the completed-order mail queue
 
-### Requirement: SHALL [LDG-L2-2-015]
+#### Scenario: Empty message
+- **GIVEN** an invoice transition that is set up and an empty message
+- **WHEN** the transition is performed
+- **THEN** nothing is sent
+
+#### Scenario: Setup fails
+- **GIVEN** the completed-order mail queue cannot be obtained
+- **WHEN** the invoice transition is set up
+- **THEN** a transition failure that carries the cause is raised
+
+### Requirement: Invoice transition never sends an empty message [LDG-L2-2-015]
 ID: SWHJ9-R-2477
 Recovered from: LDG-L2-2-015
-The system SHALL, WHEN the invoice transition is performed, send the XML message to the queue unconditionally, even if it is null. GIVEN a JMS error, THEN the system SHALL raise a transition failure.
+The system SHALL, WHEN the invoice transition is performed with an XML message, send the message to the completed-order mail queue. WHEN the message is missing, the system SHALL send nothing and SHALL record the reason. WHEN sending fails, the system SHALL raise a transition failure that carries the cause.
 
-#### Scenario: LDG-L2-2-015 holds
-ID: SWHJ9-R-2477.01
-- **GIVEN** a JMS error,
-- **WHEN** the invoice transition is performed, send the XML message to the queue unconditionally, even if it is null
-- **THEN** the system SHALL raise a transition failure.
+#### Scenario: Message sent
+- **GIVEN** an invoice transition with an XML message
+- **WHEN** the transition is performed
+- **THEN** the message is sent to the completed-order mail queue
 
-### Requirement: SHALL [LDG-L2-3-005]
+#### Scenario: Missing message skipped
+- **GIVEN** an invoice transition with no message
+- **WHEN** the transition is performed
+- **THEN** nothing is sent and the reason is recorded
+
+#### Scenario: Sending fails
+- **GIVEN** an invoice transition with an XML message and a messaging error
+- **WHEN** the transition is performed
+- **THEN** a transition failure carrying the cause is raised
+
+### Requirement: Prepare order approval sending and fail clearly when destinations are unavailable [LDG-L2-3-005]
 ID: SWHJ9-R-2478
 Recovered from: LDG-L2-3-005
-The system SHALL, on setup of the order approval transition, obtain the connection factory, the customer-relations mail order approval queue and the supplier purchase order queue, and prepare a helper for each. GIVEN a lookup fails during setup WHEN setup runs THEN the system SHALL rethrow it as a transition failure wrapping the cause.
+The system SHALL, when the order approval transition is set up, make available the messaging connection, the customer-relations mail order approval queue and the supplier purchase order queue so that it can send to both queues. WHEN any of them cannot be obtained during setup, the system SHALL fail the setup with a transition failure that carries the cause.
 
-#### Scenario: LDG-L2-3-005 holds
-ID: SWHJ9-R-2478.01
-- **GIVEN** a lookup fails during setup
-- **WHEN** setup runs
-- **THEN** the system SHALL rethrow it as a transition failure wrapping the cause.
+#### Scenario: Setup succeeds
+- **GIVEN** the connection and both queues are available
+- **WHEN** the order approval transition is set up
+- **THEN** the transition can send to the supplier purchase order queue and the customer-relations mail order approval queue
 
-### Requirement: SHALL [LDG-L2-3-006]
+#### Scenario: Queue unavailable at setup
+- **GIVEN** the supplier purchase order queue is not available
+- **WHEN** the order approval transition is set up
+- **THEN** setup fails with a transition failure carrying the cause
+
+### Requirement: Send approval results all or nothing [LDG-L2-3-006]
 ID: SWHJ9-R-0862
 Recovered from: LDG-L2-3-006
-The system SHALL, on every order approval transition, send each purchase order of the batch to the supplier purchase order queue in iteration order, and then send the single XML message to the customer-relations mail queue unconditionally, even if it is null. GIVEN any send fails WHEN the transition runs THEN the system SHALL raise a transition failure wrapping the cause and SHALL stop the remaining sends. GIVEN a purchase order send fails THEN the customer mail SHALL NOT be sent and purchase orders already sent SHALL NOT be recalled. GIVEN the batch is null WHEN the transition runs THEN a null pointer error SHALL propagate.
+The system SHALL, on every order approval, send each purchase order of the batch to the supplier purchase order queue in order, and then send the customer-relations mail message to the customer-relations mail queue. All these sends SHALL succeed or fail together: GIVEN any send fails THEN the system SHALL raise a transition failure that carries the cause, and no purchase order and no customer mail SHALL be sent.
 
-#### Scenario: LDG-L2-3-006 holds
-ID: SWHJ9-R-0862.01
-- **GIVEN** any send fails
-- **WHEN** the transition runs
-- **THEN** the system SHALL raise a transition failure wrapping the cause and SHALL stop the remaining sends. GIVEN a purchase order send fails THEN the customer mail SHALL NOT be sent and purchase orders already sent SHALL NOT be recalled. GIVEN the batch is null WHEN the transition runs THEN a null pointer error SHALL propagate.
+#### Scenario: All sends succeed
+- **GIVEN** an approval with two purchase orders and a mail message
+- **WHEN** the approval is processed
+- **THEN** both purchase orders reach the supplier queue in order and the mail message reaches the mail queue
 
-### Requirement: SHALL [LDG-L2-3-008]
+#### Scenario: Mail send fails
+- **GIVEN** an approval with two purchase orders and a mail queue that refuses the message
+- **WHEN** the approval is processed
+- **THEN** a transition failure with the cause is raised and no purchase order is left sent
+
+#### Scenario: Second purchase order send fails
+- **GIVEN** an approval where the second purchase order cannot be sent
+- **WHEN** the approval is processed
+- **THEN** a transition failure with the cause is raised, no purchase order is left sent and no customer mail is sent
+
+### Requirement: Prepare purchase order sending and fail clearly when the destination is unavailable [LDG-L2-3-008]
 ID: SWHJ9-R-2479
 Recovered from: LDG-L2-3-008
-The system SHALL, on setup of the purchase order transition, obtain the connection factory and the order approval queue and prepare a helper. GIVEN a lookup fails during setup WHEN setup runs THEN the system SHALL raise a transition failure wrapping the cause.
+The system SHALL, when the purchase order transition is set up, make available the messaging connection and the order approval queue so that it can send to that queue. WHEN either cannot be obtained during setup, the system SHALL fail the setup with a transition failure that carries the cause.
 
-#### Scenario: LDG-L2-3-008 holds
-ID: SWHJ9-R-2479.01
-- **GIVEN** a lookup fails during setup
-- **WHEN** setup runs
-- **THEN** the system SHALL raise a transition failure wrapping the cause.
+#### Scenario: Setup succeeds
+- **GIVEN** the connection and the order approval queue are available
+- **WHEN** the purchase order transition is set up
+- **THEN** the transition can send to the order approval queue
+
+#### Scenario: Connection unavailable at setup
+- **GIVEN** the messaging connection is not available
+- **WHEN** the purchase order transition is set up
+- **THEN** setup fails with a transition failure carrying the cause
 
 ### Requirement: Send the XML order approval message to the order [LDG-L2-3-009]
 ID: SWHJ9-R-2480
@@ -154,170 +189,145 @@ ID: SWHJ9-R-2480.01
 - **WHEN** the transition runs
 - **THEN** the system SHALL raise a transition failure wrapping the cause.
 
-### Requirement: Deliver orders by listening on the queue jms/opc/OrderQueue [LDG-L0-13-003]
-ID: SWHJ9-R-0849
-Recovered from: LDG-L0-13-003
-The system SHALL deliver orders by listening on the queue `jms/opc/OrderQueue`. The system SHALL map the connection factory `jms/QueueConnectionFactory` to `jms/opc/QueueConnectionFactory` with default principal `j2ee`. The system SHALL map the process manager reference to `ejb/opc/processmanager/ProcessManager`, the entity catalog URL `url/EntityCatalogURL` to `http://localhost:8000/opc/EntityCatalog.jsp`, and `jms/OrderApprovalQueue` to `jms/opc/OrderApprovalQueue`.
-
-#### Scenario: LDG-L0-13-003 holds
-ID: SWHJ9-R-0849.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL deliver orders by listening on the queue `jms/opc/OrderQueue`. The system SHALL map the connection factory `jms/QueueConnectionFactory` to `jms/opc/QueueConnectionFactory` with default principal `j2ee`. The system SHALL map the process manager reference to `ejb/opc/processmanager/ProcessManager`, the entity catalog URL `url/EntityCatalogURL` to `http://localhost:8000/opc/EntityCatalog.jsp`, and `jms/OrderApprovalQueue` to `jms/opc/OrderApprovalQueue`.
-
-### Requirement: Listen on the topic jms/opc/InvoiceTopic via jms/TopicConnectionFactory for invoicing [LDG-L0-13-004]
+### Requirement: Receive invoices and take settings from environment configuration [LDG-L0-13-004]
 ID: SWHJ9-R-2397
 Recovered from: LDG-L0-13-004
-The system SHALL listen on the topic `jms/opc/InvoiceTopic` via `jms/TopicConnectionFactory` for invoicing. The system SHALL map the process manager reference to `ejb/opc/processmanager/ProcessManager`, the queue factory to `jms/opc/QueueConnectionFactory` with principal `j2ee`, the entity catalog URL to `http://localhost:8000/opc/EntityCatalog.jsp`, and the completed order mail queue to `jms/opc/MailCompletedOrderQueue`.
+The system SHALL receive invoices from the invoice topic. The entity catalog address and the messaging login SHALL be supplied as per-environment configuration, and each message consumer SHALL use its own credentials held in a secret store, not in the packaged application files.
 
-#### Scenario: LDG-L0-13-004 holds
-ID: SWHJ9-R-2397.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL listen on the topic `jms/opc/InvoiceTopic` via `jms/TopicConnectionFactory` for invoicing. The system SHALL map the process manager reference to `ejb/opc/processmanager/ProcessManager`, the queue factory to `jms/opc/QueueConnectionFactory` with principal `j2ee`, the entity catalog URL to `http://localhost:8000/opc/EntityCatalog.jsp`, and the completed order mail queue to `jms/opc/MailCompletedOrderQueue`.
+#### Scenario: Invoice received from the topic
+- **GIVEN** the system is running with the invoice topic configured
+- **WHEN** an invoice message is published on the invoice topic
+- **THEN** the system receives and handles it
 
-### Requirement: Publish the process-state manager component under ejb/opc/processmanager/Manager [LDG-L0-14-002]
+#### Scenario: Different address per environment
+- **GIVEN** two environments configured with different entity catalog addresses
+- **WHEN** each environment handles an order document
+- **THEN** each uses the entity catalog address configured for it, with no change to the application
+
+#### Scenario: Consumer credentials
+- **GIVEN** a message consumer needs to log in to messaging
+- **WHEN** it connects
+- **THEN** it uses its own credentials read from the secret store, and no credential appears in the packaged application files
+
+### Requirement: Require authentication for the process status service [LDG-L0-14-002]
 ID: SWHJ9-R-3059
 Recovered from: LDG-L0-14-002
-The system SHALL publish the process-state manager component under `ejb/opc/processmanager/Manager`, require `username_password` authentication in realm `default`, and support transport integrity, confidentiality, trust in target and client, and caller propagation (all `supported`).
+The system SHALL require callers of the order process status operations to authenticate with a user name and password before the operations are performed. The system SHALL protect the connection of such callers for integrity and confidentiality where the caller's side supports it, and SHALL accept the identity of the original caller when it is passed on.
 
-#### Scenario: LDG-L0-14-002 holds
-ID: SWHJ9-R-3059.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL publish the process-state manager component under `ejb/opc/processmanager/Manager`, require `username_password` authentication in realm `default`, and support transport integrity, confidentiality, trust in target and client, and caller propagation (all `supported`).
+#### Scenario: Caller without credentials
+- **GIVEN** a caller that supplies no user name and password
+- **WHEN** it calls a process status operation
+- **THEN** the call is refused
 
-### Requirement: SHALL [LDG-L0-14-003]
+#### Scenario: Caller with credentials
+- **GIVEN** a caller that supplies a valid user name and password
+- **WHEN** it calls a process status operation
+- **THEN** the operation is performed
+
+### Requirement: Update an order's process status [LDG-L0-14-003]
 ID: SWHJ9-R-2398
 Recovered from: LDG-L0-14-003
-The system SHALL, when storing a process manager record, update its status by order id.
+The system SHALL, when the status of an order's process record is stored, replace the status of the record belonging to that order id and change no other order's record.
 
-#### Scenario: LDG-L0-14-003 holds
-ID: SWHJ9-R-2398.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when storing a process manager record, update its status by order id.
+#### Scenario: Change the status of one order
+- **GIVEN** orders A and B each have a process record with status `PENDING`
+- **WHEN** the status of order A is stored as `APPROVED`
+- **THEN** order A has status `APPROVED` and order B still has `PENDING`
 
-### Requirement: SHALL [LDG-L0-14-004]
+### Requirement: Read an order's process status [LDG-L0-14-004]
 ID: SWHJ9-R-2399
 Recovered from: LDG-L0-14-004
-The system SHALL, when loading a process manager record, select its status by order id.
+The system SHALL, when the process record of an order is loaded, return the status stored for that order id.
 
-#### Scenario: LDG-L0-14-004 holds
-ID: SWHJ9-R-2399.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when loading a process manager record, select its status by order id.
+#### Scenario: Load the status of an order
+- **GIVEN** order A has a process record with status `APPROVED`
+- **WHEN** the record of order A is loaded
+- **THEN** the status `APPROVED` is returned
 
-### Requirement: SHALL [LDG-L0-14-005]
+### Requirement: Remove an order's process record [LDG-L0-14-005]
 ID: SWHJ9-R-2400
 Recovered from: LDG-L0-14-005
-The system SHALL, when removing a process manager record, delete the row by order id.
+The system SHALL, when the process record of an order is removed, delete the record of that order id and leave the records of other orders unchanged.
 
-#### Scenario: LDG-L0-14-005 holds
-ID: SWHJ9-R-2400.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when removing a process manager record, delete the row by order id.
+#### Scenario: Remove one record
+- **GIVEN** orders A and B each have a process record
+- **WHEN** the record of order A is removed
+- **THEN** no record exists for order A and the record of order B is unchanged
 
-### Requirement: SHALL [LDG-L0-14-006]
+### Requirement: Create an order's process record [LDG-L0-14-006]
 ID: SWHJ9-R-2401
 Recovered from: LDG-L0-14-006
-The system SHALL, when creating a process manager record, insert the order id and status.
+The system SHALL, when a process record is created, store the order id and the status given for it.
 
-#### Scenario: LDG-L0-14-006 holds
-ID: SWHJ9-R-2401.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when creating a process manager record, insert the order id and status.
+#### Scenario: Create a record
+- **GIVEN** no process record exists for order A
+- **WHEN** a record is created for order A with status `PENDING`
+- **THEN** loading the record of order A returns status `PENDING`
 
-### Requirement: SHALL [LDG-L0-14-008]
+### Requirement: Find an order's process record by order id [LDG-L0-14-008]
 ID: SWHJ9-R-2402
 Recovered from: LDG-L0-14-008
-The system SHALL, on find by primary key of a process manager record, select the order id matching the key.
+The system SHALL, when a process record is looked up by order id, return the record of that order if it exists, and no record otherwise.
 
-#### Scenario: LDG-L0-14-008 holds
-ID: SWHJ9-R-2402.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, on find by primary key of a process manager record, select the order id matching the key.
+#### Scenario: Existing order
+- **GIVEN** order A has a process record
+- **WHEN** the record is looked up by the order id of A
+- **THEN** the record of order A is returned
 
-### Requirement: SHALL [LDG-L0-14-010]
-ID: SWHJ9-R-2403
-Recovered from: LDG-L0-14-010
-The system SHALL, on finding orders by status, return the distinct order ids having the given status.
+#### Scenario: Unknown order
+- **GIVEN** no process record exists for order Z
+- **WHEN** the record is looked up by the order id of Z
+- **THEN** no record is returned
 
-#### Scenario: LDG-L0-14-010 holds
-ID: SWHJ9-R-2403.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, on finding orders by status, return the distinct order ids having the given status.
-
-### Requirement: Publish the process manager component under ejb/opc/processmanager/ProcessManager [LDG-L0-14-011]
-ID: SWHJ9-R-0850
-Recovered from: LDG-L0-14-011
-The system SHALL publish the process manager component under `ejb/opc/processmanager/ProcessManager`, map its `ejb/Manager` reference to `ejb/opc/processmanager/ProcessManager`, and apply the same security configuration as the manager component.
-
-#### Scenario: LDG-L0-14-011 holds
-ID: SWHJ9-R-0850.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL publish the process manager component under `ejb/opc/processmanager/ProcessManager`, map its `ejb/Manager` reference to `ejb/opc/processmanager/ProcessManager`, and apply the same security configuration as the manager component.
-
-### Requirement: SHALL [LDG-L0-14-029]
+### Requirement: Update a stored purchase order [LDG-L0-14-029]
 ID: SWHJ9-R-0150
 Recovered from: LDG-L0-14-029
-The system SHALL, when storing a purchase order, update contact and credit card keys, poDate, poEmailId, poLocale, poUserId and poValue by poId.
+The system SHALL, when a purchase order is saved, update for the order with that order id its contact info, credit card, order date, email id, locale, user id and total value.
 
-#### Scenario: LDG-L0-14-029 holds
-ID: SWHJ9-R-0150.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when storing a purchase order, update contact and credit card keys, poDate, poEmailId, poLocale, poUserId and poValue by poId.
+#### Scenario: Saved changes are kept
+- **GIVEN** a stored purchase order with order id PO-1
+- **WHEN** its email id and total value are changed and the order is saved
+- **THEN** reading PO-1 shows the new email id and total value
 
-### Requirement: SHALL [LDG-L0-14-030]
+#### Scenario: Other orders untouched
+- **GIVEN** stored purchase orders PO-1 and PO-2
+- **WHEN** PO-1 is saved with a new locale
+- **THEN** PO-2 is unchanged
+
+### Requirement: Load a purchase order [LDG-L0-14-030]
 ID: SWHJ9-R-2405
 Recovered from: LDG-L0-14-030
-The system SHALL, when loading a purchase order, select its columns by poId.
+The system SHALL, when a purchase order is loaded by its id, return all stored values of that purchase order.
 
-#### Scenario: LDG-L0-14-030 holds
-ID: SWHJ9-R-2405.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when loading a purchase order, select its columns by poId.
+#### Scenario: Load a stored purchase order
+- **GIVEN** a purchase order with id P1 was stored with its user, email, date, locale, total, shipping info, billing info and credit card
+- **WHEN** the purchase order P1 is loaded
+- **THEN** all those values are returned as stored
 
-### Requirement: SHALL [LDG-L0-14-031]
+### Requirement: Remove a purchase order [LDG-L0-14-031]
 ID: SWHJ9-R-2406
 Recovered from: LDG-L0-14-031
-The system SHALL, when removing a purchase order, delete it by poId.
+The system SHALL, when a purchase order is removed by its id, delete that purchase order and leave other purchase orders unchanged.
 
-#### Scenario: LDG-L0-14-031 holds
-ID: SWHJ9-R-2406.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when removing a purchase order, delete it by poId.
+#### Scenario: Remove one purchase order
+- **GIVEN** purchase orders P1 and P2 exist
+- **WHEN** P1 is removed
+- **THEN** P1 can no longer be found and P2 is unchanged
 
-### Requirement: SHALL [LDG-L0-14-032]
-ID: SWHJ9-R-2407
-Recovered from: LDG-L0-14-032
-The system SHALL, when creating a purchase order, insert 8 columns.
-
-#### Scenario: LDG-L0-14-032 holds
-ID: SWHJ9-R-2407.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when creating a purchase order, insert 8 columns.
-
-### Requirement: SHALL [LDG-L0-14-034]
+### Requirement: Find a purchase order by id [LDG-L0-14-034]
 ID: SWHJ9-R-2408
 Recovered from: LDG-L0-14-034
-The system SHALL, on find by primary key of a purchase order, select the poId matching the key.
+The system SHALL, when a purchase order is looked up by its id, return the purchase order with that id if it exists, and none otherwise.
 
-#### Scenario: LDG-L0-14-034 holds
-ID: SWHJ9-R-2408.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, on find by primary key of a purchase order, select the poId matching the key.
+#### Scenario: Existing purchase order
+- **GIVEN** purchase order P1 exists
+- **WHEN** it is looked up by id P1
+- **THEN** purchase order P1 is returned
+
+#### Scenario: Unknown purchase order
+- **GIVEN** no purchase order with id P9 exists
+- **WHEN** it is looked up by id P9
+- **THEN** no purchase order is returned
 
 ### Requirement: SHALL [LDG-L0-15-002]
 ID: SWHJ9-R-2409
@@ -330,27 +340,15 @@ ID: SWHJ9-R-2409.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL, when finding purchase orders between dates with two long values, return the `poId` of purchase orders whose `poDate` is >= the first value and <= the second value (inclusive).
 
-### Requirement: SHALL [LDG-L4-2-001]
-ID: SWHJ9-R-2496
-Recovered from: LDG-L4-2-001
-The system SHALL, when the invoice message bean is created, look up the purchase order home, create the process manager, read the XML entity catalog URL, the invoice validation flag and the XSD validation flag, build the invoice XML document handler, and set up the invoice transition delegate.
-
-#### Scenario: LDG-L4-2-001 holds
-ID: SWHJ9-R-2496.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the invoice message bean is created, look up the purchase order home, create the process manager, read the XML entity catalog URL, the invoice validation flag and the XSD validation flag, build the invoice XML document handler, and set up the invoice transition delegate.
-
-### Requirement: Fail creation with an EJBException wrapping the cause [LDG-L4-2-002]
+### Requirement: Refuse to start the invoice handler when its setup fails [LDG-L4-2-002]
 ID: SWHJ9-R-2497
 Recovered from: LDG-L4-2-002
-GIVEN a transition, service locator, create or XML document failure WHEN the invoice message bean is created THEN the system SHALL fail creation with an `EJBException` wrapping the cause.
+The system SHALL, WHEN the setup of the invoice handler fails because of a transition, a lookup, a creation or an XML document failure, fail to start the invoice handler and report the failure with its cause.
 
-#### Scenario: LDG-L4-2-002 holds
-ID: SWHJ9-R-2497.01
-- **GIVEN** a transition, service locator, create or XML document failure
-- **WHEN** the invoice message bean is created
-- **THEN** the system SHALL fail creation with an `EJBException` wrapping the cause.
+#### Scenario: Setup failure reported
+- **GIVEN** a destination needed by the invoice handler is unavailable
+- **WHEN** the invoice handler is started
+- **THEN** it does not start and the failure reported carries the cause
 
 ### Requirement: Process the text of a received invoice text message [LDG-L4-2-003]
 ID: SWHJ9-R-2498
@@ -363,16 +361,25 @@ ID: SWHJ9-R-2498.01
 - **WHEN** that processing returns a non-null result (order completed)
 - **THEN** the system SHALL perform the completed-order transition, otherwise nothing further.
 
-### Requirement: Fail with an EJBException wrapping the cause [LDG-L4-2-004]
+### Requirement: Fail an invoice message that cannot be handled [LDG-L4-2-004]
 ID: SWHJ9-R-0870
 Recovered from: LDG-L4-2-004
-GIVEN a transition, XML document, JMS or finder failure WHEN an invoice message is handled THEN the system SHALL fail with an `EJBException` wrapping the cause, and the message is not acknowledged and is redelivered by the container. GIVEN an incoming message that is not a text message WHEN handled THEN the `ClassCastException` SHALL not be caught and SHALL propagate as a runtime exception.
+The system SHALL, WHEN handling an invoice message fails because the completed-order transition, the invoice document, the messaging or the order lookup fails, report a failure that carries the cause, and the message SHALL NOT count as handled, so it is delivered again. GIVEN the incoming message is not a text message THEN handling SHALL fail with a runtime error that is not wrapped.
 
-#### Scenario: LDG-L4-2-004 holds
-ID: SWHJ9-R-0870.01
-- **GIVEN** a transition, XML document, JMS or finder failure
-- **WHEN** an invoice message is handled
-- **THEN** the system SHALL fail with an `EJBException` wrapping the cause, and the message is not acknowledged and is redelivered by the container. GIVEN an incoming message that is not a text message WHEN handled THEN the `ClassCastException` SHALL not be caught and SHALL propagate as a runtime exception.
+#### Scenario: Order lookup fails
+- **GIVEN** an invoice for an order that cannot be found
+- **WHEN** the message is handled
+- **THEN** the handling fails with the cause and the message is delivered again
+
+#### Scenario: Invoice document unreadable
+- **GIVEN** an invoice message whose document cannot be read
+- **WHEN** the message is handled
+- **THEN** the handling fails with the cause and the message is delivered again
+
+#### Scenario: Message is not text
+- **GIVEN** an invoice message that is not a text message
+- **WHEN** the message is handled
+- **THEN** the handling fails with a runtime error that does not wrap another
 
 ### Requirement: Parse the invoice [LDG-L4-2-005]
 ID: SWHJ9-R-2499
@@ -385,16 +392,20 @@ ID: SWHJ9-R-2499.01
 - **WHEN** all order items are shipped
 - **THEN** the system SHALL set the order status to `COMPLETED` and return the order id; otherwise it SHALL set the status to `SHIPPED_PART` and return null.
 
-### Requirement: Create transition info with the order id and pass [LDG-L4-2-006]
+### Requirement: Start the completed-order transition [LDG-L4-2-006]
 ID: SWHJ9-R-0871
 Recovered from: LDG-L4-2-006
-WHEN a non-null completed order id is given THEN the system SHALL create transition info with the order id and pass it to the transition delegate; the mail is not sent in this code. GIVEN a transition failure THEN the error SHALL propagate and be wrapped in an `EJBException`.
+The system SHALL, WHEN an invoice completes an order and the completed order id is not null, perform the completed-order transition for that order id. GIVEN the transition fails THEN the failure SHALL be reported with the cause.
 
-#### Scenario: LDG-L4-2-006 holds
-ID: SWHJ9-R-0871.01
-- **GIVEN** a transition failure
-- **WHEN** a non-null completed order id is given
-- **THEN** the system SHALL create transition info with the order id and pass it to the transition delegate; the mail is not sent in this code. GIVEN a transition failure THEN the error SHALL propagate and be wrapped in an `EJBException`.
+#### Scenario: Completed order
+- **GIVEN** an invoice that completes order O-1
+- **WHEN** the invoice is handled
+- **THEN** the completed-order transition is performed for O-1
+
+#### Scenario: Transition fails
+- **GIVEN** a completed order whose transition fails
+- **WHEN** the invoice is handled
+- **THEN** the failure is reported and carries the cause
 
 ### Requirement: SHALL [LDG-L4-5-008]
 ID: SWHJ9-R-0152
@@ -407,27 +418,35 @@ ID: SWHJ9-R-0152.01
 - **WHEN** a line item is created with explicit values, store the category, product, item id, line number, quantity, unit price and quantity shipped
 - **THEN** The system SHALL, WHEN a line item is created with explicit values, store the category, product, item id, line number, quantity, unit price and quantity shipped.
 
-### Requirement: SHALL [LDG-L4-5-009]
+### Requirement: Create a line item from another line item and a shipped quantity [LDG-L4-5-009]
 ID: SWHJ9-R-0153
 Recovered from: LDG-L4-5-009
-The system SHALL, WHEN a line item is created from a line item object and a quantity argument, copy the fields from the line item object, take the quantity from the line item object, and store the quantity argument as the quantity shipped.
+The system SHALL, WHEN a line item is created from an existing line item's data and a quantity shipped value, copy the category, product, item id, line number, quantity and unit price from the existing line item, keep the quantity of the existing line item as the quantity, and store the given value as the quantity shipped. WHEN the data of that new line item is requested, the returned data SHALL include the quantity shipped together with the category, product, item id, line number, quantity and unit price.
 
-#### Scenario: LDG-L4-5-009 holds
-ID: SWHJ9-R-0153.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a line item is created from a line item object and a quantity argument, copy the fields from the line item object, take the quantity from the line item object, and store the quantity argument as the quantity shipped
-- **THEN** The system SHALL, WHEN a line item is created from a line item object and a quantity argument, copy the fields from the line item object, take the quantity from the line item object, and store the quantity argument as the quantity shipped.
+#### Scenario: Fields are copied and shipped quantity stored
+- **GIVEN** an existing line item with category C1, product P1, item I1, line number 2, quantity 5 and unit price 9.5
+- **WHEN** a new line item is created from it with a quantity shipped value of 3
+- **THEN** the new line item has category C1, product P1, item I1, line number 2, quantity 5, unit price 9.5 and quantity shipped 3
 
-### Requirement: SHALL [LDG-L4-5-010]
+#### Scenario: Shipped quantity is returned with the data
+- **GIVEN** a line item created from an existing line item with quantity 5 and a quantity shipped value of 3
+- **WHEN** the data of the new line item is requested
+- **THEN** the returned data contains quantity 5 and quantity shipped 3 together with the other fields
+
+### Requirement: Return line item data including quantity shipped [LDG-L4-5-010]
 ID: SWHJ9-R-3064
 Recovered from: LDG-L4-5-010
-The system SHALL, WHEN line item data is requested, return a line item object with the category, product, item, line number, quantity and unit price, and SHALL omit the quantity shipped. GIVEN a line item created with a quantity argument as quantity shipped, THEN the returned object SHALL NOT carry that value, so it does not round-trip.
+The system SHALL, WHEN line item data is requested, return the category, product, item id, line number, quantity, unit price and quantity shipped of the line item. GIVEN a line item stored with a quantity shipped value THEN the returned data SHALL carry that same value, so the value round-trips.
 
-#### Scenario: LDG-L4-5-010 holds
-ID: SWHJ9-R-3064.01
-- **GIVEN** a line item created with a quantity argument as quantity shipped,
-- **WHEN** line item data is requested, return a line item object with the category, product, item, line number, quantity and unit price, and SHALL omit the quantity shipped
-- **THEN** the returned object SHALL NOT carry that value, so it does not round-trip.
+#### Scenario: Shipped quantity round-trips
+- **GIVEN** a line item stored with quantity 5 and quantity shipped 3
+- **WHEN** the line item data is requested
+- **THEN** the returned data has quantity shipped 3
+
+#### Scenario: All other fields are returned
+- **GIVEN** a stored line item with category C1, product P1, item I1, line number 2, quantity 5 and unit price 9.5
+- **WHEN** the line item data is requested
+- **THEN** the returned data contains category C1, product P1, item I1, line number 2, quantity 5 and unit price 9.5 together with the quantity shipped
 
 ### Requirement: Identify order approval documents with public DTD id -//Sun [LDG-L4-6-003]
 ID: SWHJ9-R-2502
@@ -440,16 +459,15 @@ ID: SWHJ9-R-2502.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL identify order approval documents with public DTD id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD Order Approval 1.0//EN`, system id `OrderApproval.dtd`, validation on (`true`) and root element name `OrderApproval`.
 
-### Requirement: SHALL [LDG-L4-6-004]
+### Requirement: Add an order to an order approval [LDG-L4-6-004]
 ID: SWHJ9-R-2503
 Recovered from: LDG-L4-6-004
-The system SHALL, WHEN an order is added to an order approval, append it to the order list.
+The system SHALL, WHEN an order is added to an order approval, place it at the end of the approval's list of orders.
 
-#### Scenario: LDG-L4-6-004 holds
-ID: SWHJ9-R-2503.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** an order is added to an order approval, append it to the order list
-- **THEN** The system SHALL, WHEN an order is added to an order approval, append it to the order list.
+#### Scenario: Order appended
+- **GIVEN** an order approval holding one order
+- **WHEN** a second order is added
+- **THEN** the approval lists the first order and then the second order
 
 ### Requirement: Serialize an order approval using the entity catalog when [LDG-L4-6-005]
 ID: SWHJ9-R-2504
@@ -462,27 +480,35 @@ ID: SWHJ9-R-2504.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL serialize an order approval using the entity catalog when a catalog URL is non-null, and otherwise using the DTD system id `OrderApproval.dtd`, in default encoding.
 
-### Requirement: SHALL [LDG-L4-6-006]
+### Requirement: Report a document error when an order approval cannot be written as text [LDG-L4-6-006]
 ID: SWHJ9-R-2505
 Recovered from: LDG-L4-6-006
-The system SHALL, WHEN serializing an order approval to a string fails, wrap any exception in an XML document exception.
+The system SHALL, WHEN writing an order approval as text fails for any reason, report a document error that carries the original failure.
 
-#### Scenario: LDG-L4-6-006 holds
-ID: SWHJ9-R-2505.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** serializing an order approval to a string fails, wrap any exception in an XML document exception
-- **THEN** The system SHALL, WHEN serializing an order approval to a string fails, wrap any exception in an XML document exception.
+#### Scenario: Writing fails
+- **GIVEN** an order approval that cannot be written as text
+- **WHEN** it is written as text
+- **THEN** a document error carrying the original failure is reported
 
-### Requirement: SHALL [LDG-L4-6-007]
+### Requirement: Report an unparsable order approval [LDG-L4-6-007]
 ID: SWHJ9-R-0872
 Recovered from: LDG-L4-6-007
-The system SHALL, WHEN parsing an order approval from a string throws an XML document exception, print the root cause message to stderr and throw a new XML document exception wrapping it. The system SHALL handle only that exception type, and SHALL enable validation by default only in the one-argument string form.
+The system SHALL, WHEN an order approval cannot be parsed, report the message of the underlying cause if there is one and otherwise the message of the error itself, and SHALL raise a document error that carries the original error. Parsing an order approval from text with only the text given SHALL validate it by default.
 
-#### Scenario: LDG-L4-6-007 holds
-ID: SWHJ9-R-0872.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** parsing an order approval from a string throws an XML document exception, print the root cause message to stderr and throw a new XML document exception wrapping it
-- **THEN** The system SHALL, WHEN parsing an order approval from a string throws an XML document exception, print the root cause message to stderr and throw a new XML document exception wrapping it. The system SHALL handle only that exception type, and SHALL enable validation by default only in the one-argument string form.
+#### Scenario: Cause present
+- **GIVEN** an order approval text that fails because of an underlying cause
+- **WHEN** it is parsed
+- **THEN** the cause message is reported and a document error carrying the original error is raised
+
+#### Scenario: No cause
+- **GIVEN** an order approval text that fails with an error that has no underlying cause
+- **WHEN** it is parsed
+- **THEN** the error's own message is reported and a document error carrying the original error is raised
+
+#### Scenario: Default validation
+- **GIVEN** an invalid order approval text
+- **WHEN** it is parsed with only the text given
+- **THEN** it is refused
 
 ### Requirement: Build an OrderApproval root element with one child per [LDG-L4-6-008]
 ID: SWHJ9-R-2506
@@ -495,16 +521,20 @@ ID: SWHJ9-R-2506.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL build an `OrderApproval` root element with one child per order, as the root of a new document.
 
-### Requirement: SHALL [LDG-L4-6-009]
+### Requirement: Read an order approval document [LDG-L4-6-009]
 ID: SWHJ9-R-3065
 Recovered from: LDG-L4-6-009
-The system SHALL, WHEN a node is not an element named OrderApproval, throw an error with text `OrderApproval element expected.`; otherwise it SHALL read each Order child into the list, reading the first child first and then siblings, preserving child order.
+The system SHALL, WHEN a document does not have an `OrderApproval` element as its root, fail with a document error with the text `OrderApproval element expected.`. Otherwise it SHALL read each `Order` element of the root into the order approval, in the order in which they appear in the document.
 
-#### Scenario: LDG-L4-6-009 holds
-ID: SWHJ9-R-3065.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a node is not an element named OrderApproval, throw an error with text `OrderApproval element expected.`; otherwise it SHALL read each Order child into the list, reading the first child first and then siblings, preserving child order
-- **THEN** The system SHALL, WHEN a node is not an element named OrderApproval, throw an error with text `OrderApproval element expected.`; otherwise it SHALL read each Order child into the list, reading the first child first and then siblings, preserving child order.
+#### Scenario: Wrong root
+- **GIVEN** a document whose root element is not `OrderApproval`
+- **WHEN** it is read as an order approval
+- **THEN** reading fails with the document error `OrderApproval element expected.`
+
+#### Scenario: Orders in order
+- **GIVEN** an `OrderApproval` document with orders A, B and C in that sequence
+- **WHEN** it is read
+- **THEN** the order approval holds orders A, B and C in that sequence
 
 ### Requirement: SHALL [LDG-L4-6-012]
 ID: SWHJ9-R-0874
@@ -550,16 +580,20 @@ ID: SWHJ9-R-2508.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL use `/com/sun/j2ee/blueprints/purchaseorder/rsrc/schemas/PurchaseOrder.dtd` as the DTD system id when no catalog URL is given.
 
-### Requirement: Validate purchase order XML by default when parsing (true) [LDG-L5-6-004]
+### Requirement: Validate purchase order XML by default [LDG-L5-6-004]
 ID: SWHJ9-R-2509
 Recovered from: LDG-L5-6-004
-The system SHALL validate purchase order XML by default when parsing (`true`).
+The system SHALL validate purchase order XML when parsing it, unless validation is explicitly switched off.
 
-#### Scenario: LDG-L5-6-004 holds
-ID: SWHJ9-R-2509.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL validate purchase order XML by default when parsing (`true`).
+#### Scenario: Default validates
+- **GIVEN** no validation choice given
+- **WHEN** non-conforming purchase order XML is parsed
+- **THEN** it is refused
+
+#### Scenario: Validation off
+- **GIVEN** validation explicitly switched off
+- **WHEN** non-conforming purchase order XML is parsed
+- **THEN** conformance is not checked
 
 ### Requirement: Name XML elements PurchaseOrder (root [LDG-L5-6-005]
 ID: SWHJ9-R-2510
@@ -583,38 +617,25 @@ ID: SWHJ9-R-2511.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL format and parse the order date as `yyyy-MM-dd`.
 
-### Requirement: Create an empty purchase order with locale defaulting to [LDG-L5-6-007]
-ID: SWHJ9-R-2512
-Recovered from: LDG-L5-6-007
-The system SHALL create an empty purchase order with locale defaulting to `Locale.US`.
-
-#### Scenario: LDG-L5-6-007 holds
-ID: SWHJ9-R-2512.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL create an empty purchase order with locale defaulting to `Locale.US`.
-
-### Requirement: Set the purchase order locale directly from a locale [LDG-L5-6-008]
+### Requirement: Set the purchase order locale from a locale [LDG-L5-6-008]
 ID: SWHJ9-R-2513
 Recovered from: LDG-L5-6-008
-The system SHALL set the purchase order locale directly from a locale value.
+The system SHALL let the locale of a purchase order be set to a given locale and SHALL return that locale when asked.
 
-#### Scenario: LDG-L5-6-008 holds
-ID: SWHJ9-R-2513.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL set the purchase order locale directly from a locale value.
+#### Scenario: Locale set
+- **GIVEN** a purchase order
+- **WHEN** its locale is set to a given locale
+- **THEN** the purchase order reports that locale
 
-### Requirement: Set the purchase order locale by converting a string [LDG-L5-6-009]
+### Requirement: Set the purchase order locale from text [LDG-L5-6-009]
 ID: SWHJ9-R-2514
 Recovered from: LDG-L5-6-009
-The system SHALL set the purchase order locale by converting a string.
+The system SHALL let the locale of a purchase order be set from a text value, converting the text to a locale as the system does for any locale text.
 
-#### Scenario: LDG-L5-6-009 holds
-ID: SWHJ9-R-2514.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL set the purchase order locale by converting a string.
+#### Scenario: Locale set from text
+- **GIVEN** a purchase order and a text with language and country joined by one underscore
+- **WHEN** its locale is set from the text
+- **THEN** the purchase order reports the locale with that language and country
 
 ### Requirement: Store the order id [LDG-L5-6-010]
 ID: SWHJ9-R-0154
@@ -627,313 +648,390 @@ ID: SWHJ9-R-0154.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL store the order id, user id, email id, order date, shipping info, billing info, total price and credit card on the purchase order.
 
-### Requirement: Create the list and append the line item [LDG-L5-6-011]
+### Requirement: Add a line item to an order without line items [LDG-L5-6-011]
 ID: SWHJ9-R-2515
 Recovered from: LDG-L5-6-011
-GIVEN the line item list is not yet created WHEN a line item is added THEN the system SHALL create the list and append the line item.
+The system SHALL, WHEN a line item is added to a purchase order that has no line items yet, give the order a list of line items containing that line item.
 
-#### Scenario: LDG-L5-6-011 holds
-ID: SWHJ9-R-2515.01
-- **GIVEN** the line item list is not yet created
+#### Scenario: First line item added
+- **GIVEN** a purchase order with no line items
 - **WHEN** a line item is added
-- **THEN** the system SHALL create the list and append the line item.
+- **THEN** the order has exactly that one line item
 
-### Requirement: Use no entity catalog URL when writing XML without [LDG-L5-6-012]
+### Requirement: Write purchase order XML without an entity catalog [LDG-L5-6-012]
 ID: SWHJ9-R-2516
 Recovered from: LDG-L5-6-012
-The system SHALL use no entity catalog URL when writing XML without a catalog URL.
+The system SHALL, WHEN purchase order XML is written without an entity catalog address, use no entity catalog and point the document type to the default location of its DTD.
 
-#### Scenario: LDG-L5-6-012 holds
-ID: SWHJ9-R-2516.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL use no entity catalog URL when writing XML without a catalog URL.
+#### Scenario: No catalog given
+- **GIVEN** a purchase order
+- **WHEN** it is written as XML without a catalog address
+- **THEN** the document type points to the default DTD location
 
-### Requirement: Use the catalog URL [LDG-L5-6-013]
+### Requirement: Choose the DTD location when writing XML [LDG-L5-6-013]
 ID: SWHJ9-R-0877
 Recovered from: LDG-L5-6-013
-GIVEN an entity catalog URL is not null WHEN writing XML THEN the system SHALL use the catalog URL, otherwise the default DTD system id; in both cases the system SHALL pass the DTD public id and default encoding.
+The system SHALL, when writing an XML document, point its document type to the entity catalog address if one is given and otherwise to the default DTD location of that document, and in both cases SHALL state the public identifier of the document type and use the default encoding.
 
-#### Scenario: LDG-L5-6-013 holds
-ID: SWHJ9-R-0877.01
-- **GIVEN** an entity catalog URL is not null
-- **WHEN** writing XML
-- **THEN** the system SHALL use the catalog URL, otherwise the default DTD system id; in both cases the system SHALL pass the DTD public id and default encoding.
+#### Scenario: Catalog address given
+- **GIVEN** an entity catalog address
+- **WHEN** an order approval is written to XML
+- **THEN** the document type points to the catalog address and carries the public identifier
 
-### Requirement: Wrap it and throw an XML document exception [LDG-L5-6-014]
+#### Scenario: No catalog address
+- **GIVEN** no entity catalog address
+- **WHEN** an order approval is written to XML
+- **THEN** the document type points to the default DTD location and carries the public identifier
+
+### Requirement: Report a document error when a purchase order cannot be written as text [LDG-L5-6-014]
 ID: SWHJ9-R-2517
 Recovered from: LDG-L5-6-014
-GIVEN any exception during serialization to a string WHEN toXML runs THEN the system SHALL wrap it and throw an XML document exception.
+The system SHALL, WHEN writing a purchase order as text fails for any reason, report a document error that carries the original failure.
 
-#### Scenario: LDG-L5-6-014 holds
-ID: SWHJ9-R-2517.01
-- **GIVEN** any exception during serialization to a string
-- **WHEN** toXML runs
-- **THEN** the system SHALL wrap it and throw an XML document exception.
+#### Scenario: Writing fails
+- **GIVEN** a purchase order that cannot be written as text
+- **WHEN** it is written as text
+- **THEN** a document error carrying the original failure is reported
 
-### Requirement: SHALL [LDG-L5-6-015]
+### Requirement: Read purchase order XML with default options [LDG-L5-6-015]
 ID: SWHJ9-R-2518
 Recovered from: LDG-L5-6-015
-The system SHALL, when reading XML without options, validate and use no catalog; the Source variant SHALL parse using the DTD public id and then build the order from the DOM.
+The system SHALL, WHEN purchase order XML is read without options, validate it and use no entity catalog, read it against the purchase order DTD, and build the purchase order from it.
 
-#### Scenario: LDG-L5-6-015 holds
-ID: SWHJ9-R-2518.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when reading XML without options, validate and use no catalog; the Source variant SHALL parse using the DTD public id and then build the order from the DOM.
+#### Scenario: Valid XML read
+- **GIVEN** valid purchase order XML
+- **WHEN** it is read without options
+- **THEN** the purchase order is built from it
 
-### Requirement: Print the root cause message to stderr and rewrap [LDG-L5-6-016]
+#### Scenario: Invalid XML refused
+- **GIVEN** purchase order XML that does not conform
+- **WHEN** it is read without options
+- **THEN** it is refused
+
+### Requirement: Report a clear error for an unreadable order document [LDG-L5-6-016]
 ID: SWHJ9-R-3066
 Recovered from: LDG-L5-6-016
-GIVEN parsing a string fails with an XML document exception WHEN fromXML runs THEN the system SHALL print the root cause message to stderr and rewrap and throw the exception. GIVEN the root cause is null THEN a null pointer error occurs.
+The system SHALL, WHEN an order document cannot be parsed, report a document error that includes the message of the underlying cause when one exists. The system SHALL NOT fail with an unrelated null error when there is no underlying cause.
 
-#### Scenario: LDG-L5-6-016 holds
-ID: SWHJ9-R-3066.01
-- **GIVEN** parsing a string fails with an XML document exception
-- **WHEN** fromXML runs
-- **THEN** the system SHALL print the root cause message to stderr and rewrap and throw the exception. GIVEN the root cause is null THEN a null pointer error occurs.
+#### Scenario: Cause with message
+- **GIVEN** an order document that cannot be parsed and the parser reports a cause with a message
+- **WHEN** the document is read
+- **THEN** a document error is reported that includes the cause message
 
-### Requirement: Create a document with the order root element appended [LDG-L5-6-017]
+#### Scenario: No cause
+- **GIVEN** an order document that cannot be parsed and no underlying cause is available
+- **WHEN** the document is read
+- **THEN** a document error is reported and no null error occurs
+
+### Requirement: Produce an XML document for a purchase order [LDG-L5-6-017]
 ID: SWHJ9-R-2519
 Recovered from: LDG-L5-6-017
-The system SHALL create a document with the order root element appended.
+The system SHALL be able to produce, for a purchase order, a new XML document whose root element is the purchase order element.
 
-#### Scenario: LDG-L5-6-017 holds
-ID: SWHJ9-R-2519.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL create a document with the order root element appended.
+#### Scenario: Document produced
+- **GIVEN** a purchase order
+- **WHEN** its XML document is produced
+- **THEN** the document has the purchase order element as its root
 
-### Requirement: Write the PurchaseOrder element with attribute locale [LDG-L5-6-018]
+### Requirement: Write a purchase order as XML [LDG-L5-6-018]
 ID: SWHJ9-R-0878
 Recovered from: LDG-L5-6-018
-The system SHALL write the `PurchaseOrder` element with attribute `locale`, then `OrderId`, `UserId`, `EmailId`, `OrderDate` (`yyyy-MM-dd`), `ShippingInfo`, `BillingInfo`, `TotalPrice`, `CreditCard`, then each line item in order. GIVEN a null order date, shipping info, billing info, credit card or line items THEN a null pointer error occurs.
+The system SHALL write a purchase order as a `PurchaseOrder` element with the attribute `locale`, followed by `OrderId`, `UserId`, `EmailId`, `OrderDate` (format `yyyy-MM-dd`), `ShippingInfo`, `BillingInfo`, `TotalPrice`, `CreditCard`, and then each line item in order. GIVEN the order lacks its order date, shipping info, billing info, credit card or line items THEN the system SHALL fail with a validation error that names the missing field.
 
-#### Scenario: LDG-L5-6-018 holds
-ID: SWHJ9-R-0878.01
-- **GIVEN** a null order date, shipping info, billing info, credit card or line items
-- **WHEN** the condition in the requirement arises
-- **THEN** a null pointer error occurs.
+#### Scenario: Complete order written
+- **GIVEN** a purchase order with all fields and two line items
+- **WHEN** it is written as XML
+- **THEN** the elements appear in the stated order and the date reads yyyy-MM-dd
 
-### Requirement: Read the order from the document element of a [LDG-L5-6-019]
+#### Scenario: Missing order date
+- **GIVEN** a purchase order without an order date
+- **WHEN** it is written as XML
+- **THEN** it fails with a validation error naming the order date
+
+#### Scenario: Missing credit card
+- **GIVEN** a purchase order without a credit card
+- **WHEN** it is written as XML
+- **THEN** it fails with a validation error naming the credit card
+
+### Requirement: Read a purchase order from an XML document [LDG-L5-6-019]
 ID: SWHJ9-R-2520
 Recovered from: LDG-L5-6-019
-The system SHALL read the order from the document element of a document.
+The system SHALL read a purchase order from the top-level element of an XML document.
 
-#### Scenario: LDG-L5-6-019 holds
-ID: SWHJ9-R-2520.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL read the order from the document element of a document.
+#### Scenario: Order read from document
+- **GIVEN** an XML document whose top-level element is a purchase order
+- **WHEN** the order is read
+- **THEN** the purchase order built holds the values of that element
 
-### Requirement: Read the locale attribute [LDG-L5-6-020]
+### Requirement: Read a purchase order from XML [LDG-L5-6-020]
 ID: SWHJ9-R-0879
 Recovered from: LDG-L5-6-020
-GIVEN a node is a `PurchaseOrder` element WHEN read THEN the system SHALL read the `locale` attribute, then in order `OrderId`, `UserId`, `EmailId`, `OrderDate`, `ShippingInfo`, `BillingInfo`, `TotalPrice`, `CreditCard`, then zero or more `LineItem` children. GIVEN any exception locating or parsing `OrderDate` THEN the system SHALL set the order date to the current date, print `OrderDate: <message> reset to current date.` to stderr and continue parsing. GIVEN the node is not a `PurchaseOrder` element THEN the system SHALL throw an XML document exception with `PurchaseOrder element expected.`. GIVEN the locale attribute is absent THEN the system SHALL set the locale from an empty string instead of keeping `Locale.US`. GIVEN LineItem children THEN the first is required and later ones optional, so at least one is required and parsing ends at the first absent one.
+The system SHALL, WHEN reading a `PurchaseOrder` element, read its `locale` attribute, then in order `OrderId`, `UserId`, `EmailId`, `OrderDate`, `ShippingInfo`, `BillingInfo`, `TotalPrice`, `CreditCard`, and then one or more `LineItem` children, at least one being required. GIVEN the order date is missing or cannot be read THEN the system SHALL reject the purchase order with a message that names the order date as the problem and SHALL NOT replace it with the current date. GIVEN the element is not a `PurchaseOrder` element THEN the system SHALL fail with the document error `PurchaseOrder element expected.`. GIVEN the `locale` attribute is absent THEN the order SHALL NOT default to the US locale.
 
-#### Scenario: LDG-L5-6-020 holds
-ID: SWHJ9-R-0879.01
-- **GIVEN** a node is a `PurchaseOrder` element
-- **WHEN** read
-- **THEN** the system SHALL read the `locale` attribute, then in order `OrderId`, `UserId`, `EmailId`, `OrderDate`, `ShippingInfo`, `BillingInfo`, `TotalPrice`, `CreditCard`, then zero or more `LineItem` children. GIVEN any exception locating or parsing `OrderDate` THEN the system SHALL set the order date to the current date, print `OrderDate: <message> reset to current date.` to stderr and continue parsing. GIVEN the node is not a `PurchaseOrder` element THEN the system SHALL throw an XML document exception with `PurchaseOrder element expected.`. GIVEN the locale attribute is absent THEN the system SHALL set the locale from an empty string instead of keeping `Locale.US`. GIVEN LineItem children THEN the first is required and later ones optional, so at least one is required and parsing ends at the first absent one.
+#### Scenario: Valid purchase order read
+- **GIVEN** a PurchaseOrder element with locale en_US, all children and two LineItem children
+- **WHEN** it is read
+- **THEN** the order holds all values and both line items in order
 
-### Requirement: Return null rather than an empty collection [LDG-L5-6-023]
+#### Scenario: Unreadable order date
+- **GIVEN** a PurchaseOrder whose OrderDate is not a valid date
+- **WHEN** it is read
+- **THEN** it is rejected with a message naming the order date and no current date is substituted
+
+#### Scenario: Missing order date
+- **GIVEN** a PurchaseOrder without OrderDate
+- **WHEN** it is read
+- **THEN** it is rejected with a message naming the order date
+
+#### Scenario: Wrong element
+- **GIVEN** an element named Other
+- **WHEN** it is read as a purchase order
+- **THEN** it fails with `PurchaseOrder element expected.`
+
+#### Scenario: No line item
+- **GIVEN** a PurchaseOrder with no LineItem child
+- **WHEN** it is read
+- **THEN** it is rejected
+
+#### Scenario: Locale absent
+- **GIVEN** a PurchaseOrder without the locale attribute
+- **WHEN** it is read
+- **THEN** the order does not carry the US locale by default
+
+### Requirement: Return an empty list when an order has no line items [LDG-L5-6-023]
 ID: SWHJ9-R-0881
 Recovered from: LDG-L5-6-023
-GIVEN no line item has been added WHEN line items are requested THEN the system SHALL return null rather than an empty collection.
+The system SHALL, WHEN the line items of an order are requested and the order has none, return an empty list and never a missing value.
 
-#### Scenario: LDG-L5-6-023 holds
-ID: SWHJ9-R-0881.01
-- **GIVEN** no line item has been added
-- **WHEN** line items are requested
-- **THEN** the system SHALL return null rather than an empty collection.
+#### Scenario: No line items
+- **GIVEN** an order to which no line item was added
+- **WHEN** its line items are requested
+- **THEN** an empty list is returned
 
-### Requirement: SHALL [LDG-L12-1-003]
-ID: SWHJ9-R-2475
-Recovered from: LDG-L12-1-003
-The system SHALL, when the controller bean is created, create a state machine bound to that bean and its session context.
+#### Scenario: One line item
+- **GIVEN** an order with one added line item
+- **WHEN** its line items are requested
+- **THEN** a list with that line item is returned
 
-#### Scenario: LDG-L12-1-003 holds
-ID: SWHJ9-R-2475.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the controller bean is created, create a state machine bound to that bean and its session context.
-
-### Requirement: SHALL [LDG-L12-1-004]
+### Requirement: Process an order event and return its response [LDG-L12-1-004]
 ID: SWHJ9-R-2476
 Recovered from: LDG-L12-1-004
-The system SHALL, when an event is processed, delegate it to the state machine and return the state machine's response. GIVEN the event handling fails with an event exception WHEN processing THEN the system SHALL propagate the exception to the caller.
+The system SHALL, WHEN an event is submitted to the order event controller, handle it and return the response of that handling to the caller. WHEN handling the event fails, the system SHALL report that failure to the caller.
 
-#### Scenario: LDG-L12-1-004 holds
-ID: SWHJ9-R-2476.01
-- **GIVEN** the event handling fails with an event exception
-- **WHEN** processing
-- **THEN** the system SHALL propagate the exception to the caller.
+#### Scenario: Event handled
+- **GIVEN** an event the controller can handle
+- **WHEN** the event is submitted
+- **THEN** the response of the handling is returned
 
-### Requirement: SHALL [LDG-L12-1-005]
+#### Scenario: Event handling fails
+- **GIVEN** an event whose handling fails
+- **WHEN** the event is submitted
+- **THEN** the caller receives the failure
+
+### Requirement: Stop processing events after the controller is removed [LDG-L12-1-005]
 ID: SWHJ9-R-0859
 Recovered from: LDG-L12-1-005
-The system SHALL, when the controller bean is removed, clear its reference to the state machine so that no further events can be processed by it.
+The system SHALL, once an order event controller has been removed, process no further events through it.
 
-#### Scenario: LDG-L12-1-005 holds
-ID: SWHJ9-R-0859.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when the controller bean is removed, clear its reference to the state machine so that no further events can be processed by it.
+#### Scenario: Event after removal
+- **GIVEN** an order event controller that has been removed
+- **WHEN** an event is sent to it
+- **THEN** the event is not processed
 
-### Requirement: Deploy the OPC web module opc [LDG-L0-7-010]
+### Requirement: Serve the order processing web application under its path [LDG-L0-7-010]
 ID: SWHJ9-R-2413
 Recovered from: LDG-L0-7-010
-The system SHALL deploy the OPC web module `opc.war` at the context root `opc`.
+The system SHALL make the order processing web application reachable under the path `opc` of the host that serves it.
 
-#### Scenario: LDG-L0-7-010 holds
-ID: SWHJ9-R-2413.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL deploy the OPC web module `opc.war` at the context root `opc`.
+#### Scenario: Reach the application
+- **GIVEN** the system is running
+- **WHEN** a user requests the path `opc` on the host
+- **THEN** the order processing web application responds
 
-### Requirement: Resolve a locale string as follows [LDG-L0-8-002]
+### Requirement: Resolve a locale from text [LDG-L0-8-002]
 ID: SWHJ9-R-2459
 Recovered from: LDG-L0-8-002
-The system SHALL resolve a locale string as follows. GIVEN the string is null WHEN parsed THEN the system SHALL return no locale. GIVEN the string equals `default` ignoring case WHEN parsed THEN the system SHALL return the JVM default locale. GIVEN the string has no underscore WHEN parsed THEN the system SHALL return no locale. GIVEN the string has one underscore WHEN parsed THEN the system SHALL take the text before it as language and the text after it as country, and SHALL return no locale if the length is not greater than the underscore index (not reachable in practice).
+The system SHALL resolve a locale from a text value as follows. WHEN the text is missing, the system SHALL return no locale. WHEN the text equals `default` ignoring case, the system SHALL return the locale that the system itself uses by default. WHEN the text contains no underscore, the system SHALL return no locale. WHEN the text contains exactly one underscore, the system SHALL take the part before it as the language and the part after it as the country.
 
-#### Scenario: LDG-L0-8-002 holds
-ID: SWHJ9-R-2459.01
-- **GIVEN** the string is null
-- **WHEN** parsed
-- **THEN** the system SHALL return no locale. GIVEN the string equals `default` ignoring case WHEN parsed THEN the system SHALL return the JVM default locale. GIVEN the string has no underscore WHEN parsed THEN the system SHALL return no locale. GIVEN the string has one underscore WHEN parsed THEN the system SHALL take the text before it as language and the text after it as country, and SHALL return no locale if the length is not greater than the underscore index (not reachable in practice).
+#### Scenario: Missing text gives no locale
+- **GIVEN** no text value
+- **WHEN** a locale is resolved
+- **THEN** no locale is returned
 
-### Requirement: Fail with a NullPointerException propagated to the caller [LDG-L0-8-003]
+#### Scenario: Default keyword gives the system default locale
+- **GIVEN** the word default written with mixed capital and small letters
+- **WHEN** a locale is resolved
+- **THEN** the locale the system uses by default is returned
+
+#### Scenario: Text without underscore gives no locale
+- **GIVEN** a text with letters only and no underscore
+- **WHEN** a locale is resolved
+- **THEN** no locale is returned
+
+#### Scenario: Text with one underscore gives language and country
+- **GIVEN** a text with the language before one underscore and the country after it
+- **WHEN** a locale is resolved
+- **THEN** a locale with that language and that country is returned
+
+### Requirement: Parse a locale with language, country and variant [LDG-L0-8-003]
 ID: SWHJ9-R-3055
 Recovered from: LDG-L0-8-003
-GIVEN a locale string has two or more underscores, such as `en_US_POSIX` WHEN parsed THEN the system SHALL fail with a NullPointerException propagated to the caller, because country is never set (stays null), variant is never parsed, and the locale is built with a null country; it SHALL NOT return a locale. GIVEN a locale string has a single underscore WHEN parsed, for example `en_` or `_US` THEN the system SHALL take the text before it as language and the text after it as country, either possibly empty, with no validation of content.
+GIVEN a locale text with two underscores, such as `en_US_POSIX`, WHEN it is parsed, THEN the system SHALL split it into language, country and variant and SHALL return a locale carrying all three parts. GIVEN a locale text with a single underscore, such as `en_` or `_US`, THEN the system SHALL take the text before it as the language and the text after it as the country, either possibly empty, without validating the content.
 
-#### Scenario: LDG-L0-8-003 holds
-ID: SWHJ9-R-3055.01
-- **GIVEN** a locale string has two or more underscores, such as `en_US_POSIX`
-- **WHEN** parsed
-- **THEN** the system SHALL fail with a NullPointerException propagated to the caller, because country is never set (stays null), variant is never parsed, and the locale is built with a null country; it SHALL NOT return a locale. GIVEN a locale string has a single underscore WHEN parsed, for example `en_` or `_US` THEN the system SHALL take the text before it as language and the text after it as country, either possibly empty, with no validation of content.
+#### Scenario: Two underscores
+- **GIVEN** the locale text `en_US_POSIX`
+- **WHEN** it is parsed
+- **THEN** a locale with language en, country US and variant POSIX is returned
 
-### Requirement: Read XML validation and entity catalog settings from java [LDG-L0-8-006]
+#### Scenario: Empty country
+- **GIVEN** the locale text `en_`
+- **WHEN** it is parsed
+- **THEN** a locale with language en and an empty country is returned
+
+#### Scenario: Empty language
+- **GIVEN** the locale text `_US`
+- **WHEN** it is parsed
+- **THEN** a locale with an empty language and country US is returned
+
+### Requirement: Configure XML validation and entity catalog settings [LDG-L0-8-006]
 ID: SWHJ9-R-2461
 Recovered from: LDG-L0-8-006
-The system SHALL read XML validation and entity catalog settings from `java:comp/env/param/xml/validation/Invoice`, `java:comp/env/param/xml/validation/OrderApproval`, `java:comp/env/param/xml/XSDValidation` and `java:comp/env/url/EntityCatalogURL`.
+The system SHALL let an operator configure, outside the application code, whether invoice XML is validated, whether order approval XML is validated, whether XML is validated against its XSD schema, and the address of the entity catalog used to resolve XML document types.
 
-#### Scenario: LDG-L0-8-006 holds
-ID: SWHJ9-R-2461.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL read XML validation and entity catalog settings from `java:comp/env/param/xml/validation/Invoice`, `java:comp/env/param/xml/validation/OrderApproval`, `java:comp/env/param/xml/XSDValidation` and `java:comp/env/url/EntityCatalogURL`.
+#### Scenario: Operator changes invoice validation
+- **GIVEN** invoice validation configured as off
+- **WHEN** an invoice that does not conform is received
+- **THEN** its conformance is not checked
 
-### Requirement: Store the given connection factory and queue in the [LDG-L0-9-007]
-ID: SWHJ9-R-2467
-Recovered from: LDG-L0-9-007
-The system SHALL store the given connection factory and queue in the queue helper for later sending.
+#### Scenario: Operator sets the entity catalog address
+- **GIVEN** an entity catalog address configured
+- **WHEN** the system resolves the document type of an XML document
+- **THEN** it resolves it through that address
 
-#### Scenario: LDG-L0-9-007 holds
-ID: SWHJ9-R-2467.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL store the given connection factory and queue in the queue helper for later sending.
-
-### Requirement: SHALL [LDG-L0-9-008]
+### Requirement: Send a text message to a queue [LDG-L0-9-008]
 ID: SWHJ9-R-0858
 Recovered from: LDG-L0-9-008
-The system SHALL, when sending a message, open a connection, create a session with transacted=`true` and acknowledge mode `0` and a sender, and send a text message, and SHALL never commit the session. GIVEN a JMSException occurs WHEN sending THEN the system SHALL propagate it to the caller. WHEN a connection was opened (not null) THEN the system SHALL close it in a finally step. GIVEN closing fails THEN the system SHALL write `OPC.QueueHelper GOT EXCEPTION closing connection` plus the exception to stderr and SHALL NOT rethrow. WHEN a message is sent through the transacted session THEN, because commit is never called, the message may never be delivered.
+The system SHALL send a text message to a queue. GIVEN sending fails WHEN a message is sent THEN the system SHALL report the failure to the caller. GIVEN the connection used to send cannot be closed afterwards THEN the system SHALL write a line to the error output that says closing the connection failed, followed by the exception, and SHALL NOT report that failure to the caller.
 
-#### Scenario: LDG-L0-9-008 holds
-ID: SWHJ9-R-0858.01
-- **GIVEN** a JMSException occurs
-- **WHEN** sending
-- **THEN** the system SHALL propagate it to the caller. WHEN a connection was opened (not null) THEN the system SHALL close it in a finally step. GIVEN closing fails THEN the system SHALL write `OPC.QueueHelper GOT EXCEPTION closing connection` plus the exception to stderr and SHALL NOT rethrow. WHEN a message is sent through the transacted session THEN, because commit is never called, the message may never be delivered.
+#### Scenario: Send succeeds
+- **GIVEN** a reachable queue
+- **WHEN** a text message is sent to it
+- **THEN** the call returns without error
 
-### Requirement: Run the purchase order message processor with container-managed transactions [LDG-L0-10-003]
+#### Scenario: Send fails
+- **GIVEN** a queue that cannot accept the message
+- **WHEN** a text message is sent to it
+- **THEN** the caller receives the failure
+
+#### Scenario: Close fails after send
+- **GIVEN** a send after which closing the connection fails
+- **WHEN** the message is sent
+- **THEN** the error output holds a line saying closing the connection failed followed by the exception, and the caller receives no failure
+
+### Requirement: Process purchase order messages all or nothing [LDG-L0-10-003]
 ID: SWHJ9-R-3057
 Recovered from: LDG-L0-10-003
-The system SHALL run the purchase order message processor with container-managed transactions, listening on a queue, with a declared reference to the order approval queue. GIVEN the purchase order processor, THEN it SHALL NOT have an XSD validation setting, unlike the invoice and order approval processors.
+The system SHALL process each purchase order message all or nothing within a transaction. The system SHALL NOT offer an operator setting for validating purchase order XML against its XSD schema; the operator can only turn validation of purchase order XML on or off.
 
-#### Scenario: LDG-L0-10-003 holds
-ID: SWHJ9-R-3057.01
-- **GIVEN** the purchase order processor,
-- **WHEN** the condition in the requirement arises
-- **THEN** it SHALL NOT have an XSD validation setting, unlike the invoice and order approval processors.
+#### Scenario: Failure while processing
+- **GIVEN** a purchase order message whose processing fails part way
+- **WHEN** the message is processed
+- **THEN** none of its changes are stored
 
-### Requirement: Control XML validation of purchase orders by a Boolean [LDG-L0-10-004]
+#### Scenario: No XSD setting
+- **GIVEN** the operator settings of the system
+- **WHEN** they are listed
+- **THEN** there is a setting for turning purchase order XML validation on or off and none for validating purchase order XML against its XSD schema
+
+### Requirement: Switch validation of incoming purchase order XML [LDG-L0-10-004]
 ID: SWHJ9-R-0835
 Recovered from: LDG-L0-10-004
-The system SHALL control XML validation of purchase orders by a Boolean setting.
+The system SHALL let an operator turn validation of purchase order XML on or off through a Boolean configuration setting. WHEN validation is on, purchase order XML that does not conform to its definition is refused; WHEN it is off, conformance is not checked.
 
-#### Scenario: LDG-L0-10-004 holds
-ID: SWHJ9-R-0835.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL control XML validation of purchase orders by a Boolean setting.
+#### Scenario: Validation on refuses bad document
+- **GIVEN** purchase order validation is switched on
+- **WHEN** a purchase order XML that breaks its definition arrives
+- **THEN** the system refuses it
 
-### Requirement: Run the invoice message processor with container-managed transactions [LDG-L0-10-007]
-ID: SWHJ9-R-0837
-Recovered from: LDG-L0-10-007
-The system SHALL run the invoice message processor with container-managed transactions, listening on a topic, with a declared reference to the completed order mail queue.
+#### Scenario: Validation off accepts document unchecked
+- **GIVEN** purchase order validation is switched off
+- **WHEN** a purchase order XML that breaks its definition arrives
+- **THEN** the system does not reject it for non-conformance
 
-#### Scenario: LDG-L0-10-007 holds
-ID: SWHJ9-R-0837.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run the invoice message processor with container-managed transactions, listening on a topic, with a declared reference to the completed order mail queue.
-
-### Requirement: Control XML validation of invoices by a Boolean setting [LDG-L0-10-008]
+### Requirement: Switch validation of invoice XML [LDG-L0-10-008]
 ID: SWHJ9-R-0838
 Recovered from: LDG-L0-10-008
-The system SHALL control XML validation of invoices by a Boolean setting.
+The system SHALL let an operator turn validation of invoice XML on or off through a Boolean configuration setting. WHEN validation is on, invoice XML that does not conform to its definition is refused; WHEN it is off, conformance is not checked.
 
-#### Scenario: LDG-L0-10-008 holds
-ID: SWHJ9-R-0838.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL control XML validation of invoices by a Boolean setting.
+#### Scenario: Validation on refuses bad invoice
+- **GIVEN** invoice validation is switched on
+- **WHEN** an invoice XML that breaks its definition arrives
+- **THEN** the system refuses it
 
-### Requirement: Control XSD validation for invoices by a Boolean setting [LDG-L0-10-009]
+#### Scenario: Validation off accepts invoice unchecked
+- **GIVEN** invoice validation is switched off
+- **WHEN** an invoice XML that breaks its definition arrives
+- **THEN** the system does not reject it for non-conformance
+
+### Requirement: Switch schema validation of invoice XML [LDG-L0-10-009]
 ID: SWHJ9-R-0839
 Recovered from: LDG-L0-10-009
-The system SHALL control XSD validation for invoices by a Boolean setting.
+The system SHALL let an operator turn validation of invoice XML against its XSD schema on or off through a Boolean configuration setting. WHEN it is on, an invoice that does not conform to the schema is refused; WHEN it is off, the schema is not applied.
 
-#### Scenario: LDG-L0-10-009 holds
-ID: SWHJ9-R-0839.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL control XSD validation for invoices by a Boolean setting.
+#### Scenario: Schema check on refuses invoice
+- **GIVEN** invoice schema validation is switched on
+- **WHEN** an invoice that violates the schema arrives
+- **THEN** the system refuses it
 
-### Requirement: Run the order approval message processor with container-managed transactions [LDG-L0-10-012]
+#### Scenario: Schema check off
+- **GIVEN** invoice schema validation is switched off
+- **WHEN** an invoice that violates only the schema arrives
+- **THEN** the system does not reject it on schema grounds
+
+### Requirement: Process order approval messages all or nothing with own XSD settings [LDG-L0-10-012]
 ID: SWHJ9-R-3058
 Recovered from: LDG-L0-10-012
-The system SHALL run the order approval message processor with container-managed transactions, listening on a queue, with declared references to the order approval mail queue and the purchase order queue. GIVEN the invoice and order approval processors, THEN each SHALL define its own Boolean XSD validation setting with its own value.
+The system SHALL process each order approval message all or nothing within a transaction. The invoice handler and the order approval handler SHALL each have their own Boolean setting for validating XML against its XSD schema, and the value of one SHALL NOT change the other.
 
-#### Scenario: LDG-L0-10-012 holds
-ID: SWHJ9-R-3058.01
-- **GIVEN** the invoice and order approval processors,
-- **WHEN** the condition in the requirement arises
-- **THEN** each SHALL define its own Boolean XSD validation setting with its own value.
+#### Scenario: Failure while processing
+- **GIVEN** an order approval message whose processing fails part way
+- **WHEN** the message is processed
+- **THEN** none of its changes are stored
 
-### Requirement: Control XML validation of order approvals by a Boolean [LDG-L0-10-013]
+#### Scenario: Independent XSD settings
+- **GIVEN** XSD validation is on for invoices and off for order approvals
+- **WHEN** an invoice and an order approval are received
+- **THEN** the invoice is validated against its XSD schema and the order approval is not
+
+### Requirement: Switch validation of order approval XML [LDG-L0-10-013]
 ID: SWHJ9-R-0840
 Recovered from: LDG-L0-10-013
-The system SHALL control XML validation of order approvals by a Boolean setting.
+The system SHALL let an operator turn validation of order approval XML on or off through a Boolean configuration setting. WHEN validation is on, order approval XML that does not conform to its definition is refused; WHEN it is off, conformance is not checked.
 
-#### Scenario: LDG-L0-10-013 holds
-ID: SWHJ9-R-0840.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL control XML validation of order approvals by a Boolean setting.
+#### Scenario: Validation on refuses bad approval
+- **GIVEN** order approval validation is switched on
+- **WHEN** an order approval XML that breaks its definition arrives
+- **THEN** the system refuses it
 
-### Requirement: Control XSD validation for order approvals by a Boolean [LDG-L0-10-014]
+#### Scenario: Validation off accepts approval unchecked
+- **GIVEN** order approval validation is switched off
+- **WHEN** an order approval XML that breaks its definition arrives
+- **THEN** the system does not reject it for non-conformance
+
+### Requirement: Switch schema validation of order approval XML [LDG-L0-10-014]
 ID: SWHJ9-R-0841
 Recovered from: LDG-L0-10-014
-The system SHALL control XSD validation for order approvals by a Boolean setting.
+The system SHALL let an operator turn validation of order approval XML against its XSD schema on or off through a Boolean configuration setting. WHEN it is on, an order approval that does not conform to the schema is refused; WHEN it is off, the schema is not applied.
 
-#### Scenario: LDG-L0-10-014 holds
-ID: SWHJ9-R-0841.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL control XSD validation for order approvals by a Boolean setting.
+#### Scenario: Schema check on refuses approval
+- **GIVEN** order approval schema validation is switched on
+- **WHEN** an order approval that violates the schema arrives
+- **THEN** the system refuses it
+
+#### Scenario: Schema check off
+- **GIVEN** order approval schema validation is switched off
+- **WHEN** an order approval that violates only the schema arrives
+- **THEN** the system does not reject it on schema grounds
 
 ### Requirement: Execute it all or nothing within a transaction [LDG-L0-11-017]
 ID: SWHJ9-R-2395
@@ -946,16 +1044,20 @@ ID: SWHJ9-R-2395.01
 - **WHEN** the message handler runs,
 - **THEN** the system SHALL execute it all or nothing within a transaction.
 
-### Requirement: Allow all methods of the purchase order [LDG-L0-11-024]
+### Requirement: Accept order messages without caller role [LDG-L0-11-024]
 ID: SWHJ9-R-0149
 Recovered from: LDG-L0-11-024
-The system SHALL allow all methods of the purchase order, invoice, order approval, invoice mail, approval mail and completed order mail message handlers to be called without role restriction.
+The system SHALL process messages delivered for purchase orders, invoices, order approvals, invoice mail, approval mail and completed order mail without requiring the sender to hold any role.
 
-#### Scenario: LDG-L0-11-024 holds
-ID: SWHJ9-R-0149.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL allow all methods of the purchase order, invoice, order approval, invoice mail, approval mail and completed order mail message handlers to be called without role restriction.
+#### Scenario: Purchase order message without role
+- **GIVEN** a sender who holds no role
+- **WHEN** the sender delivers a purchase order message
+- **THEN** the system processes it and does not refuse it for lack of a role
+
+#### Scenario: Invoice message without role
+- **GIVEN** a sender who holds no role
+- **WHEN** the sender delivers an invoice message
+- **THEN** the system processes it and does not refuse it for lack of a role
 
 ### Requirement: Execute it all or nothing within a transaction [LDG-L0-11-025]
 ID: SWHJ9-R-2396
@@ -968,16 +1070,20 @@ ID: SWHJ9-R-2396.01
 - **WHEN** the message handler runs,
 - **THEN** the system SHALL execute it all or nothing within a transaction.
 
-### Requirement: Identify the TPA invoice document with DTD public id [LDG-L3-2-001]
+### Requirement: Identify the third-party invoice document [LDG-L3-2-001]
 ID: SWHJ9-R-0863
 Recovered from: LDG-L3-2-001
-The system SHALL identify the TPA invoice document with DTD public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-Invoice 1.0//EN`, XSD public id and invoice namespace `http://blueprints.j2ee.sun.com/TPAInvoice`, line item namespace `http://blueprints.j2ee.sun.com/TPALineItem`, DTD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd` and XSD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd`.
+The system SHALL identify the third-party invoice document by the public identifier `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-Invoice 1.0//EN` for its DTD form, and by the namespace `http://blueprints.j2ee.sun.com/TPAInvoice` for the invoice and `http://blueprints.j2ee.sun.com/TPALineItem` for its line items, the invoice namespace also serving as the public identifier of its XSD form.
 
-#### Scenario: LDG-L3-2-001 holds
-ID: SWHJ9-R-0863.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL identify the TPA invoice document with DTD public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-Invoice 1.0//EN`, XSD public id and invoice namespace `http://blueprints.j2ee.sun.com/TPAInvoice`, line item namespace `http://blueprints.j2ee.sun.com/TPALineItem`, DTD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd` and XSD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd`.
+#### Scenario: Invoice in the invoice namespace accepted
+- **GIVEN** an invoice document whose root is Invoice in the namespace `http://blueprints.j2ee.sun.com/TPAInvoice`
+- **WHEN** it is received
+- **THEN** it is recognised as a third-party invoice
+
+#### Scenario: Invoice in another namespace
+- **GIVEN** an invoice document whose root is in a different namespace
+- **WHEN** it is received
+- **THEN** it is not recognised as a third-party invoice
 
 ### Requirement: Use the invoice XML element and attribute names Invoice [LDG-L3-2-002]
 ID: SWHJ9-R-2483
@@ -990,60 +1096,80 @@ ID: SWHJ9-R-2483.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL use the invoice XML element and attribute names `Invoice`, `OrderId`, `LineItems`, `LineItem`, `itemId` and `quantity`.
 
-### Requirement: Construct the invoice document handler with an XML transformer [LDG-L3-2-003]
-ID: SWHJ9-R-0864
-Recovered from: LDG-L3-2-003
-The system SHALL construct the invoice document handler with an XML transformer. GIVEN construction with (URL, boolean) THEN xsd is `false`. GIVEN the no-arg constructor THEN catalog is null, validating is `true` and xsd is `false`. WHEN the transformer cannot be created THEN the document exception propagates to the caller.
-
-#### Scenario: LDG-L3-2-003 holds
-ID: SWHJ9-R-0864.01
-- **GIVEN** construction with (URL, boolean)
-- **WHEN** the transformer cannot be created
-- **THEN** xsd is `false`. GIVEN the no-arg constructor THEN catalog is null, validating is `true` and xsd is `false`. WHEN the transformer cannot be created THEN the document exception propagates to the caller.
-
-### Requirement: SHALL [LDG-L3-2-004]
+### Requirement: Accept an invoice document [LDG-L3-2-004]
 ID: SWHJ9-R-2484
 Recovered from: LDG-L3-2-004
-The system SHALL, WHEN setting an invoice document from a source, deserialize it using the XSD public id when XSD is supported and otherwise the DTD public id, reset the line item map and order id, then extract the data. GIVEN deserialization fails THEN it SHALL raise a document exception.
+The system SHALL, WHEN an invoice document is given, read it against the XSD form of the invoice document when XSD validation is supported and otherwise against the DTD form, discard the order id and line items of any earlier document, and make the order id and line items of the new document available. WHEN the document cannot be read, the system SHALL raise a document error.
 
-#### Scenario: LDG-L3-2-004 holds
-ID: SWHJ9-R-2484.01
-- **GIVEN** deserialization fails
-- **WHEN** setting an invoice document from a source, deserialize it using the XSD public id when XSD is supported and otherwise the DTD public id, reset the line item map and order id, then extract the data
-- **THEN** it SHALL raise a document exception.
+#### Scenario: Valid invoice accepted
+- **GIVEN** a valid invoice document
+- **WHEN** it is given to the system
+- **THEN** its order id and line items are available
 
-### Requirement: SHALL [LDG-L3-2-005]
+#### Scenario: Earlier document discarded
+- **GIVEN** an invoice document already accepted
+- **WHEN** a second invoice document is given
+- **THEN** only the order id and line items of the second document are available
+
+#### Scenario: Unreadable invoice refused
+- **GIVEN** a document that cannot be read as an invoice
+- **WHEN** it is given to the system
+- **THEN** a document error is raised
+
+### Requirement: Accept an invoice document given as text [LDG-L3-2-005]
 ID: SWHJ9-R-2485
 Recovered from: LDG-L3-2-005
-The system SHALL, WHEN an invoice document is given as text, read it as a stream source and set it as the document.
+The system SHALL accept an invoice document given as text and treat it exactly like an invoice document given from any other source.
 
-#### Scenario: LDG-L3-2-005 holds
-ID: SWHJ9-R-2485.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** an invoice document is given as text, read it as a stream source and set it as the document
-- **THEN** The system SHALL, WHEN an invoice document is given as text, read it as a stream source and set it as the document.
+#### Scenario: Invoice as text
+- **GIVEN** a valid invoice document as text
+- **WHEN** it is given to the system
+- **THEN** its order id and line items are available
 
-### Requirement: SHALL [LDG-L3-2-006]
+#### Scenario: Unreadable text
+- **GIVEN** text that is not a valid invoice document
+- **WHEN** it is given to the system
+- **THEN** a document error is raised
+
+### Requirement: Return the invoice document that was set [LDG-L3-2-006]
 ID: SWHJ9-R-2486
 Recovered from: LDG-L3-2-006
-The system SHALL, WHEN an invoice document has been set, return it as a DOM source. GIVEN no document was set THEN it SHALL fail with `No document source previously set.`
+The system SHALL, WHEN an invoice document has been set, return that document. WHEN no document was set, the system SHALL fail with the message `No document source previously set.`
 
-#### Scenario: LDG-L3-2-006 holds
-ID: SWHJ9-R-2486.01
-- **GIVEN** no document was set
-- **WHEN** an invoice document has been set, return it as a DOM source
-- **THEN** it SHALL fail with `No document source previously set.`
+#### Scenario: Document returned
+- **GIVEN** an invoice document has been set
+- **WHEN** the document is requested
+- **THEN** that document is returned
 
-### Requirement: SHALL [LDG-L3-2-007]
+#### Scenario: No document set
+- **GIVEN** no invoice document has been set
+- **WHEN** the document is requested
+- **THEN** the request fails with the message `No document source previously set.`
+
+### Requirement: Read an invoice document [LDG-L3-2-007]
 ID: SWHJ9-R-0865
 Recovered from: LDG-L3-2-007
-The system SHALL, WHEN the root has local name `Invoice` in the invoice namespace, read `OrderId` and look up `LineItem` elements in the line item namespace under the `LineItems` sibling in the invoice namespace; helper exceptions propagate. GIVEN multiple `LineItem` elements share an `itemId` THEN the later quantity overwrites the earlier. GIVEN the root is not `Invoice` in the invoice namespace THEN it SHALL fail with `Invoice element expected.`; a root with no namespace causes a null pointer error instead.
+The system SHALL, WHEN the root of an invoice document is `Invoice` in the namespace `http://blueprints.j2ee.sun.com/TPAInvoice`, read its `OrderId` and the `LineItem` elements (namespace `http://blueprints.j2ee.sun.com/TPALineItem`) of its `LineItems` element, keeping the `quantity` of each `itemId`. GIVEN several `LineItem` elements share an `itemId` THEN the quantity of the later one SHALL replace the earlier. GIVEN the root is not `Invoice` in the invoice namespace, including a root with no namespace, THEN the system SHALL fail with the document error `Invoice element expected.`. Failures while reading the parts propagate to the caller.
 
-#### Scenario: LDG-L3-2-007 holds
-ID: SWHJ9-R-0865.01
-- **GIVEN** multiple `LineItem` elements share an `itemId`
-- **WHEN** the root has local name `Invoice` in the invoice namespace, read `OrderId` and look up `LineItem` elements in the line item namespace under the `LineItems` sibling in the invoice namespace; helper exceptions propagate
-- **THEN** the later quantity overwrites the earlier. GIVEN the root is not `Invoice` in the invoice namespace THEN it SHALL fail with `Invoice element expected.`; a root with no namespace causes a null pointer error instead.
+#### Scenario: Valid invoice read
+- **GIVEN** an invoice with OrderId O-1 and line items itemId A quantity 2 and itemId B quantity 3
+- **WHEN** the invoice is read
+- **THEN** the order id is O-1 and the quantities are A 2 and B 3
+
+#### Scenario: Duplicate item id
+- **GIVEN** an invoice with two line items of itemId A, quantity 2 then quantity 5
+- **WHEN** the invoice is read
+- **THEN** the quantity for A is 5
+
+#### Scenario: Wrong root name
+- **GIVEN** a document whose root is Other in the invoice namespace
+- **WHEN** it is read as an invoice
+- **THEN** it fails with `Invoice element expected.`
+
+#### Scenario: Root without namespace
+- **GIVEN** an invoice whose root `Invoice` has no namespace
+- **WHEN** it is read as an invoice
+- **THEN** it fails with the document error `Invoice element expected.`
 
 ### Requirement: Use the fixed LineItem XML public DTD identifier -//Sun [LDG-L3-6-001]
 ID: SWHJ9-R-2488
@@ -1078,27 +1204,30 @@ ID: SWHJ9-R-2490.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL name the line item XML elements `LineItem` as root with children `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity`, `UnitPrice`.
 
-### Requirement: SHALL [LDG-L3-6-004]
+### Requirement: Create a line item with or without values [LDG-L3-6-004]
 ID: SWHJ9-R-2491
 Recovered from: LDG-L3-6-004
-The system SHALL, WHEN a line item is constructed with all six values, store category id, product id, item id, line number, quantity and unit price; the no-argument construction SHALL leave fields unset for population from XML.
+The system SHALL, WHEN a line item is created with category id, product id, item id, line number, quantity and unit price, store those six values. WHEN a line item is created without values, its fields SHALL stay unset until they are set or read from an XML document.
 
-#### Scenario: LDG-L3-6-004 holds
-ID: SWHJ9-R-2491.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a line item is constructed with all six values, store category id, product id, item id, line number, quantity and unit price; the no-argument construction SHALL leave fields unset for population from XML
-- **THEN** The system SHALL, WHEN a line item is constructed with all six values, store category id, product id, item id, line number, quantity and unit price; the no-argument construction SHALL leave fields unset for population from XML.
+#### Scenario: Created with six values
+- **GIVEN** a category id, product id, item id, line number, quantity and unit price
+- **WHEN** a line item is created
+- **THEN** the line item holds those six values
 
-### Requirement: SHALL [LDG-L3-6-005]
+#### Scenario: Created without values
+- **GIVEN** no values
+- **WHEN** a line item is created
+- **THEN** its fields are unset until they are set or read from XML
+
+### Requirement: Set line item fields without validation [LDG-L3-6-005]
 ID: SWHJ9-R-2492
 Recovered from: LDG-L3-6-005
-The system SHALL, WHEN a line item setter such as quantity is called, set the field without validation.
+The system SHALL, WHEN a field of a line item such as its quantity is set, store the given value without checking it.
 
-#### Scenario: LDG-L3-6-005 holds
-ID: SWHJ9-R-2492.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a line item setter such as quantity is called, set the field without validation
-- **THEN** The system SHALL, WHEN a line item setter such as quantity is called, set the field without validation.
+#### Scenario: Quantity stored as given
+- **GIVEN** a line item
+- **WHEN** its quantity is set to a negative number
+- **THEN** the line item holds that negative quantity
 
 ### Requirement: SHALL [LDG-L3-6-006]
 ID: SWHJ9-R-0866
@@ -1122,16 +1251,20 @@ ID: SWHJ9-R-0867.01
 - **WHEN** reading a node that is an element named `LineItem`, read children in order `CategoryId`, `ProductId`, `ItemId`, `LineNum`, `Quantity`, `UnitPrice`, each required, with quantity as an integer and unit price as a decimal number; errors from child lookup or number format are raised by the shared XML helper and their exact behaviour is not defined in this unit
 - **THEN** the system SHALL fail with `LineItem element expected.`. GIVEN children out of order or missing THEN reading SHALL fail, because each child is located as the next sibling of the previous one.
 
-### Requirement: SHALL [LDG-L3-6-008]
+### Requirement: A new line item starts empty [LDG-L3-6-008]
 ID: SWHJ9-R-0868
 Recovered from: LDG-L3-6-008
-The system SHALL, WHEN a line item is default-constructed, hold `null` strings, quantity `0` and unit price `0.0` until set.
+The system SHALL, WHEN a line item is created without values, hold no text values, a quantity of `0` and a unit price of `0.0` until they are set.
 
-#### Scenario: LDG-L3-6-008 holds
-ID: SWHJ9-R-0868.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a line item is default-constructed, hold `null` strings, quantity `0` and unit price `0.0` until set
-- **THEN** The system SHALL, WHEN a line item is default-constructed, hold `null` strings, quantity `0` and unit price `0.0` until set.
+#### Scenario: Empty line item
+- **GIVEN** a line item created without values
+- **WHEN** its fields are read
+- **THEN** the text fields are absent, the quantity is 0 and the unit price is 0.0
+
+#### Scenario: Values set later
+- **GIVEN** an empty line item
+- **WHEN** quantity 4 is set
+- **THEN** the quantity reads 4
 
 ### Requirement: Use XML elements Order [LDG-L3-8-009]
 ID: SWHJ9-R-2493
@@ -1144,16 +1277,15 @@ ID: SWHJ9-R-2493.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL use XML elements `Order`, `OrderId` and `OrderStatus` for changed-order documents.
 
-### Requirement: Hold an order id and status in a changed [LDG-L3-8-010]
+### Requirement: Hold the order id and status of a changed order [LDG-L3-8-010]
 ID: SWHJ9-R-2494
 Recovered from: LDG-L3-8-010
-The system SHALL hold an order id and status in a changed order, with the id readable.
+The system SHALL hold an order id and a status for each changed order, and the order id SHALL be readable.
 
-#### Scenario: LDG-L3-8-010 holds
-ID: SWHJ9-R-2494.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL hold an order id and status in a changed order, with the id readable.
+#### Scenario: Changed order holds id and status
+- **GIVEN** an order id and a status
+- **WHEN** a changed order is created from them
+- **THEN** the changed order holds both and its order id can be read
 
 ### Requirement: Serialise a changed order to an Order element containing [LDG-L3-8-011]
 ID: SWHJ9-R-2495
@@ -1177,17 +1309,6 @@ ID: SWHJ9-R-0869.01
 - **WHEN** the node is an element with tag `Order`, read OrderId from the first child `OrderId` and OrderStatus from the next sibling `OrderStatus`, with non-optional flag false
 - **THEN** the system SHALL throw an XML document exception `Order element expected.`
 
-### Requirement: Configure a string setting for the order event handler [LDG-L0-48-006]
-ID: SWHJ9-R-3060
-Recovered from: LDG-L0-48-006
-The system SHALL configure a string setting for the order event handler of the controller.
-
-#### Scenario: LDG-L0-48-006 holds
-ID: SWHJ9-R-3060.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL configure a string setting for the order event handler of the controller.
-
 ### Requirement: Auto-approve orders up to a limit of 500 for [CONF-ORDER-PROCESSING-REQ-0001]
 ID: SWHJ9-R-3056
 Recovered from: CONF-ORDER-PROCESSING-REQ-0001
@@ -1210,181 +1331,60 @@ ID: SWHJ9-R-0833.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL validate exchanged purchase-order, invoice and order-approval XML documents (`opc.xml.validation.PurchaseOrder=true`, `opc.xml.validation.Invoice=true`, `opc.xml.validation.OrderApproval=true`) and SHALL NOT validate them against XSD (`opc.xml.xsdValidation=false`).
 
-### Requirement: Use the messaging destinations jms/opc/OrderQueue (order) [CONF-ORDER-PROCESSING-REQ-0003]
-ID: SWHJ9-R-0834
-Recovered from: CONF-ORDER-PROCESSING-REQ-0003
-The system SHALL use the messaging destinations `jms/opc/OrderQueue` (order), `jms/opc/OrderApprovalQueue` (order approval), `jms/opc/InvoiceTopic` (invoice), `jms/supplier/PurchaseOrderQueue` (supplier purchase order) and `jms/opc/MailQueue` (mail).
-
-#### Scenario: CONF-ORDER-PROCESSING-REQ-0003 holds
-ID: SWHJ9-R-0834.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL use the messaging destinations `jms/opc/OrderQueue` (order), `jms/opc/OrderApprovalQueue` (order approval), `jms/opc/InvoiceTopic` (invoice), `jms/supplier/PurchaseOrderQueue` (supplier purchase order) and `jms/opc/MailQueue` (mail).
-
-### Requirement: Permit any caller to invoke any line item method [LDG-L0-72-015]
+### Requirement: Restrict line item access to authorised roles [LDG-L0-72-015]
 ID: SWHJ9-R-2415
 Recovered from: LDG-L0-72-015
-The system SHALL permit any caller to invoke any line item method without role checks.
+The system SHALL allow only authenticated users holding an authorised role (for example order staff) to read or change line items. The system SHALL refuse any other caller and SHALL record the attempt.
 
-#### Scenario: LDG-L0-72-015 holds
-ID: SWHJ9-R-2415.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL permit any caller to invoke any line item method without role checks.
+#### Scenario: Authorised user
+- **GIVEN** an authenticated user with the order staff role
+- **WHEN** the user reads or changes a line item
+- **THEN** the request is carried out
 
-### Requirement: Run reading the line item category id inside a [LDG-L0-72-016]
+#### Scenario: Unauthenticated caller
+- **GIVEN** a caller who is not authenticated
+- **WHEN** the caller reads a line item
+- **THEN** the request is refused and the attempt is recorded
+
+#### Scenario: Authenticated user without role
+- **GIVEN** an authenticated user with no authorised role
+- **WHEN** the user changes a line item
+- **THEN** the request is refused, the line item is unchanged and the attempt is recorded
+
+### Requirement: Order operations are all-or-nothing [LDG-L0-72-016]
 ID: SWHJ9-R-2416
 Recovered from: LDG-L0-72-016
-The system SHALL run reading the line item category id inside a transaction.
+The system SHALL run every operation that reads or changes orders, process status records, purchase orders or line items as one all-or-nothing unit of work, reads included. WHEN the caller already has a unit of work open, the operation SHALL join it; otherwise the system SHALL start one for the operation. WHEN the operation fails, none of its changes SHALL be stored.
 
-#### Scenario: LDG-L0-72-016 holds
-ID: SWHJ9-R-2416.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run reading the line item category id inside a transaction.
+#### Scenario: Failed change stores nothing
+- **GIVEN** a change to a line item or process status record that fails part-way
+- **WHEN** the failure occurs
+- **THEN** none of the changes made by that operation are stored
 
-### Requirement: Run reading the line item product id inside a [LDG-L0-72-017]
-ID: SWHJ9-R-2417
-Recovered from: LDG-L0-72-017
-The system SHALL run reading the line item product id inside a transaction.
+#### Scenario: Joining the caller's unit of work
+- **GIVEN** a caller has opened a unit of work and calls a read operation and a change operation in it
+- **WHEN** the caller's unit of work is cancelled
+- **THEN** the change made by the operation is not stored
 
-#### Scenario: LDG-L0-72-017 holds
-ID: SWHJ9-R-2417.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run reading the line item product id inside a transaction.
+#### Scenario: Standalone read
+- **GIVEN** no unit of work is open
+- **WHEN** an order value is read
+- **THEN** the read completes and returns the stored value
 
-### Requirement: Run reading the line item item id inside a [LDG-L0-72-018]
-ID: SWHJ9-R-2418
-Recovered from: LDG-L0-72-018
-The system SHALL run reading the line item item id inside a transaction.
-
-#### Scenario: LDG-L0-72-018 holds
-ID: SWHJ9-R-2418.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run reading the line item item id inside a transaction.
-
-### Requirement: Run reading the line item line number inside a [LDG-L0-72-019]
-ID: SWHJ9-R-2419
-Recovered from: LDG-L0-72-019
-The system SHALL run reading the line item line number inside a transaction.
-
-#### Scenario: LDG-L0-72-019 holds
-ID: SWHJ9-R-2419.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run reading the line item line number inside a transaction.
-
-### Requirement: Run reading the line item quantity inside a transaction [LDG-L0-72-020]
-ID: SWHJ9-R-2420
-Recovered from: LDG-L0-72-020
-The system SHALL run reading the line item quantity inside a transaction.
-
-#### Scenario: LDG-L0-72-020 holds
-ID: SWHJ9-R-2420.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run reading the line item quantity inside a transaction.
-
-### Requirement: Run reading the line item quantity shipped inside a [LDG-L0-72-022]
-ID: SWHJ9-R-2421
-Recovered from: LDG-L0-72-022
-The system SHALL run reading the line item quantity shipped inside a transaction.
-
-#### Scenario: LDG-L0-72-022 holds
-ID: SWHJ9-R-2421.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run reading the line item quantity shipped inside a transaction.
-
-### Requirement: Run setting the line item quantity shipped (int) inside [LDG-L0-72-023]
-ID: SWHJ9-R-2422
-Recovered from: LDG-L0-72-023
-The system SHALL run setting the line item quantity shipped (int) inside a transaction.
-
-#### Scenario: LDG-L0-72-023 holds
-ID: SWHJ9-R-2422.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run setting the line item quantity shipped (int) inside a transaction.
-
-### Requirement: Run creating a line item from the seven values [LDG-L0-72-024]
-ID: SWHJ9-R-2423
-Recovered from: LDG-L0-72-024
-The system SHALL run creating a line item from the seven values (four strings, an int, a float, an int) inside a transaction.
-
-#### Scenario: LDG-L0-72-024 holds
-ID: SWHJ9-R-2423.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run creating a line item from the seven values (four strings, an int, a float, an int) inside a transaction.
-
-### Requirement: Run creating a line item from a line item [LDG-L0-72-025]
-ID: SWHJ9-R-2424
-Recovered from: LDG-L0-72-025
-The system SHALL run creating a line item from a line item and an int inside a transaction.
-
-#### Scenario: LDG-L0-72-025 holds
-ID: SWHJ9-R-2424.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run creating a line item from a line item and an int inside a transaction.
-
-### Requirement: Run retrieving the line item data inside a transaction [LDG-L0-72-026]
-ID: SWHJ9-R-2425
-Recovered from: LDG-L0-72-026
-The system SHALL run retrieving the line item data inside a transaction.
-
-#### Scenario: LDG-L0-72-026 holds
-ID: SWHJ9-R-2425.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run retrieving the line item data inside a transaction.
-
-### Requirement: The setup procedure SHALL create these JMS queue destinations [SETUP-ORDER-PROCESSING-INTEGRATION-0001]
-ID: SWHJ9-R-0892
-Recovered from: SETUP-ORDER-PROCESSING-INTEGRATION-0001
-The setup procedure SHALL create these JMS queue destinations for the order and supplier flows: `jms/opc/MailOrderApprovalQueue`, `jms/opc/MailCompletedOrderQueue`, `jms/opc/MailQueue`, `jms/opc/OrderApprovalQueue`, `jms/opc/OrderQueue` and `jms/supplier/PurchaseOrderQueue`, each of type queue, and one topic `jms/opc/InvoiceTopic`.
-
-#### Scenario: SETUP-ORDER-PROCESSING-INTEGRATION-0001 holds
-ID: SWHJ9-R-0892.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The setup procedure SHALL create these JMS queue destinations for the order and supplier flows: `jms/opc/MailOrderApprovalQueue`, `jms/opc/MailCompletedOrderQueue`, `jms/opc/MailQueue`, `jms/opc/OrderApprovalQueue`, `jms/opc/OrderQueue` and `jms/supplier/PurchaseOrderQueue`, each of type queue, and one topic `jms/opc/InvoiceTopic`.
-
-### Requirement: The setup procedure SHALL register JMS connection factories jms/opc/QueueConnectionFactory [SETUP-ORDER-PROCESSING-INTEGRATION-0002]
-ID: SWHJ9-R-0893
-Recovered from: SETUP-ORDER-PROCESSING-INTEGRATION-0002
-The setup procedure SHALL register JMS connection factories `jms/opc/QueueConnectionFactory`, `jms/supplier/QueueConnectionFactory`, `jms/petstore/QueueConnectionFactory` and `jms/admin/QueueConnectionFactory` of type queue, and `jms/opc/TopicConnectionFactory` and `jms/supplier/TopicConnectionFactory` of type topic.
-
-#### Scenario: SETUP-ORDER-PROCESSING-INTEGRATION-0002 holds
-ID: SWHJ9-R-0893.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The setup procedure SHALL register JMS connection factories `jms/opc/QueueConnectionFactory`, `jms/supplier/QueueConnectionFactory`, `jms/petstore/QueueConnectionFactory` and `jms/admin/QueueConnectionFactory` of type queue, and `jms/opc/TopicConnectionFactory` and `jms/supplier/TopicConnectionFactory` of type topic.
-
-### Requirement: SHALL [LDG-L1-8-003]
-ID: SWHJ9-R-2469
-Recovered from: LDG-L1-8-003
-The system SHALL, WHEN a process Manager is created, store the order id and status and return no primary key (null).
-
-#### Scenario: LDG-L1-8-003 holds
-ID: SWHJ9-R-2469.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a process Manager is created, store the order id and status and return no primary key (null)
-- **THEN** The system SHALL, WHEN a process Manager is created, store the order id and status and return no primary key (null).
-
-### Requirement: Instantiate a transition delegate from a given class name [LDG-L1-8-005]
+### Requirement: Fail when the configured transition handler cannot be created [LDG-L1-8-005]
 ID: SWHJ9-R-2471
 Recovered from: LDG-L1-8-005
-The system SHALL instantiate a transition delegate from a given class name and return it. GIVEN any exception occurs (class not found, wrong type, instantiation failure) WHEN the delegate is created THEN the system SHALL fail with a transition error wrapping the original exception, with no detail message.
+The system SHALL perform a transition with the transition handler named in its configuration. WHEN that handler cannot be created for any reason, the system SHALL fail with a transition failure that has no message and carries the original failure as its cause.
 
-#### Scenario: LDG-L1-8-005 holds
-ID: SWHJ9-R-2471.01
-- **GIVEN** any exception occurs (class not found, wrong type, instantiation failure)
-- **WHEN** the delegate is created
-- **THEN** the system SHALL fail with a transition error wrapping the original exception, with no detail message.
+#### Scenario: Configured handler is created
+- **GIVEN** a configured name of an existing transition handler
+- **WHEN** the handler is needed
+- **THEN** that handler is created and used
+
+#### Scenario: Unknown handler fails
+- **GIVEN** a configured name for which no handler exists
+- **WHEN** the handler is needed
+- **THEN** a transition failure with no message is raised and its cause is the original failure
 
 ### Requirement: Use status PENDING for orders placed but not yet [LDG-L0-73-012]
 ID: SWHJ9-R-2426
@@ -1441,115 +1441,70 @@ ID: SWHJ9-R-2430.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL use status `COMPLETED` for completed orders.
 
-### Requirement: SHALL [LDG-L0-74-001]
+### Requirement: Report a failed transition with message and cause [LDG-L0-74-001]
 ID: SWHJ9-R-2431
 Recovered from: LDG-L0-74-001
-The system SHALL, WHEN a transition exception is created with a message and a wrapped exception, keep the detail message and store the wrapped exception.
+The system SHALL, when a transition failure is raised with a message and an underlying failure, keep the message as the failure's message and keep the underlying failure as its cause.
 
-#### Scenario: LDG-L0-74-001 holds
-ID: SWHJ9-R-2431.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a transition exception is created with a message and a wrapped exception, keep the detail message and store the wrapped exception
-- **THEN** The system SHALL, WHEN a transition exception is created with a message and a wrapped exception, keep the detail message and store the wrapped exception.
+#### Scenario: Message and cause given
+- **GIVEN** a transition step fails because of an underlying failure
+- **WHEN** the transition failure is raised with a message and that underlying failure
+- **THEN** the failure reports the message and the underlying failure as its cause
 
-### Requirement: SHALL [LDG-L0-74-002]
+### Requirement: Report a failed transition with a message only [LDG-L0-74-002]
 ID: SWHJ9-R-2432
 Recovered from: LDG-L0-74-002
-The system SHALL, WHEN a transition exception is created with only a message, hold a wrapped exception of `null`.
+The system SHALL, when a transition failure is raised with only a message, keep the message and report no underlying cause.
 
-#### Scenario: LDG-L0-74-002 holds
-ID: SWHJ9-R-2432.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a transition exception is created with only a message, hold a wrapped exception of `null`
-- **THEN** The system SHALL, WHEN a transition exception is created with only a message, hold a wrapped exception of `null`.
+#### Scenario: Message only
+- **GIVEN** a transition step fails with no underlying failure
+- **WHEN** the transition failure is raised with a message only
+- **THEN** the failure reports the message and has no cause
 
-### Requirement: SHALL [LDG-L0-74-003]
+### Requirement: Report a failed transition with a cause only [LDG-L0-74-003]
 ID: SWHJ9-R-2433
 Recovered from: LDG-L0-74-003
-The system SHALL, WHEN a transition exception is created with only an exception, set the detail message to `null` and wrap the exception.
+The system SHALL, when a transition failure is raised with only an underlying failure, report no message and keep the underlying failure as its cause.
 
-#### Scenario: LDG-L0-74-003 holds
-ID: SWHJ9-R-2433.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** a transition exception is created with only an exception, set the detail message to `null` and wrap the exception
-- **THEN** The system SHALL, WHEN a transition exception is created with only an exception, set the detail message to `null` and wrap the exception.
+#### Scenario: Cause only
+- **GIVEN** a transition step fails because of an underlying failure
+- **WHEN** the transition failure is raised with that failure and no message
+- **THEN** the failure has no message and reports the underlying failure as its cause
 
-### Requirement: SHALL [LDG-L0-74-004]
+### Requirement: Report the root cause of a failed transition [LDG-L0-74-004]
 ID: SWHJ9-R-2434
 Recovered from: LDG-L0-74-004
-The system SHALL, WHEN the wrapped exception is a transition exception, obtain the root cause recursively from the wrapped one. GIVEN the wrapped exception is not a transition exception, WHEN the wrapped exception is null THEN the system SHALL return the exception itself, otherwise the wrapped exception.
+The system SHALL report the root cause of a transition failure as follows. WHEN the failure wraps another transition failure, the root cause is the root cause of the wrapped failure. WHEN it wraps a failure that is not a transition failure, the root cause is that wrapped failure. WHEN it wraps nothing, the root cause is the failure itself.
 
-#### Scenario: LDG-L0-74-004 holds
-ID: SWHJ9-R-2434.01
-- **GIVEN** the wrapped exception is not a transition exception,
-- **WHEN** the wrapped exception is a transition exception, obtain the root cause recursively from the wrapped one
-- **THEN** the system SHALL return the exception itself, otherwise the wrapped exception.
+#### Scenario: Nested transition failures
+- **GIVEN** transition failure A wraps transition failure B, which wraps an input error E
+- **WHEN** the root cause of A is requested
+- **THEN** E is returned
 
-### Requirement: SHALL [LDG-L0-74-005]
+#### Scenario: Wrapped failure of another kind
+- **GIVEN** a transition failure wraps an input error E
+- **WHEN** its root cause is requested
+- **THEN** E is returned
+
+#### Scenario: Nothing wrapped
+- **GIVEN** a transition failure that wraps nothing
+- **WHEN** its root cause is requested
+- **THEN** the transition failure itself is returned
+
+### Requirement: Show the full text of a wrapping failure [LDG-L0-74-005]
 ID: SWHJ9-R-2435
 Recovered from: LDG-L0-74-005
-The system SHALL, WHEN the wrapped exception is a transition exception, give the string form of the wrapped exception, recursively. GIVEN the wrapped exception is not a transition exception, WHEN it is null THEN the system SHALL give the standard string form, otherwise the string form of the wrapped exception, leaving out its own message.
+The system SHALL, when the text of a failure that wraps another failure is shown, include the failure's own message followed by the message of the failure it wraps. WHEN nothing is wrapped, the text SHALL be the failure's own standard text.
 
-#### Scenario: LDG-L0-74-005 holds
-ID: SWHJ9-R-2435.01
-- **GIVEN** the wrapped exception is not a transition exception,
-- **WHEN** the wrapped exception is a transition exception, give the string form of the wrapped exception, recursively
-- **THEN** the system SHALL give the standard string form, otherwise the string form of the wrapped exception, leaving out its own message.
+#### Scenario: Wrapping failure with message
+- **GIVEN** a transition failure with message `Cannot send` wraps a failure with message `Queue unavailable`
+- **WHEN** its text is shown
+- **THEN** the text contains `Cannot send` followed by `Queue unavailable`
 
-### Requirement: SHALL [LDG-L0-74-006]
-ID: SWHJ9-R-2436
-Recovered from: LDG-L0-74-006
-The system SHALL, WHEN transition info is created with an XML message, store the message and leave the message batch unset.
-
-#### Scenario: LDG-L0-74-006 holds
-ID: SWHJ9-R-2436.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** transition info is created with an XML message, store the message and leave the message batch unset
-- **THEN** The system SHALL, WHEN transition info is created with an XML message, store the message and leave the message batch unset.
-
-### Requirement: SHALL [LDG-L0-74-007]
-ID: SWHJ9-R-2437
-Recovered from: LDG-L0-74-007
-The system SHALL, WHEN transition info is created with a message batch, store the batch and leave the message unset.
-
-#### Scenario: LDG-L0-74-007 holds
-ID: SWHJ9-R-2437.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** transition info is created with a message batch, store the batch and leave the message unset
-- **THEN** The system SHALL, WHEN transition info is created with a message batch, store the batch and leave the message unset.
-
-### Requirement: SHALL [LDG-L0-74-008]
-ID: SWHJ9-R-2438
-Recovered from: LDG-L0-74-008
-The system SHALL, WHEN transition info is created with a message and a batch, store both.
-
-#### Scenario: LDG-L0-74-008 holds
-ID: SWHJ9-R-2438.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** transition info is created with a message and a batch, store both
-- **THEN** The system SHALL, WHEN transition info is created with a message and a batch, store both.
-
-### Requirement: Persist each process-manager record as a Manager entity with [LDG-L0-75-001]
-ID: SWHJ9-R-2439
-Recovered from: LDG-L0-75-001
-The system SHALL persist each process-manager record as a Manager entity with container-managed persistence, keyed by a `String` `orderId`, non-reentrant, using the caller's identity.
-
-#### Scenario: LDG-L0-75-001 holds
-ID: SWHJ9-R-2439.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL persist each process-manager record as a Manager entity with container-managed persistence, keyed by a `String` `orderId`, non-reentrant, using the caller's identity.
-
-### Requirement: Persist a status value on each Manager record [LDG-L0-75-002]
-ID: SWHJ9-R-2440
-Recovered from: LDG-L0-75-002
-The system SHALL persist a `status` value on each Manager record.
-
-#### Scenario: LDG-L0-75-002 holds
-ID: SWHJ9-R-2440.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL persist a `status` value on each Manager record.
+#### Scenario: Nothing wrapped
+- **GIVEN** a transition failure that wraps nothing
+- **WHEN** its text is shown
+- **THEN** the text is the failure's own standard text
 
 ### Requirement: SHALL [LDG-L0-75-003]
 ID: SWHJ9-R-2441
@@ -1562,192 +1517,40 @@ ID: SWHJ9-R-2441.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL, when finding orders by status with a status string, return the distinct Manager records whose status equals the supplied string.
 
-### Requirement: Run the process manager as a stateless service with [LDG-L0-75-004]
-ID: SWHJ9-R-2442
-Recovered from: LDG-L0-75-004
-The system SHALL run the process manager as a stateless service with all-or-nothing transactions managed by the container, using the caller's identity.
-
-#### Scenario: LDG-L0-75-004 holds
-ID: SWHJ9-R-2442.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run the process manager as a stateless service with all-or-nothing transactions managed by the container, using the caller's identity.
-
-### Requirement: Allow any caller [LDG-L0-75-006]
+### Requirement: Restrict order status operations to authorised callers [LDG-L0-75-006]
 ID: SWHJ9-R-3061
 Recovered from: LDG-L0-75-006
-The system SHALL allow any caller, with no role required, to invoke Manager operations remove(Object), getEJBLocalHome, setStatus, findByPrimaryKey, findOrdersByStatus, getOrderId, getStatus, getPrimaryKey, remove(), create(String,String) and isIdentical. GIVEN Manager creation THEN the system SHALL accept two `java.lang.String` parameters with no validation declared.
+The system SHALL allow only authenticated callers holding an appropriate role, for example order administrator or the order processing service, to read or change the status of an order or to remove an order. The system SHALL refuse a call from anyone else and SHALL log the refused call.
 
-#### Scenario: LDG-L0-75-006 holds
-ID: SWHJ9-R-3061.01
-- **GIVEN** Manager creation
-- **WHEN** the condition in the requirement arises
-- **THEN** the system SHALL accept two `java.lang.String` parameters with no validation declared.
+#### Scenario: Authorised caller
+- **GIVEN** an authenticated caller with the order administrator role
+- **WHEN** it changes the status of an order
+- **THEN** the status is changed
 
-### Requirement: Allow any caller [LDG-L0-75-007]
+#### Scenario: Unauthenticated caller
+- **GIVEN** a caller that is not authenticated
+- **WHEN** it reads the status of an order
+- **THEN** the call is refused and the refusal is logged
+
+#### Scenario: Authenticated caller without role
+- **GIVEN** an authenticated caller holding no appropriate role
+- **WHEN** it removes an order
+- **THEN** the order is not removed, the call is refused and the refusal is logged
+
+### Requirement: Process status operations need no role [LDG-L0-75-007]
 ID: SWHJ9-R-0857
 Recovered from: LDG-L0-75-007
-The system SHALL allow any caller, with no role required, to invoke ProcessManager operations createManager, getPrimaryKey, getEJBLocalHome, remove, isIdentical, updateStatus, getStatus, getOrdersByStatus and create. GIVEN ProcessManager create, remove, getPrimaryKey, getEJBLocalHome or isIdentical, or Manager getPrimaryKey, getEJBLocalHome or isIdentical, THEN the system SHALL declare no transaction attribute.
+The system SHALL allow any caller, without requiring a role, to create a process status record for an order, update an order's status, read an order's status, list the orders that have a given status, and remove a process status record.
 
-#### Scenario: LDG-L0-75-007 holds
-ID: SWHJ9-R-0857.01
-- **GIVEN** ProcessManager create, remove, getPrimaryKey, getEJBLocalHome or isIdentical, or Manager getPrimaryKey, getEJBLocalHome or isIdentical,
-- **WHEN** the condition in the requirement arises
-- **THEN** the system SHALL declare no transaction attribute.
+#### Scenario: Update status without role
+- **GIVEN** a caller who holds no role and an existing order
+- **WHEN** the caller updates the order status
+- **THEN** the system performs the update and does not refuse it for lack of a role
 
-### Requirement: Run it in a transaction [LDG-L0-75-008]
-ID: SWHJ9-R-2444
-Recovered from: LDG-L0-75-008
-GIVEN Manager creation with two strings WHEN called THEN the system SHALL run it in a transaction, joining the caller's or starting one.
-
-#### Scenario: LDG-L0-75-008 holds
-ID: SWHJ9-R-2444.01
-- **GIVEN** Manager creation with two strings
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction, joining the caller's or starting one.
-
-### Requirement: Run it in a transaction [LDG-L0-75-009]
-ID: SWHJ9-R-2445
-Recovered from: LDG-L0-75-009
-GIVEN Manager getStatus WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-009 holds
-ID: SWHJ9-R-2445.01
-- **GIVEN** Manager getStatus
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-010]
-ID: SWHJ9-R-2446
-Recovered from: LDG-L0-75-010
-GIVEN removal of a Manager by key via the home WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-010 holds
-ID: SWHJ9-R-2446.01
-- **GIVEN** removal of a Manager by key via the home
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-011]
-ID: SWHJ9-R-2447
-Recovered from: LDG-L0-75-011
-GIVEN Manager remove() WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-011 holds
-ID: SWHJ9-R-2447.01
-- **GIVEN** Manager remove()
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-012]
-ID: SWHJ9-R-2448
-Recovered from: LDG-L0-75-012
-GIVEN Manager find by primary key WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-012 holds
-ID: SWHJ9-R-2448.01
-- **GIVEN** Manager find by primary key
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-013]
-ID: SWHJ9-R-2449
-Recovered from: LDG-L0-75-013
-GIVEN Manager find orders by status WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-013 holds
-ID: SWHJ9-R-2449.01
-- **GIVEN** Manager find orders by status
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-014]
-ID: SWHJ9-R-2450
-Recovered from: LDG-L0-75-014
-GIVEN Manager setStatus WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-014 holds
-ID: SWHJ9-R-2450.01
-- **GIVEN** Manager setStatus
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-015]
-ID: SWHJ9-R-2451
-Recovered from: LDG-L0-75-015
-GIVEN Manager getOrderId WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-015 holds
-ID: SWHJ9-R-2451.01
-- **GIVEN** Manager getOrderId
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-016]
-ID: SWHJ9-R-2452
-Recovered from: LDG-L0-75-016
-GIVEN ProcessManager creates a Manager WHEN called THEN the system SHALL run it in a transaction, all or nothing.
-
-#### Scenario: LDG-L0-75-016 holds
-ID: SWHJ9-R-2452.01
-- **GIVEN** ProcessManager creates a Manager
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction, all or nothing.
-
-### Requirement: Run it in a transaction [LDG-L0-75-017]
-ID: SWHJ9-R-2453
-Recovered from: LDG-L0-75-017
-GIVEN ProcessManager updateStatus WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-017 holds
-ID: SWHJ9-R-2453.01
-- **GIVEN** ProcessManager updateStatus
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-018]
-ID: SWHJ9-R-2454
-Recovered from: LDG-L0-75-018
-GIVEN ProcessManager getStatus WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-018 holds
-ID: SWHJ9-R-2454.01
-- **GIVEN** ProcessManager getStatus
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run it in a transaction [LDG-L0-75-019]
-ID: SWHJ9-R-2455
-Recovered from: LDG-L0-75-019
-GIVEN ProcessManager getOrdersByStatus WHEN called THEN the system SHALL run it in a transaction.
-
-#### Scenario: LDG-L0-75-019 holds
-ID: SWHJ9-R-2455.01
-- **GIVEN** ProcessManager getOrdersByStatus
-- **WHEN** called
-- **THEN** the system SHALL run it in a transaction.
-
-### Requirement: Run each of these purchase order operations inside a [LDG-L0-78-003]
-ID: SWHJ9-R-2457
-Recovered from: LDG-L0-78-003
-The system SHALL run each of these purchase order operations inside a transaction, joining the caller's transaction or starting one (`Required`): get order id, get user id, get email id, get date, get locale, get value, get and set contact info, get and set credit card, get line items, add line item, get all items, get data.
-
-#### Scenario: LDG-L0-78-003 holds
-ID: SWHJ9-R-2457.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run each of these purchase order operations inside a transaction, joining the caller's transaction or starting one (`Required`): get order id, get user id, get email id, get date, get locale, get value, get and set contact info, get and set credit card, get line items, add line item, get all items, get data.
-
-### Requirement: Run purchase order create [LDG-L0-78-004]
-ID: SWHJ9-R-2458
-Recovered from: LDG-L0-78-004
-The system SHALL run purchase order create, find by primary key, and find orders between two dates (two long values) each inside a transaction (`Required`).
-
-#### Scenario: LDG-L0-78-004 holds
-ID: SWHJ9-R-2458.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL run purchase order create, find by primary key, and find orders between two dates (two long values) each inside a transaction (`Required`).
+#### Scenario: List orders by status without role
+- **GIVEN** a caller who holds no role
+- **WHEN** the caller lists orders with status PENDING
+- **THEN** the system returns them and does not refuse the request
 
 ### Requirement: SHALL [LDG-L0-101-003]
 ID: SWHJ9-R-2389
@@ -1760,27 +1563,40 @@ ID: SWHJ9-R-2389.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL, when an attribute is requested, return the value stored under the key, or null if none exists.
 
-### Requirement: SHALL [LDG-L0-101-008]
+### Requirement: Keep the event-to-action mapping [LDG-L0-101-008]
 ID: SWHJ9-R-2394
 Recovered from: LDG-L0-101-008
-The system SHALL, when an event mapping is created, store the event class name and the EJB action class name.
+The system SHALL, when an event mapping is created, store the name of the event type and the name of the action that handles that event, and SHALL return both unchanged when the mapping is read.
 
-#### Scenario: LDG-L0-101-008 holds
-ID: SWHJ9-R-2394.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, when an event mapping is created, store the event class name and the EJB action class name.
+#### Scenario: Create an event mapping
+- **GIVEN** no mapping exists for an event type
+- **WHEN** a mapping is created with that event type name and an action name
+- **THEN** the mapping holds both names exactly as given
 
-### Requirement: Track one processing status per order in order_manager [DDL2-DM-ENT-0004]
+### Requirement: Track one processing status per order [DDL2-DM-ENT-0004]
 ID: SWHJ9-R-0018
 Recovered from: DDL2-DM-ENT-0004
-The system SHALL track one processing status per order in `order_manager`, keyed by a unique mandatory `order_id` (up to 40 characters) with a mandatory `status` (up to 20 characters).
+The system SHALL keep exactly one processing status for each order. The order id is mandatory, unique and at most 40 characters long. The status is mandatory and at most 20 characters long.
 
-#### Scenario: DDL2-DM-ENT-0004 holds
-ID: SWHJ9-R-0018.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL track one processing status per order in `order_manager`, keyed by a unique mandatory `order_id` (up to 40 characters) with a mandatory `status` (up to 20 characters).
+#### Scenario: Second status for same order refused
+- **GIVEN** an order with id ORD-1 already has a processing status
+- **WHEN** a second status record is created for ORD-1
+- **THEN** the system refuses it and the first status is unchanged
+
+#### Scenario: Missing status refused
+- **GIVEN** an order id ORD-2
+- **WHEN** a status record is created for ORD-2 without a status
+- **THEN** the system refuses it and stores nothing
+
+#### Scenario: Over-long order id refused
+- **GIVEN** an order id of 41 characters
+- **WHEN** a status record is created with it
+- **THEN** the system refuses it
+
+#### Scenario: Over-long status refused
+- **GIVEN** a status text of 21 characters
+- **WHEN** a status record is created with it
+- **THEN** the system refuses it
 
 ### Requirement: Refuse any order_manager [DDL2-DM-RULE-0005]
 ID: SWHJ9-R-0019
@@ -1793,93 +1609,140 @@ ID: SWHJ9-R-0019.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL refuse any `order_manager.status` value other than `PENDING`, `APPROVED`, `DENIED` or `COMPLETED`.
 
-### Requirement: Return [LDG-L7-3-001]
-ID: SWHJ9-R-2524
-Recovered from: LDG-L7-3-001
-The system SHALL return, as the result of order-approval work, the XML of mail order approvals together with the list of supplier purchase orders.
-
-#### Scenario: LDG-L7-3-001 holds
-ID: SWHJ9-R-2524.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL return, as the result of order-approval work, the XML of mail order approvals together with the list of supplier purchase orders.
-
-### Requirement: SHALL [LDG-L7-3-002]
+### Requirement: Start the order approval handler [LDG-L7-3-002]
 ID: SWHJ9-R-2525
 Recovered from: LDG-L7-3-002
-The system SHALL, on creation of the order approval handler, look up the purchase order home, create the process manager, read the entity catalog URL, the order-approval XML validation flag and the transition delegate class name, instantiate and set up the delegate, and build the supplier order XML document handler with the XSD validation setting. GIVEN a transition, service locator, create or XML document failure during creation, WHEN it occurs, THEN the system SHALL fail creation of the handler with the cause wrapped.
+The system SHALL, when the order approval handler starts, obtain access to the purchase orders, obtain the service that keeps the processing status of orders, read the entity catalog address, the order approval XML validation setting and the name of the configured transition handler, set up that transition handler, and prepare the reading of supplier order XML with the XSD validation setting. GIVEN a transition, lookup, creation or XML document failure during this start, THEN the handler SHALL fail to start and the failure reported SHALL carry the original cause.
 
-#### Scenario: LDG-L7-3-002 holds
-ID: SWHJ9-R-2525.01
-- **GIVEN** a transition, service locator, create or XML document failure during creation,
-- **WHEN** it occurs,
-- **THEN** the system SHALL fail creation of the handler with the cause wrapped.
+#### Scenario: Successful start
+- **GIVEN** all services and configuration are available
+- **WHEN** the order approval handler starts
+- **THEN** the handler is ready to process order approval messages
 
-### Requirement: Treat an incoming approval message as a text message [LDG-L7-3-003]
+#### Scenario: Start fails with cause
+- **GIVEN** setting up the transition handler fails
+- **WHEN** the order approval handler starts
+- **THEN** the handler does not start and the reported failure carries the original cause
+
+#### Scenario: Lookup failure at start
+- **GIVEN** the purchase orders cannot be reached
+- **WHEN** the order approval handler starts
+- **THEN** the handler does not start and the reported failure carries the original cause
+
+### Requirement: Handle an order approval message [LDG-L7-3-003]
 ID: SWHJ9-R-0886
 Recovered from: LDG-L7-3-003
-The system SHALL treat an incoming approval message as a text message, process the order approvals from its text, then perform the transition with the supplier purchase orders and mail approvals. WHEN no orders were processed THEN the system SHALL still perform the transition with an empty supplier list and empty mail XML. GIVEN a transition, XML document, JMS or finder failure, WHEN it occurs, THEN the system SHALL fail with the cause wrapped.
+The system SHALL, WHEN an order approval message with text arrives, process the order approvals in its text and then perform the transition with the supplier purchase orders and the mail approvals. WHEN no orders were processed THEN the system SHALL still perform the transition with an empty supplier list and an empty mail XML. GIVEN a transition, document, messaging or order lookup failure WHEN this happens THEN the system SHALL fail and carry the cause.
 
-#### Scenario: LDG-L7-3-003 holds
-ID: SWHJ9-R-0886.01
-- **GIVEN** a transition, XML document, JMS or finder failure,
-- **WHEN** no orders were processed
-- **THEN** the system SHALL still perform the transition with an empty supplier list and empty mail XML. GIVEN a transition, XML document, JMS or finder failure, WHEN it occurs, THEN the system SHALL fail with the cause wrapped.
+#### Scenario: Approvals processed
+- **GIVEN** an approval message with one approved order
+- **WHEN** it arrives
+- **THEN** the transition is performed with that order's supplier purchase order and the mail approval
 
-### Requirement: Parse the order approval XML with validation per the [LDG-L7-3-005]
+#### Scenario: Empty approval
+- **GIVEN** an approval message containing no orders
+- **WHEN** it arrives
+- **THEN** the transition is performed with an empty supplier list and empty mail XML
+
+#### Scenario: Order lookup fails
+- **GIVEN** an approval for an order that cannot be found
+- **WHEN** it arrives
+- **THEN** handling fails and the failure carries the cause
+
+### Requirement: Apply order approval status changes [LDG-L7-3-005]
 ID: SWHJ9-R-3068
 Recovered from: LDG-L7-3-005
-The system SHALL parse the order approval XML with validation per the configured setting and iterate each changed order, reading each order's current status from the process manager by order id. GIVEN the current status is not `PENDING`, WHEN the order is processed, THEN the system SHALL skip it: not add it to the mail list, not update its status and create no supplier PO. GIVEN the current status is `PENDING`, THEN the system SHALL add the order to the customer mail list and update the process manager status to the order's new status. GIVEN an unknown order id, THEN the status is not null-checked and a runtime error propagates uncaught by message handling.
+The system SHALL read the order approval XML, validated according to the configured setting, and handle each changed order by reading the current status of the order by its order id. GIVEN the current status is not `PENDING`, THEN the system SHALL skip the order: it is not added to the customer mail list, its status is not updated and no supplier purchase order is created. GIVEN the current status is `PENDING`, THEN the system SHALL add the order to the customer mail list and set its status to the new status of the order. A status change SHALL take effect only if its supplier purchase order (for approved orders) and its customer notification are both produced successfully; otherwise the status SHALL stay as it was and the failure SHALL be reported. GIVEN an order id that matches no order, THEN processing of the message SHALL fail and the failure SHALL be reported.
 
-#### Scenario: LDG-L7-3-005 holds
-ID: SWHJ9-R-3068.01
-- **GIVEN** the current status is not `PENDING`,
-- **WHEN** the order is processed,
-- **THEN** the system SHALL skip it: not add it to the mail list, not update its status and create no supplier PO. GIVEN the current status is `PENDING`, THEN the system SHALL add the order to the customer mail list and update the process manager status to the order's new status. GIVEN an unknown order id, THEN the status is not null-checked and a runtime error propagates uncaught by message handling.
+#### Scenario: Pending order approved
+- **GIVEN** an order with status `PENDING` and an approval changing it to `APPROVED`
+- **WHEN** the order approval is processed
+- **THEN** the order is added to the customer mail list, a supplier purchase order is created and the status is `APPROVED`
 
-### Requirement: SHALL [LDG-L7-3-006]
+#### Scenario: Order not pending
+- **GIVEN** an order whose status is not `PENDING`
+- **WHEN** an approval for it is processed
+- **THEN** the order is not added to the mail list, its status is unchanged and no supplier purchase order is created
+
+#### Scenario: Notification fails
+- **GIVEN** an order with status `PENDING` and an approval for it, and the customer notification cannot be produced
+- **WHEN** the order approval is processed
+- **THEN** the status stays `PENDING` and the failure is reported
+
+#### Scenario: Unknown order id
+- **GIVEN** an approval for an order id that does not exist
+- **WHEN** the order approval is processed
+- **THEN** processing fails and the failure is reported
+
+### Requirement: Apply order status updates [LDG-L7-3-006]
 ID: SWHJ9-R-0888
 Recovered from: LDG-L7-3-006
-The system SHALL, WHEN an updated order status is `APPROVED`, find the purchase order by order id, build the supplier PO XML and add it to the supplier PO list; GIVEN the purchase order is not found, THEN a finder failure results. WHEN the new status is anything other than `APPROVED` (e.g. `DENIED`) and the current status is `PENDING`, THEN the system SHALL update the status and add the order to the mail list but build no supplier PO; the system SHALL NOT validate that the new status is `APPROVED` or `DENIED`. After the loop the system SHALL serialize the mail approvals list to XML, even if empty, and return it with the supplier PO list.
+The system SHALL, WHEN an updated order status is `APPROVED`, find the purchase order by order id, build the supplier purchase order XML and add it to the supplier purchase order list. GIVEN the purchase order is not found THEN the update SHALL fail. WHEN the new status is anything other than `APPROVED` (for example `DENIED`) and the current status is `PENDING`, the system SHALL update the status, add the order to the mail list and build no supplier purchase order; it SHALL NOT check that the new status is `APPROVED` or `DENIED`. After all orders, the system SHALL produce the XML of the mail approvals list, even if it is empty, and return it with the supplier purchase order list. A status change SHALL take effect only if its supplier purchase order (for approved orders) and its customer notification are both produced successfully; otherwise the status SHALL stay as it was and the failure SHALL be reported.
 
-#### Scenario: LDG-L7-3-006 holds
-ID: SWHJ9-R-0888.01
-- **GIVEN** the purchase order is not found,
-- **WHEN** an updated order status is `APPROVED`, find the purchase order by order id, build the supplier PO XML and add it to the supplier PO list; GIVEN the purchase order is not found,
-- **THEN** a finder failure results. WHEN the new status is anything other than `APPROVED` (e.g. `DENIED`) and the current status is `PENDING`, THEN the system SHALL update the status and add the order to the mail list but build no supplier PO; the system SHALL NOT validate that the new status is `APPROVED` or `DENIED`. After the loop the system SHALL serialize the mail approvals list to XML, even if empty, and return it with the supplier PO list.
+#### Scenario: Approved order
+- **GIVEN** a PENDING order with a stored purchase order
+- **WHEN** its status is updated to APPROVED
+- **THEN** a supplier purchase order is produced, the order is in the mail list and the status is APPROVED
 
-### Requirement: Have the transition delegate perform the transition with the [LDG-L7-3-007]
-ID: SWHJ9-R-2526
-Recovered from: LDG-L7-3-007
-The system SHALL have the transition delegate perform the transition with the mail XML and the supplier PO list, and a transition failure SHALL be raised as a transition error.
+#### Scenario: Denied order
+- **GIVEN** a PENDING order
+- **WHEN** its status is updated to DENIED
+- **THEN** the status is DENIED, the order is in the mail list and no supplier purchase order is produced
 
-#### Scenario: LDG-L7-3-007 holds
-ID: SWHJ9-R-2526.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL have the transition delegate perform the transition with the mail XML and the supplier PO list, and a transition failure SHALL be raised as a transition error.
+#### Scenario: Purchase order not found
+- **GIVEN** an approval for an order whose purchase order does not exist
+- **WHEN** the status is updated to APPROVED
+- **THEN** the update fails and the status is unchanged
 
-### Requirement: SHALL [LDG-L7-4-001]
+#### Scenario: Notification fails
+- **GIVEN** an approval whose customer notification cannot be produced
+- **WHEN** the status is updated
+- **THEN** the status stays as it was and the failure is reported
+
+#### Scenario: No orders
+- **GIVEN** an update with no orders
+- **WHEN** it is processed
+- **THEN** an empty mail XML and an empty supplier list are returned
+
+### Requirement: Start the purchase order message handler [LDG-L7-4-001]
 ID: SWHJ9-R-2527
 Recovered from: LDG-L7-4-001
-The system SHALL, when the purchase order message handler is created, look up the purchase order home, create a process manager, read the XML entity catalog URL and the purchase-order XML validation flag, and set up the purchase order transition delegate. GIVEN a transition, service locator or create failure during this setup, THEN the system SHALL rethrow it as an EJBException wrapping the cause.
+The system SHALL, when the purchase order message handler starts, obtain access to the purchase orders, obtain the service that keeps the processing status of orders, read the entity catalog address and the purchase order XML validation setting, and set up the purchase order transition handler. GIVEN a transition, lookup or creation failure during this start, THEN the handler SHALL fail to start and the failure reported SHALL carry the original cause.
 
-#### Scenario: LDG-L7-4-001 holds
-ID: SWHJ9-R-2527.01
-- **GIVEN** a transition, service locator or create failure during this setup,
-- **WHEN** the condition in the requirement arises
-- **THEN** the system SHALL rethrow it as an EJBException wrapping the cause.
+#### Scenario: Successful start
+- **GIVEN** all services and configuration are available
+- **WHEN** the purchase order message handler starts
+- **THEN** the handler is ready to process purchase order messages
 
-### Requirement: SHALL [LDG-L7-4-002]
+#### Scenario: Start fails with cause
+- **GIVEN** the status service cannot be created
+- **WHEN** the purchase order message handler starts
+- **THEN** the handler does not start and the reported failure carries the original cause
+
+### Requirement: Handle a purchase order message [LDG-L7-4-002]
 ID: SWHJ9-R-0889
 Recovered from: LDG-L7-4-002
-The system SHALL, WHEN a text message is received and order processing returns a non-null approval, send the approval XML onward via the transition. GIVEN the result is null, THEN the system SHALL send nothing and the order waits for admin approval or denial. GIVEN an XML document, create, transition or JMS failure while handling the message, THEN the system SHALL rethrow it as an EJBException wrapping the cause. GIVEN the received message is not a text message, THEN the resulting ClassCastException SHALL propagate and not be wrapped in an EJBException.
+The system SHALL, WHEN a purchase order message with text arrives and order processing returns an approval, send the approval XML onward through the transition. GIVEN processing returns no approval THEN the system SHALL send nothing and the order SHALL wait for an administrator to approve or deny it. GIVEN a document, create, transition or messaging failure while handling THEN the system SHALL fail and carry the cause. GIVEN the message is not a text message THEN handling SHALL fail with a runtime error that does not wrap another.
 
-#### Scenario: LDG-L7-4-002 holds
-ID: SWHJ9-R-0889.01
-- **GIVEN** the result is null,
-- **WHEN** a text message is received and order processing returns a non-null approval, send the approval XML onward via the transition
-- **THEN** the system SHALL send nothing and the order waits for admin approval or denial. GIVEN an XML document, create, transition or JMS failure while handling the message, THEN the system SHALL rethrow it as an EJBException wrapping the cause. GIVEN the received message is not a text message, THEN the resulting ClassCastException SHALL propagate and not be wrapped in an EJBException.
+#### Scenario: Auto-approved order
+- **GIVEN** a purchase order that can be auto-approved
+- **WHEN** its message arrives
+- **THEN** the approval XML is sent onward
+
+#### Scenario: Order waits for admin
+- **GIVEN** a purchase order that cannot be auto-approved
+- **WHEN** its message arrives
+- **THEN** nothing is sent and the order waits for approval or denial
+
+#### Scenario: Transition fails
+- **GIVEN** a transition that fails
+- **WHEN** the message is handled
+- **THEN** handling fails and carries the cause
+
+#### Scenario: Message not text
+- **GIVEN** a message that is not a text message
+- **WHEN** it arrives
+- **THEN** handling fails with an unwrapped runtime error
 
 ### Requirement: SHALL [LDG-L7-4-004]
 ID: SWHJ9-R-3069
@@ -1892,90 +1755,122 @@ ID: SWHJ9-R-3069.01
 - **WHEN** a purchase order XML arrives, parse it, create the purchase order entity, then create a process manager entry with status `PENDING`, in that order
 - **THEN** the system SHALL build an order approval XML with the order marked `APPROVED` and return it; otherwise it SHALL return nothing.
 
-### Requirement: SHALL [LDG-L7-4-005]
-ID: SWHJ9-R-2528
-Recovered from: LDG-L7-4-005
-The system SHALL, WHEN an approval XML is not null, perform the transition with it, sending it to the order approval queue.
-
-#### Scenario: LDG-L7-4-005 holds
-ID: SWHJ9-R-2528.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** an approval XML is not null, perform the transition with it, sending it to the order approval queue
-- **THEN** The system SHALL, WHEN an approval XML is not null, perform the transition with it, sending it to the order approval queue.
-
-### Requirement: Auto-approve an order WHEN the locale is US and [LDG-L7-4-006]
+### Requirement: Auto-approve small orders [LDG-L7-4-006]
 ID: SWHJ9-R-3070
 Recovered from: LDG-L7-4-006
-The system SHALL auto-approve an order WHEN the locale is US and the total price is below `500`, or the locale is Japan and the total price is below `50000`. GIVEN the total equals or exceeds the threshold (`500` US, `50000` Japan), or the locale is neither US nor Japan, THEN the system SHALL not auto-approve, send no approval, and leave the order waiting for admin. The system SHALL compare the total with no currency conversion.
+The system SHALL auto-approve an order WHEN the locale is US and the total price is below `500`, or the locale is Japan and the total price is below `50000`. GIVEN the total equals or exceeds the threshold (`500` for US, `50000` for Japan), or the locale is neither US nor Japan, THEN the system SHALL NOT auto-approve, SHALL send no approval and SHALL leave the order waiting for an administrator. The system SHALL compare the total with the threshold without any currency conversion.
 
-#### Scenario: LDG-L7-4-006 holds
-ID: SWHJ9-R-3070.01
-- **GIVEN** the total equals or exceeds the threshold (`500` US, `50000` Japan), or the locale is neither US nor Japan,
-- **WHEN** the locale is US and the total price is below `500`, or the locale is Japan and the total price is below `50000`
-- **THEN** the system SHALL not auto-approve, send no approval, and leave the order waiting for admin. The system SHALL compare the total with no currency conversion.
+#### Scenario: US below limit
+- **GIVEN** an order with US locale and total price 499.99
+- **WHEN** the order is checked for auto-approval
+- **THEN** the order is auto-approved
 
-### Requirement: Add a line item to the purchase order's collection [LDG-L6-3-001]
+#### Scenario: US at limit
+- **GIVEN** an order with US locale and total price 500
+- **WHEN** the order is checked
+- **THEN** no approval is sent and the order waits for an administrator
+
+#### Scenario: Japan below limit
+- **GIVEN** an order with Japan locale and total price 49999
+- **WHEN** the order is checked
+- **THEN** the order is auto-approved
+
+#### Scenario: Japan at limit
+- **GIVEN** an order with Japan locale and total price 50000
+- **WHEN** the order is checked
+- **THEN** no approval is sent and the order waits for an administrator
+
+#### Scenario: Other locale
+- **GIVEN** an order with another locale and a total price of 1
+- **WHEN** the order is checked
+- **THEN** no approval is sent and the order waits for an administrator
+
+### Requirement: Add a line item to a purchase order [LDG-L6-3-001]
 ID: SWHJ9-R-2522
 Recovered from: LDG-L6-3-001
-The system SHALL add a line item to the purchase order's collection of line items when a line item is added.
+The system SHALL, WHEN a line item is added to a purchase order, include it among the line items of that purchase order.
 
-#### Scenario: LDG-L6-3-001 holds
-ID: SWHJ9-R-2522.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL add a line item to the purchase order's collection of line items when a line item is added.
+#### Scenario: Line item added
+- **GIVEN** a stored purchase order
+- **WHEN** a line item is added
+- **THEN** the line items of the order include it
 
-### Requirement: SHALL [LDG-L6-3-002]
+### Requirement: Create a purchase order [LDG-L6-3-002]
 ID: SWHJ9-R-0882
 Recovered from: LDG-L6-3-002
-The system SHALL, when creating a purchase order, store the order id taken from the supplied order, the user id, the email id, the order date as its time value, the locale as its text form, and the total price. GIVEN the order date or the locale is null WHEN the order is created THEN the system SHALL fail with a null pointer error. The key is not stated to be container-generated.
+The system SHALL, when a purchase order is created, store the order id taken from the supplied order, the user id, the email id, the order date, the locale and the total price. GIVEN the order date or the locale is missing THEN creation SHALL fail and nothing SHALL be stored.
 
-#### Scenario: LDG-L6-3-002 holds
-ID: SWHJ9-R-0882.01
-- **GIVEN** the order date or the locale is null
-- **WHEN** the order is created
-- **THEN** the system SHALL fail with a null pointer error. The key is not stated to be container-generated.
+#### Scenario: Order created
+- **GIVEN** an order with id PO-1, user, email, date, locale en_US and total 100
+- **WHEN** the purchase order is created
+- **THEN** reading PO-1 returns those values
 
-### Requirement: SHALL [LDG-L6-3-003]
+#### Scenario: Missing date
+- **GIVEN** an order without an order date
+- **WHEN** the purchase order is created
+- **THEN** creation fails and no order is stored
+
+#### Scenario: Missing locale
+- **GIVEN** an order without a locale
+- **WHEN** the purchase order is created
+- **THEN** creation fails and no order is stored
+
+### Requirement: Store billing and shipping info separately [LDG-L6-3-003]
 ID: SWHJ9-R-3067
 Recovered from: LDG-L6-3-003
-The system SHALL, after a purchase order is created, create contact info from the shipping info and link it to the order, and create a credit card from the order's credit card and link it. The system SHALL persist only the shipping info as the contact info and SHALL NOT store the billing info.
+The system SHALL, when a purchase order is created, store the shipping info, the billing info and the credit card of the order for that purchase order. The system SHALL store billing info and shipping info separately and SHALL return each exactly as stored, never substituting one for the other.
 
-#### Scenario: LDG-L6-3-003 holds
-ID: SWHJ9-R-3067.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL, after a purchase order is created, create contact info from the shipping info and link it to the order, and create a credit card from the order's credit card and link it. The system SHALL persist only the shipping info as the contact info and SHALL NOT store the billing info.
+#### Scenario: Different addresses
+- **GIVEN** a purchase order with billing info A and shipping info B
+- **WHEN** the purchase order is created and then read
+- **THEN** the billing info returned is A and the shipping info returned is B
 
-### Requirement: SHALL [LDG-L6-3-004]
+#### Scenario: Credit card stored
+- **GIVEN** a purchase order with a credit card
+- **WHEN** the purchase order is created and then read
+- **THEN** the credit card of the order is returned
+
+### Requirement: Add line items when an order is created [LDG-L6-3-004]
 ID: SWHJ9-R-0883
 Recovered from: LDG-L6-3-004
-The system SHALL, for each line item in the order's line items, create a line item with quantity shipped `0` and add it to the order. GIVEN a service locator failure WHEN the order is post-created THEN the system SHALL fail creation with the message `ServiceLocator Ex while persisting PO CMR :` followed by the cause message; other creation exceptions SHALL NOT be caught.
+The system SHALL, when a purchase order is created, create one line item with quantity shipped `0` for each line item of the order and add it to the order. GIVEN the lookup of the line item service fails during this step THEN creation SHALL fail with the message `ServiceLocator Ex while persisting PO CMR :` followed by the message of the cause. Other failures SHALL be reported unchanged.
 
-#### Scenario: LDG-L6-3-004 holds
-ID: SWHJ9-R-0883.01
-- **GIVEN** a service locator failure
-- **WHEN** the order is post-created
-- **THEN** the system SHALL fail creation with the message `ServiceLocator Ex while persisting PO CMR :` followed by the cause message; other creation exceptions SHALL NOT be caught.
+#### Scenario: Line items added
+- **GIVEN** an order with two line items
+- **WHEN** the purchase order is created
+- **THEN** the order holds two line items each with quantity shipped 0
 
-### Requirement: Return null when the order's line item collection is [LDG-L6-3-005]
+#### Scenario: Service lookup fails
+- **GIVEN** an order whose line item service cannot be found
+- **WHEN** the purchase order is created
+- **THEN** creation fails with `ServiceLocator Ex while persisting PO CMR :` followed by the cause message
+
+### Requirement: Return the line items of an order [LDG-L6-3-005]
 ID: SWHJ9-R-2523
 Recovered from: LDG-L6-3-005
-The system SHALL return null when the order's line item collection is null. Otherwise the system SHALL return a list of line item value objects, one per line item.
+The system SHALL, when the line items of an order are requested, return one line item data object for each line item of the order. WHEN the order has no line item collection at all, the system SHALL return no list.
 
-#### Scenario: LDG-L6-3-005 holds
-ID: SWHJ9-R-2523.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL return null when the order's line item collection is null. Otherwise the system SHALL return a list of line item value objects, one per line item.
+#### Scenario: Order with line items
+- **GIVEN** an order with three line items
+- **WHEN** its line items are requested
+- **THEN** a list of three line item data objects is returned, one per line item
 
-### Requirement: Return a purchase order with id [LDG-L6-3-006]
+#### Scenario: Order without a line item collection
+- **GIVEN** an order that has no line item collection
+- **WHEN** its line items are requested
+- **THEN** no list is returned
+
+### Requirement: Return a purchase order with its own shipping info [LDG-L6-3-006]
 ID: SWHJ9-R-0884
 Recovered from: LDG-L6-3-006
-The system SHALL return a purchase order with id, user, email, date, locale, total, billing info taken from the contact info, shipping info set equal to the billing info, the credit card, and all line items as data objects. The shipping info SHALL be the same object as the billing info, so the stored shipping info is returned as both. GIVEN the line items, contact info or credit card is null WHEN the data is requested THEN the system SHALL fail with a null pointer error.
+The system SHALL return a purchase order with its id, user, email, date, locale, total, billing info, its own stored shipping info kept separate from the billing info, its credit card and all its line items as data objects. GIVEN the line items, contact info or credit card are missing WHEN the data is requested THEN the request SHALL fail with an error.
 
-#### Scenario: LDG-L6-3-006 holds
-ID: SWHJ9-R-0884.01
-- **GIVEN** the line items, contact info or credit card is null
-- **WHEN** the data is requested
-- **THEN** the system SHALL fail with a null pointer error.
+#### Scenario: Different shipping and billing
+- **GIVEN** an order with billing address A and shipping address B
+- **WHEN** the order data is requested
+- **THEN** billing info is A and shipping info is B
+
+#### Scenario: Missing credit card
+- **GIVEN** an order without a credit card
+- **WHEN** the order data is requested
+- **THEN** the request fails with an error

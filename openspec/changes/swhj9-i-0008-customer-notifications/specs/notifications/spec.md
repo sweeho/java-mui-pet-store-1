@@ -1,15 +1,29 @@
 ## ADDED Requirements
 
-### Requirement: render the order-approval notice as an HTML (OPC-NOTIF-REQ-0001)
+### Requirement: Show the order approval notice [SWHJ9-R-0741]
 ID: SWHJ9-R-0741
 Recovered from: OPC-NOTIF-REQ-0001
-The system SHALL render the order-approval notice as an HTML page titled `Java Pet Store: Order <OrderId>`, reading "Thank you for placing an order with Java Pet Store 1.3.2", then "Your order <OrderId> has been" followed by the status text, then "Thank you for shopping with us." (the `en_US` variant ends "Thanks for shopping with us."). GIVEN the order status contains `APPROVED` THEN the status text is "approved!" followed by "We will now fulfill your order."; GIVEN it contains `DENIED` THEN it is "denied unfortunately." followed by "Sorry we could not place your order."
+The system SHALL render the order approval notice as an HTML page titled "Java Pet Store: Order <OrderId>", reading "Thank you for placing an order with Java Pet Store 1.3.2", then "Your order <OrderId> has been" followed by the status text, then "Thank you for shopping with us." (the `en_US` variant ends "Thanks for shopping with us."). GIVEN the order status contains `APPROVED`, THEN the status text is "approved!" followed by "We will now fulfill your order.". GIVEN it contains `DENIED`, THEN it is "denied unfortunately." followed by "Sorry we could not place your order.". For any other status the notice SHALL show a complete sentence stating the status, in the form "The status of your order <OrderId> is <status>." in place of the status text.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0741.01
-- **GIVEN** the notification is generated for an order
-- **WHEN** the notice is rendered for its locale
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Approved order
+- **GIVEN** order 1001 with a status containing `APPROVED`
+- **WHEN** the notice is rendered
+- **THEN** it reads "Your order 1001 has been approved!" followed by "We will now fulfill your order."
+
+#### Scenario: Denied order
+- **GIVEN** order 1001 with a status containing `DENIED`
+- **WHEN** the notice is rendered
+- **THEN** it reads "Your order 1001 has been denied unfortunately." followed by "Sorry we could not place your order."
+
+#### Scenario: Other status
+- **GIVEN** order 1001 with status PENDING
+- **WHEN** the notice is rendered
+- **THEN** it shows the complete sentence "The status of your order 1001 is PENDING." and no approved or denied text
+
+#### Scenario: English US closing
+- **GIVEN** an order with locale `en_US`
+- **WHEN** the notice is rendered
+- **THEN** it ends with "Thanks for shopping with us."
 
 ### Requirement: render the order-approval notice for ja_JP with (OPC-NOTIF-REQ-0002)
 ID: SWHJ9-R-0742
@@ -33,16 +47,20 @@ ID: SWHJ9-R-0743.01
 - **WHEN** the notice is rendered for its locale
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: render the order-completed notice for ja_JP with (OPC-NOTIF-REQ-0004)
+### Requirement: Show the order-completed notice in Japanese and Chinese [SWHJ9-R-3030]
 ID: SWHJ9-R-3030
 Recovered from: OPC-NOTIF-REQ-0004
-The system SHALL render the order-completed notice for `ja_JP` with title `Java ペット屋さん: 注文完了 <OrderId>`, headers `カテゴリ`, `商品#`, `品数`, `単価` and unit price formatted `￥#,##0`; and for `zh_CN` with title `Java 宠物店：订单完成<OrderId>`, headers `类别`, `产品#`, `数量`, `单价` and unit price formatted `$#,##0.00`.
+The system SHALL render the order-completed notice for `ja_JP` with the title `Java ペット屋さん: 注文完了 <OrderId>`, the headers `カテゴリ`, `商品#`, `品数` and `単価`, and the unit price formatted `￥#,##0`. For `zh_CN` it SHALL render the title `Java 宠物店：订单完成<OrderId>` and the headers `类别`, `产品#`, `数量` and `单价`, and SHALL format the unit price with the currency symbol agreed for the Chinese market and two decimals.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3030.01
-- **GIVEN** the notification is generated for an order
-- **WHEN** the notice is rendered for its locale
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Japanese completed notice
+- **GIVEN** a completed order whose locale is `ja_JP` and a unit price of 1500
+- **WHEN** the notice is rendered
+- **THEN** the title and headers are the Japanese ones and the price is shown as `￥1,500`
+
+#### Scenario: Chinese completed notice
+- **GIVEN** a completed order whose locale is `zh_CN` and a unit price of 1500
+- **WHEN** the notice is rendered
+- **THEN** the title and headers are the Chinese ones and the price shows the agreed currency symbol for the Chinese market with two decimals, 1,500.00
 
 ### Requirement: render the partial-shipment notice as an HTML (OPC-NOTIF-REQ-0005)
 ID: SWHJ9-R-0744
@@ -55,16 +73,20 @@ ID: SWHJ9-R-0744.01
 - **WHEN** the notice is rendered for its locale
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: render the partial-shipment notice for ja_JP with (OPC-NOTIF-REQ-0006)
+### Requirement: Show the partial-shipment notice in Japanese and Chinese [SWHJ9-R-3031]
 ID: SWHJ9-R-3031
 Recovered from: OPC-NOTIF-REQ-0006
-The system SHALL render the partial-shipment notice for `ja_JP` with title `Java ペット屋さん: 発送`, headers `カテゴリ`, `商品#`, `匹数`, `単価` and unit price formatted `￥#,##0`; and for `zh_CN` with title `Java 宠物店：已发送定单<OrderId>`, text `定单<OrderId>的部分商品已经运出`, headers `类别`, `产品#`, `数量`, `单价` and unit price formatted `$#,##0.00`.
+The system SHALL render the partial-shipment notice for `ja_JP` with the title `Java ペット屋さん: 発送`, the headers `カテゴリ`, `商品#`, `匹数` and `単価`, and the unit price formatted `￥#,##0`. For `zh_CN` it SHALL render the title `Java 宠物店：已发送定单<OrderId>`, the sentence "定单<OrderId>的部分商品已经运出" and the headers `类别`, `产品#`, `数量` and `单价`, and SHALL format the unit price with the currency symbol agreed for the Chinese market and two decimals.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3031.01
-- **GIVEN** the notification is generated for an order
-- **WHEN** the notice is rendered for its locale
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Japanese partial shipment notice
+- **GIVEN** a partial shipment whose locale is `ja_JP` and a unit price of 1500
+- **WHEN** the notice is rendered
+- **THEN** the title and headers are the Japanese ones and the price is shown as `￥1,500`
+
+#### Scenario: Chinese partial shipment notice
+- **GIVEN** a partial shipment whose locale is `zh_CN` and a unit price of 1500
+- **WHEN** the notice is rendered
+- **THEN** the title, sentence and headers are the Chinese ones and the price shows the agreed currency symbol for the Chinese market with two decimals, 1,500.00
 
 ### Requirement: send confirmation, approval or completed-order mail by (CONF-NOTIFICATIONS-REQ-0001)
 ID: SWHJ9-R-0707
@@ -77,445 +99,510 @@ ID: SWHJ9-R-0707.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: process each invoice message arriving from the (LDG-L0-11-001)
+### Requirement: Handle supplier invoice messages all or nothing [SWHJ9-R-2129]
 ID: SWHJ9-R-2129
 Recovered from: LDG-L0-11-001
-The system SHALL process each invoice message arriving from the supplier on a topic with the customer-relations invoice mail handler, all or nothing within a container-managed transaction.
+The system SHALL handle each invoice message that arrives from the supplier on the invoice topic as one all-or-nothing unit: if handling completes, all its effects are kept; if handling fails, none of its effects are kept.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2129.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoice handling completes
+- **GIVEN** an invoice message from the supplier arrives on the invoice topic
+- **WHEN** the system handles the message and handling completes
+- **THEN** all effects of handling the message are kept
 
-### Requirement: hold a Boolean setting param/SendConfirmationMail for the (LDG-L0-11-002)
-ID: SWHJ9-R-3016
-Recovered from: LDG-L0-11-002
-The system SHALL hold a Boolean setting `param/SendConfirmationMail` for the confirmation mail; the value is redacted, and its role in controlling confirmation mail sending is inferred from the name only.
+#### Scenario: Invoice handling fails
+- **GIVEN** an invoice message from the supplier arrives on the invoice topic
+- **WHEN** handling the message fails part way
+- **THEN** none of the effects of handling that message are kept
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3016.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: hold a Boolean setting param/xml/validation/Invoice with a (LDG-L0-11-003)
+### Requirement: Operator switch for invoice document validation [SWHJ9-R-3017]
 ID: SWHJ9-R-3017
 Recovered from: LDG-L0-11-003
-The system SHALL hold a Boolean setting `param/xml/validation/Invoice` with a redacted value; its effect on invoice validation is inferred from the name only.
+The system SHALL let the operator switch the validation of incoming invoice documents on or off.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3017.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Validation switched on
+- **GIVEN** invoice validation is switched on and an invoice document that breaks its definition arrives
+- **WHEN** the invoice is read
+- **THEN** reading fails with an XML document error
 
-### Requirement: hold a Boolean setting param/xml/XSDValidation with a (LDG-L0-11-004)
-ID: SWHJ9-R-3018
-Recovered from: LDG-L0-11-004
-The system SHALL hold a Boolean setting `param/xml/XSDValidation` with a redacted value; its effect is inferred from the name only.
+#### Scenario: Validation switched off
+- **GIVEN** invoice validation is switched off and an invoice document that breaks its definition arrives
+- **WHEN** the invoice is read
+- **THEN** the document is read without a validation error
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3018.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: process each order approval message arriving on (LDG-L0-11-007)
+### Requirement: Handle order approval messages all or nothing [SWHJ9-R-0709]
 ID: SWHJ9-R-0709
 Recovered from: LDG-L0-11-007
-The system SHALL process each order approval message arriving on a queue with the order approval mail handler, all or nothing within a container-managed transaction. The handler description SHALL read `opc node to process Invoice from the Supplier`, copied from the invoice handler.
+The system SHALL handle each order approval message that arrives on the order approval queue as one all-or-nothing unit: if handling completes, all its effects are kept; if handling fails, none of its effects are kept. The handler SHALL be described as the node that processes order approvals, and its description SHALL NOT say that it processes supplier invoices.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0709.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Approval handling completes
+- **GIVEN** an order approval message is on the order approval queue
+- **WHEN** the system handles the message and handling completes
+- **THEN** all effects of handling the message are kept
 
-### Requirement: hold a Boolean setting param/SendApprovalMail with a (LDG-L0-11-008)
-ID: SWHJ9-R-3019
-Recovered from: LDG-L0-11-008
-The system SHALL hold a Boolean setting `param/SendApprovalMail` with a redacted value; its effect is inferred from the name only.
+#### Scenario: Approval handling fails
+- **GIVEN** an order approval message is on the order approval queue
+- **WHEN** handling the message fails part way
+- **THEN** none of the effects of handling that message are kept
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3019.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Handler description
+- **GIVEN** the order approval handler is deployed
+- **WHEN** an operator reads its description
+- **THEN** the description says it is the node that processes order approvals and does not mention supplier invoices
 
-### Requirement: hold a Boolean setting param/xml/validation/OrderApproval with a (LDG-L0-11-009)
-ID: SWHJ9-R-3020
-Recovered from: LDG-L0-11-009
-The system SHALL hold a Boolean setting `param/xml/validation/OrderApproval` with a redacted value; its effect is inferred from the name only.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3020.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: process each completed order message arriving on (LDG-L0-11-012)
+### Requirement: Handle completed order messages all or nothing [SWHJ9-R-3021]
 ID: SWHJ9-R-3021
 Recovered from: LDG-L0-11-012
-The system SHALL process each completed order message arriving on a queue with the completed order mail handler, all or nothing within a container-managed transaction. The handler SHALL have the same local references as the other mail handlers, no entity catalog URL reference and no XML validation settings. Its description SHALL read `opc node to process Completed order from InvoiceMDB`.
+The system SHALL handle each completed order message that arrives on the completed order queue as one all-or-nothing unit: if handling completes, all its effects are kept; if handling fails, none of its effects are kept.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3021.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Completed order handling completes
+- **GIVEN** a completed order message is on the completed order queue
+- **WHEN** the system handles the message and handling completes
+- **THEN** all effects of handling the message are kept
 
-### Requirement: hold a Boolean setting param/SendCompletedOrderMail with a (LDG-L0-11-013)
-ID: SWHJ9-R-3022
-Recovered from: LDG-L0-11-013
-The system SHALL hold a Boolean setting `param/SendCompletedOrderMail` with a redacted value; its effect is inferred from the name only.
+#### Scenario: Completed order handling fails
+- **GIVEN** a completed order message is on the completed order queue
+- **WHEN** handling the message fails part way
+- **THEN** none of the effects of handling that message are kept
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3022.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: listen on the topic jms/opc/InvoiceTopic via jms/TopicConnectionFactory (LDG-L0-13-006)
+### Requirement: Receive invoice messages for invoice mail [SWHJ9-R-2135]
 ID: SWHJ9-R-2135
 Recovered from: LDG-L0-13-006
-The system SHALL listen on the topic `jms/opc/InvoiceTopic` via `jms/TopicConnectionFactory` for invoice mail. The system SHALL map the queue factory to `jms/opc/QueueConnectionFactory`, the entity catalog URL to `http://localhost:8000/opc/EntityCatalog.jsp`, and the mail queue to `jms/opc/MailQueue`.
+The system SHALL receive each invoice message that the supplier publishes on the invoice topic, and SHALL hand it to invoice mail handling so that invoice mail can be sent. It SHALL use the mail queue as the place where the resulting mail is queued for sending, and SHALL read the invoice's order data using the configured entity catalog location.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2135.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoice message is received
+- **GIVEN** the supplier publishes an invoice message on the invoice topic
+- **WHEN** the message is delivered
+- **THEN** the system receives it and handles it as invoice mail input, queuing the resulting mail on the mail queue when sending confirmation mail is switched on
 
-### Requirement: listen on jms/opc/MailOrderApprovalQueue via jms/QueueConnectionFactory for order (LDG-L0-13-007)
+#### Scenario: No message published
+- **GIVEN** no invoice message has been published
+- **WHEN** time passes
+- **THEN** no invoice mail is built and nothing is queued on the mail queue
+
+### Requirement: Receive order approval messages for approval mail [SWHJ9-R-2136]
 ID: SWHJ9-R-2136
 Recovered from: LDG-L0-13-007
-The system SHALL listen on `jms/opc/MailOrderApprovalQueue` via `jms/QueueConnectionFactory` for order approval mail. The system SHALL map the factory to `jms/opc/QueueConnectionFactory`, the catalog URL to `http://localhost:8000/opc/EntityCatalog.jsp`, and the mail queue to `jms/opc/MailQueue`.
+The system SHALL receive each order approval message placed on the order approval queue, and SHALL hand it to order approval mail handling so that order status mail can be sent. It SHALL use the mail queue as the place where the resulting mail is queued for sending, and SHALL read the order data using the configured entity catalog location.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2136.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order approval message is received
+- **GIVEN** an order approval message is placed on the order approval queue
+- **WHEN** the message is delivered
+- **THEN** the system receives it and handles it as order approval mail input, queuing the resulting mail on the mail queue
 
-### Requirement: listen on jms/opc/MailCompletedOrderQueue for completed order mail (LDG-L0-13-008)
-ID: SWHJ9-R-2137
-Recovered from: LDG-L0-13-008
-The system SHALL listen on `jms/opc/MailCompletedOrderQueue` for completed order mail, use the factory `jms/opc/QueueConnectionFactory`, and place mail on `jms/opc/MailQueue`.
+#### Scenario: Empty approval queue
+- **GIVEN** no message is on the order approval queue
+- **WHEN** time passes
+- **THEN** no approval mail is built and nothing is queued on the mail queue
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2137.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: send mail by listening on the queue (LDG-L0-13-009)
-ID: SWHJ9-R-2138
-Recovered from: LDG-L0-13-009
-The system SHALL send mail by listening on the queue `jms/opc/MailQueue` in the mailer module.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2138.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: bind the mail session resource reference to (LDG-L0-14-001)
+### Requirement: Send mail from the customer service address through the mail server [SWHJ9-R-2139]
 ID: SWHJ9-R-2139
 Recovered from: LDG-L0-14-001
-The system SHALL bind the mail session resource reference to the container mail resource `mail/opc/MailSession`, with mail configuration name `yourname`, sender `customerservice@javapetstoredemo.com` and host `mymailserver`.
+The system SHALL send all mail from the sender address `customerservice@javapetstoredemo.com` through the mail server whose host name is `mymailserver` by default; the operator SHALL be able to change the host.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2139.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Sender address
+- **GIVEN** a mail is sent
+- **WHEN** the recipient looks at it
+- **THEN** it comes from `customerservice@javapetstoredemo.com`
 
-### Requirement: provide the async sender as a stateless (LDG-L0-59-004)
+#### Scenario: Mail server
+- **GIVEN** no host setting has been changed
+- **WHEN** a mail is sent
+- **THEN** it is handed to the mail server `mymailserver`
+
+### Requirement: Send a message to the asynchronous sender queue on behalf of the caller [SWHJ9-R-0715]
 ID: SWHJ9-R-0715
 Recovered from: LDG-L0-59-004
-The system SHALL provide the async sender as a stateless, local-only component with container-managed transactions, running under the caller's identity, using the queue connection factory `jms/QueueConnectionFactory` and the queue reference `jms/AsyncSenderQueue` of type `javax.jms.Queue`.
+The system SHALL let other parts of the application ask it to send a text message to the asynchronous sender queue, acting under the identity of the caller and as part of the caller's transaction. It SHALL NOT be reachable from outside the application.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0715.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Internal caller sends a message
+- **GIVEN** a part of the application is acting for an identified user
+- **WHEN** it asks for a text message to be sent to the asynchronous sender queue
+- **THEN** the message is sent under that user's identity
 
-### Requirement: allow any caller, with no role required (LDG-L0-59-006)
-ID: SWHJ9-R-3024
-Recovered from: LDG-L0-59-006
-The system SHALL allow any caller, with no role required, to invoke getPrimaryKey, getEJBLocalHome, remove(Object), remove(), isIdentical, sendAMessage(String) and create() on the async sender. GIVEN a method not in that list, WHEN it is considered, THEN no permission is declared for it (for example getHandle and getEJBMetaData).
+#### Scenario: External caller is refused
+- **GIVEN** a caller outside the application
+- **WHEN** it tries to ask for a message to be sent
+- **THEN** the request is refused
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3024.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run sendAMessage(String) inside a transaction, joining the (LDG-L0-59-007)
-ID: SWHJ9-R-3025
-Recovered from: LDG-L0-59-007
-The system SHALL run sendAMessage(String) inside a transaction, joining the caller's transaction or starting one. GIVEN any other method, THEN no transaction attribute is declared for it.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3025.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, WHEN a mail data (LDG-L0-73-001)
+### Requirement: Create mail content from text with a mime type [SWHJ9-R-0716]
 ID: SWHJ9-R-0716
 Recovered from: LDG-L0-73-001
-The system SHALL, WHEN a mail data source is created from a string, encode the content as bytes in `UTF-8` and keep the given mime type, and silently ignore an unsupported-encoding failure. GIVEN the data string is null WHEN the data source is created THEN the system SHALL fail with a null-reference error that is not caught.
+The system SHALL, WHEN mail content is created from a string and a mime type, store the string as bytes encoded in `UTF-8` and keep the given mime type. IF the string cannot be encoded, the system SHALL report an encoding error immediately when the content is created, and the error SHALL name the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0716.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Text is stored as UTF-8
+- **GIVEN** the string "héllo" and the mime type text/html
+- **WHEN** mail content is created
+- **THEN** reading the content gives the UTF-8 bytes of "héllo" and the type is text/html
 
-### Requirement: The system SHALL, GIVEN the data source (LDG-L0-73-002)
+#### Scenario: Content that cannot be encoded
+- **GIVEN** a string that cannot be encoded
+- **WHEN** mail content is created
+- **THEN** an encoding error naming the cause is reported at once and no content is created
+
+### Requirement: Read the bytes of mail content [SWHJ9-R-2147]
 ID: SWHJ9-R-2147
 Recovered from: LDG-L0-73-002
-The system SHALL, GIVEN the data source holds no data WHEN its input stream is requested THEN fail with an I/O error `no data`; otherwise the system SHALL return a stream over the bytes.
+The system SHALL, WHEN the bytes of a piece of mail content are requested, return a stream over the bytes of the content. Because content that cannot be encoded is rejected when it is created, no content without bytes exists.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2147.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Read content
+- **GIVEN** mail content created from the text "hello"
+- **WHEN** its bytes are read
+- **THEN** the stream gives the bytes of "hello"
 
-### Requirement: process purchase orders through a queue-driven message (LDG-L0-73-009)
-ID: SWHJ9-R-3026
-Recovered from: LDG-L0-73-009
-The system SHALL process purchase orders through a queue-driven message bean with container-managed transactions. The destination type SHALL be a queue (`javax.jms.Queue`), and no destination name is bound in the descriptor.
+#### Scenario: Content that cannot be encoded
+- **GIVEN** text that cannot be encoded
+- **WHEN** mail content is created
+- **THEN** an encoding error naming the cause is reported at once, so there is nothing to read
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3026.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: handle each message received by the mailer (LDG-L0-73-011)
+### Requirement: Handle each mailer message all or nothing [SWHJ9-R-2155]
 ID: SWHJ9-R-2155
 Recovered from: LDG-L0-73-011
-The system SHALL handle each message received by the mailer bean within a transaction, all or nothing.
+The system SHALL handle each message received by the mailer as one all-or-nothing unit: if handling completes, all its effects are kept; if it fails, none of them are kept.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2155.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Mailer message handled
+- **GIVEN** a message is waiting for the mailer
+- **WHEN** handling completes
+- **THEN** all effects of handling are kept
 
-### Requirement: return the mime type given at construction (LDG-L0-73-017)
+#### Scenario: Mailer message fails
+- **GIVEN** a message is waiting for the mailer
+- **WHEN** handling fails halfway
+- **THEN** none of its effects are kept
+
+### Requirement: Report the mime type of mail content [SWHJ9-R-0717]
 ID: SWHJ9-R-0717
 Recovered from: LDG-L0-73-017
-The system SHALL return the mime type given at construction, unchanged, as the content type of the mail data source.
+The system SHALL report, as the content type of a piece of mail content, exactly the mime type given when the content was created.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0717.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Content type equals given type
+- **GIVEN** mail content created with the mime type text/html
+- **WHEN** its content type is asked for
+- **THEN** text/html is returned unchanged
 
-### Requirement: read the switches for sending confirmation, approval (LDG-L0-8-005)
+### Requirement: Switch confirmation, approval and completed order mail on or off [SWHJ9-R-2156]
 ID: SWHJ9-R-2156
 Recovered from: LDG-L0-8-005
-The system SHALL read the switches for sending confirmation, approval and completed-order mail from `java:comp/env/param/SendConfirmationMail`, `java:comp/env/param/SendApprovalMail` and `java:comp/env/param/SendCompletedOrderMail`.
+The system SHALL let the operator switch each of three kinds of mail on or off separately: confirmation mail, approval mail and completed order mail.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2156.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Switch one kind on
+- **GIVEN** all three kinds are off
+- **WHEN** the operator switches approval mail on
+- **THEN** approval mail is sent and the other two kinds are still not sent
 
-### Requirement: The system SHALL, WHEN the mail content (LDG-L1-5-004)
+### Requirement: Fail clearly when the mail formatter cannot be set up [SWHJ9-R-0718]
 ID: SWHJ9-R-0718
 Recovered from: LDG-L1-5-004
-The system SHALL, WHEN the mail content formatter is constructed, store the style sheet path before creating the transformer factory. GIVEN creating the transformer factory fails, THEN the system SHALL throw a formatter exception wrapping the cause, with a `null` message.
+The system SHALL, WHEN a mail content formatter is created for a style sheet and the transformation facility cannot be initialised, fail the creation with a formatter error that carries the underlying cause and has no message text of its own.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0718.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Formatter set up succeeds
+- **GIVEN** a style sheet location
+- **WHEN** a mail content formatter is created and the transformation facility is available
+- **THEN** the formatter is created and ready to format
 
-### Requirement: 'The system SHALL, WHEN no transformer is (LDG-L1-5-005)
+#### Scenario: Transformation facility unavailable
+- **GIVEN** a style sheet location and a transformation facility that cannot be initialised
+- **WHEN** a mail content formatter is created
+- **THEN** creation fails with a formatter error that carries the cause and has no message text of its own
+
+### Requirement: Use the style sheet for the recipient's locale [SWHJ9-R-0719]
 ID: SWHJ9-R-0719
 Recovered from: LDG-L1-5-005
-'The system SHALL, WHEN no transformer is cached for the locale (a null locale is a valid key), load the style sheet resource for the locale, compile it and cache it by locale; the cache is not synchronized. GIVEN the style sheet resource is not found, THEN the system SHALL throw a formatter exception with message `No style sheet found for locale: ` followed by the locale. GIVEN the style sheet fails to compile, THEN the system SHALL throw a formatter exception wrapping the cause.'
+The system SHALL, WHEN formatting for a locale, use a compiled style sheet for that locale, loading and compiling it the first time that locale is used and reusing it afterwards; no locale at all is a valid locale. GIVEN no style sheet exists for the locale, THEN the system SHALL fail with a formatter error with the message `No style sheet found for locale: ` followed by the locale. GIVEN the style sheet cannot be compiled, THEN the system SHALL fail with a formatter error that carries the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0719.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Style sheet found
+- **GIVEN** a style sheet exists for the locale ja_JP
+- **WHEN** content is formatted for ja_JP
+- **THEN** the content is formatted with that style sheet
 
-### Requirement: The system SHALL, GIVEN a non-null locale (LDG-L1-5-006)
+#### Scenario: No locale given
+- **GIVEN** no locale is supplied
+- **WHEN** content is formatted
+- **THEN** the style sheet for no locale is used
+
+#### Scenario: Style sheet missing
+- **GIVEN** no style sheet exists for the locale
+- **WHEN** content is formatted for it
+- **THEN** a formatter error with the message `No style sheet found for locale: ` followed by the locale is raised
+
+#### Scenario: Style sheet does not compile
+- **GIVEN** a style sheet for the locale that is invalid
+- **WHEN** content is formatted for it
+- **THEN** a formatter error carrying the cause is raised
+
+### Requirement: Pick the style sheet variant for a locale [SWHJ9-R-2163]
 ID: SWHJ9-R-2163
 Recovered from: LDG-L1-5-006
-The system SHALL, GIVEN a non-null locale, insert `_` plus the locale before the last extension of the style sheet path, or append it if the path has no `.`. GIVEN a null locale, THEN the system SHALL use the path unchanged.
+The system SHALL, GIVEN a locale, use the style sheet whose name is the base name with `_` and the locale inserted before the last `.` of the name, or appended to the name if it has no `.`. GIVEN no locale, THEN the system SHALL use the base name unchanged.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2163.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Name with extension
+- **GIVEN** base name OrderApproval.xsl and locale ja_JP
+- **WHEN** the style sheet is chosen
+- **THEN** OrderApproval_ja_JP.xsl is used
 
-### Requirement: The system SHALL, WHEN the locale is (LDG-L1-5-007)
+#### Scenario: Name without extension
+- **GIVEN** base name OrderApproval and locale ja_JP
+- **WHEN** the style sheet is chosen
+- **THEN** OrderApproval_ja_JP is used
+
+#### Scenario: No locale
+- **GIVEN** base name OrderApproval.xsl and no locale
+- **WHEN** the style sheet is chosen
+- **THEN** OrderApproval.xsl is used
+
+### Requirement: Format again when the locale changes [SWHJ9-R-2164]
 ID: SWHJ9-R-2164
 Recovered from: LDG-L1-5-007
-The system SHALL, WHEN the locale is set, store the locale without clearing the cached result.
+The system SHALL, WHEN the locale is set to a locale different from the one used for the already formatted result, discard that result so that the next document request is formatted for the new locale.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2164.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Locale changed
+- **GIVEN** a document already formatted for en_US
+- **WHEN** the locale is set to ja_JP and the document is requested
+- **THEN** the document is formatted again and is in ja_JP
 
-### Requirement: The system SHALL, WHEN the document is (LDG-L1-5-009)
+#### Scenario: Same locale
+- **GIVEN** a document already formatted for en_US
+- **WHEN** the locale is set to en_US and the document is requested
+- **THEN** the earlier result is returned
+
+### Requirement: Provide the formatted document as a stream [SWHJ9-R-2166]
 ID: SWHJ9-R-2166
 Recovered from: LDG-L1-5-009
-The system SHALL, WHEN the document is requested, format it once if there is no cached result and return the result as a stream source. GIVEN formatting fails, THEN the system SHALL throw an XML document exception wrapping the failure.
+The system SHALL, WHEN the document is requested, format it once if no formatted result exists and return the result as a stream. GIVEN formatting fails, THEN the system SHALL fail with an XML document error that carries the failure. Setting a locale different from the one used for the formatted result SHALL discard that result, so the next request is formatted for the new locale.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2166.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Formatted once
+- **GIVEN** a document and a locale
+- **WHEN** the document is requested twice
+- **THEN** it is formatted once and both requests return the same result
 
-### Requirement: The system SHALL, WHEN the document is (LDG-L1-5-010)
+#### Scenario: Locale changed
+- **GIVEN** a document formatted for en_US
+- **WHEN** the locale is set to ja_JP and the document is requested
+- **THEN** it is formatted again for ja_JP
+
+#### Scenario: Formatting fails
+- **GIVEN** a document that cannot be formatted
+- **WHEN** it is requested
+- **THEN** an XML document error carrying the failure is raised
+
+### Requirement: Provide the formatted document as text [SWHJ9-R-2167]
 ID: SWHJ9-R-2167
 Recovered from: LDG-L1-5-010
-The system SHALL, WHEN the document is requested as a string, format it once if there is no cached result and return the string. GIVEN formatting fails, THEN the system SHALL throw an XML document exception wrapping the failure.
+The system SHALL, WHEN the document is requested as text, format it once if no formatted result exists and return the text. GIVEN formatting fails, THEN the system SHALL fail with an XML document error that carries the failure.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2167.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Text returned
+- **GIVEN** a document
+- **WHEN** it is requested as text twice
+- **THEN** it is formatted once and the same text is returned both times
 
-### Requirement: The system SHALL, WHEN formatting, clear the (LDG-L1-5-011)
+#### Scenario: Formatting fails
+- **GIVEN** a document that cannot be formatted
+- **WHEN** it is requested as text
+- **THEN** an XML document error carrying the failure is raised
+
+### Requirement: Format a document and report formatting failures [SWHJ9-R-3027]
 ID: SWHJ9-R-3027
 Recovered from: LDG-L1-5-011
-The system SHALL, WHEN formatting, clear the transformer parameters, transform the source and return the output decoded using the transformer's output encoding. GIVEN any failure, THEN the system SHALL throw a formatter exception wrapping the cause. GIVEN no document was set when the document or document string is requested, THEN the transform is attempted with a null source and the failure is wrapped as a formatter exception and then as an XML document exception.
+The system SHALL, when formatting a document, apply the style sheet to the document without any earlier parameters and return the result as text in the encoding the style sheet declares for its output. IF anything fails, THEN it SHALL fail with a formatter error that carries the cause. IF the document or the document text is requested before any document was set, THEN formatting SHALL fail and the failure SHALL be reported as an XML document error that carries the formatter error.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3027.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Formatted text in declared encoding
+- **GIVEN** a document and a style sheet that declares an output encoding
+- **WHEN** the document is formatted
+- **THEN** the text returned is the result decoded using that output encoding
 
-### Requirement: send mail as a message from the (LDG-L1-8-001)
+#### Scenario: Formatting failure
+- **GIVEN** a document the style sheet cannot transform
+- **WHEN** the document is formatted
+- **THEN** formatting fails with a formatter error carrying the cause
+
+#### Scenario: No document set
+- **GIVEN** no document was set
+- **WHEN** the document text is requested
+- **THEN** the request fails with an XML document error whose cause is a formatter error
+
+#### Scenario: No document set for document request
+- **GIVEN** no document was set
+- **WHEN** the document is requested as a stream
+- **THEN** the request fails with an XML document error whose cause is a formatter error
+
+### Requirement: Send mail as HTML from the default sender [SWHJ9-R-0720]
 ID: SWHJ9-R-0720
 Recovered from: LDG-L1-8-001
-The system SHALL send mail as a message from the mail session with the default sender, recipients parsed from the given address (non-strict), the given subject, the body as `text/html`, header `X-Mailer` set to `JavaMailer`, and sent date set to now. GIVEN mail is sent WHEN a locale is supplied THEN the system SHALL send the body as given, with no localisation.
+The system SHALL send each mail from the default sender to the recipients given in the address (several addresses allowed, parsed leniently), with the given subject, the body as `text/html`, the header `X-Mailer` set to `JavaMailer`, and the sent date set to the time of sending. GIVEN a locale is supplied, THEN the body SHALL be sent as given, without localisation.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0720.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Mail is sent
+- **GIVEN** an address, a subject and an HTML body
+- **WHEN** the mail is sent
+- **THEN** the recipient receives it from the default sender with that subject, an HTML body, header `X-Mailer` set to `JavaMailer` and the current date
 
-### Requirement: 'The system SHALL, WHEN any exception occurs (LDG-L1-8-002)
+#### Scenario: Locale does not change the body
+- **GIVEN** a body and a locale
+- **WHEN** the mail is sent
+- **THEN** the body is delivered exactly as given
+
+### Requirement: Report a mail failure with a generic message and keep the cause [SWHJ9-R-0721]
 ID: SWHJ9-R-0721
 Recovered from: LDG-L1-8-002
-'The system SHALL, WHEN any exception occurs while creating or sending mail, print the exception to standard error with the prefix `createAndSendMail exception : ` and fail with the error `Failure while sending mail`, discarding the original cause.'
+The system SHALL, WHEN creating or sending mail fails for any reason, fail with the error message `Failure while sending mail`, keep the original cause attached to that error, and write the cause to the application log.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0721.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Sending fails
+- **GIVEN** the mail server is unreachable
+- **WHEN** mail is sent
+- **THEN** the request fails with the message `Failure while sending mail`, the original cause is attached and the cause is written to the application log
 
-### Requirement: send the XML mail message to the (LDG-L2-2-017)
+### Requirement: Send the completed order mail to the mailer [SWHJ9-R-2169]
 ID: SWHJ9-R-2169
 Recovered from: LDG-L2-2-017
-The system SHALL send the XML mail message to the mailer queue WHEN it is not null. GIVEN the message is null, THEN the system SHALL send nothing. GIVEN the JMS send fails, THEN the system SHALL raise a transition failure.
+The system SHALL send the XML mail message to the mailer queue WHEN it is not empty, and SHALL send nothing when it is empty. GIVEN sending fails, THEN the system SHALL fail with a transition failure carrying the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2169.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Message sent
+- **GIVEN** a completed order mail message
+- **WHEN** the transition runs
+- **THEN** the message is placed on the mailer queue
 
-### Requirement: The system SHALL, on setup of the (LDG-L2-3-001)
+#### Scenario: Empty message
+- **GIVEN** no mail message
+- **WHEN** the transition runs
+- **THEN** nothing is sent
+
+#### Scenario: Sending fails
+- **GIVEN** the messaging service rejects the send
+- **WHEN** the transition runs
+- **THEN** a transition failure carrying the cause is raised
+
+### Requirement: Set up sending of invoice mail [SWHJ9-R-2170]
 ID: SWHJ9-R-2170
 Recovered from: LDG-L2-3-001
-The system SHALL, on setup of the invoice mail transition, obtain the queue connection factory and the mail sender queue and prepare a helper for sending mail messages. GIVEN a lookup fails during setup WHEN setup runs THEN the system SHALL rethrow the failure as a transition failure wrapping the original cause.
+The system SHALL, WHEN the invoice mail transition is set up, obtain what it needs to place messages on the mail sender queue. GIVEN that cannot be obtained, THEN setup SHALL fail with a transition failure carrying the original cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2170.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Setup succeeds
+- **GIVEN** the mail sender queue is available
+- **WHEN** the invoice mail transition is set up
+- **THEN** it is ready to send mail messages
 
-### Requirement: send the transition's XML message to the (LDG-L2-3-002)
+#### Scenario: Setup fails
+- **GIVEN** the mail sender queue cannot be found
+- **WHEN** the invoice mail transition is set up
+- **THEN** setup fails with a transition failure carrying the original cause
+
+### Requirement: Send the invoice mail message to the mail sender queue [SWHJ9-R-2171]
 ID: SWHJ9-R-2171
 Recovered from: LDG-L2-3-002
-The system SHALL send the transition's XML message to the mail sender queue when the message is not null, and SHALL send nothing when it is null. GIVEN sending fails with a messaging error WHEN the transition runs THEN the system SHALL rethrow it as a transition failure wrapping the cause.
+The system SHALL send the transition's XML message to the mail sender queue when it is not empty, and SHALL send nothing when it is empty. GIVEN sending fails with a messaging error, THEN the system SHALL fail with a transition failure carrying the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2171.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Message sent
+- **GIVEN** an XML mail message
+- **WHEN** the transition runs
+- **THEN** it is placed on the mail sender queue
 
-### Requirement: The system SHALL, on setup of the (LDG-L2-3-003)
+#### Scenario: Empty message
+- **GIVEN** no XML message
+- **WHEN** the transition runs
+- **THEN** nothing is sent
+
+#### Scenario: Messaging error
+- **GIVEN** the send is rejected
+- **WHEN** the transition runs
+- **THEN** a transition failure carrying the cause is raised
+
+### Requirement: Fail order approval mail setup when the mail queue is unavailable [SWHJ9-R-2172]
 ID: SWHJ9-R-2172
 Recovered from: LDG-L2-3-003
-The system SHALL, on setup of the order approval mail transition, obtain the queue connection factory and the mail sender queue and prepare a queue helper. GIVEN a lookup fails during setup WHEN setup runs THEN the system SHALL rethrow it as a transition failure wrapping the cause.
+The system SHALL, when it sets up the sending of order approval mail, obtain what it needs to place messages on the mail queue. IF that cannot be obtained, THEN setup SHALL fail with a transition failure that carries the original cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2172.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Setup succeeds
+- **GIVEN** the mail queue is available
+- **WHEN** order approval mail sending is set up
+- **THEN** setup completes and messages can be placed on the mail queue
 
-### Requirement: send each XML message of the batch (LDG-L2-3-004)
+#### Scenario: Setup fails on unavailable queue
+- **GIVEN** the mail queue cannot be obtained
+- **WHEN** order approval mail sending is set up
+- **THEN** setup fails with a transition failure whose cause is the original error
+
+### Requirement: Send each message of a batch to the mail sender [SWHJ9-R-0722]
 ID: SWHJ9-R-0722
 Recovered from: LDG-L2-3-004
-The system SHALL send each XML message of the batch to the mail sender queue in iteration order, one message per entry. GIVEN sending fails WHEN the transition runs THEN the system SHALL raise a transition failure wrapping the cause and SHALL NOT send the remaining entries. GIVEN the batch is null WHEN the transition runs THEN a null pointer error SHALL propagate unwrapped. GIVEN an entry is null WHEN the transition runs THEN the system SHALL send it as-is, without a null check.
+The system SHALL send each XML message of a batch to the mail sender queue in the order of the batch, one message per entry. A missing batch SHALL be treated as an empty batch and nothing is sent. An empty entry SHALL be skipped and not sent. GIVEN sending fails, THEN the system SHALL fail with a transition failure carrying the cause and SHALL NOT send the remaining entries.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0722.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Batch sent in order
+- **GIVEN** a batch of three XML messages
+- **WHEN** the transition runs
+- **THEN** three messages are sent to the mail sender queue in the batch order
 
-### Requirement: send the XML order approval string as (LDG-L2-3-007)
+#### Scenario: Missing batch
+- **GIVEN** no batch is supplied
+- **WHEN** the transition runs
+- **THEN** nothing is sent and no error is raised
+
+#### Scenario: Empty entry skipped
+- **GIVEN** a batch whose second entry is empty
+- **WHEN** the transition runs
+- **THEN** the other entries are sent in order and the empty one is not sent
+
+#### Scenario: Sending fails
+- **GIVEN** a batch of three messages and the second send fails
+- **WHEN** the transition runs
+- **THEN** a transition failure carrying the cause is raised and the third message is not sent
+
+### Requirement: Send the order approval XML as one mail message [SWHJ9-R-0723]
 ID: SWHJ9-R-0723
 Recovered from: LDG-L2-3-007
-The system SHALL send the XML order approval string as a single message to the mail queue. GIVEN a messaging error WHEN sending THEN the error SHALL propagate to the caller unwrapped.
+The system SHALL send the XML order approval text as a single message to the mail queue. GIVEN a messaging error occurs while sending, THEN the error SHALL reach the caller unchanged.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0723.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Single message sent
+- **GIVEN** an order approval XML text
+- **WHEN** it is sent
+- **THEN** exactly one message with that text is placed on the mail queue
 
-### Requirement: The system SHALL, when the asynchronous sender (LDG-L2-5-001)
+#### Scenario: Messaging error
+- **GIVEN** the messaging service rejects the send
+- **WHEN** the text is sent
+- **THEN** the caller receives the same messaging error, not a wrapped one
+
+### Requirement: Fail the asynchronous sender when its queue is unavailable [SWHJ9-R-2175]
 ID: SWHJ9-R-2175
 Recovered from: LDG-L2-5-001
-The system SHALL, when the asynchronous sender component is created, obtain the queue connection factory and the asynchronous sender queue through the service locator and keep them for later sends. GIVEN the service locator raises a lookup error during creation WHEN creation runs THEN the system SHALL fail creation with an error wrapping the cause, with message `AsyncSenderEJB.ejbCreate failed`.
+The system SHALL make the asynchronous message sender available only when it has obtained the queue connection facility and the asynchronous sender queue. IF either cannot be obtained, THEN the sender SHALL NOT become available and the failure SHALL be reported as an error that carries the original cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2175.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Sender available
+- **GIVEN** the connection facility and the sender queue can be obtained
+- **WHEN** the sender is made available
+- **THEN** later requests to send a message use that queue
 
-### Requirement: 'The system SHALL, when asked to send (LDG-L2-5-002)
+#### Scenario: Sender unavailable
+- **GIVEN** looking up the queue or the connection facility fails
+- **WHEN** the sender is made available
+- **THEN** it fails with an error carrying the original cause
+
+### Requirement: Send a text message to the asynchronous queue [SWHJ9-R-3028]
 ID: SWHJ9-R-3028
 Recovered from: LDG-L2-5-002
-'The system SHALL, when asked to send a message, create a queue connection, then a session with transacted=`true` and acknowledge mode `0`, then a sender, and send the text message to the queue. The system SHALL set the message text without validation, including a null or empty message. GIVEN any exception occurs while sending WHEN the send fails THEN the system SHALL print the stack trace and throw an error wrapping the cause with message `askMDBToSendAMessage: Error!`, including a failure when setting the text. The system SHALL always, after the send attempt whether it succeeded or failed, close the queue connection if it is not null and ignore any exception from the close. The system SHALL close only the connection and not the session or sender explicitly. The system SHALL NOT commit the transacted session explicitly, so delivery depends on the container transaction and the send may not be delivered.'
+The system SHALL, when asked to send a text message, place that text as a message on the queue, as part of the caller's transaction. It SHALL NOT commit anything itself, so the message is delivered only if the caller's transaction completes, and it may not be delivered otherwise. The system SHALL accept any text without validation, including a null or empty message. GIVEN any failure occurs while sending, including a failure when setting the text, THEN the system SHALL write the failure with its stack trace to the error output and fail with an error that carries the cause and has the message `askMDBToSendAMessage: Error!`. After every send attempt, whether it succeeded or failed, the system SHALL release the connection to the queue if one was obtained, and SHALL ignore any failure while releasing it.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3028.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Send a text message
+- **GIVEN** the caller is in a transaction
+- **WHEN** the caller asks the system to send a text message
+- **THEN** the message is placed on the queue and is delivered once the caller's transaction completes
+
+#### Scenario: Send a null or empty message
+- **GIVEN** the caller is in a transaction
+- **WHEN** the caller asks to send a null message or an empty message
+- **THEN** the request is accepted without validation and sent
+
+#### Scenario: Sending fails
+- **GIVEN** the queue cannot take the message
+- **WHEN** the caller asks to send a text message
+- **THEN** the stack trace is written to the error output and the caller gets an error with the message `askMDBToSendAMessage: Error!` that carries the cause
+
+#### Scenario: Caller transaction does not complete
+- **GIVEN** the caller is in a transaction that is rolled back
+- **WHEN** the caller has asked to send a text message
+- **THEN** the message is not delivered
+
+#### Scenario: Release failure ignored
+- **GIVEN** releasing the connection to the queue fails after a successful send
+- **WHEN** the send attempt ends
+- **THEN** the failure is ignored and the caller sees no error
 
 ### Requirement: declare the DTD public id -//Sun Microsystems (LDG-L3-7-001)
 ID: SWHJ9-R-2176
@@ -539,16 +626,20 @@ ID: SWHJ9-R-2177.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: validate mail XML on parsing by default (LDG-L3-7-003)
+### Requirement: Validate mail XML by default [SWHJ9-R-2178]
 ID: SWHJ9-R-2178
 Recovered from: LDG-L3-7-003
-The system SHALL validate mail XML on parsing by default (`true`).
+The system SHALL, when it reads a mail from XML text and the caller does not say otherwise, validate the XML against the mail document definition.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2178.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invalid mail rejected by default
+- **GIVEN** mail XML text that does not follow the mail document definition
+- **WHEN** it is read without saying whether to validate
+- **THEN** reading fails with an XML document error
+
+#### Scenario: Valid mail accepted by default
+- **GIVEN** mail XML text that follows the mail document definition
+- **WHEN** it is read without saying whether to validate
+- **THEN** the mail is returned
 
 ### Requirement: name the mail XML elements Mail, Address (LDG-L3-7-004)
 ID: SWHJ9-R-2179
@@ -561,27 +652,15 @@ ID: SWHJ9-R-2179.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: store the address, subject and content given (LDG-L3-7-005)
+### Requirement: A mail holds its address, subject and content [SWHJ9-R-2180]
 ID: SWHJ9-R-2180
 Recovered from: LDG-L3-7-005
-The system SHALL store the address, subject and content given to the Mail constructor; the private no-argument constructor SHALL leave them null.
+The system SHALL create a mail from an address, a subject and a content, and SHALL return exactly those three values when they are read back from that mail.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2180.01
-- **GIVEN** a mail is to be sent
-- **WHEN** the mail document is built
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: GIVEN serialization without a catalog WHEN toXML(Result) (LDG-L3-7-006)
-ID: SWHJ9-R-2181
-Recovered from: LDG-L3-7-006
-GIVEN serialization without a catalog WHEN toXML(Result) or toXML() is called THEN the system SHALL serialize with no entity catalog URL, using the default DTD system id.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2181.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Values read back unchanged
+- **GIVEN** a mail created with address `a@b.com`, subject `Hello` and content `Body`
+- **WHEN** its address, subject and content are read
+- **THEN** they are `a@b.com`, `Hello` and `Body`
 
 ### Requirement: WHEN the entity catalog URL is not (LDG-L3-7-007)
 ID: SWHJ9-R-2182
@@ -594,60 +673,60 @@ ID: SWHJ9-R-2182.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: WHEN any exception is thrown while serializing (LDG-L3-7-008)
+### Requirement: Produce the XML text of a document or fail with a document error [SWHJ9-R-0725]
 ID: SWHJ9-R-0725
 Recovered from: LDG-L3-7-008
-WHEN any exception is thrown while serializing to a string THEN the system SHALL wrap it in a new XML document exception; on success it SHALL return the XML string decoded in the default encoding.
+The system SHALL, WHEN a document is turned into XML text, return the XML text; if anything goes wrong while doing so, it SHALL fail with an XML document error that carries the original cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0725.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Document turned into text
+- **GIVEN** a valid document
+- **WHEN** it is turned into XML text
+- **THEN** the XML text of the document is returned
 
-### Requirement: default fromXML to no catalog and validating (LDG-L3-7-009)
+#### Scenario: Serialisation fails
+- **GIVEN** a document that cannot be serialised
+- **WHEN** it is turned into XML text
+- **THEN** an XML document error carrying the original cause is raised
+
+### Requirement: Read a mail from XML text with defaults [SWHJ9-R-2183]
 ID: SWHJ9-R-2183
 Recovered from: LDG-L3-7-009
-The system SHALL default fromXML to no catalog and validating `true`, parse with the DTD public id and build the Mail from the root element.
+The system SHALL, when asked to read a mail from XML text without a catalog location, validate the text (validation on by default), check it against the mail document definition identified by its public id, and return a mail built from the root element's address, subject and content.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2183.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Read a valid mail
+- **GIVEN** XML text with a Mail root holding Address, Subject and Content
+- **WHEN** it is read with no catalog location and no validation choice
+- **THEN** a mail with that address, subject and content is returned
 
-### Requirement: WHEN an XML document exception occurs while (LDG-L3-7-010)
+#### Scenario: Reject a mail with the wrong root
+- **GIVEN** XML text whose root element is not Mail
+- **WHEN** it is read
+- **THEN** reading fails with an XML document error
+
+### Requirement: Report a failure reading mail XML text [SWHJ9-R-3029]
 ID: SWHJ9-R-3029
 Recovered from: LDG-L3-7-010
-WHEN an XML document exception occurs while parsing a string THEN the system SHALL print the root cause message to stderr and rethrow it wrapped in a new XML document exception. The system SHALL parse the string from a string reader and SHALL NOT catch exceptions other than the XML document exception there.
+The system SHALL, when reading a mail from XML text fails with an XML document error, write the message of the root cause to the error output and fail with a new XML document error that carries the original error. Any other kind of failure SHALL NOT be changed by this step.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3029.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: XML document error rethrown
+- **GIVEN** mail XML text that cannot be read as a mail
+- **WHEN** it is read
+- **THEN** the root cause message is written to the error output and the read fails with an XML document error carrying the original error
 
-### Requirement: create a new document and append the (LDG-L3-7-011)
+#### Scenario: Other failures untouched
+- **GIVEN** a failure of another kind occurs while reading
+- **WHEN** it is read
+- **THEN** that failure is reported as it is, not as an XML document error
+
+### Requirement: Turn a mail into an XML document [SWHJ9-R-2184]
 ID: SWHJ9-R-2184
 Recovered from: LDG-L3-7-011
-The system SHALL create a new document and append the Mail root element to it.
+The system SHALL turn a mail into a new XML document whose root element is `Mail`, holding the mail's address, subject and content.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2184.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: build the Mail element with children in (LDG-L3-7-012)
-ID: SWHJ9-R-0726
-Recovered from: LDG-L3-7-012
-The system SHALL build the Mail element with children in the order `Address`, `Subject`, `Content`; null handling is delegated to the append helper and is not shown.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0726.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Mail becomes a document
+- **GIVEN** a mail with an address, a subject and a content
+- **WHEN** it is turned into an XML document
+- **THEN** the document has a root element Mail with the Address, Subject and Content elements
 
 ### Requirement: WHEN the node is an element named (LDG-L3-7-013)
 ID: SWHJ9-R-2185
@@ -671,93 +750,115 @@ ID: SWHJ9-R-2186.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: format the invoice with the style sheet (LDG-L4-1-013)
-ID: SWHJ9-R-2187
-Recovered from: LDG-L4-1-013
-The system SHALL format the invoice with the style sheet `/com/sun/j2ee/blueprints/opc/rsrc/xsl/PartialInvoice.xsl`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2187.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, WHEN the invoice mail (LDG-L4-1-014)
+### Requirement: Start invoice mail handling [SWHJ9-R-2188]
 ID: SWHJ9-R-2188
 Recovered from: LDG-L4-1-014
-The system SHALL, WHEN the invoice mail bean is created, read the send-confirmation-mail flag, build an invoice document handler with the catalog URL, invoice validation and XSD validation flags, look up the purchase order home, set up the mail transition and create the mail content formatter. GIVEN a lookup, transition, formatter or XML document error during setup, THEN the system SHALL rethrow it as an EJBException wrapping the cause.
+The system SHALL, when invoice mail handling is started, read the setting that says whether confirmation mail is sent, read the entity catalog location, the invoice validation setting and the schema validation setting, find the purchase orders, set up the sending of mail and prepare the mail content formatter. IF any of these steps fails, THEN starting SHALL fail with an error that carries the original cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2188.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Start succeeds
+- **GIVEN** all resources and settings are available
+- **WHEN** invoice mail handling is started
+- **THEN** it is ready to handle invoice messages
 
-### Requirement: The system SHALL, WHEN sendConfirmationMail is true (LDG-L4-1-015)
+#### Scenario: Start fails on missing purchase orders
+- **GIVEN** the purchase orders cannot be found
+- **WHEN** invoice mail handling is started
+- **THEN** starting fails with an error carrying the original cause
+
+#### Scenario: Start fails on formatter error
+- **GIVEN** the mail content formatter cannot be prepared
+- **WHEN** invoice mail handling is started
+- **THEN** starting fails with an error carrying the original cause
+
+### Requirement: Mail a confirmation for an invoice message [SWHJ9-R-0728]
 ID: SWHJ9-R-0728
 Recovered from: LDG-L4-1-015
-The system SHALL, WHEN sendConfirmationMail is true, convert the invoice text to mail XML and send it via the transition; otherwise the message is ignored. GIVEN an XML, transition, JMS, formatter or finder failure, THEN the system SHALL rethrow it as an EJBException. GIVEN the incoming message is not a text message, THEN a ClassCastException SHALL propagate uncaught and not wrapped in an EJBException.
+The system SHALL, WHEN an invoice message arrives and sending confirmation mail is switched on, convert the invoice text into a mail and send it; otherwise the message is ignored. GIVEN an XML, transition, messaging, formatting or purchase-order lookup failure, THEN handling the message SHALL fail with an error carrying the cause, except that GIVEN the purchase order for the invoice cannot be found, THEN the system SHALL write the failure to the log and move the message aside after a limited number of delivery attempts, and SHALL NOT redeliver it indefinitely. GIVEN the incoming message is not a text message, THEN handling SHALL fail with the resulting error unchanged, not wrapped.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0728.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Confirmation on
+- **GIVEN** sending confirmation mail is on and an invoice message for an existing order arrives
+- **WHEN** the message is handled
+- **THEN** a confirmation mail is sent
 
-### Requirement: take the order id from the invoice (LDG-L4-1-016)
+#### Scenario: Confirmation off
+- **GIVEN** sending confirmation mail is off
+- **WHEN** an invoice message arrives
+- **THEN** the message is consumed and no mail is sent
+
+#### Scenario: Purchase order not found
+- **GIVEN** confirmation mail is on and the invoice refers to an order that does not exist
+- **WHEN** the message is handled and delivery is attempted repeatedly
+- **THEN** each failure is logged and after a limited number of attempts the message is moved aside and not redelivered
+
+#### Scenario: Messaging failure
+- **GIVEN** sending the mail fails with a messaging error
+- **WHEN** the message is handled
+- **THEN** handling fails with an error carrying the cause
+
+#### Scenario: Not a text message
+- **GIVEN** a message that is not text
+- **WHEN** it is handled
+- **THEN** handling fails with the resulting error, unwrapped
+
+### Requirement: Use the purchase order's email and locale for the invoice mail [SWHJ9-R-0729]
 ID: SWHJ9-R-0729
 Recovered from: LDG-L4-1-016
-The system SHALL take the order id from the invoice document and use the purchase order's email and locale for the mail. GIVEN the purchase order lookup fails with a finder error, THEN the error SHALL propagate and be wrapped as an EJBException.
+The system SHALL take the order id from the invoice document and use the email address and locale of that purchase order for the mail. GIVEN the purchase order cannot be found, THEN the lookup failure SHALL make handling of the message fail and be treated as stated for invoice messages.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0729.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order found
+- **GIVEN** an invoice for order 1001 whose purchase order has email a@b.com and locale ja_JP
+- **WHEN** the mail is built
+- **THEN** the mail is addressed to a@b.com and formatted for ja_JP
 
-### Requirement: wrap the mail XML in transition info (LDG-L4-1-017)
-ID: SWHJ9-R-2189
-Recovered from: LDG-L4-1-017
-The system SHALL wrap the mail XML in transition info and pass it to the transition delegate.
+#### Scenario: Order missing
+- **GIVEN** an invoice for an order that does not exist
+- **WHEN** the mail is built
+- **THEN** handling of the message fails as stated for a missing purchase order
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2189.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: default sendConfirmationMail to false on bean creation (LDG-L4-1-020)
+### Requirement: Confirmation mail is off by default and drops invoice messages [SWHJ9-R-0730]
 ID: SWHJ9-R-0730
 Recovered from: LDG-L4-1-020
-The system SHALL default sendConfirmationMail to `false` on bean creation. GIVEN it is `false`, THEN invoice messages SHALL be silently dropped and no mail sent.
+The system SHALL start with sending confirmation mail switched off. GIVEN it is switched off, THEN invoice messages SHALL be consumed and silently dropped and no mail SHALL be sent.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0730.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Default off
+- **GIVEN** a fresh installation with no settings changed
+- **WHEN** an invoice message arrives
+- **THEN** the message is consumed and no mail is sent
 
-### Requirement: The system SHALL, WHEN a message arrives (LDG-L4-6-001)
+### Requirement: Send the mail in each mailer message and log failures [SWHJ9-R-0731]
 ID: SWHJ9-R-0731
 Recovered from: LDG-L4-6-001
-The system SHALL, WHEN a message arrives in the mailer queue, treat it as text, parse it as an XML mail and send the mail to the address with its subject and content using the default locale. GIVEN a mail-sending failure occurs WHEN sending the mail THEN the system SHALL ignore it without logging and complete message handling normally.
+The system SHALL, WHEN a message arrives in the mailer queue, read it as text, parse it as an XML mail and send the mail to its address with its subject and content using the default locale. GIVEN sending the mail fails, THEN the system SHALL write a log entry with the recipient and the reason and still complete handling of the message normally.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0731.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Mail sent
+- **GIVEN** a text message holding a valid XML mail
+- **WHEN** the message arrives
+- **THEN** the mail is sent to its address with its subject and content
 
-### Requirement: The system SHALL, GIVEN the message XML (LDG-L4-6-002)
+#### Scenario: Sending fails
+- **GIVEN** a valid XML mail and a mail server that is not set up
+- **WHEN** the message arrives
+- **THEN** a log entry names the recipient and the reason and the message is consumed without error
+
+### Requirement: Refuse unreadable mailer messages [SWHJ9-R-0732]
 ID: SWHJ9-R-0732
 Recovered from: LDG-L4-6-002
-The system SHALL, GIVEN the message XML cannot be parsed, throw an EJB exception with text starting `MailerMDB.onMessage`. The system SHALL, GIVEN a JMS error occurs reading the message, throw an EJB exception with text starting `MailerMDB.onMessage`. GIVEN the message is not a text message WHEN it is processed THEN the system SHALL let the resulting cast error propagate uncaught.
+The system SHALL, GIVEN the mailer message holds XML that cannot be parsed, fail handling of the message with an error whose text identifies the mailer message handling. The same SHALL apply GIVEN a messaging error occurs while reading the message. GIVEN the message is not a text message, THEN handling SHALL fail with the resulting error unchanged and not wrapped.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0732.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Unparseable XML
+- **GIVEN** a text message that is not valid mail XML
+- **WHEN** it is handled
+- **THEN** handling fails with an error whose text identifies the mailer message handling
+
+#### Scenario: Messaging error while reading
+- **GIVEN** reading the message fails
+- **WHEN** it is handled
+- **THEN** handling fails with an error whose text identifies the mailer message handling
+
+#### Scenario: Not a text message
+- **GIVEN** a message that is not text
+- **WHEN** it is handled
+- **THEN** handling fails with the resulting error, unwrapped
 
 ### Requirement: 'The system SHALL start the mail subject (LDG-L5-1-007)
 ID: SWHJ9-R-2192
@@ -770,60 +871,85 @@ ID: SWHJ9-R-2192.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: format the mail content using the style (LDG-L5-1-008)
+### Requirement: Format order approval mail with the approval notice layout [SWHJ9-R-2193]
 ID: SWHJ9-R-2193
 Recovered from: LDG-L5-1-008
-The system SHALL format the mail content using the style sheet `/com/sun/j2ee/blueprints/opc/rsrc/xsl/OrderApproval.xsl`.
+The system SHALL produce the content of an order approval mail by formatting the order approval document with the order approval notice layout, choosing the layout for the order's locale as the locale rules of the formatter state.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2193.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Approval mail content formatted
+- **GIVEN** an order approval document for an order
+- **WHEN** the approval mail content is created
+- **THEN** the content is the order approval notice for that order
 
-### Requirement: The system SHALL, when the approval mail (LDG-L5-1-009)
+#### Scenario: Locale specific approval notice
+- **GIVEN** an order approval document for an order whose locale is `ja_JP`
+- **WHEN** the approval mail content is created
+- **THEN** the content is the Japanese order approval notice
+
+### Requirement: Start order approval mail handling [SWHJ9-R-2194]
 ID: SWHJ9-R-2194
 Recovered from: LDG-L5-1-009
-The system SHALL, when the approval mail bean is created, read the send-approval-mail flag, look up the purchase order home, the entity catalog URL and the order-approval validation flag, and set up the transition delegate and the mail formatter. GIVEN a service lookup, transition setup or formatter creation fails during creation, THEN creation SHALL fail with an EJBException wrapping the cause.
+The system SHALL, when order approval mail handling is started, read the setting that says whether approval mail is sent, find the purchase orders, read the entity catalog location and the order approval validation setting, set up the sending of mail and prepare the mail content formatter. IF any of these steps fails, THEN starting SHALL fail with an error that carries the original cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2194.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Start succeeds
+- **GIVEN** all resources and settings are available
+- **WHEN** order approval mail handling is started
+- **THEN** it is ready to handle order approval messages
 
-### Requirement: The system SHALL, when a message is (LDG-L5-1-010)
+#### Scenario: Start fails on lookup
+- **GIVEN** the purchase orders cannot be found
+- **WHEN** order approval mail handling is started
+- **THEN** starting fails with an error carrying the original cause
+
+#### Scenario: Start fails on mail setup
+- **GIVEN** the setup of mail sending fails
+- **WHEN** order approval mail handling is started
+- **THEN** starting fails with an error carrying the original cause
+
+### Requirement: Handle an invoice message when confirmation mail is on [SWHJ9-R-0733]
 ID: SWHJ9-R-0733
 Recovered from: LDG-L5-1-010
-The system SHALL, when a message is received, read it as a text message and extract its text; if the send-confirmation-mail flag is true, SHALL perform the mail work and then the transition; otherwise SHALL do nothing. GIVEN the message is not a text message, THEN a ClassCastException SHALL be raised and not wrapped. GIVEN an XML, transition, JMS, formatter or finder error, THEN it SHALL be wrapped in an EJBException and rethrown. GIVEN the flag is false, THEN the message SHALL be consumed and silently dropped with no order updates or mails.
+The system SHALL, WHEN a message arrives, read it as text and, only if sending confirmation mail is switched on, build the mail from it and then send it. GIVEN the message is not a text message, THEN handling SHALL fail with the resulting error unchanged. GIVEN an XML, transition, messaging, formatting or lookup error, THEN handling SHALL fail with an error carrying the cause. GIVEN the switch is off, THEN the message SHALL be consumed and silently dropped, with no order updates and no mails.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0733.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Switch on
+- **GIVEN** sending confirmation mail is on
+- **WHEN** a text message arrives
+- **THEN** the mail is built and then sent
 
-### Requirement: 'The system SHALL, for each changed order (LDG-L5-1-011)
+#### Scenario: Switch off
+- **GIVEN** sending confirmation mail is off
+- **WHEN** a text message arrives
+- **THEN** the message is consumed, no mail is sent and no order is updated
+
+#### Scenario: Not text
+- **GIVEN** a message that is not text
+- **WHEN** it arrives
+- **THEN** handling fails with the resulting error unwrapped
+
+#### Scenario: Formatting error
+- **GIVEN** the style sheet cannot be applied
+- **WHEN** a text message arrives with the switch on
+- **THEN** handling fails with an error carrying the cause
+
+### Requirement: Mail every customer whose order status changed [SWHJ9-R-0734]
 ID: SWHJ9-R-0734
 Recovered from: LDG-L5-1-011
-'The system SHALL, for each changed order, build the mail from the customer email, the subject `Java Pet Store Order Status: ` plus the order id, and the message, after parsing the order approval XML with validation governed by the configured XML validation flag and entity catalog URL. GIVEN a finder error occurs, THEN it SHALL propagate from the work step and be wrapped in an EJBException by the message handler, and no mails SHALL be sent for any order because the transition runs only after the loop.'
+The system SHALL, for each changed order in an order approval document, build a mail from the customer's email, the subject `Java Pet Store Order Status: ` followed by the order id, and the status message, after reading the document with validation as governed by the configured XML validation setting and entity catalog location. GIVEN the purchase order of one changed order cannot be found, THEN the system SHALL log that order, skip it and still send the mails for the remaining orders. Mails SHALL be handed over for sending after all orders have been processed.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0734.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: All orders found
+- **GIVEN** an approval document with three changed orders that all exist
+- **WHEN** it is processed
+- **THEN** three mails with subject `Java Pet Store Order Status: ` plus each order id are sent to each customer's email
 
-### Requirement: The system SHALL, when the mailing list (LDG-L5-1-012)
-ID: SWHJ9-R-2195
-Recovered from: LDG-L5-1-012
-The system SHALL, when the mailing list is ready, hand the list to the transition delegate to send the mails.
+#### Scenario: One order missing
+- **GIVEN** an approval document with three changed orders, one of which does not exist
+- **WHEN** it is processed
+- **THEN** the missing order is logged and the two other mails are sent
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2195.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invalid document
+- **GIVEN** a document that fails validation
+- **WHEN** it is processed
+- **THEN** processing fails with an error carrying the cause and no mails are sent
 
 ### Requirement: 'The system SHALL set the subject of (LDG-L7-2-001)
 ID: SWHJ9-R-2198
@@ -836,60 +962,75 @@ ID: SWHJ9-R-2198.01
 - **WHEN** the situation described by the requirement occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: format the completed order mail content using (LDG-L7-2-002)
-ID: SWHJ9-R-2199
-Recovered from: LDG-L7-2-002
-The system SHALL format the completed order mail content using the style sheet `/com/sun/j2ee/blueprints/opc/rsrc/xsl/CompletedOrder.xsl`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2199.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: The system SHALL, on creation of the (LDG-L7-2-003)
+### Requirement: Set up the completed order mail handler [SWHJ9-R-0735]
 ID: SWHJ9-R-0735
 Recovered from: LDG-L7-2-003
-The system SHALL, on creation of the completed order mail handler, read the send-completed-order-mail boolean setting, look up the purchase order home, set up the mail transition delegate and build the mail content formatter with the completed order style sheet. GIVEN a service locator, transition or formatter failure during creation WHEN it occurs THEN the system SHALL fail with an EJB exception wrapping the cause, and SHALL print only a formatter failure to standard error.
+The system SHALL, WHEN the completed order mail handler is started, read the setting that says whether completed order mail is sent, find the purchase orders, set up the sending of mail to the mailer and prepare the mail content formatter with the completed order style sheet. GIVEN any of these steps fails, THEN starting SHALL fail with an error carrying the cause, and only a formatter failure SHALL also be written to the error output.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0735.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Start succeeds
+- **GIVEN** all resources are available
+- **WHEN** the handler is started
+- **THEN** it is ready to handle completed order messages
 
-### Requirement: The system SHALL, WHEN a message is (LDG-L7-2-004)
+#### Scenario: Formatter fails
+- **GIVEN** the completed order style sheet cannot be prepared
+- **WHEN** the handler is started
+- **THEN** starting fails with an error carrying the cause and the failure is written to the error output
+
+#### Scenario: Lookup fails
+- **GIVEN** a required resource cannot be found
+- **WHEN** the handler is started
+- **THEN** starting fails with an error carrying the cause and nothing is written to the error output
+
+### Requirement: Mail the customer when an order is completed [SWHJ9-R-0736]
 ID: SWHJ9-R-0736
 Recovered from: LDG-L7-2-004
-The system SHALL, WHEN a message is received and the send-confirmation-mail setting is true, process the message text (the order id) by building the mail and sending it via the transition. GIVEN the setting is false WHEN a message is received THEN the system SHALL consume the message, build and send no mail, and raise no error. GIVEN an XML document, transition, JMS, formatter or finder failure while handling the message WHEN it occurs THEN the system SHALL fail with an EJB exception wrapping the cause, and SHALL also print a formatter failure to standard error. GIVEN the received message is not a text message WHEN it is handled THEN the system SHALL let the resulting ClassCastException propagate uncaught.
+The system SHALL, WHEN a message holding an order id arrives and sending completed order mail is switched on, build the completed order mail for that order and send it. GIVEN the switch is off, THEN the message SHALL be consumed, no mail built or sent and no error raised. GIVEN an XML document, transition, messaging, formatting or lookup failure, THEN handling SHALL fail with an error carrying the cause, and a formatting failure SHALL also be written to the error output. GIVEN the message is not a text message, THEN handling SHALL fail with the resulting error unchanged.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0736.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Switch on
+- **GIVEN** completed order mail is on
+- **WHEN** a message with order id 1001 arrives
+- **THEN** the mail for order 1001 is built and sent
 
-### Requirement: 'The system SHALL find the purchase order (LDG-L7-2-005)
+#### Scenario: Switch off
+- **GIVEN** completed order mail is off
+- **WHEN** a message arrives
+- **THEN** it is consumed, no mail is sent and no error is raised
+
+#### Scenario: Formatting failure
+- **GIVEN** the style sheet cannot be applied
+- **WHEN** a message arrives with the switch on
+- **THEN** handling fails with an error carrying the cause and the failure is written to the error output
+
+#### Scenario: Not a text message
+- **GIVEN** a message that is not text
+- **WHEN** it arrives
+- **THEN** handling fails with the resulting error unwrapped
+
+### Requirement: Build the completed order mail [SWHJ9-R-0737]
 ID: SWHJ9-R-0737
 Recovered from: LDG-L7-2-005
-'The system SHALL find the purchase order by the received id, format its DOM with the order''s locale via the style sheet, and build a mail XML addressed to the order''s email with the subject `Java Pet Store Order COMPLETED: ` followed by the order id. GIVEN the order does not exist WHEN it is looked up THEN the system SHALL raise a finder failure.'
+The system SHALL find the purchase order by the received id, format its content for the order's locale with the completed order style sheet, and build a mail addressed to the order's email with the subject `Java Pet Store Order COMPLETED: ` followed by the order id. GIVEN the order does not exist, THEN the system SHALL fail with a not-found failure for the order.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0737.01
-- **GIVEN** the notifications capability is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order exists
+- **GIVEN** order 1001 exists with email a@b.com and locale en_US
+- **WHEN** its completed mail is built
+- **THEN** the mail is addressed to a@b.com, has the subject `Java Pet Store Order COMPLETED: 1001` and a body formatted for en_US
 
-### Requirement: wrap the mail XML in transition info (LDG-L7-2-006)
+#### Scenario: Order missing
+- **GIVEN** no order with the received id
+- **WHEN** its completed mail is built
+- **THEN** a not-found failure is raised
+
+### Requirement: Hand the mail to the mailer for sending [SWHJ9-R-0738]
 ID: SWHJ9-R-0738
 Recovered from: LDG-L7-2-006
-The system SHALL wrap the mail XML in transition info and send it via the transition delegate to the mailer.
+The system SHALL hand each completed mail document over for sending so that it reaches the mailer.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0738.01
-- **GIVEN** the mailer integration is in operation
-- **WHEN** the situation described by the requirement occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Mail reaches mailer
+- **GIVEN** a built mail document
+- **WHEN** the mail is handed over for sending
+- **THEN** the mailer receives it and sends it
 
 ### Requirement: represent each outgoing mail as a Mail (MAILER-NOTIFICATIONS-ENT-0001)
 ID: SWHJ9-R-0740

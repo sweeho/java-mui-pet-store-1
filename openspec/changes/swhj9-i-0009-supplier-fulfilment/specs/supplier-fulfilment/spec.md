@@ -1,48 +1,24 @@
 ## ADDED Requirements
 
-### Requirement: name the supplier purchase order queue java:comp/env/jms/PurchaseOrderQueue (LDG-L0-9-005)
-ID: SWHJ9-R-2747
-Recovered from: LDG-L0-9-005
-The system SHALL name the supplier purchase order queue `java:comp/env/jms/PurchaseOrderQueue`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2747.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: listen on jms/opc/OrderApprovalQueue for order approval. The system SHALL (LDG-L0-13-005)
+### Requirement: Receive order approval messages [SWHJ9-R-2592]
 ID: SWHJ9-R-2592
 Recovered from: LDG-L0-13-005
-The system SHALL listen on `jms/opc/OrderApprovalQueue` for order approval. The system SHALL map the process manager reference to `ejb/opc/processmanager/ProcessManager`, the queue factory to `jms/opc/QueueConnectionFactory`, the entity catalog URL to `http://localhost:8000/opc/EntityCatalog.jsp`, the mail queue to `jms/opc/MailOrderApprovalQueue`, and the supplier purchase order queue to `jms/supplier/PurchaseOrderQueue`.
+The system SHALL receive the order approval messages sent to the queue for order approvals.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2592.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Approval message received
+- **GIVEN** an order approval message is placed on the queue for order approvals
+- **WHEN** the system is running
+- **THEN** the system receives and handles the message
 
-### Requirement: serve web module supplier.war at context root supplier (LDG-L0-51-023)
+### Requirement: Serve the supplier web application under its own path [SWHJ9-R-2594]
 ID: SWHJ9-R-2594
 Recovered from: LDG-L0-51-023
-The system SHALL serve web module `supplier.war` at context root `supplier`.
+The system SHALL serve the supplier web application under the address path `/supplier`.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2594.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: look up the invoice topic at java:comp/env/jms/opc/InvoiceTopic (LDG-L0-52-002)
-ID: SWHJ9-R-2611
-Recovered from: LDG-L0-52-002
-The system SHALL look up the invoice topic at `java:comp/env/jms/opc/InvoiceTopic`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2611.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Application reachable
+- **GIVEN** the system is running
+- **WHEN** a user opens an address starting with `/supplier`
+- **THEN** the supplier application answers
 
 ### Requirement: read inventory populate XML using root InventoryList, element Inventory (LDG-L0-52-007)
 ID: SWHJ9-R-0928
@@ -55,49 +31,55 @@ ID: SWHJ9-R-0928.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: look up the invoice topic at java:comp/env/jms/opc/InvoiceTopic (LDG-L0-53-003)
-ID: SWHJ9-R-2621
-Recovered from: LDG-L0-53-003
-The system SHALL look up the invoice topic at `java:comp/env/jms/opc/InvoiceTopic`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2621.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: on sending a message, create a connection, a non-transacted (LDG-L0-53-005)
+### Requirement: Publish a text message and release the connection [SWHJ9-R-0929]
 ID: SWHJ9-R-0929
 Recovered from: LDG-L0-53-005
-The system SHALL, on sending a message, create a connection, a non-transacted session with `Session.AUTO_ACKNOWLEDGE`, a publisher and a text message holding the string, and publish it. The system SHALL NOT start the connection and SHALL NOT check the message for null or empty. GIVEN the connection exists after the send attempt, WHEN the attempt succeeds or fails, THEN the system SHALL close the connection. GIVEN a messaging failure, WHEN sending, THEN the JMSException SHALL propagate to the caller after the connection is closed.
+The system SHALL publish a given text as one message to the messaging destination without checking it for null or empty. The system SHALL release the messaging connection after every attempt, whether the attempt succeeded or failed. WHEN sending fails, THEN the system SHALL report the messaging failure to the caller after the connection is released.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0929.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Text is published
+- **GIVEN** the destination is reachable
+- **WHEN** the text 'hello' is sent
+- **THEN** one message with the text 'hello' is published and the connection is released
 
-### Requirement: configure a string environment entry param/transitiondelegate/SupplierOrderTD (LDG-L0-53-013)
+#### Scenario: Empty text is not checked
+- **GIVEN** the destination is reachable
+- **WHEN** an empty text is sent
+- **THEN** it is published as given and not refused
+
+#### Scenario: Failure reaches the caller
+- **GIVEN** the messaging system fails while sending
+- **WHEN** a text is sent
+- **THEN** the caller receives the messaging failure and the connection has been released
+
+### Requirement: Configure the invoice sender of the order consumer [SWHJ9-R-0930]
 ID: SWHJ9-R-0930
 Recovered from: LDG-L0-53-013
-The system SHALL configure a string environment entry `param/transitiondelegate/SupplierOrderTD`.
+The system SHALL let an operator configure, as a text value, which sender the supplier order consumer uses to deliver invoices.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0930.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Configured sender is used
+- **GIVEN** an operator has configured a sender
+- **WHEN** the supplier order consumer delivers an invoice
+- **THEN** the invoice is delivered through the configured sender
 
-### Requirement: show a page titled >Java Pet Store - Supplier (LDG-L0-53-016)
+### Requirement: Show the supplier home page after an inventory update [SWHJ9-R-2627]
 ID: SWHJ9-R-2627
 Recovered from: LDG-L0-53-016
-The system SHALL show a page titled `>Java Pet Store - Supplier Home Page` with heading `Java Pet Store - Supplier Home Page` and message `Inventory was updated successfully !!!!!`. The system SHALL offer prompt `To view current inventory, click here :` with button `Display Inventory`; WHEN clicked, THEN it SHALL post to the request processor with currentScreen `displayinventory`. The system SHALL offer prompt `To logout of Pet Store Supplier, click here :` with button `Logout`; WHEN clicked, THEN it SHALL post with currentScreen `logout`.
+After an inventory update the system SHALL show a page titled `Java Pet Store - Supplier Home Page` (without any leading character) with the heading `Java Pet Store - Supplier Home Page` and the message `Inventory was updated successfully !!!!!`. The page SHALL offer the prompt `To view current inventory, click here :` with a button `Display Inventory` that shows the current inventory, and the prompt `To logout of Pet Store Supplier, click here :` with a button `Logout` that logs the user out.
 
-#### Scenario: Surface displayed and used
-ID: SWHJ9-R-2627.01
-- **GIVEN** the user opens this page
-- **WHEN** the page is displayed and its controls are used
-- **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
+#### Scenario: Page content
+- **GIVEN** an inventory update succeeded
+- **WHEN** the result page is shown
+- **THEN** title and heading are `Java Pet Store - Supplier Home Page` and the message `Inventory was updated successfully !!!!!` is shown
+
+#### Scenario: Display inventory
+- **GIVEN** the page is shown
+- **WHEN** the user clicks `Display Inventory`
+- **THEN** the current inventory is shown
+
+#### Scenario: Logout
+- **GIVEN** the page is shown
+- **WHEN** the user clicks `Logout`
+- **THEN** the user is logged out
 
 ### Requirement: display the supplier home page titled and headed Java (LDG-L0-54-002)
 ID: SWHJ9-R-2628
@@ -110,335 +92,235 @@ ID: SWHJ9-R-2628.01
 - **WHEN** the page is displayed and its controls are used
 - **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
 
-### Requirement: offer a Display Inventory button with the prompt To (LDG-L0-54-003)
+### Requirement: Offer inventory display and logout buttons [SWHJ9-R-2629]
 ID: SWHJ9-R-2629
 Recovered from: LDG-L0-54-003
-The system SHALL offer a `Display Inventory` button with the prompt `To view current inventory, click here :` that submits to the supplier request processor with screen `displayinventory`, and a `Logout` button with the prompt `To logout of Pet Store Supplier, click here :` that submits with screen `logout`.
+The system SHALL offer a button `Display Inventory` with the prompt `To view current inventory, click here :` that shows the current inventory, and a button `Logout` with the prompt `To logout of Pet Store Supplier, click here :` that logs the user out.
 
-#### Scenario: Surface displayed and used
-ID: SWHJ9-R-2629.01
-- **GIVEN** the user opens this page
-- **WHEN** the page is displayed and its controls are used
-- **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
+#### Scenario: Display inventory button
+- **GIVEN** the supplier home page is shown
+- **WHEN** the user clicks `Display Inventory`
+- **THEN** the current inventory is shown
 
-### Requirement: persist a quantity field for each Inventory item (LDG-L0-55-002)
-ID: SWHJ9-R-2630
-Recovered from: LDG-L0-55-002
-The system SHALL persist a `quantity` field for each Inventory item.
+#### Scenario: Logout button
+- **GIVEN** the supplier home page is shown
+- **WHEN** the user clicks `Logout`
+- **THEN** the user is logged out
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2630.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN all inventory items are requested THEN the system (LDG-L0-55-003)
-ID: SWHJ9-R-2631
-Recovered from: LDG-L0-55-003
-WHEN all inventory items are requested THEN the system SHALL return all Inventory items using the query `Select OBJECT(a) From Inventory a`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2631.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: provide the supplier order consumer a String setting param/transitiondelegate/SupplierOrderTD (LDG-L0-55-005)
+### Requirement: Configure the invoice sender of the order consumer [SWHJ9-R-0934]
 ID: SWHJ9-R-0934
 Recovered from: LDG-L0-55-005
-The system SHALL provide the supplier order consumer a String setting `param/transitiondelegate/SupplierOrderTD` (value redacted).
+The system SHALL provide the supplier order consumer with a text setting that names the sender used to deliver invoices.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0934.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Setting names the sender
+- **GIVEN** the setting names a sender
+- **WHEN** the consumer has an invoice to deliver
+- **THEN** the invoice is delivered through that sender
 
-### Requirement: provide the supplier order consumer a container-authenticated, shareable queue (LDG-L0-55-007)
-ID: SWHJ9-R-2632
-Recovered from: LDG-L0-55-007
-The system SHALL provide the supplier order consumer a container-authenticated, shareable queue connection factory.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2632.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: provide the supplier order consumer a container-authenticated, shareable topic (LDG-L0-55-008)
-ID: SWHJ9-R-2633
-Recovered from: LDG-L0-55-008
-The system SHALL provide the supplier order consumer a container-authenticated, shareable topic connection factory.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2633.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run order fulfilment as a stateless service with container-managed (LDG-L0-55-009)
+### Requirement: Data operations are all-or-nothing [SWHJ9-R-2634]
 ID: SWHJ9-R-2634
 Recovered from: LDG-L0-55-009
-The system SHALL run order fulfilment as a stateless service with container-managed transactions.
+Every operation of the supplier fulfilment that reads or changes data, and the handling of each incoming supplier order message, SHALL run as one all-or-nothing unit of work: when it fails none of its changes remain, and when its caller already works inside a unit of work it SHALL take part in that one instead of starting another.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2634.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Operation fails midway
+- **GIVEN** an operation that changes two records and fails after the first
+- **WHEN** it ends
+- **THEN** neither record is changed
 
-### Requirement: provide a Boolean setting param/xml/validation/SupplierOrder configuring supplier order XML (LDG-L0-55-010)
+#### Scenario: Called inside a unit of work
+- **GIVEN** a caller that already works in a unit of work and calls the operation
+- **WHEN** the caller's unit of work is rolled back
+- **THEN** the changes of the operation are rolled back too
+
+#### Scenario: Message handling fails
+- **GIVEN** a supplier order message whose handling fails after some changes
+- **WHEN** handling ends
+- **THEN** none of its changes remain
+
+### Requirement: Configure supplier order XML validation [SWHJ9-R-0936]
 ID: SWHJ9-R-0936
 Recovered from: LDG-L0-55-010
-The system SHALL provide a Boolean setting `param/xml/validation/SupplierOrder` configuring supplier order XML validation (value redacted).
+The system SHALL let an operator switch validation of incoming supplier order XML on or off.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0936.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Validation switched on
+- **GIVEN** validation is on
+- **WHEN** a supplier order document that breaks its definition is received
+- **THEN** it is refused as invalid
 
-### Requirement: provide a Boolean setting param/xml/xsdvalidation/SupplierOrder configuring XSD validation of (LDG-L0-55-011)
+#### Scenario: Validation switched off
+- **GIVEN** validation is off
+- **WHEN** the same document is received
+- **THEN** it is not checked against its definition
+
+### Requirement: Configure XSD validation of supplier orders [SWHJ9-R-0937]
 ID: SWHJ9-R-0937
 Recovered from: LDG-L0-55-011
-The system SHALL provide a Boolean setting `param/xml/xsdvalidation/SupplierOrder` configuring XSD validation of supplier orders (value redacted).
+The system SHALL let an operator switch validation of supplier order XML against an XSD schema on or off.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0937.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: XSD validation on
+- **GIVEN** XSD validation of supplier orders is on
+- **WHEN** a supplier order breaking the XSD schema is received
+- **THEN** it is refused
 
-### Requirement: provide a Boolean setting param/xml/xsdvalidation/Invoice configuring XSD validation of (LDG-L0-55-012)
+#### Scenario: XSD validation off
+- **GIVEN** XSD validation of supplier orders is off
+- **WHEN** the same order is received
+- **THEN** it is not checked against the XSD schema
+
+### Requirement: Configure XSD validation of invoices [SWHJ9-R-0938]
 ID: SWHJ9-R-0938
 Recovered from: LDG-L0-55-012
-The system SHALL provide a Boolean setting `param/xml/xsdvalidation/Invoice` configuring XSD validation of invoices (value redacted).
+The system SHALL let an operator switch validation of invoice XML against an XSD schema on or off.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0938.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: XSD validation on
+- **GIVEN** XSD validation of invoices is on
+- **WHEN** an invoice breaking the XSD schema is handled
+- **THEN** it is refused
 
-### Requirement: provide a String setting param/xml/SupplierOrderSchema giving the supplier order (LDG-L0-55-013)
+#### Scenario: XSD validation off
+- **GIVEN** XSD validation of invoices is off
+- **WHEN** the same invoice is handled
+- **THEN** it is not checked against the XSD schema
+
+### Requirement: Configure the supplier order schema [SWHJ9-R-0939]
 ID: SWHJ9-R-0939
 Recovered from: LDG-L0-55-013
-The system SHALL provide a String setting `param/xml/SupplierOrderSchema` giving the supplier order schema (value redacted).
+The system SHALL let an operator configure, as a text value, the schema that supplier order documents are checked and built against.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0939.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Configured schema is used
+- **GIVEN** an operator has configured a schema identifier
+- **WHEN** a supplier order document is read
+- **THEN** it is checked against the configured schema
 
-### Requirement: give order fulfilment the entity catalog URL as a (LDG-L0-55-019)
-ID: SWHJ9-R-0940
-Recovered from: LDG-L0-55-019
-The system SHALL give order fulfilment the entity catalog URL as a container-authenticated URL resource of type `java.net.URL`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0940.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: allow any caller, with no role required, to invoke (LDG-L0-55-020)
+### Requirement: Inventory open to any caller [SWHJ9-R-0162]
 ID: SWHJ9-R-0162
 Recovered from: LDG-L0-55-020
-The system SHALL allow any caller, with no role required, to invoke all Inventory methods (`unchecked`).
+The system SHALL let any caller use every inventory operation without holding any role.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0162.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Caller without role reads inventory
+- **GIVEN** a caller that holds no role
+- **WHEN** it requests the inventory
+- **THEN** the inventory is returned and the request is not refused for lack of a role
 
-### Requirement: allow all supplier order consumer methods with no role (LDG-L0-55-021)
+#### Scenario: Caller without role changes stock
+- **GIVEN** a caller that holds no role
+- **WHEN** it reduces the quantity of an item within the quantity on hand
+- **THEN** the reduction is applied
+
+### Requirement: Order consumer open to any sender [SWHJ9-R-0163]
 ID: SWHJ9-R-0163
 Recovered from: LDG-L0-55-021
-The system SHALL allow all supplier order consumer methods with no role required (`unchecked`).
+The system SHALL process supplier order messages without requiring the sender to hold any role.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0163.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Message from sender without role
+- **GIVEN** a sender that holds no role
+- **WHEN** it sends a valid supplier order message
+- **THEN** the message is processed and not refused for lack of a role
 
-### Requirement: allow all order fulfilment methods with no role required (LDG-L0-55-022)
+### Requirement: Order fulfilment open to any caller [SWHJ9-R-0164]
 ID: SWHJ9-R-0164
 Recovered from: LDG-L0-55-022
-The system SHALL allow all order fulfilment methods with no role required (`unchecked`).
+The system SHALL let any caller use every order fulfilment operation without holding any role.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0164.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Caller without role fulfils orders
+- **GIVEN** a caller that holds no role
+- **WHEN** it asks for pending purchase orders to be processed
+- **THEN** they are processed and the request is not refused for lack of a role
 
-### Requirement: WHEN an inventory quantity is set THEN the system (LDG-L0-55-025)
-ID: SWHJ9-R-2642
-Recovered from: LDG-L0-55-025
-WHEN an inventory quantity is set THEN the system SHALL run it in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2642.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN an inventory quantity is reduced THEN the system (LDG-L0-55-026)
-ID: SWHJ9-R-2643
-Recovered from: LDG-L0-55-026
-WHEN an inventory quantity is reduced THEN the system SHALL run it in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2643.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN an inventory item is created with an item (LDG-L0-55-027)
-ID: SWHJ9-R-2644
-Recovered from: LDG-L0-55-027
-WHEN an inventory item is created with an item identifier and quantity THEN the system SHALL run it in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2644.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN a message arrives at the supplier order consumer (LDG-L0-55-030)
-ID: SWHJ9-R-2647
-Recovered from: LDG-L0-55-030
-WHEN a message arrives at the supplier order consumer THEN the system SHALL process it in a transaction (`Required`), all or nothing.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2647.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN a purchase order is processed by identifier THEN (LDG-L0-55-031)
-ID: SWHJ9-R-2648
-Recovered from: LDG-L0-55-031
-WHEN a purchase order is processed by identifier THEN the system SHALL run it in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2648.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN pending purchase orders are processed THEN the system (LDG-L0-55-032)
-ID: SWHJ9-R-3082
-Recovered from: LDG-L0-55-032
-WHEN pending purchase orders are processed THEN the system SHALL run it in a transaction (`Required`). The system declares no transaction attribute for other Inventory methods (such as remove and other home methods) nor for order fulfilment beyond processing a purchase order and processing pending purchase orders.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3082.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: when orders are found by status with a String (LDG-L0-56-012)
+### Requirement: Find order ids by status [SWHJ9-R-2653]
 ID: SWHJ9-R-2653
 Recovered from: LDG-L0-56-012
-The system SHALL, when orders are found by status with a String status, return the distinct `poId` of orders whose `poStatus` equals the status.
+WHEN orders are looked up by a status text, the system SHALL return the order id of every order whose status equals that text, each id listed once.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2653.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Matching orders
+- **GIVEN** orders O1 and O2 with status `PENDING` and O3 with status `COMPLETED`
+- **WHEN** order ids are looked up for `PENDING`
+- **THEN** O1 and O2 are returned, each once
 
-### Requirement: bind the purchase order message-driven bean to the queue (LDG-L0-57-011)
+#### Scenario: No match
+- **GIVEN** no order has status `APPROVED`
+- **WHEN** order ids are looked up for `APPROVED`
+- **THEN** the result is empty
+
+### Requirement: Receive purchase orders from the purchase order queue [SWHJ9-R-2661]
 ID: SWHJ9-R-2661
 Recovered from: LDG-L0-57-011
-The system SHALL bind the purchase order message-driven bean to the queue `jms/supplier/PurchaseOrderQueue`.
+The system SHALL receive the supplier purchase orders sent to the queue for supplier purchase orders.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2661.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Purchase order received
+- **GIVEN** a supplier purchase order message is placed on the queue for supplier purchase orders
+- **WHEN** the system is running
+- **THEN** the system receives and processes it
 
-### Requirement: resolve the facade's url/EntityCatalogURL to http://localhost:8000/opc/EntityCatalog.jsp (LDG-L0-57-016)
+### Requirement: Read the catalog service address from configuration [SWHJ9-R-2666]
 ID: SWHJ9-R-2666
 Recovered from: LDG-L0-57-016
-The system SHALL resolve the facade's `url/EntityCatalogURL` to `http://localhost:8000/opc/EntityCatalog.jsp`.
+The system SHALL read the address of the entity catalog service from configuration of each environment, and SHALL NOT use a fixed local address.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2666.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Address configured
+- **GIVEN** the catalog service address is configured for the environment
+- **WHEN** order fulfilment needs the catalog
+- **THEN** it uses the configured address
 
-### Requirement: when storing inventory, update the quantity by item id (LDG-L0-57-019)
+#### Scenario: Different environment
+- **GIVEN** a second environment with another configured address
+- **WHEN** order fulfilment needs the catalog
+- **THEN** it uses that environment's address
+
+### Requirement: Store a changed inventory quantity [SWHJ9-R-2669]
 ID: SWHJ9-R-2669
 Recovered from: LDG-L0-57-019
-The system SHALL, when storing inventory, update the quantity by item id.
+WHEN the quantity of an inventory item is changed, the system SHALL store the new quantity for that item id.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2669.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Quantity changed
+- **GIVEN** item `EST-1` with quantity 10
+- **WHEN** its quantity is changed to 7
+- **THEN** the stored quantity of `EST-1` is 7 and other items are unchanged
 
-### Requirement: when loading inventory, select the quantity by item id (LDG-L0-57-020)
+### Requirement: Load the quantity of an inventory item [SWHJ9-R-2670]
 ID: SWHJ9-R-2670
 Recovered from: LDG-L0-57-020
-The system SHALL, when loading inventory, select the quantity by item id.
+WHEN an inventory item is loaded, the system SHALL return the stored quantity for its item id.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2670.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Load quantity
+- **GIVEN** item `EST-1` stored with quantity 10
+- **WHEN** the item is loaded
+- **THEN** its quantity is 10
 
-### Requirement: when removing inventory, delete the row by item id (LDG-L0-57-021)
+### Requirement: Remove an inventory item [SWHJ9-R-2671]
 ID: SWHJ9-R-2671
 Recovered from: LDG-L0-57-021
-The system SHALL, when removing inventory, delete the row by item id.
+WHEN an inventory item is removed, the system SHALL delete the stock record of that item id and no other.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2671.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Remove item
+- **GIVEN** items `EST-1` and `EST-2` exist
+- **WHEN** `EST-1` is removed
+- **THEN** `EST-1` no longer exists and `EST-2` is unchanged
 
-### Requirement: when creating inventory, insert the item id and quantity (LDG-L0-57-022)
+### Requirement: Create an inventory item [SWHJ9-R-2672]
 ID: SWHJ9-R-2672
 Recovered from: LDG-L0-57-022
-The system SHALL, when creating inventory, insert the item id and quantity.
+WHEN an inventory item is created, the system SHALL store its item id and quantity.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2672.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Create item
+- **GIVEN** no item `EST-30`
+- **WHEN** it is created with quantity 50
+- **THEN** `EST-30` exists with quantity 50
 
-### Requirement: when finding inventory by primary key, select the item (LDG-L0-57-024)
+### Requirement: Find an inventory item by item id [SWHJ9-R-2673]
 ID: SWHJ9-R-2673
 Recovered from: LDG-L0-57-024
-The system SHALL, when finding inventory by primary key, select the item id where the item id matches.
+WHEN an inventory item is looked up by its item id, the system SHALL return that item if it exists.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2673.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Item exists
+- **GIVEN** item `EST-1` exists
+- **WHEN** it is looked up by `EST-1`
+- **THEN** the item is returned
 
-### Requirement: for findAllInventoryItems on the local home, select all item (LDG-L0-57-026)
-ID: SWHJ9-R-2674
-Recovered from: LDG-L0-57-026
-The system SHALL, for findAllInventoryItems on the local home, select all item ids from the inventory table.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2674.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Item missing
+- **GIVEN** no item `EST-99`
+- **WHEN** it is looked up by `EST-99`
+- **THEN** no item is returned and the caller is told it was not found
 
 ### Requirement: give an order that is placed but not yet (LDG-L0-83-005)
 ID: SWHJ9-R-2680
@@ -484,599 +366,135 @@ ID: SWHJ9-R-2683.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: persist a supplier order as a container-managed entity keyed (LDG-L0-84-001)
+### Requirement: Store supplier orders with date and status [SWHJ9-R-0942]
 ID: SWHJ9-R-0942
 Recovered from: LDG-L0-84-001
-The system SHALL persist a supplier order as a container-managed entity keyed by a String order identifier (`poId`) with order date (`poDate`) and order status (`poStatus`), non-reentrant. GIVEN supplier order, contact info, address or line item entities execute, THEN each SHALL run with the caller's identity (`use-caller-identity`).
+The system SHALL store each supplier order under a unique text order id together with its order date and order status. Operations on supplier order, contact info, address and line item data SHALL be carried out with the identity of the caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0942.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Store and read an order
+- **GIVEN** no order PO-1 exists
+- **WHEN** an order PO-1 with a date and status PENDING is stored and read
+- **THEN** the id, date and status are returned as stored
 
-### Requirement: GIVEN a status string, WHEN supplier orders are looked (LDG-L0-84-003)
+#### Scenario: Operation runs as the caller
+- **GIVEN** a caller with a given identity
+- **WHEN** it reads a supplier order
+- **THEN** access is judged for that caller's identity and not for a different one
+
+### Requirement: Find supplier orders by status [SWHJ9-R-2686]
 ID: SWHJ9-R-2686
 Recovered from: LDG-L0-84-003
-GIVEN a status string, WHEN supplier orders are looked up by status, THEN the system SHALL return the distinct supplier orders whose status equals that string.
+WHEN supplier orders are looked up by a status text, the system SHALL return the supplier orders whose status equals that text, each order once.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2686.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Matching orders
+- **GIVEN** orders O1 and O2 with status `PENDING` and O3 with status `COMPLETED`
+- **WHEN** orders are looked up for `PENDING`
+- **THEN** O1 and O2 are returned, each once
 
-### Requirement: persist contact info with telephone, family name, email and (LDG-L0-84-004)
+#### Scenario: No match
+- **GIVEN** no order has status `DENIED`
+- **WHEN** orders are looked up for `DENIED`
+- **THEN** the result is empty
+
+### Requirement: Store contact info with its address [SWHJ9-R-0943]
 ID: SWHJ9-R-0943
 Recovered from: LDG-L0-84-004
-The system SHALL persist contact info with telephone, family name, email and given name and a local reference to an address. The system SHALL use `java.lang.Object` as the primary key class of contact info, address and line item entities, with no primary key field declared.
+The system SHALL store contact info with telephone, family name, email and given name, linked to one address.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0943.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Store and read contact info
+- **GIVEN** an address exists
+- **WHEN** contact info with telephone, family name, email, given name and that address is stored
+- **THEN** reading it returns all those values and its address
 
-### Requirement: persist an address with zip code, street name 2 (LDG-L0-84-005)
+### Requirement: Store an address [SWHJ9-R-2687]
 ID: SWHJ9-R-2687
 Recovered from: LDG-L0-84-005
-The system SHALL persist an address with zip code, street name 2, state, street name 1, city and country.
+The system SHALL store an address with zip code, first street name, second street name, state, city and country.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2687.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Store full address
+- **GIVEN** an address with all six values
+- **WHEN** it is stored and loaded
+- **THEN** all six values come back unchanged
 
-### Requirement: persist a line item with category id, product id (LDG-L0-84-006)
-ID: SWHJ9-R-2688
-Recovered from: LDG-L0-84-006
-The system SHALL persist a line item with category id, product id, item id, line number, quantity, unit price and quantity shipped.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2688.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: relate each supplier order one-to-one, unidirectionally, to its contact (LDG-L0-84-007)
+### Requirement: Delete contact info with its supplier order [SWHJ9-R-2689]
 ID: SWHJ9-R-2689
 Recovered from: LDG-L0-84-007
-The system SHALL relate each supplier order one-to-one, unidirectionally, to its contact info, and WHEN the order is deleted THEN the system SHALL delete its contact info.
+The system SHALL give each supplier order exactly one contact info, and WHEN a supplier order is deleted THEN the system SHALL delete its contact info as well.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2689.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order deleted with its contact
+- **GIVEN** a supplier order with a contact info
+- **WHEN** the supplier order is deleted
+- **THEN** the contact info of that order no longer exists
 
-### Requirement: relate each contact info one-to-one to its address, and (LDG-L0-84-008)
+#### Scenario: Other orders unaffected
+- **GIVEN** two supplier orders, each with its own contact info
+- **WHEN** one order is deleted
+- **THEN** the contact info of the other order is still stored
+
+### Requirement: Contact info owns one address [SWHJ9-R-0944]
 ID: SWHJ9-R-0944
 Recovered from: LDG-L0-84-008
-The system SHALL relate each contact info one-to-one to its address, and WHEN the contact info is deleted THEN the system SHALL delete its address. The relation SHALL have an empty relation name.
+The system SHALL relate each contact info to exactly one address, and WHEN the contact info is deleted THEN the system SHALL delete its address as well.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0944.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Address deleted with contact
+- **GIVEN** a contact info with an address
+- **WHEN** the contact info is deleted
+- **THEN** the address no longer exists
 
-### Requirement: relate each supplier order to many line items through (LDG-L0-84-009)
+#### Scenario: Contact reads its address
+- **GIVEN** a contact info with an address
+- **WHEN** its address is read
+- **THEN** that one address is returned
+
+### Requirement: Supplier order owns its line items [SWHJ9-R-0945]
 ID: SWHJ9-R-0945
 Recovered from: LDG-L0-84-009
-The system SHALL relate each supplier order to many line items through a collection, one-way (no field on the line item side), and WHEN the order is deleted THEN the system SHALL delete its line items.
+The system SHALL relate each supplier order to many line items, and WHEN the order is deleted THEN the system SHALL delete its line items as well. A line item need not know the order it belongs to.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0945.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Line items deleted with order
+- **GIVEN** an order with three line items
+- **WHEN** the order is deleted
+- **THEN** none of the three line items exists any more
 
-### Requirement: allow any caller, without role restriction, to invoke all (LDG-L0-84-010)
+#### Scenario: Order lists its line items
+- **GIVEN** an order with three line items
+- **WHEN** its line items are requested
+- **THEN** all three are returned
+
+### Requirement: Restrict supplier order data to authorised roles [SWHJ9-R-0165]
 ID: SWHJ9-R-0165
 Recovered from: LDG-L0-84-010
-The system SHALL allow any caller, without role restriction, to invoke all methods of the supplier order, contact info, address and line item entities.
+The system SHALL allow access to supplier order, contact info, address and line item data only to callers holding a role authorised for supplier order handling, and SHALL refuse every other caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0165.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Authorised caller reads an order
+- **GIVEN** a caller holding a role authorised for supplier order handling
+- **WHEN** it reads a supplier order with its contact info, address and line items
+- **THEN** the data is returned
 
-### Requirement: WHEN the supplier order local methods get order id (LDG-L0-84-011)
-ID: SWHJ9-R-3083
-Recovered from: LDG-L0-84-011
-WHEN the supplier order local methods get order id, get order date, get order status, set order status (String) or get contact info are called, THEN the system SHALL run them within a transaction, joining the caller's or starting one. No transaction attribute SHALL be declared for contact info, address or line item methods or for other supplier order methods such as the find-by-status finder.
+#### Scenario: Caller without the role is refused
+- **GIVEN** a caller that holds no role authorised for supplier order handling
+- **WHEN** it reads or changes supplier order, contact info, address or line item data
+- **THEN** the request is refused and nothing is returned or changed
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3083.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the contact info of a supplier order (LDG-L0-85-001)
-ID: SWHJ9-R-2690
-Recovered from: LDG-L0-85-001
-The system SHALL run setting the contact info of a supplier order inside a transaction, joining an existing one or starting one, so that the change is all or nothing.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2690.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run adding a line item to a supplier order (LDG-L0-85-003)
-ID: SWHJ9-R-2692
-Recovered from: LDG-L0-85-003
-The system SHALL run adding a line item to a supplier order inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2692.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run retrieval of the data of a supplier order (LDG-L0-85-005)
+### Requirement: Run each data operation as all-or-nothing [SWHJ9-R-0946]
 ID: SWHJ9-R-0946
 Recovered from: LDG-L0-85-005
-The system SHALL run retrieval of the data of a supplier order inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0946.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run creation of a supplier order from supplier order (LDG-L0-85-006)
-ID: SWHJ9-R-2694
-Recovered from: LDG-L0-85-006
-The system SHALL run creation of a supplier order from supplier order data inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2694.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run removal of a contact info by key inside (LDG-L0-85-009)
-ID: SWHJ9-R-2697
-Recovered from: LDG-L0-85-009
-The system SHALL run removal of a contact info by key inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2697.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the family name of a contact info (LDG-L0-85-011)
-ID: SWHJ9-R-2699
-Recovered from: LDG-L0-85-011
-The system SHALL run setting the family name of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2699.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the email of a contact info inside (LDG-L0-85-013)
-ID: SWHJ9-R-2701
-Recovered from: LDG-L0-85-013
-The system SHALL run setting the email of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2701.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the telephone of a contact info inside (LDG-L0-85-015)
-ID: SWHJ9-R-2703
-Recovered from: LDG-L0-85-015
-The system SHALL run setting the telephone of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2703.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the address of a contact info inside (LDG-L0-85-018)
-ID: SWHJ9-R-2706
-Recovered from: LDG-L0-85-018
-The system SHALL run setting the address of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2706.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run removal of a contact info through its own (LDG-L0-85-019)
-ID: SWHJ9-R-2707
-Recovered from: LDG-L0-85-019
-The system SHALL run removal of a contact info through its own interface inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2707.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the given name of a contact info (LDG-L0-85-021)
-ID: SWHJ9-R-2709
-Recovered from: LDG-L0-85-021
-The system SHALL run setting the given name of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2709.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run creation of a contact info from given name (LDG-L0-85-022)
-ID: SWHJ9-R-2710
-Recovered from: LDG-L0-85-022
-The system SHALL run creation of a contact info from given name, family name, telephone, email and address inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2710.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run creation of an empty contact info inside a (LDG-L0-85-023)
-ID: SWHJ9-R-2711
-Recovered from: LDG-L0-85-023
-The system SHALL run creation of an empty contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2711.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run creation of a contact info from another contact (LDG-L0-85-024)
-ID: SWHJ9-R-2712
-Recovered from: LDG-L0-85-024
-The system SHALL run creation of a contact info from another contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2712.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run retrieval of the data of a contact info (LDG-L0-85-025)
-ID: SWHJ9-R-2713
-Recovered from: LDG-L0-85-025
-The system SHALL run retrieval of the data of a contact info inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2713.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run reading the country of an address inside a (LDG-L0-85-026)
-ID: SWHJ9-R-2714
-Recovered from: LDG-L0-85-026
-The system SHALL run reading the country of an address inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2714.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the second street name of an address (LDG-L0-85-027)
-ID: SWHJ9-R-2715
-Recovered from: LDG-L0-85-027
-The system SHALL run setting the second street name of an address inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2715.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the first street name of an address (LDG-L0-85-028)
-ID: SWHJ9-R-2716
-Recovered from: LDG-L0-85-028
-The system SHALL run setting the first street name of an address inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2716.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run reading the zip code of an address inside (LDG-L0-85-029)
-ID: SWHJ9-R-2717
-Recovered from: LDG-L0-85-029
-The system SHALL run reading the zip code of an address inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2717.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run setting the state of an address inside a (LDG-L0-85-030)
-ID: SWHJ9-R-2718
-Recovered from: LDG-L0-85-030
-The system SHALL run setting the state of an address inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2718.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run reading the city of an address inside a (LDG-L0-85-031)
-ID: SWHJ9-R-2719
-Recovered from: LDG-L0-85-031
-The system SHALL run reading the city of an address inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2719.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run removal of an address inside a transaction (LDG-L0-85-032)
-ID: SWHJ9-R-2720
-Recovered from: LDG-L0-85-032
-The system SHALL run removal of an address inside a transaction.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2720.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run retrieval of supplier order data inside a transaction (LDG-L0-85-033)
-ID: SWHJ9-R-0947
-Recovered from: LDG-L0-85-033
-The system SHALL run retrieval of supplier order data inside a transaction, the declaration being repeated identically a second time with the same effect.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0947.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the address zip code update in a transaction (LDG-L0-86-001)
-ID: SWHJ9-R-2721
-Recovered from: LDG-L0-86-001
-The system SHALL run the address zip code update in a transaction, joining the caller's transaction or starting a new one (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2721.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the address street name 2 read in a (LDG-L0-86-002)
-ID: SWHJ9-R-2722
-Recovered from: LDG-L0-86-002
-The system SHALL run the address street name 2 read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2722.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the address street name 1 read in a (LDG-L0-86-003)
-ID: SWHJ9-R-2723
-Recovered from: LDG-L0-86-003
-The system SHALL run the address street name 1 read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2723.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the address country update in a transaction (Required) (LDG-L0-86-004)
-ID: SWHJ9-R-2724
-Recovered from: LDG-L0-86-004
-The system SHALL run the address country update in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2724.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the address state read in a transaction (Required) (LDG-L0-86-005)
-ID: SWHJ9-R-2725
-Recovered from: LDG-L0-86-005
-The system SHALL run the address state read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2725.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the address city update in a transaction (Required) (LDG-L0-86-006)
-ID: SWHJ9-R-2726
-Recovered from: LDG-L0-86-006
-The system SHALL run the address city update in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2726.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run address creation from six String values in a (LDG-L0-86-007)
-ID: SWHJ9-R-2727
-Recovered from: LDG-L0-86-007
-The system SHALL run address creation from six String values in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2727.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run address creation with no arguments in a transaction (LDG-L0-86-008)
-ID: SWHJ9-R-2728
-Recovered from: LDG-L0-86-008
-The system SHALL run address creation with no arguments in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2728.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run an address lookup by primary key in a (LDG-L0-86-009)
-ID: SWHJ9-R-2729
-Recovered from: LDG-L0-86-009
-The system SHALL run an address lookup by primary key in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2729.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run address creation from an existing address in a (LDG-L0-86-010)
-ID: SWHJ9-R-2730
-Recovered from: LDG-L0-86-010
-The system SHALL run address creation from an existing address in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2730.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the address data read in a transaction (Required) (LDG-L0-86-011)
-ID: SWHJ9-R-2731
-Recovered from: LDG-L0-86-011
-The system SHALL run the address data read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2731.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the line item category id read in a (LDG-L0-86-012)
-ID: SWHJ9-R-2732
-Recovered from: LDG-L0-86-012
-The system SHALL run the line item category id read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2732.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the line item product id read in a (LDG-L0-86-013)
-ID: SWHJ9-R-2733
-Recovered from: LDG-L0-86-013
-The system SHALL run the line item product id read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2733.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the line item item id read in a (LDG-L0-86-014)
-ID: SWHJ9-R-2734
-Recovered from: LDG-L0-86-014
-The system SHALL run the line item item id read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2734.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the line item line number read in a (LDG-L0-86-015)
-ID: SWHJ9-R-2735
-Recovered from: LDG-L0-86-015
-The system SHALL run the line item line number read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2735.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the line item quantity read in a transaction (LDG-L0-86-016)
-ID: SWHJ9-R-2736
-Recovered from: LDG-L0-86-016
-The system SHALL run the line item quantity read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2736.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the line item quantity shipped read in a (LDG-L0-86-018)
-ID: SWHJ9-R-2737
-Recovered from: LDG-L0-86-018
-The system SHALL run the line item quantity shipped read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2737.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the line item quantity shipped update in a (LDG-L0-86-019)
-ID: SWHJ9-R-2738
-Recovered from: LDG-L0-86-019
-The system SHALL run the line item quantity shipped update in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2738.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run line item creation from an existing line item (LDG-L0-86-021)
-ID: SWHJ9-R-2739
-Recovered from: LDG-L0-86-021
-The system SHALL run line item creation from an existing line item and an int in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2739.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run a line item lookup by primary key in (LDG-L0-86-022)
-ID: SWHJ9-R-2740
-Recovered from: LDG-L0-86-022
-The system SHALL run a line item lookup by primary key in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2740.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: run the line item data read in a transaction (LDG-L0-86-023)
-ID: SWHJ9-R-2741
-Recovered from: LDG-L0-86-023
-The system SHALL run the line item data read in a transaction (`Required`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2741.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+Every operation that reads or changes supplier order, contact info, address, line item or inventory data SHALL run as one all-or-nothing unit of work: when the operation fails, none of its changes remain, and when its caller already works inside a unit of work the operation SHALL take part in that one instead of starting another.
+
+#### Scenario: Failure leaves no partial change
+- **GIVEN** an operation that changes several records of one supplier order
+- **WHEN** it fails after changing the first record
+- **THEN** none of its changes are stored
+
+#### Scenario: Operation joins the caller's work
+- **GIVEN** a caller that has started its own unit of work and then calls such an operation
+- **WHEN** the caller's unit of work is undone
+- **THEN** the changes of the operation are undone with it
+
+#### Scenario: Read inside a unit of work
+- **GIVEN** a supplier order exists
+- **WHEN** its data is read
+- **THEN** the read returns a consistent view of the order and its related contact info and line items
 
 ### Requirement: use the line item XML namespace http://blueprints.j2ee.sun.com/TPALineItem (LDG-L0-89-006)
 ID: SWHJ9-R-2742
@@ -1133,71 +551,80 @@ ID: SWHJ9-R-3080.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: on reducing inventory, set the quantity to the current (LDG-L1-6-019)
+### Requirement: Refuse an inventory reduction larger than the stock [SWHJ9-R-2748]
 ID: SWHJ9-R-2748
 Recovered from: LDG-L1-6-019
-The system SHALL, on reducing inventory, set the quantity to the current quantity minus the given amount, with no check against the quantity going negative.
+WHEN the inventory of an item is reduced by a given amount, the system SHALL set the stock quantity of that item to the current quantity minus the amount. IF the amount is larger than the quantity on hand, THEN the system SHALL refuse the reduction and leave the stock quantity unchanged.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2748.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Reduction within stock
+- **GIVEN** an item has a stock quantity of 10
+- **WHEN** the inventory is reduced by 4
+- **THEN** the stock quantity of the item is 6
 
-### Requirement: when the inventory populator is constructed by default, use (LDG-L1-6-022)
-ID: SWHJ9-R-2750
-Recovered from: LDG-L1-6-022
-The system SHALL, when the inventory populator is constructed by default, use the inventory list XML root tag `XML_INVENTORYLIST`.
+#### Scenario: Reduction to exactly zero
+- **GIVEN** an item has a stock quantity of 10
+- **WHEN** the inventory is reduced by 10
+- **THEN** the stock quantity of the item is 0
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2750.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Reduction larger than stock
+- **GIVEN** an item has a stock quantity of 10
+- **WHEN** the inventory is reduced by 11
+- **THEN** the reduction is refused and the stock quantity of the item is still 10
 
-### Requirement: return false from the inventory populator check WHEN there (LDG-L1-6-023)
+### Requirement: Report whether inventory has been loaded [SWHJ9-R-2751]
 ID: SWHJ9-R-2751
 Recovered from: LDG-L1-6-023
-The system SHALL return `false` from the inventory populator check WHEN there are no inventory items, and `true` otherwise. GIVEN any exception WHEN the check runs THEN the system SHALL swallow it and return `false`.
+WHEN the system is asked whether the inventory has been populated, it SHALL answer false if there are no inventory items and true if there is at least one. IF the check itself fails for any reason, THEN the system SHALL answer false and not report the failure to the caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2751.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Inventory present
+- **GIVEN** at least one inventory item exists
+- **WHEN** the populated check is run
+- **THEN** the answer is true
 
-### Requirement: default the lazy flag to false when the supplier (LDG-L1-6-024)
-ID: SWHJ9-R-2752
-Recovered from: LDG-L1-6-024
-The system SHALL default the lazy flag to `false` when the supplier XML database handler is constructed with three arguments.
+#### Scenario: No inventory
+- **GIVEN** no inventory item exists
+- **WHEN** the populated check is run
+- **THEN** the answer is false
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2752.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Check fails
+- **GIVEN** the inventory cannot be read because of an error
+- **WHEN** the populated check is run
+- **THEN** the answer is false and no error is reported to the caller
 
-### Requirement: return the supplied value for a name when that (LDG-L1-7-001)
+### Requirement: Use the default text when a setting has no value [SWHJ9-R-2753]
 ID: SWHJ9-R-2753
 Recovered from: LDG-L1-7-001
-The system SHALL return the supplied value for a name when that value is not null, and otherwise SHALL return the supplied default string.
+WHEN a named text setting read from an XML document has a value, the system SHALL use that value. WHEN it has no value, the system SHALL use the default text given for that setting.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2753.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Value present
+- **GIVEN** a setting has the value `abc` and the default is `xyz`
+- **WHEN** the setting is read
+- **THEN** the result is `abc`
 
-### Requirement: WHEN the value is not null, return the boolean (LDG-L1-7-002)
+#### Scenario: Value absent
+- **GIVEN** a setting has no value and the default is `xyz`
+- **WHEN** the setting is read
+- **THEN** the result is `xyz`
+
+### Requirement: Use the default flag when a yes/no setting has no value [SWHJ9-R-2754]
 ID: SWHJ9-R-2754
 Recovered from: LDG-L1-7-002
-The system SHALL, WHEN the value is not null, return the boolean parse of the value (true only for case-insensitive `true`), and otherwise SHALL return the default boolean.
+WHEN a yes/no setting read from an XML document has a value, the system SHALL treat it as true only if it equals `true` ignoring letter case, and as false otherwise. WHEN it has no value, the system SHALL use the default flag given for that setting.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2754.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Value TRUE
+- **GIVEN** a setting has the value `TRUE`
+- **WHEN** the setting is read
+- **THEN** the result is true
+
+#### Scenario: Other value
+- **GIVEN** a setting has the value `yes` and the default is true
+- **WHEN** the setting is read
+- **THEN** the result is false
+
+#### Scenario: Value absent
+- **GIVEN** a setting has no value and the default is true
+- **WHEN** the setting is read
+- **THEN** the result is true
 
 ### Requirement: WHEN the value is not null and parses as (LDG-L1-7-003)
 ID: SWHJ9-R-2755
@@ -1210,60 +637,100 @@ ID: SWHJ9-R-2755.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: WHEN a line item's item id is in the (LDG-L1-8-006)
+### Requirement: Add shipped quantities without exceeding the order [SWHJ9-R-0950]
 ID: SWHJ9-R-0950
 Recovered from: LDG-L1-8-006
-The system SHALL, WHEN a line item's item id is in the shipped-quantity map, add the mapped shipped quantity to the line item's quantity shipped cumulatively, with no cap at the ordered quantity.
+WHEN an invoice is processed and a line item's item id is among the shipped items, the system SHALL add the shipped quantity of that item to the quantity shipped of the line, cumulatively over successive invoices. The system SHALL NOT let the quantity shipped of a line exceed the ordered quantity: an over-shipment is rejected or flagged for review, and an order is complete only when every line is shipped exactly as ordered.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0950.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Shipments accumulate
+- **GIVEN** a line ordered with quantity 10 and quantity shipped 0
+- **WHEN** shipments of 3 and then 4 are processed for its item
+- **THEN** the quantity shipped of the line is 7
 
-### Requirement: report the order as not complete (false) WHEN any (LDG-L1-8-007)
+#### Scenario: Shipped never exceeds ordered
+- **GIVEN** a line ordered with quantity 10 and quantity shipped 8
+- **WHEN** a shipment of 5 is processed for its item
+- **THEN** the quantity shipped of the line is not greater than 10
+
+#### Scenario: Unmatched line unchanged
+- **GIVEN** a line whose item id is not among the shipped items
+- **WHEN** an invoice is processed
+- **THEN** its quantity shipped is unchanged
+
+### Requirement: Report whether an order is fully shipped [SWHJ9-R-0951]
 ID: SWHJ9-R-0951
 Recovered from: LDG-L1-8-007
-The system SHALL report the order as not complete (`false`) WHEN any line item has quantity different from quantity shipped, including over-shipment. The system SHALL report the order as completely fulfilled (`true`) WHEN all line items have quantity equal to quantity shipped. GIVEN the purchase order has no line items WHEN processed THEN the system SHALL report `true`.
+The system SHALL report an order as not complete (false) WHEN any line item has a quantity different from its quantity shipped, and as completely fulfilled (true) WHEN all line items have a quantity equal to their quantity shipped; an order with no line items is reported as true. The system SHALL NOT let the shipped quantity of a line exceed the ordered quantity; an over-shipment is rejected or flagged for review, and an order is complete only when every line is shipped exactly as ordered.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0951.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Partly shipped order
+- **GIVEN** an order with a line of quantity 10 and quantity shipped 6
+- **WHEN** completeness is reported
+- **THEN** the report is false
 
-### Requirement: when retrieving inventory, look up the home only when (LDG-L2-4-011)
+#### Scenario: Fully shipped order
+- **GIVEN** an order whose every line has quantity equal to quantity shipped
+- **WHEN** completeness is reported
+- **THEN** the report is true
+
+#### Scenario: Order without lines
+- **GIVEN** an order with no line items
+- **WHEN** completeness is reported
+- **THEN** the report is true
+
+### Requirement: Report failure to retrieve inventory [SWHJ9-R-0952]
 ID: SWHJ9-R-0952
 Recovered from: LDG-L2-4-011
-The system SHALL, when retrieving inventory, look up the home only when not cached and run the finder on each call. GIVEN a service locator failure or finder failure WHEN retrieving inventory THEN the system SHALL only print the stack trace and return null, indistinguishable from no result; other exceptions SHALL not be caught.
+The system SHALL return all inventory items when inventory is retrieved. WHEN retrieving inventory fails, THEN the system SHALL report an error to the caller and log it, so that a failure is distinguishable from an inventory that is genuinely empty.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0952.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Inventory returned
+- **GIVEN** three inventory items exist
+- **WHEN** inventory is retrieved
+- **THEN** all three are returned
 
-### Requirement: on every inventory creation call, remove any existing inventory (LDG-L2-4-012)
+#### Scenario: Empty inventory
+- **GIVEN** no inventory items exist
+- **WHEN** inventory is retrieved
+- **THEN** an empty result is returned and no error is reported
+
+#### Scenario: Retrieval fails
+- **GIVEN** the inventory store cannot be reached
+- **WHEN** inventory is retrieved
+- **THEN** the caller receives an error and the failure is logged
+
+### Requirement: Create inventory replacing any existing entry [SWHJ9-R-0953]
 ID: SWHJ9-R-0953
 Recovered from: LDG-L2-4-012
-The system SHALL, on every inventory creation call, remove any existing inventory ignoring any exception and then always create inventory with the given id and quantity; the home lookup runs only when not cached. GIVEN any exception WHEN creating inventory THEN the system SHALL raise a populate error wrapping the cause with message `Could not create: <message>`.
+WHEN inventory is created for an item id with a quantity, the system SHALL first remove any existing inventory for that item id, ignoring any failure of that removal, and then create the inventory with the given id and quantity. WHEN any step fails, THEN the system SHALL report an inventory population error whose message is `Could not create: <message>`, where <message> is the message of the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0953.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Create new inventory
+- **GIVEN** no inventory for EST-1
+- **WHEN** inventory EST-1 with quantity 50 is created
+- **THEN** EST-1 has quantity 50
 
-### Requirement: on setup, look up the topic connection factory and (LDG-L2-4-014)
+#### Scenario: Replace existing inventory
+- **GIVEN** inventory EST-1 with quantity 50
+- **WHEN** inventory EST-1 with quantity 70 is created
+- **THEN** EST-1 has quantity 70 and exists once
+
+#### Scenario: Creation fails
+- **GIVEN** the store refuses the creation with message 'disk full'
+- **WHEN** inventory is created
+- **THEN** an error with message 'Could not create: disk full' is reported
+
+### Requirement: Prepare invoice sending for an order step [SWHJ9-R-2759]
 ID: SWHJ9-R-2759
 Recovered from: LDG-L2-4-014
-The system SHALL, on setup, look up the topic connection factory and the invoice topic and create a sender. GIVEN the lookup fails WHEN setting up THEN the system SHALL raise a transition error wrapping the cause.
+WHEN the order workflow step that sends invoices is prepared, the system SHALL connect to the invoice topic so that invoices can be published to it. IF that connection cannot be established, THEN the system SHALL fail the preparation with a transition error that carries the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2759.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoice topic available
+- **GIVEN** the messaging service and the invoice topic are available
+- **WHEN** the invoice step is prepared
+- **THEN** the step is ready to publish invoices
+
+#### Scenario: Invoice topic unavailable
+- **GIVEN** the invoice topic cannot be reached
+- **WHEN** the invoice step is prepared
+- **THEN** the preparation fails with a transition error carrying the cause
 
 ### Requirement: publish the transition's XML message as the invoice to (LDG-L2-4-015)
 ID: SWHJ9-R-2760
@@ -1276,93 +743,125 @@ ID: SWHJ9-R-2760.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: when a process manager instance is created, look up (LDG-L2-7-001)
-ID: SWHJ9-R-2761
-Recovered from: LDG-L2-7-001
-The system SHALL, when a process manager instance is created, look up the Manager local home at `java:comp/env/ejb/Manager`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2761.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: GIVEN the Manager home naming lookup fails during creation (LDG-L2-7-002)
+### Requirement: Fail order status handling when the status store is unavailable [SWHJ9-R-2762]
 ID: SWHJ9-R-2762
 Recovered from: LDG-L2-7-002
-The system SHALL, GIVEN the Manager home naming lookup fails during creation, fail with an EJBException whose message is `Got naming exception! ` followed by the naming exception message.
+IF the order status store cannot be found when the order process manager is created, THEN the system SHALL fail the creation with an error whose message is `Got naming exception! ` followed by the message of the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2762.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Status store unavailable
+- **GIVEN** the order status store cannot be found and its error message is `not bound`
+- **WHEN** the process manager is created
+- **THEN** creation fails with the message `Got naming exception! not bound`
 
-### Requirement: WHEN a new purchase order is received to start (LDG-L2-7-003)
+### Requirement: Start the fulfilment workflow for a new purchase order [SWHJ9-R-3084]
 ID: SWHJ9-R-3084
 Recovered from: LDG-L2-7-003
-The system SHALL, WHEN a new purchase order is received to start the fulfilment workflow, create a Manager entity with the given order id and status. The system SHALL NOT validate the order id or status; GIVEN creation fails THEN the creation error propagates to the caller.
+The system SHALL, WHEN a new purchase order is received to start the fulfilment workflow, create a workflow record holding the given order id and status. The system SHALL NOT validate the order id or the status. IF the record cannot be created, THEN the system SHALL report that creation error to the caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3084.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Record created
+- **GIVEN** an order id and a status
+- **WHEN** the fulfilment workflow is started
+- **THEN** a workflow record with that order id and status exists
 
-### Requirement: WHEN a status update is requested for an order (LDG-L2-7-004)
+#### Scenario: No validation
+- **GIVEN** an empty status value
+- **WHEN** the fulfilment workflow is started
+- **THEN** the record is created without a validation error
+
+#### Scenario: Creation fails
+- **GIVEN** the record cannot be created
+- **WHEN** the fulfilment workflow is started
+- **THEN** the creation error is reported to the caller
+
+### Requirement: Update the status of an order [SWHJ9-R-2763]
 ID: SWHJ9-R-2763
 Recovered from: LDG-L2-7-004
-The system SHALL, WHEN a status update is requested for an order, find the Manager by order id and set its status to the given status. GIVEN the order is not found THEN the finder error propagates.
+WHEN a status update is requested for an order id, the system SHALL set the status of that order's fulfilment record to the given status. IF no order with that id exists, THEN the system SHALL report the not-found error to the caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2763.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order found
+- **GIVEN** an order exists with status `PENDING`
+- **WHEN** its status is updated to `APPROVED`
+- **THEN** the order has status `APPROVED`
 
-### Requirement: WHEN the status of an order is requested, return (LDG-L2-7-005)
+#### Scenario: Order not found
+- **GIVEN** no order exists with the requested id
+- **WHEN** a status update is requested
+- **THEN** a not-found error is reported to the caller
+
+### Requirement: Show the status of an order [SWHJ9-R-2764]
 ID: SWHJ9-R-2764
 Recovered from: LDG-L2-7-005
-The system SHALL, WHEN the status of an order is requested, return the status of the Manager found by order id. GIVEN the order is not found THEN the finder error propagates.
+WHEN the status of an order is requested by order id, the system SHALL return the status stored for that order. IF no order with that id exists, THEN the system SHALL report the not-found error to the caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2764.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order found
+- **GIVEN** an order exists with status `APPROVED`
+- **WHEN** its status is requested
+- **THEN** `APPROVED` is returned
 
-### Requirement: WHEN an inventory element is created, create inventory with (LDG-L3-2-019)
+#### Scenario: Order not found
+- **GIVEN** no order exists with the requested id
+- **WHEN** its status is requested
+- **THEN** a not-found error is reported to the caller
+
+### Requirement: Create inventory from the populate file [SWHJ9-R-2778]
 ID: SWHJ9-R-2778
 Recovered from: LDG-L3-2-019
-The system SHALL, WHEN an inventory element is created, create inventory with id and quantity defaulting to `0`. Update SHALL do nothing. Failures raise a populate error.
+WHEN an inventory element is read from the populate file, the system SHALL create inventory with its id and quantity; a missing quantity SHALL default to 0. IF the quantity is present but not a valid number, THEN loading SHALL fail with an inventory populate error naming the item. Updating an existing inventory entry from the file SHALL change nothing. Any other failure SHALL raise an inventory populate error.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2778.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Quantity given
+- **GIVEN** an inventory element with id `EST-1` and quantity `25`
+- **WHEN** it is loaded
+- **THEN** inventory for `EST-1` exists with quantity 25
 
-### Requirement: display the inventory update page titled Update Inventory with (LDG-L3-3-001)
+#### Scenario: Quantity missing
+- **GIVEN** an inventory element with id `EST-2` and no quantity
+- **WHEN** it is loaded
+- **THEN** inventory for `EST-2` exists with quantity 0
+
+#### Scenario: Quantity not a number
+- **GIVEN** an inventory element with id `EST-3` and quantity `abc`
+- **WHEN** it is loaded
+- **THEN** loading fails with a populate error naming `EST-3`
+
+### Requirement: Show the inventory update page [SWHJ9-R-0958]
 ID: SWHJ9-R-0958
 Recovered from: LDG-L3-3-001
-The system SHALL display the inventory update page titled `Update Inventory` with heading `Inventory Update Page` and instruction text `The existing inventory of all items is displayed below. Please enter the new quantity, check the adjacent box and, when all updates are done, click "submit" button`. GIVEN the user is in role `administrator` THEN the system SHALL show a post form carrying hidden fields currentScreen=`updateinventory` and action=`updateinventory`. GIVEN the user is not in role `administrator` THEN the system SHALL show `You are not authorised to update the status of orders.`
+The system SHALL display the inventory update page titled `Update Inventory` with the heading `Inventory Update Page` and the instruction text `The existing inventory of all items is displayed below. Please enter the new quantity, check the adjacent box and, when all updates are done, click "submit" button`. GIVEN the user is in the role `administrator`, THEN the page SHALL offer a form that submits the inventory update request. GIVEN the user is not in the role `administrator`, THEN the page SHALL show a message saying that the user is not authorised to update the inventory.
 
-#### Scenario: Surface displayed and used
-ID: SWHJ9-R-0958.01
-- **GIVEN** the user opens this page
-- **WHEN** the page is displayed and its controls are used
-- **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
+#### Scenario: Administrator sees the update form
+- **GIVEN** a user in the role administrator
+- **WHEN** the inventory update page is opened
+- **THEN** the title, heading and instruction text are shown and a form that submits the update is offered
 
-### Requirement: GIVEN the inventory collection returned is not null THEN (LDG-L3-3-002)
+#### Scenario: Other user told they may not update inventory
+- **GIVEN** a user not in the role administrator
+- **WHEN** the inventory update page is opened
+- **THEN** a message says the user is not authorised to update the inventory, and it does not speak of orders
+
+### Requirement: List inventory for updating [SWHJ9-R-0959]
 ID: SWHJ9-R-0959
 Recovered from: LDG-L3-3-002
-GIVEN the inventory collection returned is not null THEN the system SHALL display a table with column headers `Item Id`, `Existing Quantity`, `New Quantity`, `Update`. WHEN displaying each inventory item THEN the system SHALL show a row with the item id, the existing quantity, a text input of size 6 named `qty_` plus the item id, and a checkbox named `item_` plus the item id with value `false`, and the form SHALL end with an image submit button `images/button_submit.gif`. GIVEN the inventory collection is null THEN the system SHALL show `There are no items in inventory at all !!!!!!`. WHEN an administrator submits the form THEN the checkbox value SHALL be `false`, the text inputs SHALL have no prefilled value and the page SHALL NOT validate quantities.
+GIVEN inventory items exist, THEN the system SHALL display a table with the column headers `Item Id`, `Existing Quantity`, `New Quantity` and `Update`, and for each item a row with the item id, the existing quantity, a text input six characters wide for the new quantity, and a checkbox marking the item for update. The form SHALL end with an image submit button. The text inputs SHALL have no prefilled value and the page SHALL NOT validate quantities. A ticked checkbox SHALL be submitted as true, and an unticked one SHALL NOT be submitted as selected. GIVEN no inventory is returned, THEN the system SHALL show `There are no items in inventory at all !!!!!!`.
 
-#### Scenario: Surface displayed and used
-ID: SWHJ9-R-0959.01
-- **GIVEN** the user opens this page
-- **WHEN** the page is displayed and its controls are used
-- **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
+#### Scenario: Table of items
+- **GIVEN** items EST-1 with 10000 and EST-2 with 5 exist
+- **WHEN** an administrator opens the update page
+- **THEN** the headers appear and one row per item shows its id and existing quantity, an empty new-quantity input and a checkbox
+
+#### Scenario: Ticked box is selected
+- **GIVEN** the page is shown for EST-1
+- **WHEN** the administrator ticks the box of EST-1 and submits
+- **THEN** EST-1 is submitted as selected for update
+
+#### Scenario: Unticked box is not selected
+- **GIVEN** the page is shown for EST-2
+- **WHEN** the administrator leaves the box of EST-2 unticked and submits
+- **THEN** EST-2 is not submitted as selected
+
+#### Scenario: No inventory
+- **GIVEN** no inventory is returned
+- **WHEN** the page is opened
+- **THEN** the message There are no items in inventory at all !!!!!! is shown
 
 ### Requirement: use the DTD public id -//Sun Microsystems, Inc. - (LDG-L3-9-001)
 ID: SWHJ9-R-2779
@@ -1397,17 +896,6 @@ ID: SWHJ9-R-2781.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: use the default schema locations /com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd and /com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd WHEN (LDG-L3-9-004)
-ID: SWHJ9-R-2782
-Recovered from: LDG-L3-9-004
-The system SHALL use the default schema locations `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.dtd` and `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPAInvoice.xsd` WHEN no catalog mapping exists.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2782.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: name invoice elements tpai:Invoice, tpai:OrderId, tpai:UserId, tpai:OrderDate, tpai:ShippingDate and (LDG-L3-9-005)
 ID: SWHJ9-R-2783
 Recovered from: LDG-L3-9-005
@@ -1430,82 +918,80 @@ ID: SWHJ9-R-2784.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: use no catalog and DTD mode (XSD validation false) (LDG-L3-9-007)
+### Requirement: Default invoice document handling [SWHJ9-R-2785]
 ID: SWHJ9-R-2785
 Recovered from: LDG-L3-9-007
-The system SHALL use no catalog and DTD mode (XSD validation `false`) WHEN the invoice document is created with the default constructor.
+Unless configured otherwise, the system SHALL handle invoice documents without an entity catalog and in DTD mode, with no XSD validation.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2785.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Default invoice handling
+- **GIVEN** no catalog address and no XSD option are configured
+- **WHEN** an invoice document is created
+- **THEN** it is checked against the DTD definition with no entity catalog
 
-### Requirement: look up the catalog mapping for the XSD public (LDG-L3-9-008)
-ID: SWHJ9-R-2786
-Recovered from: LDG-L3-9-008
-The system SHALL look up the catalog mapping for the XSD public id if XSD is supported, else for the DTD public id, WHEN the invoice document is constructed with a catalog URL and flag. The system SHALL use the mapped id if non-null, else the default XSD or DTD system id. GIVEN an exception while resolving the system id, THEN the system SHALL print the stack trace to stderr and throw an XMLDocumentException wrapping it.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2786.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: create an empty document and clear all element fields (LDG-L3-9-009)
+### Requirement: Start a new invoice document [SWHJ9-R-2787]
 ID: SWHJ9-R-2787
 Recovered from: LDG-L3-9-009
-The system SHALL create an empty document and clear all element fields WHEN a new invoice document is requested.
+WHEN a new invoice document is requested, the system SHALL create a fresh empty document with all its elements cleared.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2787.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: New invoice document is empty
+- **GIVEN** an invoice was built earlier
+- **WHEN** a new invoice document is requested
+- **THEN** the document is empty with no order id, user id, dates or line items
 
-### Requirement: create the root tpai:Invoice in the namespace with an (LDG-L3-9-010)
+### Requirement: Build an invoice document with required parts [SWHJ9-R-0960]
 ID: SWHJ9-R-0960
 Recovered from: LDG-L3-9-010
-The system SHALL create the root `tpai:Invoice` in the namespace with an `xmlns:tpai` attribute and append the five element fields in order WHEN copyDocument is called. GIVEN any field is unset, THEN appendChild(null) is unguarded and fails with an unwrapped runtime exception. The system SHALL serialize using the XSD public id if XSD is supported, else the DTD public id, with default encoding. GIVEN copyDocument is called more than once, THEN each call appends a new root element to the same document without clearing it, so a second call fails or duplicates the root.
+The system SHALL build an invoice document with the root element `tpai:Invoice` in the invoice namespace holding, in order, the order id, user id, order date, shipping date and line items, and SHALL serialize it identifying itself by the XSD public id when XSD is supported and otherwise by the DTD public id, with the default encoding. WHEN the order id, user id, order date, shipping date or line items are missing, THEN the system SHALL refuse to build the document and report which one is missing. Building the document twice SHALL yield a document with exactly one invoice root.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0960.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Complete invoice builds
+- **GIVEN** order id, user id, order date, shipping date and line items are set
+- **WHEN** the invoice document is built
+- **THEN** it has one invoice root with the five parts in that order
 
-### Requirement: return the DOM source of the serialized document WHEN (LDG-L3-9-011)
+#### Scenario: Missing part reported
+- **GIVEN** no shipping date is set
+- **WHEN** the invoice document is built
+- **THEN** building is refused and the report says the shipping date is missing
+
+#### Scenario: Built twice
+- **GIVEN** a complete invoice
+- **WHEN** it is built two times
+- **THEN** the document has exactly one invoice root
+
+### Requirement: Provide the built invoice for processing [SWHJ9-R-2788]
 ID: SWHJ9-R-2788
 Recovered from: LDG-L3-9-011
-The system SHALL return the DOM source of the serialized document WHEN the document is requested.
+WHEN the invoice document is requested for processing, the system SHALL provide its serialized content as readable XML input.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2788.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoice provided
+- **GIVEN** an invoice document has been built
+- **WHEN** it is requested for processing
+- **THEN** the XML content equal to the built invoice is provided
 
-### Requirement: return the serialized text in default encoding WHEN the (LDG-L3-9-012)
+### Requirement: Provide the invoice as text [SWHJ9-R-2789]
 ID: SWHJ9-R-2789
 Recovered from: LDG-L3-9-012
-The system SHALL return the serialized text in default encoding WHEN the document is requested as a string. GIVEN any exception, THEN the system SHALL throw an XMLDocumentException wrapping it.
+WHEN the invoice document is requested as text, the system SHALL return it serialized in the default encoding. IF any error occurs, THEN the system SHALL fail with an XML document error carrying the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2789.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoice as text
+- **GIVEN** an invoice document has been built
+- **WHEN** it is requested as text
+- **THEN** the serialized XML text is returned
 
-### Requirement: create the order id and user id elements without (LDG-L3-9-013)
+#### Scenario: Serialization fails
+- **GIVEN** serializing fails
+- **WHEN** it is requested as text
+- **THEN** an XML document error carrying the cause is raised
+
+### Requirement: Put order id and user id into the invoice [SWHJ9-R-0961]
 ID: SWHJ9-R-0961
 Recovered from: LDG-L3-9-013
-The system SHALL create the order id and user id elements without a null check in these setters; no IllegalArgumentException for null is raised in them.
+WHEN the order id or user id is set, the system SHALL carry it in the corresponding element of the invoice document; setting a value does not by itself reject a missing one.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0961.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Ids carried
+- **GIVEN** order id PO-7 and user id U-1 are set
+- **WHEN** the invoice document is built
+- **THEN** the order id element holds PO-7 and the user id element holds U-1
 
 ### Requirement: create the order date and shipping date elements formatted (LDG-L3-9-014)
 ID: SWHJ9-R-2790
@@ -1518,27 +1004,20 @@ ID: SWHJ9-R-2790.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: create the line item container on the first call (LDG-L3-9-015)
-ID: SWHJ9-R-0962
-Recovered from: LDG-L3-9-015
-The system SHALL create the line item container on the first call only and add a line item through the helper on every call, without validation.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0962.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: GIVEN setOrderDate or setShippingDate is called with null, THEN (LDG-L3-9-017)
+### Requirement: Reject a missing order or shipping date [SWHJ9-R-3087]
 ID: SWHJ9-R-3087
 Recovered from: LDG-L3-9-017
-GIVEN setOrderDate or setShippingDate is called with null, THEN the system SHALL fail with an unchecked NullPointerException, as there is no validation.
+The system SHALL, WHEN an order date or a shipping date is missing, reject the request with a clear validation message naming the missing date, and SHALL NOT create or change the supplier order.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3087.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Missing order date
+- **GIVEN** a supplier order request without an order date
+- **WHEN** it is submitted
+- **THEN** it is rejected with a message naming the order date and no order is created or changed
+
+#### Scenario: Missing shipping date
+- **GIVEN** a request without a shipping date
+- **WHEN** it is submitted
+- **THEN** it is rejected with a message naming the shipping date and nothing is created or changed
 
 ### Requirement: use the fixed DTD public id -//Sun Microsystems, Inc (LDG-L3-10-001)
 ID: SWHJ9-R-2766
@@ -1584,28 +1063,6 @@ ID: SWHJ9-R-2769.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: use the default DTD system id /com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.dtd (LDG-L3-10-005)
-ID: SWHJ9-R-2770
-Recovered from: LDG-L3-10-005
-The system SHALL use the default DTD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.dtd`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2770.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: use the default XSD system id /com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.xsd (LDG-L3-10-006)
-ID: SWHJ9-R-2771
-Recovered from: LDG-L3-10-006
-The system SHALL use the default XSD system id `/com/sun/j2ee/blueprints/xmldocuments/rsrc/schemas/TPASupplierOrder.xsd`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2771.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
 ### Requirement: name the supplier order elements as the prefix tpaso (LDG-L3-10-007)
 ID: SWHJ9-R-2772
 Recovered from: LDG-L3-10-007
@@ -1628,115 +1085,165 @@ ID: SWHJ9-R-2773.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: WHEN the default constructor is used, behave as no (LDG-L3-10-009)
+### Requirement: Default to DTD checking without an entity catalog [SWHJ9-R-2774]
 ID: SWHJ9-R-2774
 Recovered from: LDG-L3-10-009
-The system SHALL, WHEN the default constructor is used, behave as no entity catalog URL (`null`) and XSD validation off (`false`, DTD mode).
+Unless configured otherwise, the system SHALL handle third-party supplier order documents without an entity catalog and check them against the DTD definition, not the XSD schema.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2774.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Default handling
+- **GIVEN** no catalog address and no XSD option are configured
+- **WHEN** a third-party supplier order document is handled
+- **THEN** it is checked against the DTD definition and no entity catalog is consulted
 
-### Requirement: use the XSD public id for catalog lookup when (LDG-L3-10-010)
+### Requirement: Resolve the schema identity for third-party supplier order documents [SWHJ9-R-3085]
 ID: SWHJ9-R-3085
 Recovered from: LDG-L3-10-010
-The system SHALL use the XSD public id for catalog lookup when XSD is supported, else the DTD public id. GIVEN the catalog mapping is null, THEN the system id SHALL be the XSD system id when XSD is supported, otherwise the DTD system id; a non-null mapping SHALL be used. WHEN any exception occurs while creating the entity resolver or mapping the URI, THEN the system SHALL print the stack trace to System.err and throw an XMLDocumentException wrapping the cause. Document builder and transformer creation is outside that handling, so their failures SHALL propagate unwrapped.
+The system SHALL, WHEN a third-party supplier order document handler is created with an entity catalog, look up the catalog mapping for the XSD public id if XSD is supported and otherwise for the DTD public id. IF the mapping is null, the system SHALL use the default XSD system id when XSD is supported and otherwise the default DTD system id; a non-null mapping SHALL be used. IF any failure occurs while resolving the catalog mapping, THEN the system SHALL write the stack trace to the error output and fail with an XML document error that carries the cause. Failures to create the document builder or the transformer SHALL NOT be wrapped and SHALL be reported as they occur.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3085.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Mapping found
+- **GIVEN** a catalog that maps the public id to a location and XSD not supported
+- **WHEN** the handler is created
+- **THEN** the mapped location is used
 
-### Requirement: WHEN a new document is requested, create a fresh (LDG-L3-10-011)
+#### Scenario: No mapping with XSD
+- **GIVEN** a catalog without a mapping and XSD supported
+- **WHEN** the handler is created
+- **THEN** the default XSD system id is used
+
+#### Scenario: No mapping with DTD
+- **GIVEN** a catalog without a mapping and XSD not supported
+- **WHEN** the handler is created
+- **THEN** the default DTD system id is used
+
+#### Scenario: Catalog failure
+- **GIVEN** the catalog cannot be read
+- **WHEN** the handler is created
+- **THEN** the stack trace goes to the error output and an XML document error carrying the cause is raised
+
+#### Scenario: Builder failure not wrapped
+- **GIVEN** the document builder cannot be created
+- **WHEN** the handler is created
+- **THEN** the original failure is reported unwrapped
+
+### Requirement: Start a new third-party supplier order document [SWHJ9-R-2775]
 ID: SWHJ9-R-2775
 Recovered from: LDG-L3-10-011
-The system SHALL, WHEN a new document is requested, create a fresh empty document and clear the order id, order date, shipping address and line items elements.
+WHEN a new third-party supplier order document is requested, the system SHALL create a fresh empty document and clear the order id, order date, shipping address and line items.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2775.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: New document is empty
+- **GIVEN** a document was built earlier with an order id and line items
+- **WHEN** a new document is requested
+- **THEN** the document is empty and has no order id, order date, shipping address or line items
 
-### Requirement: WHEN the document is copied, create the root element (LDG-L3-10-012)
+### Requirement: Build a supplier order document with required parts [SWHJ9-R-0954]
 ID: SWHJ9-R-0954
 Recovered from: LDG-L3-10-012
-The system SHALL, WHEN the document is copied, create the root element, declare `xmlns:tpaso` (namespace `http://www.w3.org/2000/xmlns/`, attribute prefix `xmlns:`), append the children in order, then append the root to the document. It SHALL serialize with the XSD public id if XSD is supported else the DTD public id, using the resolved system id and default encoding, with a freshly created transformer. GIVEN no order id, order date, shipping address or line item was set, THEN the corresponding part is null and appended without check; no validation of required parts occurs. Null parts are appended without a guard and calling twice would fail.
+The system SHALL build a supplier order document with a root element in the supplier order namespace holding, in order, the order id, order date, shipping address and line items, and SHALL serialize it identifying itself by the XSD public id when XSD is supported and otherwise by the DTD public id, with the resolved system id and the default encoding. WHEN the order id, order date, shipping address or at least one line item is missing, THEN the system SHALL refuse to build the document and report which one is missing. Building the document twice SHALL yield a document with exactly one root element.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0954.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Complete order builds
+- **GIVEN** order id, order date, shipping address and one line item are set
+- **WHEN** the document is built
+- **THEN** it has one root with the order id, order date, shipping address and line items in that order
 
-### Requirement: return the serialized document as a DOM source (LDG-L3-10-013)
+#### Scenario: Missing part reported
+- **GIVEN** no shipping address is set
+- **WHEN** the document is built
+- **THEN** building is refused and the report says the shipping address is missing
+
+#### Scenario: Missing line items reported
+- **GIVEN** no line item is set
+- **WHEN** the document is built
+- **THEN** building is refused and the report says the line items are missing
+
+#### Scenario: Built twice
+- **GIVEN** a complete order
+- **WHEN** the document is built two times
+- **THEN** the document contains exactly one root element
+
+### Requirement: Provide the built order document for processing [SWHJ9-R-2776]
 ID: SWHJ9-R-2776
 Recovered from: LDG-L3-10-013
-The system SHALL return the serialized document as a DOM source.
+WHEN the third-party supplier order document is requested for processing, the system SHALL provide its serialized content as readable XML input.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2776.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Document provided
+- **GIVEN** a document has been built
+- **WHEN** it is requested for processing
+- **THEN** the XML content equal to the built document is provided
 
-### Requirement: return the document serialized as a string in default (LDG-L3-10-014)
+### Requirement: Provide the order document as text [SWHJ9-R-2777]
 ID: SWHJ9-R-2777
 Recovered from: LDG-L3-10-014
-The system SHALL return the document serialized as a string in default encoding; GIVEN any exception, THEN it SHALL throw an XMLDocumentException wrapping the cause.
+WHEN the third-party supplier order document is requested as text, the system SHALL return it serialized in the default encoding. IF any error occurs, THEN the system SHALL fail with an XML document error carrying the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2777.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Document as text
+- **GIVEN** a document has been built
+- **WHEN** it is requested as text
+- **THEN** the serialized XML text is returned
 
-### Requirement: WHEN the order id is set, create the order (LDG-L3-10-015)
+#### Scenario: Serialization fails
+- **GIVEN** serializing the document fails
+- **WHEN** it is requested as text
+- **THEN** an XML document error carrying the cause is raised
+
+### Requirement: Put the order id into the supplier order document [SWHJ9-R-0955]
 ID: SWHJ9-R-0955
 Recovered from: LDG-L3-10-015
-The system SHALL, WHEN the order id is set, create the order id element via the utility; the class itself performs no null validation.
+WHEN the order id is set, the system SHALL carry it in the order id element of the supplier order document; setting it does not by itself reject a missing value.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0955.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order id carried
+- **GIVEN** order id PO-7 is set
+- **WHEN** the document is built
+- **THEN** the order id element holds PO-7
 
-### Requirement: WHEN the order date is set, create the order (LDG-L3-10-016)
+### Requirement: Put the order date into the supplier order document [SWHJ9-R-0956]
 ID: SWHJ9-R-0956
 Recovered from: LDG-L3-10-016
-The system SHALL, WHEN the order date is set, create the order date element with the date formatted `yyyy-MM-dd`. GIVEN a null date, THEN a NullPointerException occurs.
+WHEN the order date is set, the system SHALL carry it in the order date element formatted yyyy-MM-dd. WHEN the order date is missing, THEN the system SHALL refuse it with an error.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0956.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Date formatted
+- **GIVEN** the order date 5 March 2026
+- **WHEN** it is set
+- **THEN** the order date element holds 2026-03-05
 
-### Requirement: WHEN the shipping address is set, create the shipping (LDG-L3-10-017)
+#### Scenario: Missing date refused
+- **GIVEN** no date
+- **WHEN** the order date is set
+- **THEN** it is refused with an error
+
+### Requirement: Put the shipping address into the supplier order document [SWHJ9-R-0957]
 ID: SWHJ9-R-0957
 Recovered from: LDG-L3-10-017
-The system SHALL, WHEN the shipping address is set, create the shipping address element with its children in order; null-to-empty handling is in the utility, not in this class.
+WHEN the shipping address is set, the system SHALL carry it in the shipping address element with first name, last name, street, city, state, country, zip code, email and phone, in that order. A value that is not supplied SHALL appear as empty.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0957.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Address in order
+- **GIVEN** a complete shipping address
+- **WHEN** it is set and the document is built
+- **THEN** the address children appear in the order first name, last name, street, city, state, country, zip code, email, phone
 
-### Requirement: WHEN the first line item is added (line items (LDG-L3-10-018)
+#### Scenario: Value not supplied
+- **GIVEN** an address without email
+- **WHEN** it is set and the document is built
+- **THEN** the email element is present and empty
+
+### Requirement: Add line items to a third-party supplier order document [SWHJ9-R-3086]
 ID: SWHJ9-R-3086
 Recovered from: LDG-L3-10-018
-The system SHALL, WHEN the first line item is added (line items element null), create the line items element and add the line item to it; subsequent line items SHALL be added to the same line items element. The unit price SHALL be accepted as a float. No argument validation occurs and runtime exceptions propagate.
+The system SHALL, WHEN the first line item is added to the document, create the line items element and add the line item to it, and SHALL add subsequent line items to the same element. The unit price SHALL be accepted as a decimal number. The system SHALL NOT validate the arguments, and runtime errors SHALL be reported to the caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3086.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: First line item
+- **GIVEN** a document with no line items
+- **WHEN** a line item is added
+- **THEN** a line items element exists and holds that line item
+
+#### Scenario: Second line item
+- **GIVEN** a document with one line item
+- **WHEN** another line item is added
+- **THEN** both line items are in the same line items element
+
+#### Scenario: Decimal price
+- **GIVEN** a unit price of 10.5
+- **WHEN** a line item is added
+- **THEN** the line item is accepted with that price
 
 ### Requirement: use the fixed DTD public id -//Sun Microsystems, Inc (LDG-L5-7-002)
 ID: SWHJ9-R-2792
@@ -1745,28 +1252,6 @@ The system SHALL use the fixed DTD public id `-//Sun Microsystems, Inc. - J2EE B
 
 #### Scenario: Behaviour as recovered
 ID: SWHJ9-R-2792.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: use the default DTD system id /com/sun/j2ee/blueprints/supplierpo/rsrc/schemas/SupplierOrder.dtd (LDG-L5-7-003)
-ID: SWHJ9-R-2793
-Recovered from: LDG-L5-7-003
-The system SHALL use the default DTD system id `/com/sun/j2ee/blueprints/supplierpo/rsrc/schemas/SupplierOrder.dtd`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2793.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN reading a supplier order from XML without an (LDG-L5-7-004)
-ID: SWHJ9-R-2794
-Recovered from: LDG-L5-7-004
-The system SHALL, WHEN reading a supplier order from XML without an explicit validating flag, validate the document (default `true`).
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2794.01
 - **GIVEN** the condition stated in the requirement holds
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
@@ -1793,225 +1278,295 @@ ID: SWHJ9-R-0965.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: create a new supplier order with all fields null (LDG-L5-7-007)
+### Requirement: New supplier order is empty [SWHJ9-R-0966]
 ID: SWHJ9-R-0966
 Recovered from: LDG-L5-7-007
-The system SHALL create a new supplier order with all fields null, including order id, order date, shipping info and line items.
+The system SHALL create a new supplier order with no order id, no order date, no shipping info and no line items.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0966.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Empty new order
+- **GIVEN** a supplier order is newly created
+- **WHEN** its parts are read
+- **THEN** order id, order date, shipping info and line items are all absent
 
-### Requirement: set the shipping contact info of a supplier order (LDG-L5-7-008)
+### Requirement: Set the shipping contact of a supplier order [SWHJ9-R-2796]
 ID: SWHJ9-R-2796
 Recovered from: LDG-L5-7-008
-The system SHALL set the shipping contact info of a supplier order.
+The system SHALL let the shipping contact info of a supplier order be set, and the order SHALL then carry that contact info.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2796.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Shipping contact set
+- **GIVEN** a supplier order without shipping info
+- **WHEN** a shipping contact is set
+- **THEN** the order carries that shipping contact
 
-### Requirement: WHEN the first line item is added and the (LDG-L5-7-009)
+### Requirement: Add the first line item to a supplier order [SWHJ9-R-2797]
 ID: SWHJ9-R-2797
 Recovered from: LDG-L5-7-009
-The system SHALL, WHEN the first line item is added and the list does not exist, create the list and then append the line item.
+WHEN a line item is added to a supplier order that has no line items yet, the system SHALL create the line item list and then append the line item to it.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2797.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: First line item
+- **GIVEN** a supplier order with no line items
+- **WHEN** a line item is added
+- **THEN** the order has exactly that one line item
 
-### Requirement: WHEN no catalog URL is given, serialise to XML (LDG-L5-7-010)
-ID: SWHJ9-R-2798
-Recovered from: LDG-L5-7-010
-The system SHALL, WHEN no catalog URL is given, serialise to XML with a null catalog URL.
+#### Scenario: Second line item
+- **GIVEN** a supplier order with one line item
+- **WHEN** another line item is added
+- **THEN** the order has both line items in order of addition
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2798.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: WHEN a catalog URL is given, pass it to (LDG-L5-7-011)
+### Requirement: Identify the schema when writing a supplier order [SWHJ9-R-0967]
 ID: SWHJ9-R-0967
 Recovered from: LDG-L5-7-011
-The system SHALL, WHEN a catalog URL is given, pass it to the XML writer with the DTD public id; otherwise it SHALL pass the DTD public id and the DTD system id.
+WHEN a supplier order is written as XML, the system SHALL identify the document by the DTD public id. WHEN an entity catalog is given, the system SHALL resolve the schema location through it; otherwise the system SHALL use the default DTD system id.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0967.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: With catalog
+- **GIVEN** an entity catalog is given
+- **WHEN** a supplier order is written
+- **THEN** the document identifies the DTD public id and its location is resolved through the catalog
 
-### Requirement: WHEN the trace constant is true, print SupplierOrder.toXML: plus (LDG-L5-7-012)
+#### Scenario: Without catalog
+- **GIVEN** no entity catalog is given
+- **WHEN** a supplier order is written
+- **THEN** the document identifies the DTD public id and the default DTD system id
+
+### Requirement: Trace and report failure when writing a supplier order [SWHJ9-R-0968]
 ID: SWHJ9-R-0968
 Recovered from: LDG-L5-7-012
-The system SHALL, WHEN the trace constant is true, print `SupplierOrder.toXML: ` plus the XML to the error stream and return the string. GIVEN any exception during serialisation THEN the system SHALL wrap it in an XML document exception.
+WHEN tracing is enabled, the system SHALL print a trace line containing the supplier order XML to the error output and return the XML text. WHEN writing fails for any reason, THEN the system SHALL report an XML document error carrying the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0968.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Tracing on
+- **GIVEN** tracing is enabled
+- **WHEN** a supplier order is written
+- **THEN** the error output shows a trace line with the XML and the XML text is returned
 
-### Requirement: WHEN no explicit options are given, parse with a (LDG-L5-7-013)
+#### Scenario: Writing fails
+- **GIVEN** writing fails
+- **WHEN** a supplier order is written
+- **THEN** an XML document error carrying the cause is reported
+
+### Requirement: Read a supplier order from XML with default options [SWHJ9-R-2799]
 ID: SWHJ9-R-2799
 Recovered from: LDG-L5-7-013
-The system SHALL, WHEN no explicit options are given, parse with a null catalog URL and validation on (`true`), then build the order from the DOM.
+WHEN a supplier order is read from XML without explicit options, the system SHALL use no entity catalog, SHALL validate the document, and SHALL build the supplier order from the parsed document.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2799.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Valid document
+- **GIVEN** a valid supplier order XML document
+- **WHEN** it is read with no options
+- **THEN** a supplier order with the document's data is returned
 
-### Requirement: WHEN parsing from a string, always print the whole (LDG-L5-7-014)
+#### Scenario: Invalid document
+- **GIVEN** a supplier order XML document that violates its definition
+- **WHEN** it is read with no options
+- **THEN** reading fails with an XML document error
+
+### Requirement: Read a supplier order from text and report failures [SWHJ9-R-0969]
 ID: SWHJ9-R-0969
 Recovered from: LDG-L5-7-014
-The system SHALL, WHEN parsing from a string, always print the whole input XML to the error stream (not conditional on trace) and then parse it. GIVEN an XML document exception while parsing THEN the system SHALL print the root cause message to the error stream and throw a new XML document exception wrapping it; a null root cause causes a NullPointerException and other exception types are not caught.
+WHEN a supplier order is read from text, the system SHALL always print the whole input XML to the error output, not only when tracing, and then parse it. WHEN parsing fails, THEN the system SHALL report the failure message, using the underlying cause when there is one and the main error otherwise, and SHALL raise the normal XML document error carrying it.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0969.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Input printed
+- **GIVEN** tracing is off
+- **WHEN** a valid supplier order text is read
+- **THEN** the whole input appears on the error output and the order is parsed
 
-### Requirement: create a new document with the order as root (LDG-L5-7-015)
+#### Scenario: Failure with cause
+- **GIVEN** invalid XML with an underlying cause
+- **WHEN** it is read
+- **THEN** the cause message is reported and an XML document error is raised
+
+#### Scenario: Failure without cause
+- **GIVEN** invalid XML with no underlying cause
+- **WHEN** it is read
+- **THEN** the main error message is reported and an XML document error is raised, with no unexpected error
+
+### Requirement: Create a supplier order document with the order as root [SWHJ9-R-2800]
 ID: SWHJ9-R-2800
 Recovered from: LDG-L5-7-015
-The system SHALL create a new document with the order as root element.
+WHEN a supplier order is converted to an XML document, the system SHALL create a new document whose root element is the supplier order.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2800.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order as root
+- **GIVEN** a supplier order
+- **WHEN** it is converted to an XML document
+- **THEN** the document has one root element, the supplier order
 
-### Requirement: write elements in the order OrderId, OrderDate (yyyy-MM-dd), ShippingInfo (LDG-L5-7-016)
+### Requirement: Write supplier order elements in order [SWHJ9-R-2801]
 ID: SWHJ9-R-2801
 Recovered from: LDG-L5-7-016
-The system SHALL write elements in the order `OrderId`, `OrderDate` (`yyyy-MM-dd`), `ShippingInfo` wrapping the contact info, then each line item in order. GIVEN a null order date, shipping info or line items THEN a NullPointerException occurs.
+WHEN a supplier order is written as XML, the system SHALL write the elements in the order `OrderId`, `OrderDate` formatted `yyyy-MM-dd`, `ShippingInfo` wrapping the contact info, then each line item in order. IF the order date, shipping info or line items are missing, THEN the system SHALL refuse with a validation error naming the missing field.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2801.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Complete order
+- **GIVEN** an order with id, date 2026-12-25, shipping info and two line items
+- **WHEN** it is written as XML
+- **THEN** OrderId, OrderDate `2026-12-25`, ShippingInfo and the two line items appear in that order
 
-### Requirement: build the order from the root element of the (LDG-L5-7-017)
+#### Scenario: Missing order date
+- **GIVEN** an order without an order date
+- **WHEN** it is written as XML
+- **THEN** a validation error naming the order date is reported
+
+#### Scenario: Missing shipping info
+- **GIVEN** an order without shipping info
+- **WHEN** it is written as XML
+- **THEN** a validation error naming the shipping info is reported
+
+#### Scenario: Missing line items
+- **GIVEN** an order without line items
+- **WHEN** it is written as XML
+- **THEN** a validation error naming the line items is reported
+
+### Requirement: Build a supplier order from its XML document [SWHJ9-R-2802]
 ID: SWHJ9-R-2802
 Recovered from: LDG-L5-7-017
-The system SHALL build the order from the root element of the document.
+WHEN a supplier order is built from an XML document, the system SHALL take the data from the root element of the document.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2802.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order from root
+- **GIVEN** an XML document with a supplier order as root
+- **WHEN** the order is built
+- **THEN** the order carries the id, date, shipping info and line items of the root
 
-### Requirement: WHEN the node is an element named SupplierOrder, read (LDG-L5-7-018)
+### Requirement: Read a supplier order document and reject bad dates [SWHJ9-R-0970]
 ID: SWHJ9-R-0970
 Recovered from: LDG-L5-7-018
-The system SHALL, WHEN the node is an element named `SupplierOrder`, read the children in fixed order, with the first children read with flag `false` and later line items with `true`. GIVEN a missing or unparseable `OrderDate` THEN the system SHALL reset the date to the current date, swallow the exception and print `OrderDate: <message> reset to current date.` to the error stream. GIVEN a node that is not a `SupplierOrder` element THEN the system SHALL throw an XML document exception with `SupplierOrder element expected.`.
+WHEN a node is read as a supplier order, it SHALL be an element named `SupplierOrder`, and the system SHALL read its order id, order date, shipping info and line items in that fixed order. GIVEN the node is not a `SupplierOrder` element, THEN the system SHALL report an XML document error with `SupplierOrder element expected.`. GIVEN the `OrderDate` is missing or unreadable, THEN the system SHALL reject the order with a clear error stating the date problem and SHALL NOT replace the date with the current date.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0970.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Valid order read
+- **GIVEN** a SupplierOrder element with order id, date, shipping info and line items
+- **WHEN** it is read
+- **THEN** an order with those values is produced
 
-### Requirement: GIVEN no line items were added, return null rather (LDG-L5-7-021)
+#### Scenario: Wrong element
+- **GIVEN** an element named Invoice
+- **WHEN** it is read as a supplier order
+- **THEN** an XML document error with SupplierOrder element expected. is reported
+
+#### Scenario: Missing date rejected
+- **GIVEN** a SupplierOrder element without OrderDate
+- **WHEN** it is read
+- **THEN** it is rejected with an error stating the order date is missing
+
+#### Scenario: Unreadable date rejected
+- **GIVEN** a SupplierOrder with OrderDate 'tomorrow'
+- **WHEN** it is read
+- **THEN** it is rejected with an error stating the order date cannot be read
+
+### Requirement: Report absent line items as null [SWHJ9-R-0973]
 ID: SWHJ9-R-0973
 Recovered from: LDG-L5-7-021
-The system SHALL, GIVEN no line items were added, return null rather than an empty collection when line items are requested.
+WHEN the line items of a supplier order are requested and no line item was ever added, the system SHALL return null and not an empty collection.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0973.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: No line item added
+- **GIVEN** a new supplier order to which no line item was added
+- **WHEN** its line items are requested
+- **THEN** the result is null, not an empty collection
 
-### Requirement: on default construction of the supplier order XML document (LDG-L6-1-009)
+#### Scenario: Line item added
+- **GIVEN** a supplier order to which one line item was added
+- **WHEN** its line items are requested
+- **THEN** the result holds that one line item
+
+### Requirement: Default settings of supplier order XML handling [SWHJ9-R-2803]
 ID: SWHJ9-R-2803
 Recovered from: LDG-L6-1-009
-The system SHALL, on default construction of the supplier order XML document handler, use validating `true`, no entity catalog and the default schema URI `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-SupplierOrder 1.0//EN`.
+Unless configured otherwise, the system SHALL validate supplier order XML, use no entity catalog, and use the schema identified by the public id `-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD TPA-SupplierOrder 1.0//EN`.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2803.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Defaults
+- **GIVEN** no settings are given for supplier order XML handling
+- **WHEN** a supplier order document is handled
+- **THEN** it is validated against the TPA-SupplierOrder 1.0 definition without an entity catalog
 
-### Requirement: store the given URL, validating flag and schema URI (LDG-L6-1-010)
+### Requirement: Configure order transformation and fail on missing catalog [SWHJ9-R-0974]
 ID: SWHJ9-R-0974
 Recovered from: LDG-L6-1-010
-The system SHALL store the given URL, validating flag and schema URI for later transformation. GIVEN the style sheet catalog resource `/com/sun/j2ee/blueprints/supplier/rsrc/SupplierOrderStyleSheetCatalog.properties` is missing or unreadable, THEN it SHALL print `Can't access resource: ` or `Can't load from resource: ` to stderr and continue with an empty catalog. WHEN supportingXSD is non-null, it SHALL read a JVM system property named by the catalog value (suffix `.XSDSupport`), not parse the value as true/false. WHEN a style sheet path is configured and non-blank, it SHALL build the transformer from that style sheet; GIVEN the resource is not found, THEN it SHALL throw an error `Can't access style sheet: `; GIVEN compile fails, THEN it SHALL throw a wrapped error. WHEN no style sheet path is configured, it SHALL use the default transformer, with failure wrapped in an XML document error.
+The system SHALL keep the given location, validating flag and schema identifier of a supplier order document for later transformation. IF the style sheet catalog cannot be found or read, THEN order processing SHALL stop with a clear configuration error and SHALL NOT continue with an empty catalog. WHEN a style sheet is configured for the document type and its name is not blank, the system SHALL transform with that style sheet; IF the style sheet cannot be found, THEN it SHALL fail with the error `Can't access style sheet: `; IF the style sheet cannot be compiled, THEN it SHALL fail with an error that carries the cause. WHEN no style sheet is configured, the system SHALL use the default (identity) transformation, and a failure there SHALL be reported as an XML document error.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0974.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Catalog missing
+- **GIVEN** the style sheet catalog cannot be found
+- **WHEN** order processing is started
+- **THEN** processing stops with a clear configuration error and no order is processed with an empty catalog
 
-### Requirement: when a document is given as a string, parse (LDG-L6-1-011)
+#### Scenario: Style sheet not found
+- **GIVEN** a style sheet is configured for the document type but does not exist
+- **WHEN** a document of that type is transformed
+- **THEN** the transformation fails with the error `Can't access style sheet: `
+
+#### Scenario: Style sheet does not compile
+- **GIVEN** a configured style sheet that is invalid
+- **WHEN** a document is transformed
+- **THEN** the transformation fails with an error carrying the cause
+
+#### Scenario: No style sheet configured
+- **GIVEN** no style sheet is configured for the document type
+- **WHEN** a document is transformed
+- **THEN** the default transformation is applied and the document passes through
+
+### Requirement: Accept a supplier order document given as text [SWHJ9-R-2804]
 ID: SWHJ9-R-2804
 Recovered from: LDG-L6-1-011
-The system SHALL, when a document is given as a string, parse it as a stream source.
+WHEN a supplier order document is given as text, the system SHALL read the text as XML and process it as it would any other supplied document.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2804.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Text input
+- **GIVEN** valid supplier order XML as text
+- **WHEN** it is set as the document
+- **THEN** the supplier order is built from it
 
-### Requirement: when a document is set, clear the previous order (LDG-L6-1-012)
+### Requirement: Replace the supplier order when a document is set [SWHJ9-R-2805]
 ID: SWHJ9-R-2805
 Recovered from: LDG-L6-1-012
-The system SHALL, when a document is set, clear the previous order, then transform the source with the schema URI, catalog, validating and XSD flags and build the supplier order.
+WHEN a document is set, the system SHALL first discard the previous order, then transform the document using the configured schema, catalog and validation options, and build the supplier order from the result.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2805.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Second document replaces first
+- **GIVEN** a first document was set and its order built
+- **WHEN** a second document is set
+- **THEN** the order returned is the one from the second document
 
-### Requirement: GIVEN the command-line tool is run with 2 or (LDG-L6-1-013)
+### Requirement: Print usage when the command-line tool gets a wrong argument count [SWHJ9-R-0975]
 ID: SWHJ9-R-0975
 Recovered from: LDG-L6-1-013
-GIVEN the command-line tool is run with 2 or more arguments, THEN the system SHALL print usage and exit with code `1`. GIVEN no arguments, THEN the system SHALL fail with an uncaught array index error, with no usage message and no exit code `1`.
+The command-line tool SHALL run normally when given exactly one argument. WHEN it is run with no argument or with two or more arguments, it SHALL print a usage message and exit with code 1, and SHALL NOT end with an unhandled error.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0975.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: No arguments
+- **GIVEN** the tool is started without arguments
+- **WHEN** it runs
+- **THEN** a usage message is printed and the exit code is 1
 
-### Requirement: return the last parsed supplier order, or null if (LDG-L6-1-014)
+#### Scenario: Too many arguments
+- **GIVEN** the tool is started with two arguments
+- **WHEN** it runs
+- **THEN** a usage message is printed and the exit code is 1
+
+#### Scenario: One argument
+- **GIVEN** the tool is started with one argument
+- **WHEN** it runs
+- **THEN** it processes the argument and prints no usage message
+
+### Requirement: Return the last parsed supplier order [SWHJ9-R-0976]
 ID: SWHJ9-R-0976
 Recovered from: LDG-L6-1-014
-The system SHALL return the last parsed supplier order, or null if none was set or parsing failed.
+The system SHALL return the supplier order produced by the last successful parse of a supplier order document, and SHALL return null when no document was set or when parsing failed.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0976.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: After a successful parse
+- **GIVEN** a valid supplier order document was set and parsed
+- **WHEN** the supplier order is requested
+- **THEN** the order built from that document is returned
 
-### Requirement: append a line item added to a supplier order (LDG-L6-4-001)
+#### Scenario: Nothing set
+- **GIVEN** no document was ever set
+- **WHEN** the supplier order is requested
+- **THEN** null is returned
+
+#### Scenario: Parse failed
+- **GIVEN** a document that cannot be parsed was set
+- **WHEN** the supplier order is requested
+- **THEN** null is returned
+
+### Requirement: Add a line item to a stored supplier order [SWHJ9-R-2806]
 ID: SWHJ9-R-2806
 Recovered from: LDG-L6-4-001
-The system SHALL append a line item added to a supplier order to that order's line item collection.
+WHEN a line item is added to a stored supplier order, the system SHALL append it to the line items of that order.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2806.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Line item appended
+- **GIVEN** a stored order with one line item
+- **WHEN** another line item is added
+- **THEN** the order has both line items
 
 ### Requirement: WHEN a supplier order is created from a supplier (LDG-L6-4-002)
 ID: SWHJ9-R-2807
@@ -2024,38 +1579,60 @@ ID: SWHJ9-R-2807.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: WHEN a supplier order is post-created, create a contact (LDG-L6-4-003)
+### Requirement: Store contact and line items when a supplier order is created [SWHJ9-R-3088]
 ID: SWHJ9-R-3088
 Recovered from: LDG-L6-4-003
-The system SHALL, WHEN a supplier order is post-created, create a contact info from the shipping info and link it to the order, then create a line item for each line item of the order data with quantity shipped `0` and add it to the order. GIVEN a ServiceLocator failure during post-create, THEN the system SHALL fail creation with a create error whose message is `ServiceLocator Ex while persisting PO CMR : ` followed by the cause message. GIVEN the order data has no line items (null collection), THEN post-create SHALL fail with an unchecked null-pointer error because iteration occurs before the null check. GIVEN a failure other than a ServiceLocator failure (e.g. contact info or line item creation fails with a create error), THEN the system SHALL propagate it unwrapped to the caller.
+The system SHALL, WHEN a supplier order is created, create a contact info from the shipping info and link it to the order, then create a line item for each line item of the order data with quantity shipped `0` and add it to the order. WHEN the order data has no line items (missing or empty), the system SHALL create the order with no line items and SHALL NOT fail with an unexpected error. IF a required service cannot be reached during creation, THEN the system SHALL fail the creation with a create error whose message is `ServiceLocator Ex while persisting PO CMR : ` followed by the message of the cause. IF any other failure occurs, such as creating the contact info or a line item, THEN the system SHALL report that failure to the caller unchanged.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3088.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order with line items
+- **GIVEN** order data with shipping info and two line items
+- **WHEN** the order is created
+- **THEN** a linked contact info exists and two line items with quantity shipped 0 are added
 
-### Requirement: WHEN all items of a supplier order are requested (LDG-L6-4-004)
+#### Scenario: No line items
+- **GIVEN** order data with a missing or empty line item collection
+- **WHEN** the order is created
+- **THEN** the order is created with no line items and no unexpected error
+
+#### Scenario: Service unreachable
+- **GIVEN** a required service cannot be reached
+- **WHEN** the order is created
+- **THEN** creation fails with a create error whose message starts with `ServiceLocator Ex while persisting PO CMR : ` followed by the cause message
+
+#### Scenario: Line item creation fails
+- **GIVEN** creating a line item fails
+- **WHEN** the order is created
+- **THEN** that failure is reported unchanged
+
+### Requirement: Return all line items of a supplier order [SWHJ9-R-2808]
 ID: SWHJ9-R-2808
 Recovered from: LDG-L6-4-004
-The system SHALL, WHEN all items of a supplier order are requested, return null if the line item collection is null; otherwise return a new list containing the data object of each line item.
+The system SHALL, WHEN all line items of a supplier order are requested, return nothing (null) if the order has no line item collection, and otherwise SHALL return a new list holding the data of each line item of the order.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2808.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order with line items
+- **GIVEN** a stored supplier order with three line items
+- **WHEN** all line items of the order are requested
+- **THEN** a new list with the data of those three line items is returned
 
-### Requirement: WHEN supplier order data is requested, return a supplier (LDG-L6-4-005)
+#### Scenario: Order without line item collection
+- **GIVEN** a stored supplier order that has no line item collection
+- **WHEN** all line items of the order are requested
+- **THEN** nothing (null) is returned
+
+### Requirement: Return supplier order data with shipping info and status [SWHJ9-R-0977]
 ID: SWHJ9-R-0977
 Recovered from: LDG-L6-4-005
-The system SHALL, WHEN supplier order data is requested, return a supplier order with the order id, order date and the data of every line item, excluding the status; shipping info SHALL be set from the new object's own (null) shipping info, so contact info is not copied. GIVEN the line item collection is null, THEN the request SHALL fail with an unchecked null-pointer error because no null check precedes iteration.
+WHEN supplier order data is requested for a stored order, the system SHALL return the order id, order date, the shipping info taken from the order's stored contact info, the status, and the data of every line item. IF the order has no line item collection, THEN the request SHALL return no line items and SHALL NOT fail with an unexpected error.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0977.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Full order data
+- **GIVEN** a stored order with contact info, status `PENDING` and two line items
+- **WHEN** its data is requested
+- **THEN** the data holds the order id, date, shipping info from the contact info, the status and both line items
+
+#### Scenario: Order without line items
+- **GIVEN** a stored order whose line item collection does not exist
+- **WHEN** its data is requested
+- **THEN** the data is returned with no line items and no unexpected error occurs
 
 ### Requirement: build the supplier PO with the order id, the (LDG-L7-3-008)
 ID: SWHJ9-R-0980
@@ -2068,27 +1645,50 @@ ID: SWHJ9-R-0980.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: when the order fulfillment facade is created, build the (LDG-L7-5-001)
+### Requirement: Prepare order fulfilment for use [SWHJ9-R-2809]
 ID: SWHJ9-R-2809
 Recovered from: LDG-L7-5-001
-The system SHALL, when the order fulfillment facade is created, build the invoice document handler and the supplier order document handler from the configured catalog URL, validation flags and supplier order schema, and look up the purchase order and inventory data access homes. GIVEN an XML document error or a service lookup error occurs during creation, THEN the system SHALL fail the creation with a runtime error wrapping the cause.
+The system SHALL, WHEN the order fulfilment service is created, make ready the handling of invoice documents and supplier order documents using the configured entity catalog address, the configured validation switches and the configured supplier order schema, and make ready access to the stored purchase orders and the stored inventory. IF a document handling error or a failure to reach a required store occurs during creation, THEN the system SHALL fail the creation with a runtime error that carries the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2809.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Creation succeeds
+- **GIVEN** valid configuration and available purchase order and inventory stores
+- **WHEN** the order fulfilment service is created
+- **THEN** the service is ready to process purchase orders
 
-### Requirement: look up inventory by the line item's item id (LDG-L7-5-002)
+#### Scenario: Document handling fails
+- **GIVEN** the document handlers cannot be set up from the configuration
+- **WHEN** the order fulfilment service is created
+- **THEN** creation fails with a runtime error carrying the cause
+
+#### Scenario: Store unavailable
+- **GIVEN** the purchase order store or the inventory store cannot be reached
+- **WHEN** the order fulfilment service is created
+- **THEN** creation fails with a runtime error carrying the cause
+
+### Requirement: Reserve inventory for a line item [SWHJ9-R-3089]
 ID: SWHJ9-R-3089
 Recovered from: LDG-L7-5-002
-The system SHALL look up inventory by the line item's item id and, WHEN the inventory quantity is less than the line item quantity, return `false` and leave inventory unreduced; otherwise it SHALL reduce inventory by the line item quantity and return `true`. GIVEN an inventory quantity equal to the line quantity, THEN the system SHALL treat it as sufficient (only strictly less fails). GIVEN no inventory record exists for the item, THEN the system SHALL swallow the error and return `false`, so the item is not fulfilled now.
+The system SHALL look up the inventory of the line item's item id. WHEN the inventory quantity is less than the line item quantity, the system SHALL answer `false` and leave the inventory unchanged. Otherwise the system SHALL reduce the inventory by the line item quantity and answer `true`; an inventory quantity equal to the line quantity SHALL count as sufficient. IF no inventory record exists for the item, THEN the system SHALL answer `false` without reporting an error, so the item is not fulfilled now.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3089.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Not enough stock
+- **GIVEN** inventory of 3 and a line quantity of 5
+- **WHEN** the check is made
+- **THEN** false is answered and inventory stays 3
+
+#### Scenario: Exactly enough stock
+- **GIVEN** inventory of 5 and a line quantity of 5
+- **WHEN** the check is made
+- **THEN** true is answered and inventory becomes 0
+
+#### Scenario: More than enough
+- **GIVEN** inventory of 8 and a line quantity of 5
+- **WHEN** the check is made
+- **THEN** true is answered and inventory becomes 3
+
+#### Scenario: Unknown item
+- **GIVEN** no inventory record for the item
+- **WHEN** the check is made
+- **THEN** false is answered and no error is reported
 
 ### Requirement: create an invoice with the order id from the (LDG-L7-5-003)
 ID: SWHJ9-R-2810
@@ -2101,148 +1701,300 @@ ID: SWHJ9-R-2810.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: when processing an order, skip a line item whose (LDG-L7-5-004)
+### Requirement: Ship line items when an order is processed [SWHJ9-R-0981]
 ID: SWHJ9-R-0981
 Recovered from: LDG-L7-5-004
-The system SHALL, when processing an order, skip a line item whose quantity equals its quantity shipped. WHEN the inventory check fails for a line item, the system SHALL mark the order as not all available and skip the item, leaving it unshipped. WHEN the inventory check succeeds, the system SHALL set the quantity shipped to the quantity, record the item as completed and mark an invoice as required. WHEN all items remain available after the loop (including orders where every item was already shipped or none was shipped in this pass), the system SHALL set the purchase order status to `COMPLETED`.
+WHEN an order is processed, the system SHALL skip every line item whose quantity equals its quantity shipped. For each other line item the system SHALL check inventory: IF the check fails, the order SHALL be treated as not fully available and the item SHALL stay unshipped; IF the check succeeds, the system SHALL set the quantity shipped to the quantity, record the item as completed and mark an invoice as required. The system SHALL set the purchase order status to `COMPLETED` only when the order has at least one line item and every line item is fully shipped. An order with no line items SHALL NOT be marked `COMPLETED`.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0981.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: All lines shipped
+- **GIVEN** an order with two lines and enough inventory for both
+- **WHEN** the order is processed
+- **THEN** both lines have quantity shipped equal to quantity, an invoice is required and the status is `COMPLETED`
 
-### Requirement: WHEN an invoice is required (at least one item (LDG-L7-5-005)
+#### Scenario: One line short of stock
+- **GIVEN** an order with two lines and enough inventory for only one
+- **WHEN** the order is processed
+- **THEN** the first line is shipped, the second stays unshipped and the status is not `COMPLETED`
+
+#### Scenario: Already shipped line skipped
+- **GIVEN** an order whose lines are all already fully shipped
+- **WHEN** the order is processed
+- **THEN** no inventory is reduced, no invoice is required and the status is `COMPLETED`
+
+#### Scenario: Order without lines
+- **GIVEN** an order with no line items
+- **WHEN** the order is processed
+- **THEN** the status is not set to `COMPLETED`
+
+### Requirement: Create the invoice or undo the fulfilment [SWHJ9-R-0982]
 ID: SWHJ9-R-0982
 Recovered from: LDG-L7-5-005
-The system SHALL, WHEN an invoice is required (at least one item shipped in this pass), create and return the invoice XML, otherwise return null; the `COMPLETED` status is already set before invoice creation. GIVEN invoice creation raises an XML document error, THEN the system SHALL print the message prefixed `OrderFulfillmentFacade` to standard output, return null, and keep the inventory reductions and shipped quantities already made. GIVEN some items cannot be fulfilled, THEN the system SHALL leave the order status unchanged (not `COMPLETED`), keep the order eligible for later fulfilment and keep items shipped so far (partial shipment).
+WHEN at least one line item was shipped while processing an order, the system SHALL create the invoice and return its XML; otherwise it SHALL return null. IF the invoice cannot be created, THEN the system SHALL undo the whole fulfilment of that order (inventory reductions, quantities shipped and status) and SHALL report the failure to the caller. WHEN some line items cannot be fulfilled, the system SHALL leave the order status unchanged (not `COMPLETED`), keep the order eligible for later fulfilment and keep the items shipped so far.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0982.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoice created
+- **GIVEN** an order of which one line is shipped
+- **WHEN** the order is processed
+- **THEN** the invoice XML is returned
 
-### Requirement: WHEN purchase order XML is received, parse it into (LDG-L7-5-006)
+#### Scenario: Nothing shipped
+- **GIVEN** an order for which no line can be shipped
+- **WHEN** the order is processed
+- **THEN** null is returned and nothing changes
+
+#### Scenario: Invoice creation fails
+- **GIVEN** an order whose lines are shipped but whose invoice cannot be created
+- **WHEN** the order is processed
+- **THEN** inventory, quantities shipped and status are as before processing and the failure is reported
+
+#### Scenario: Partial shipment
+- **GIVEN** an order where only some lines can be fulfilled
+- **WHEN** the order is processed
+- **THEN** the shipped lines stay shipped, the status stays unchanged and the order can be fulfilled later
+
+### Requirement: Process a purchase order received as XML [SWHJ9-R-2811]
 ID: SWHJ9-R-2811
 Recovered from: LDG-L7-5-006
-The system SHALL, WHEN purchase order XML is received, parse it into a supplier order, persist it, try to fulfil it and return the invoice XML or null. GIVEN a create error or an XML document error, THEN the system SHALL propagate it to the caller.
+The system SHALL, WHEN purchase order XML is received, read it as a supplier order, store it, try to fulfil it and return the invoice XML, or nothing (null) if no invoice results. IF storing the order fails or the XML cannot be handled, THEN the system SHALL report that error to the caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2811.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Order fully or partly shipped
+- **GIVEN** a valid purchase order XML whose items are in stock
+- **WHEN** the XML is processed
+- **THEN** the order is stored, fulfilment is attempted and the invoice XML is returned
 
-### Requirement: find orders with status PENDING and attempt fulfilment of (LDG-L7-5-007)
+#### Scenario: Nothing shipped
+- **GIVEN** a valid purchase order XML whose items are out of stock
+- **WHEN** the XML is processed
+- **THEN** the order is stored and null is returned
+
+#### Scenario: Invalid XML
+- **GIVEN** purchase order XML that cannot be read
+- **WHEN** the XML is processed
+- **THEN** an XML document error is reported to the caller
+
+#### Scenario: Storing fails
+- **GIVEN** the order cannot be stored
+- **WHEN** the XML is processed
+- **THEN** the creation error is reported to the caller
+
+### Requirement: Fulfil pending orders [SWHJ9-R-3081]
 ID: SWHJ9-R-3081
 Recovered from: LDG-L7-5-007
-The system SHALL find orders with status `PENDING` and attempt fulfilment of each, adding each produced invoice to the returned collection and omitting null invoices. GIVEN an XML document error is thrown while processing an order, THEN the system SHALL swallow it and print `OrderFulfillmentFacade:` followed by the exception. GIVEN no pending orders are found (null) or none yield invoices, THEN the system SHALL return an empty collection. GIVEN the finder fails, THEN the system SHALL propagate the error to the caller.
+The system SHALL find the orders with status `PENDING` and attempt to fulfil each, returning a collection of the invoices produced and leaving out orders that produce none. IF an order fails because of a document error, THEN the system SHALL record the failure in the application's error log or alert together with the order id, and SHALL still process the remaining pending orders. IF no pending orders are found or none yield an invoice, THEN the system SHALL return an empty collection. IF finding the pending orders fails, THEN the system SHALL report the error to the caller.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3081.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoices collected
+- **GIVEN** three pending orders, two of which ship
+- **WHEN** pending orders are processed
+- **THEN** a collection of two invoices is returned
 
-### Requirement: WHEN the supplier inventory request servlet is initialised, look (LDG-L8-2-001)
+#### Scenario: Document error on one order
+- **GIVEN** three pending orders and the second has a document error
+- **WHEN** pending orders are processed
+- **THEN** the failure is recorded with the second order's id and the other two are still processed
+
+#### Scenario: No pending orders
+- **GIVEN** no order has status `PENDING`
+- **WHEN** pending orders are processed
+- **THEN** an empty collection is returned
+
+#### Scenario: Search fails
+- **GIVEN** the search for pending orders fails
+- **WHEN** pending orders are processed
+- **THEN** the error is reported to the caller
+
+### Requirement: Report supplier inventory request handler unavailable when services are missing [SWHJ9-R-2817]
 ID: SWHJ9-R-2817
 Recovered from: LDG-L8-2-001
-The system SHALL, WHEN the supplier inventory request servlet is initialised, look up the inventory local home and the order fulfillment facade local home and create the facade used to process pending purchase orders. GIVEN a lookup or creation error occurs WHEN initialising THEN the system SHALL only print the error and continue with null references.
+The system SHALL, WHEN the supplier inventory request handler starts, make ready the inventory service and the order fulfilment service used to process pending purchase orders. IF either service cannot be found or created, THEN the system SHALL log the failure and the handler SHALL report itself unavailable instead of continuing with missing services.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2817.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Services available
+- **GIVEN** the inventory service and order fulfilment service can be found and created
+- **WHEN** the handler starts
+- **THEN** the handler accepts inventory requests
 
-### Requirement: WHEN a request parameter name (trimmed) starts with item_ (LDG-L8-2-002)
+#### Scenario: Service missing
+- **GIVEN** the inventory service or order fulfilment service cannot be found or created
+- **WHEN** the handler starts
+- **THEN** the failure is logged and the handler reports itself unavailable
+
+### Requirement: Update inventory quantities from the update page [SWHJ9-R-0983]
 ID: SWHJ9-R-0983
 Recovered from: LDG-L8-2-002
-The system SHALL, WHEN a request parameter name (trimmed) starts with `item_`, take the item id as the rest of the name after `item_`. WHEN parameter `qty_<itemId>` is null or empty THEN the system SHALL skip the item with no update. WHEN the parsed quantity is `0` or greater THEN the system SHALL find the inventory by item id and set its quantity to the value; negative quantities are ignored. GIVEN a FinderException occurs on an item WHEN updating THEN the system SHALL print it only, abort the remaining loop, keep earlier updates, and proceed to process purchase orders and commit. GIVEN a non-numeric quantity WHEN updating THEN the NumberFormatException SHALL be uncaught.
+WHEN the inventory update page is submitted, the system SHALL, for each item marked for update, set the item's stock quantity to the new quantity entered, except that an item with a blank new quantity SHALL be skipped without change and a negative quantity SHALL be ignored; a quantity of 0 or more SHALL be applied. After the updates the system SHALL process the pending purchase orders. IF an item cannot be found during the update, or an invoice cannot be sent, THEN the system SHALL roll back all changes made by that request and report the failure to the user. IF a new quantity is not a number, THEN the system SHALL roll back all changes and show an error page.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0983.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Valid update
+- **GIVEN** items A and B exist and both are marked with new quantities 5 and 0
+- **WHEN** the page is submitted
+- **THEN** A has quantity 5, B has quantity 0 and pending purchase orders are processed
 
-### Requirement: for each invoice in the collection, build a transition (LDG-L8-2-003)
+#### Scenario: Blank and negative quantities
+- **GIVEN** item A has a blank new quantity and item B has -3
+- **WHEN** the page is submitted
+- **THEN** neither item changes
+
+#### Scenario: Unknown item
+- **GIVEN** item A is valid and item B does not exist
+- **WHEN** the page is submitted
+- **THEN** item A is not changed either and the user is told the update failed
+
+#### Scenario: Invoice cannot be sent
+- **GIVEN** a valid update that makes a pending order fulfilable but the invoice cannot be sent
+- **WHEN** the page is submitted
+- **THEN** all changes of the request are rolled back and the failure is reported
+
+#### Scenario: Non-numeric quantity
+- **GIVEN** an item marked for update with the text `abc`
+- **WHEN** the page is submitted
+- **THEN** no change remains and an error page is shown
+
+### Requirement: Roll back and report failure when an item or invoice fails [SWHJ9-R-2818]
 ID: SWHJ9-R-2818
 Recovered from: LDG-L8-2-003
-The system SHALL, for each invoice in the collection, build a transition delegate from the configured class name, set it up and perform a transition with the invoice XML. GIVEN a service-locator or transition error WHEN sending an invoice THEN the system SHALL print and swallow it.
+The system SHALL, WHEN processing an inventory update request, send an invoice for each invoice produced by the pending purchase order processing. IF an item cannot be found during the inventory update or an invoice cannot be sent, THEN the system SHALL roll back all changes made by that request and report the failure to the user.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2818.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoices sent
+- **GIVEN** an inventory update that produces two invoices and both can be sent
+- **WHEN** the request is processed
+- **THEN** both invoices are sent and the changes are kept
 
-### Requirement: WHEN a GET request is received, set the fromDoGet (LDG-L8-2-004)
+#### Scenario: Invoice cannot be sent
+- **GIVEN** an inventory update that produces an invoice which cannot be sent
+- **WHEN** the request is processed
+- **THEN** all changes of the request are rolled back and the failure is reported to the user
+
+#### Scenario: Item not found
+- **GIVEN** an inventory update naming an item that does not exist
+- **WHEN** the request is processed
+- **THEN** all changes of the request are rolled back and the failure is reported to the user
+
+### Requirement: Decide GET or POST separately for each request [SWHJ9-R-2819]
 ID: SWHJ9-R-2819
 Recovered from: LDG-L8-2-004
-The system SHALL, WHEN a GET request is received, set the fromDoGet flag to true, delegate to the POST handling, then reset the flag to false.
+The system SHALL handle a request that arrives as a GET with the same processing as a POST, and SHALL decide for each request on its own whether it arrived as a GET or a POST, never sharing that decision between concurrent requests.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2819.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: GET gets the GET outcome
+- **GIVEN** a GET request arrives
+- **WHEN** it is handled
+- **THEN** the system shows the entry page, as for any GET
 
-### Requirement: forward to /index.jsp WHEN the request came via GET (LDG-L8-2-005)
+#### Scenario: Concurrent POST unaffected by GET
+- **GIVEN** a GET request is being handled while a POST request naming the logout screen arrives
+- **WHEN** both are handled
+- **THEN** the POST request shows the logout page and the GET request shows the entry page
+
+#### Scenario: Request after a GET
+- **GIVEN** a GET request has just been handled
+- **WHEN** a POST request naming the display inventory screen arrives
+- **THEN** the system shows the inventory display page and treats the request as a POST
+
+### Requirement: Choose the supplier page for each request [SWHJ9-R-2820]
 ID: SWHJ9-R-2820
 Recovered from: LDG-L8-2-005
-The system SHALL forward to `/index.jsp` WHEN the request came via GET. WHEN a POST has currentScreen (trimmed) equal to `logout` THEN the system SHALL forward to `/logout.jsp`; GIVEN currentScreen is missing THEN a NullPointerException occurs. WHEN currentScreen equals `displayinventory` THEN the system SHALL forward to `/displayinventory.jsp`.
+The system SHALL show the entry page WHEN a request arrives as a GET. WHEN a request arrives as a POST naming the logout screen, the system SHALL show the logout page. WHEN a POST names the display inventory screen, the system SHALL show the inventory display page. IF the screen name is missing or not recognised, THEN the system SHALL respond with a clear error or the default page, and SHALL NOT crash or return an empty response. Surrounding whitespace in the screen name SHALL be ignored.
 
-#### Scenario: Surface displayed and used
-ID: SWHJ9-R-2820.01
-- **GIVEN** the user opens this page
-- **WHEN** the page is displayed and its controls are used
-- **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
+#### Scenario: GET shows entry page
+- **GIVEN** a GET request
+- **WHEN** it is handled
+- **THEN** the entry page is shown
 
-### Requirement: WHEN currentScreen equals updateinventory, begin a transaction, update inventory (LDG-L8-2-006)
+#### Scenario: Logout
+- **GIVEN** a POST naming the logout screen, with surrounding spaces
+- **WHEN** it is handled
+- **THEN** the logout page is shown
+
+#### Scenario: Display inventory
+- **GIVEN** a POST naming the display inventory screen
+- **WHEN** it is handled
+- **THEN** the inventory display page is shown
+
+#### Scenario: Missing screen name
+- **GIVEN** a POST with no screen name
+- **WHEN** it is handled
+- **THEN** a clear error or the default page is shown, not a crash or empty response
+
+#### Scenario: Unknown screen name
+- **GIVEN** a POST with an unrecognised screen name
+- **WHEN** it is handled
+- **THEN** a clear error or the default page is shown, not an empty response
+
+### Requirement: Apply an inventory update request all or nothing [SWHJ9-R-3090]
 ID: SWHJ9-R-3090
 Recovered from: LDG-L8-2-006
-The system SHALL, WHEN currentScreen equals `updateinventory`, begin a transaction, update inventory, process pending purchase orders, send invoices, commit, and forward to `/back.jsp`. GIVEN a handled exception WHEN doing so THEN the system SHALL only print it, with no forward, no rollback and an empty response; sendInvoices swallows its own exceptions so the commit still occurs; a NumberFormatException is not caught, leaving the transaction open and propagating; a FinderException is caught in the update so commit proceeds. WHEN currentScreen matches none of `logout`, `displayinventory`, `updateinventory` THEN the system SHALL produce no forward and no response. The logout and displayinventory checks SHALL be independent, not else-if, and processing continues after a forward.
+The system SHALL, WHEN the inventory update is submitted, update the inventory, process the pending purchase orders and send the invoices as one all-or-nothing operation, and then show the inventory-updated page. IF any step fails, including a non-numeric quantity, THEN the system SHALL roll back the whole operation, make no changes and show the user an error page. IF the submitted screen is not recognised, THEN the system SHALL respond with a clear error or the default page, not an empty response. The logout and inventory display requests SHALL work independently of the update request.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-3090.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Successful update
+- **GIVEN** valid new quantities for items
+- **WHEN** the update is submitted
+- **THEN** inventory is updated, pending orders processed, invoices sent, and the inventory-updated page is shown
 
-### Requirement: WHEN the supplier order message-driven bean is created, create (LDG-L8-2-007)
+#### Scenario: Non-numeric quantity
+- **GIVEN** a new quantity of `abc`
+- **WHEN** the update is submitted
+- **THEN** nothing is changed and an error page is shown
+
+#### Scenario: Invoice cannot be sent
+- **GIVEN** an update whose invoice cannot be sent
+- **WHEN** the update is submitted
+- **THEN** all changes are rolled back and an error page is shown
+
+#### Scenario: Unrecognised screen
+- **GIVEN** a request naming an unknown screen
+- **WHEN** it is submitted
+- **THEN** a clear error or the default page is shown, not an empty response
+
+### Requirement: Prepare the supplier order consumer [SWHJ9-R-2821]
 ID: SWHJ9-R-2821
 Recovered from: LDG-L8-2-007
-The system SHALL, WHEN the supplier order message-driven bean is created, create the order facade and a transition delegate from the configured class name and set it up. GIVEN a CreateException, TransitionException or ServiceLocatorException THEN the system SHALL rethrow it as an EJBException.
+The system SHALL, WHEN the supplier order consumer starts, make ready the order fulfilment service and the sender used to deliver invoices, built from the configured sender name. IF the order fulfilment service, the sender or its lookup cannot be set up, THEN the system SHALL fail the start with a runtime error that carries the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2821.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Start succeeds
+- **GIVEN** the order fulfilment service and the configured sender can be set up
+- **WHEN** the consumer starts
+- **THEN** it is ready to receive supplier order messages
 
-### Requirement: WHEN a text message is received, process the PO (LDG-L8-2-008)
+#### Scenario: Setup fails
+- **GIVEN** the configured sender cannot be set up
+- **WHEN** the consumer starts
+- **THEN** the start fails with a runtime error carrying the cause
+
+### Requirement: Process a received supplier order message [SWHJ9-R-2822]
 ID: SWHJ9-R-2822
 Recovered from: LDG-L8-2-008
-The system SHALL, WHEN a text message is received, process the PO XML and, WHEN processing returns a non-null invoice, send the invoice via a transition; WHEN null (not shipped) nothing is sent and it waits for inventory. GIVEN a TransitionException, CreateException, XMLDocumentException or JMSException THEN the system SHALL rethrow it as an EJBException.
+The system SHALL, WHEN a text message is received, process the purchase order XML it holds. WHEN processing returns an invoice, the system SHALL send the invoice. WHEN processing returns nothing (the order was not shipped), the system SHALL send nothing and the order waits for inventory. IF sending the invoice, storing the order, reading the XML or reading the message fails, THEN the system SHALL fail the handling of the message with a runtime error that carries the cause.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2822.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Invoice produced
+- **GIVEN** a message with a purchase order that can be shipped
+- **WHEN** the message is received
+- **THEN** the invoice is sent
 
-### Requirement: GIVEN concurrent requests WHEN handled THEN the system SHALL (LDG-L8-2-011)
+#### Scenario: Not shipped
+- **GIVEN** a message with a purchase order that cannot be shipped
+- **WHEN** the message is received
+- **THEN** nothing is sent and the order waits for inventory
+
+#### Scenario: Invalid XML
+- **GIVEN** a message with unreadable XML
+- **WHEN** the message is received
+- **THEN** handling fails with a runtime error carrying the cause
+
+#### Scenario: Invoice cannot be sent
+- **GIVEN** an invoice is produced but sending fails
+- **WHEN** the message is received
+- **THEN** handling fails with a runtime error carrying the cause
+
+### Requirement: Keep request state separate per concurrent request [SWHJ9-R-0984]
 ID: SWHJ9-R-0984
 Recovered from: LDG-L8-2-011
-GIVEN concurrent requests WHEN handled THEN the system SHALL share the fromDoGet flag across them, so a request can see another request's flag value.
+The system SHALL keep the information about each request, including whether it arrived as a GET or a POST, separate for every request, and SHALL NOT share any request state between concurrent requests, so that no request can see or be affected by the state of another request.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0984.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: GET and POST at the same time
+- **GIVEN** a GET request and a POST request are being handled at the same time
+- **WHEN** both are processed
+- **THEN** the GET request is treated as a GET and the POST request is treated as a POST, and neither is affected by the other
+
+#### Scenario: Many simultaneous requests
+- **GIVEN** many GET and POST requests arrive concurrently
+- **WHEN** each is processed
+- **THEN** every request gets the response that matches its own method
 
 ### Requirement: transform an incoming supplier order document in the TPA (SUP-SUPPLIER-FULFILMENT-INTEGRATION-0001)
 ID: SWHJ9-R-0991
@@ -2288,16 +2040,20 @@ ID: SWHJ9-R-0994.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: show a supplier entry page titled Java Pet Store (SUP-SUPPLIER-FULFILMENT-SCREEN-0001)
+### Requirement: Show the supplier entry page [SWHJ9-R-0995]
 ID: SWHJ9-R-0995
 Recovered from: SUP-SUPPLIER-FULFILMENT-SCREEN-0001
-The system SHALL show a supplier entry page titled `Java Pet Store - Supplier application` with a link `Click here to enter Supplier` leading to the supplier's order processing entry point.
+The system SHALL show an entry page titled `Java Pet Store - Supplier application` with a link `Click here to enter Supplier`; following the link SHALL lead the user into the supplier application's order processing.
 
-#### Scenario: Surface displayed and used
-ID: SWHJ9-R-0995.01
-- **GIVEN** the user opens this page
-- **WHEN** the page is displayed and its controls are used
-- **THEN** the title, text, fields and controls stated above are shown, and each control behaves as stated
+#### Scenario: Entry page shown
+- **GIVEN** a user opens the supplier application's entry page
+- **WHEN** the page loads
+- **THEN** the title is `Java Pet Store - Supplier application` and the link `Click here to enter Supplier` is shown
+
+#### Scenario: Follow the link
+- **GIVEN** the entry page is shown
+- **WHEN** the user clicks `Click here to enter Supplier`
+- **THEN** the user reaches the supplier application's first screen
 
 ### Requirement: start the supplier's inventory with 29 inventory rows, EST-1 (SUP-DATA-MODEL-ENTITY-0001)
 ID: SWHJ9-R-0990
@@ -2387,16 +2143,20 @@ ID: SWHJ9-R-2826.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: define a legacy supplier order document with root SupplierOrder (XMLD-SUPPFUL-INT-0009)
+### Requirement: Define the legacy supplier order document [SWHJ9-R-0996]
 ID: SWHJ9-R-0996
 Recovered from: XMLD-SUPPFUL-INT-0009
-The system SHALL define a legacy supplier order document with root `SupplierOrder` containing, in order, `orderid`, `orderdate`, `shipaddress` and one or more `lineitem`; `shipaddress` holds `firstname`, `lastname`, `street`, `city`, `state`, `country` and `zip`.
+The system SHALL define a legacy supplier order document with the root `SupplierOrder` containing, in order, `orderid`, `orderdate`, `shipaddress` and one or more `LineItem` elements, each named exactly as the shared line item definition names its element. `shipaddress` SHALL hold `firstname`, `lastname`, `street`, `city`, `state`, `country` and `zip`.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0996.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Valid document
+- **GIVEN** a document with orderid, orderdate, shipaddress and one `LineItem`
+- **WHEN** it is validated
+- **THEN** it is accepted
+
+#### Scenario: Missing line item
+- **GIVEN** a document with no line item element
+- **WHEN** it is validated
+- **THEN** it is refused
 
 ### Requirement: validate supplier order XML (supplier.xml.validation.SupplierOrder=true) and SHALL NOT validate (CONF-SUPPLIER-FULFILMENT-REQ-0001)
 ID: SWHJ9-R-0927
@@ -2409,49 +2169,100 @@ ID: SWHJ9-R-0927.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: store stock per item keyed by item_id (max 10) (DDL-DM-ENT-0008)
+### Requirement: Store stock quantity per item [SWHJ9-R-0021]
 ID: SWHJ9-R-0021
 Recovered from: DDL-DM-ENT-0008
-The system SHALL store stock per item keyed by `item_id` (max 10), with integer `quantity` required.
+The system SHALL store stock per item, identified by an item id of at most 10 characters, with a required whole-number quantity.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0021.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Store an item with quantity
+- **GIVEN** no stock exists for item id EST-1
+- **WHEN** stock for EST-1 with quantity 10000 is stored
+- **THEN** the stock of EST-1 reads back as 10000
 
-### Requirement: store supplier purchase order lines in po_line_item, one row (DDL2-DM-ENT-0003)
+#### Scenario: Refuse stock without quantity
+- **GIVEN** a stock record with item id EST-2 and no quantity
+- **WHEN** it is stored
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Refuse item id longer than ten characters
+- **GIVEN** an item id of 11 characters
+- **WHEN** stock for it is stored
+- **THEN** it is refused and nothing is stored
+
+### Requirement: Store order lines with two-decimal prices [SWHJ9-R-0161]
 ID: SWHJ9-R-0161
 Recovered from: DDL2-DM-ENT-0003
-The system SHALL store supplier purchase order lines in `po_line_item`, one row per (`po_id`, `line_number`), each requiring `category_id`, `product_id`, `item_id`, `quantity`, `unit_price` and `quantity_shipped`, and `po_id` SHALL reference an existing `purchase_order`.
+The system SHALL store supplier order lines one per order id and line number, each requiring a category id, product id, item id, quantity, unit price and quantity shipped, and the order id of a line SHALL refer to an existing supplier order. All unit prices and order values SHALL be stored as fixed-scale decimals with two decimal places, identically in every database the system runs on.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0161.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Price keeps two decimals exactly
+- **GIVEN** an order line with unit price 10.10
+- **WHEN** the line is stored and read back, and the price multiplied by quantity 3 is summed
+- **THEN** the price reads 10.10 and the total is exactly 30.30 with no rounding error
 
-### Requirement: store each supplier order with a unique mandatory po_id (DDL3-SORD-0001)
+#### Scenario: Refuse a line for an unknown order
+- **GIVEN** no supplier order PO-9 exists
+- **WHEN** a line for PO-9 is stored
+- **THEN** it is refused
+
+#### Scenario: Same result in every database
+- **GIVEN** the same line is stored in each supported database
+- **WHEN** it is read back
+- **THEN** the unit price is identical in all of them
+
+### Requirement: Store supplier orders [SWHJ9-R-0025]
 ID: SWHJ9-R-0025
 Recovered from: DDL3-SORD-0001
-The system SHALL store each supplier order with a unique mandatory `po_id`, mandatory `po_date`, mandatory `po_status` of at most 20 characters, and a mandatory `contact_id` referencing an existing contact.
+The system SHALL store each supplier order with a unique order id, an order date, an order status of at most 20 characters and a contact that refers to an existing contact info. Order id, order date, status and contact SHALL all be required.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0025.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Store a complete order
+- **GIVEN** a contact info exists
+- **WHEN** a supplier order with id, date, status and that contact is stored
+- **THEN** the order reads back with those values
 
-### Requirement: store each supplier line item keyed by (po_id, line_number) (DDL3-SLI-0001)
+#### Scenario: Refuse a duplicate order id
+- **GIVEN** supplier order PO-1 is stored
+- **WHEN** another order with id PO-1 is stored
+- **THEN** it is refused
+
+#### Scenario: Refuse an unknown contact
+- **GIVEN** no contact info with the given reference exists
+- **WHEN** an order referring to it is stored
+- **THEN** it is refused
+
+#### Scenario: Refuse a status longer than 20 characters
+- **GIVEN** a status of 21 characters
+- **WHEN** an order with it is stored
+- **THEN** it is refused
+
+#### Scenario: Refuse an order without date
+- **GIVEN** an order with no order date
+- **WHEN** it is stored
+- **THEN** it is refused
+
+### Requirement: Store supplier order lines [SWHJ9-R-0024]
 ID: SWHJ9-R-0024
 Recovered from: DDL3-SLI-0001
-The system SHALL store each supplier line item keyed by (`po_id`, `line_number`), with `po_id` referencing an existing supplier order, and mandatory `category_id`, `product_id`, `item_id`, `quantity`, `unit_price` and `quantity_shipped`.
+The system SHALL store each supplier order line, identified by the supplier order id together with the line number, and the order id of a line SHALL refer to an existing supplier order. Each line SHALL require a category id, product id, item id, quantity, unit price and quantity shipped; a line missing any of them SHALL be refused.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-0024.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Store a complete line
+- **GIVEN** supplier order PO-1 exists
+- **WHEN** line 1 of PO-1 is stored with category, product, item id, quantity, unit price and quantity shipped
+- **THEN** line 1 of PO-1 can be read back with those values
+
+#### Scenario: Refuse a line for an unknown order
+- **GIVEN** no supplier order PO-9 exists
+- **WHEN** a line for PO-9 is stored
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Refuse a line with a missing value
+- **GIVEN** supplier order PO-1 exists
+- **WHEN** a line without unit price is stored
+- **THEN** it is refused
+
+#### Scenario: Refuse a duplicate line number
+- **GIVEN** line 1 of PO-1 is stored
+- **WHEN** another line 1 for PO-1 is stored
+- **THEN** it is refused
 
 ### Requirement: refuse any po_line_item row whose quantity_shipped is greater than (DDL3-CKSHIP-0001)
 ID: SWHJ9-R-0022

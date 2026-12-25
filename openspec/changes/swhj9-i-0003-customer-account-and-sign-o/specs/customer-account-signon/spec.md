@@ -1,246 +1,279 @@
 ## ADDED Requirements
 
-### Requirement: Time out admin sessions after 54 minutes (LDG-L0-6-008)
+### Requirement: Admin session timeout [SWHJ9-R-1449]
 ID: SWHJ9-R-1449
 Recovered from: LDG-L0-6-008
-The system SHALL time out admin sessions after `54` minutes.
+The system SHALL end an administrator session after `54` minutes.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1449.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-6-008 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL time out admin sessions after `54` minutes.
+#### Scenario: Session ends after 54 minutes
+- **GIVEN** an administrator is signed in
+- **WHEN** 54 minutes have passed
+- **THEN** the administrator session has ended and further requests need a new sign-in
 
-### Requirement: Require the role administrator for GET or POST (LDG-L0-6-009)
+### Requirement: Administrator pages require encrypted requests [SWHJ9-R-2936]
 ID: SWHJ9-R-2936
 Recovered from: LDG-L0-6-009
-The system SHALL require the role `administrator` for GET or POST to `/AdminRequestProcessor`, with transport guarantee `NONE` (no SSL required). GIVEN a request to `/ApplRequestProcessor` WHEN received THEN no security constraint SHALL apply; only `/AdminRequestProcessor` is protected.
+The system SHALL accept requests to the administrator pages, including the login form and the administrator request processing page, only over an encrypted connection. A request made over a plain connection SHALL be redirected to the secure address or refused. A user MUST hold the role `administrator` to use the administrator request processing page.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2936.01
-- **GIVEN** a request to `/ApplRequestProcessor`
-- **WHEN** received
-- **THEN** no security constraint SHALL apply; only `/AdminRequestProcessor` is protected
+#### Scenario: Plain request is redirected or refused
+- **GIVEN** a visitor using an unencrypted connection
+- **WHEN** the visitor requests the administrator login form
+- **THEN** the request is redirected to the secure address or refused
 
-### Requirement: When authentication is required, use FORM login with (LDG-L0-6-010)
+#### Scenario: Encrypted request by an administrator
+- **GIVEN** an administrator on an encrypted connection
+- **WHEN** the administrator requests the administrator request processing page
+- **THEN** the page is served
+
+#### Scenario: Encrypted request by a non-administrator
+- **GIVEN** a signed-in user without the role administrator on an encrypted connection
+- **WHEN** the user requests the administrator request processing page
+- **THEN** the request is refused
+
+### Requirement: Login form and failure page when authentication is required [SWHJ9-R-0082]
 ID: SWHJ9-R-0082
 Recovered from: LDG-L0-6-010
-The system SHALL, when authentication is required, use FORM login with `/login.jsp`, show failures at `/error.jsp`, and use realm `default`.
+The system SHALL, when authentication is required, show the login page with a login form, and SHALL show the login-failure page when authentication fails.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0082.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-6-010 applies
-- **WHEN** the described situation occurs
-- **THEN** The system SHALL, when authentication is required, use FORM login with `/login.jsp`, show failures at `/error.jsp`, and use realm `default`.
+#### Scenario: Login page shown
+- **GIVEN** a user who is not signed in
+- **WHEN** the user requests a page that requires authentication
+- **THEN** the login page with the login form is shown
 
-### Requirement: Declare the security role administrator (LDG-L0-6-011)
+#### Scenario: Failure page shown
+- **GIVEN** the login form is shown
+- **WHEN** the user submits credentials that are not accepted
+- **THEN** the login-failure page is shown
+
+### Requirement: Administrator role [SWHJ9-R-0083]
 ID: SWHJ9-R-0083
 Recovered from: LDG-L0-6-011
-The system SHALL declare the security role `administrator`.
+The system SHALL recognise a role called `administrator` that can be given to users, and SHALL allow only users with that role to use the pages reserved for administrators.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0083.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-6-011 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL declare the security role `administrator`.
+#### Scenario: Administrator uses reserved page
+- **GIVEN** a signed-in user with the role `administrator`
+- **WHEN** the user opens a page reserved for administrators
+- **THEN** the page is shown
 
-### Requirement: Screen: When login fails, show heading Login Error, message (LDG-L0-6-014)
+#### Scenario: Other user refused
+- **GIVEN** a signed-in user without the role `administrator`
+- **WHEN** the user opens a page reserved for administrators
+- **THEN** access is refused
+
+### Requirement: Show the login error page [SWHJ9-R-0417]
 ID: SWHJ9-R-0417
 Recovered from: LDG-L0-6-014
-The system SHALL, when login fails, show heading `Login Error`, message `You could not be authenticated with the information provided.`, `Please check your Username and Password.`, and a link `Return to Sign in Page` that goes to `/admin/AdminRequestProcessor`.
+The system SHALL, when login fails, show the heading `Login Error`, the message `You could not be authenticated with the information provided.`, the message `Please check your Username and Password.`, and a link `Return to Sign in Page` that leads back to the administrator sign-in entry page.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0417.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-6-014 applies
-- **WHEN** the screen is displayed
-- **THEN** The system SHALL, when login fails, show heading `Login Error`, message `You could not be authenticated with the information provided.`, `Please check your Username and Password.`, and a link `Return to Sign in Page` that goes to `/admin/AdminRequestProcessor`.
+#### Scenario: Failure texts
+- **GIVEN** a user submits wrong credentials
+- **WHEN** the login fails
+- **THEN** the heading `Login Error` and both messages are shown
 
-### Requirement: Screen: Show the admin login page titled Admin Login (LDG-L0-7-001)
+#### Scenario: Return link
+- **GIVEN** the login error page is shown
+- **WHEN** the user follows `Return to Sign in Page`
+- **THEN** the administrator sign-in entry page is requested
+
+### Requirement: Show an empty admin login page [SWHJ9-R-0420]
 ID: SWHJ9-R-0420
 Recovered from: LDG-L0-7-001
-The system SHALL show the admin login page titled `Admin Login Page` with the heading `Please sign into Java Pet Store Admin Module`. It SHALL offer a text field labelled `User ID:` of size `15`, prefilled with `jps_admin`. It SHALL offer a password field labelled `Password:` of size `15`, prefilled with a non-empty default value. It SHALL offer an image submit button using the `images/button_submit.gif` image.
+The system SHALL show the admin login page titled `Admin Login Page` with the heading `Please sign into Java Pet Store Admin Module`. It SHALL offer a text field labelled `User ID:` of width 15 and a password field labelled `Password:` of width 15, both empty. It SHALL NOT pre-fill any user name or password. It SHALL offer an image submit button.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0420.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-7-001 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show the admin login page titled `Admin Login Page` with the heading `Please sign into Java Pet Store Admin Module`. It SHALL offer a text field labelled `User ID:` of size `15`, prefilled with `jps_admin`. It SHALL offer a password field labelled `Password:` of size `15`, prefilled with a non-empty default value. It SHALL offer an image submit button using the `images/button_submit.gif` image.
+#### Scenario: Fields empty
+- **GIVEN** the admin login page is requested
+- **WHEN** it is shown
+- **THEN** the User ID field and the Password field are both empty
 
-### Requirement: Post the submitted credentials to the container form-based (LDG-L0-7-002)
+#### Scenario: Texts
+- **GIVEN** the admin login page is requested
+- **WHEN** it is shown
+- **THEN** the title `Admin Login Page`, the heading and both labels are shown
+
+#### Scenario: Submit
+- **GIVEN** both fields are filled
+- **WHEN** the user presses the image button
+- **THEN** the credentials are submitted for sign-in
+
+### Requirement: Post login credentials to the login check [SWHJ9-R-2908]
 ID: SWHJ9-R-2908
 Recovered from: LDG-L0-7-002
-The system SHALL post the submitted credentials to the container form-based login check using `post`. GIVEN the login page is rendered THEN the system SHALL NOT use the templating mechanism, and the login form SHALL be the form-based login form.
+The login page SHALL submit the entered credentials with the POST method to the container's form-based login check. The login page SHALL be the form-based login form.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2908.01
-- **GIVEN** the login page is rendered
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL NOT use the templating mechanism, and the login form SHALL be the form-based login form
+#### Scenario: Credentials posted
+- **GIVEN** the login page is shown
+- **WHEN** the user submits credentials
+- **THEN** they are sent with POST to the login check and not placed in the address
 
-### Requirement: Invalidate the session before rendering the logout page (LDG-L0-7-003)
+### Requirement: Logout page ends the session and shows the start page [SWHJ9-R-2939]
 ID: SWHJ9-R-2939
 Recovered from: LDG-L0-7-003
-The system SHALL invalidate the session before rendering the logout page. It SHALL then show the content of `index.html`. GIVEN any requester WHEN the logout page is requested THEN the system SHALL invalidate the session without a redirect and without a login check, and SHALL include `index.html`.
+WHEN anyone requests the logout page, the system SHALL end the current session without a login check and without a redirect, and SHALL show the content of the application's start page.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2939.01
-- **GIVEN** any requester
-- **WHEN** the logout page is requested
-- **THEN** the system SHALL invalidate the session without a redirect and without a login check, and SHALL include `index.html`
+#### Scenario: Signed-in user logs out
+- **GIVEN** a signed-in user
+- **WHEN** the user requests the logout page
+- **THEN** the session ends and the start page content is shown on the same response
 
-### Requirement: Map the role administrator to the principal jps_admin (LDG-L0-7-008)
+#### Scenario: Visitor without session
+- **GIVEN** a requester with no signed-in session
+- **WHEN** the requester requests the logout page
+- **THEN** no login is asked and the start page content is shown
+
+### Requirement: Admin module path, role and asynchronous sender security [SWHJ9-R-2940]
 ID: SWHJ9-R-2940
 Recovered from: LDG-L0-7-008
-The system SHALL map the role `administrator` to the principal `jps_admin` and the group `administrator_group`. The admin web module `petstoreadmin.war` SHALL have the context root `admin`. The AsyncSender component SHALL require `username_password` authentication in realm `default`, with required `true`. Transport integrity, confidentiality, trust-in-target and trust-in-client SHALL all be `supported`. Caller propagation SHALL be `supported` in the secure association context.
+The system SHALL serve the administrator module under the path `admin` and SHALL give the user `jps_admin` the role `administrator`. The asynchronous sender SHALL accept only callers that authenticate with user name and password in the realm `default`. It SHALL support transport integrity, confidentiality, trust in the target and trust in the client, and SHALL support propagation of the caller identity.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2940.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-7-008 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL map the role `administrator` to the principal `jps_admin` and the group `administrator_group`. The admin web module `petstoreadmin.war` SHALL have the context root `admin`. The AsyncSender component SHALL require `username_password` authentication in realm `default`, with required `true`. Transport integrity, confidentiality, trust-in-target and trust-in-client SHALL all be `supported`. Caller propagation SHALL be `supported` in the secure association context.
+#### Scenario: Admin module path
+- **GIVEN** the running system
+- **WHEN** a visitor requests the path `admin`
+- **THEN** the administrator module answers
 
-### Requirement: Give all seven message-driven beans, including the mailer (LDG-L0-13-011)
+#### Scenario: Admin user holds the role
+- **GIVEN** the user `jps_admin` has signed in
+- **WHEN** the user opens a page reserved for the role administrator
+- **THEN** the page is served
+
+#### Scenario: Sender without credentials
+- **GIVEN** a caller without a user name and password
+- **WHEN** the caller uses the asynchronous sender
+- **THEN** the call is refused
+
+#### Scenario: Sender with credentials
+- **GIVEN** a caller authenticated with user name and password in realm `default`
+- **WHEN** the caller uses the asynchronous sender
+- **THEN** the call is accepted and the caller identity is carried on
+
+### Requirement: Secure all message-driven components alike [SWHJ9-R-2910]
 ID: SWHJ9-R-2910
 Recovered from: LDG-L0-13-011
-The system SHALL give all seven message-driven beans, including the mailer bean, the same IOR security: transport integrity, confidentiality, trust-in-target and trust-in-client `supported`; as-context auth method `username_password`, realm `default`, required `true`; and caller-propagation `supported`. GIVEN an MDB as-context WHEN authentication is evaluated THEN the system SHALL require authentication (`required` is `true`).
+All seven message-driven components, including the mailer component, SHALL require authentication with user name and password in the user realm `default`. They SHALL support transport integrity, confidentiality, trust in the target and trust in the client, and SHALL support propagation of the caller identity.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2910.01
-- **GIVEN** an MDB as-context
-- **WHEN** authentication is evaluated
-- **THEN** the system SHALL require authentication (`required` is `true`)
+#### Scenario: Authentication required
+- **GIVEN** a caller without credentials
+- **WHEN** it sends a message to any of the seven components
+- **THEN** the message is refused
 
-### Requirement: Give each message-driven bean with a resource reference (LDG-L0-13-012)
+#### Scenario: Authenticated caller accepted
+- **GIVEN** a caller with valid credentials in realm `default`
+- **WHEN** it sends a message
+- **THEN** the message is accepted
+
+#### Scenario: Same settings for the mailer component
+- **GIVEN** the mailer component
+- **WHEN** its security settings are inspected
+- **THEN** they equal those of the other six
+
+### Requirement: Connect to the message queue as a default identity [SWHJ9-R-2911]
 ID: SWHJ9-R-2911
 Recovered from: LDG-L0-13-012
-The system SHALL give each message-driven bean with a resource reference for `jms/QueueConnectionFactory`, including the completed order mail bean, a default resource principal named `j2ee`.
+WHEN a message-driven component, including the completed-order mail component, connects to the message queue, it SHALL use the default identity `j2ee`.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2911.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-13-012 applies
-- **WHEN** the integration point is exercised
-- **THEN** the system SHALL give each message-driven bean with a resource reference for `jms/QueueConnectionFactory`, including the completed order mail bean, a default resource principal named `j2ee`.
+#### Scenario: Default identity used
+- **GIVEN** a message-driven component needs the queue
+- **WHEN** it connects
+- **THEN** the connection is made as `j2ee`
 
-### Requirement: Store the user name and password in a (LDG-L0-16-012)
-ID: SWHJ9-R-0073
-Recovered from: LDG-L0-16-012
-The system SHALL store the user name and password in a create-user event when it is created.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0073.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-012 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL store the user name and password in a create-user event when it is created.
-
-### Requirement: Render a create-user event as text including the (LDG-L0-16-013)
+### Requirement: Never show the password of a new user in text form [SWHJ9-R-0074]
 ID: SWHJ9-R-0074
 Recovered from: LDG-L0-16-013
-The system SHALL render a create-user event as text including the user name and the password in clear text, using the pieces `CreateUserEvent[ userName=`, `, password=` and `]`.
+Wherever the system writes out a create-user event as text (for example into a log), it SHALL show the user name and SHALL either leave the password out or show it masked. It SHALL NOT show the password in clear text.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0074.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-013 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL render a create-user event as text including the user name and the password in clear text, using the pieces `CreateUserEvent[ userName=`, `, password=` and `]`.
+#### Scenario: Password omitted or masked
+- **GIVEN** a create-user event for user name `alice` and password `s3cret`
+- **WHEN** the event is written out as text
+- **THEN** the text contains `alice` and does not contain `s3cret`
 
-### Requirement: Store the contact info, profile info, credit card (LDG-L0-16-017)
-ID: SWHJ9-R-0075
-Recovered from: LDG-L0-16-017
-The system SHALL store the contact info, profile info, credit card and action type in a customer event when it is created.
+#### Scenario: User name still visible
+- **GIVEN** a create-user event for user name `bob`
+- **WHEN** the event is written out as text
+- **THEN** the text identifies the user as `bob`
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0075.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-017 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL store the contact info, profile info, credit card and action type in a customer event when it is created.
-
-### Requirement: Default a customer event's action type to -1 (LDG-L0-16-021)
-ID: SWHJ9-R-2912
-Recovered from: LDG-L0-16-021
-The system SHALL default a customer event's action type to `-1` and not validate it against UPDATE or CREATE in the constructor.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2912.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-021 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL default a customer event's action type to `-1` and not validate it against UPDATE or CREATE in the constructor.
-
-### Requirement: Return the password of a create-user event exactly (LDG-L0-16-022)
+### Requirement: Validate user name and password on account creation [SWHJ9-R-2903]
 ID: SWHJ9-R-2903
 Recovered from: LDG-L0-16-022
-The system SHALL return the password of a create-user event exactly as stored, unmodified, with no validation of user name or password.
+WHEN a user creates an account, the system SHALL reject an empty user name and a password that does not meet the agreed password rules. The system SHALL NEVER return or store the password in readable form.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2903.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-16-022 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL return the password of a create-user event exactly as stored, unmodified, with no validation of user name or password.
+#### Scenario: Empty user name
+- **GIVEN** the user name is empty
+- **WHEN** an account is created
+- **THEN** the request is rejected
 
-### Requirement: Store the message given when a duplicate-account failure (LDG-L0-17-010)
+#### Scenario: Weak password
+- **GIVEN** the password does not meet the agreed password rules
+- **WHEN** an account is created
+- **THEN** the request is rejected and nothing is saved
+
+#### Scenario: Password never readable
+- **GIVEN** an account was created
+- **WHEN** any data is read back
+- **THEN** the password is not present in readable form
+
+### Requirement: Duplicate-account error carries its message [SWHJ9-R-0396]
 ID: SWHJ9-R-0396
 Recovered from: LDG-L0-17-010
-The system SHALL store the message given when a duplicate-account failure is created and return it from the message accessor. GIVEN the failure is created THEN the system SHALL NOT signal anything itself; the failure is raised elsewhere.
+The system SHALL, when it reports a duplicate-account error, carry the message it was given with that error, so the caller can read it. Creating the error SHALL NOT by itself report anything to the user.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0396.01
-- **GIVEN** the failure is created
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL NOT signal anything itself; the failure is raised elsewhere
+#### Scenario: Message carried
+- **GIVEN** a duplicate-account error with the message `User exists`
+- **WHEN** the error is read
+- **THEN** its message is `User exists`
 
-### Requirement: Return the stored message, with no default text (LDG-L0-17-012)
+#### Scenario: Nothing reported by creation alone
+- **GIVEN** a duplicate-account error is built
+- **WHEN** it has not been raised for a request
+- **THEN** nothing is shown to any user
+
+### Requirement: Duplicate-account error shows only its own message [SWHJ9-R-0397]
 ID: SWHJ9-R-0397
 Recovered from: LDG-L0-17-012
-WHEN the message of a duplicate-account failure is requested THEN the system SHALL return the stored message, with no default text.
+WHEN the message of a duplicate-account error is requested THEN the system SHALL return exactly the message that was given with that error, and SHALL NOT add or substitute any default text.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0397.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-17-012 applies
-- **WHEN** the message of a duplicate-account failure is requested
-- **THEN** the system SHALL return the stored message, with no default text
+#### Scenario: Given message returned
+- **GIVEN** a duplicate-account error with the message `Account exists for bob`
+- **WHEN** its message is requested
+- **THEN** the result is exactly `Account exists for bob`
 
-### Requirement: Forward to MAIN_SCREEN WHEN the original URL stored (LDG-L0-18-005)
+#### Scenario: No default text
+- **GIVEN** a duplicate-account error with an empty message
+- **WHEN** its message is requested
+- **THEN** the result is empty and no default wording is added
+
+### Requirement: Where to go after creating an account [SWHJ9-R-1401]
 ID: SWHJ9-R-1401
 Recovered from: LDG-L0-18-005
-The system SHALL forward to `MAIN_SCREEN` WHEN the original URL stored in the session equals `customer.do`. WHEN the original URL is anything else THEN the system SHALL forward to the original URL stored in the session. GIVEN no original URL attribute is set WHEN forwarding THEN a NullPointerException occurs.
+The system SHALL, after an account is created, go to the main screen WHEN the originally requested address is the customer page or WHEN no originally requested address is stored. WHEN another address is stored THEN the system SHALL go to that address.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1401.01
-- **GIVEN** no original URL attribute is set
-- **WHEN** the original URL stored in the session equals `customer.do`
-- **THEN** the system SHALL forward to the original URL stored in the session
+#### Scenario: Customer page requested
+- **GIVEN** The stored original address is the customer page
+- **WHEN** Account creation completes
+- **THEN** The main screen is shown
 
-### Requirement: Declare a sign-on filter (LDG-L0-22-009)
-ID: SWHJ9-R-1403
-Recovered from: LDG-L0-22-009
-The system SHALL declare a sign-on filter.
+#### Scenario: Other address stored
+- **GIVEN** Another original address is stored
+- **WHEN** Account creation completes
+- **THEN** The user goes to that address
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1403.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-009 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL declare a sign-on filter.
+#### Scenario: Nothing stored
+- **GIVEN** No original address is stored
+- **WHEN** Account creation completes
+- **THEN** The main screen is shown
 
-### Requirement: Apply the sign-on filter to every request matching (LDG-L0-22-011)
+### Requirement: Apply character encoding before the sign-on check [SWHJ9-R-0401]
 ID: SWHJ9-R-0401
 Recovered from: LDG-L0-22-011
-The system SHALL apply the sign-on filter to every request matching `/*`, after the encoding filter. GIVEN the filter order WHEN requests are processed THEN the encoding filter runs first because its mapping is declared before the sign-on filter mapping.
+The system SHALL apply the character encoding of the request to every request before it checks whether the user must sign in, so that text sent by the user (for example a user name with non-ASCII characters) is read correctly by the sign-on check.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0401.01
-- **GIVEN** the filter order
-- **WHEN** requests are processed
-- **THEN** the encoding filter runs first because its mapping is declared before the sign-on filter mapping
+#### Scenario: Non-ASCII user name
+- **GIVEN** a user whose user name has Japanese characters
+- **WHEN** the user submits the sign-on form
+- **THEN** the user name is read correctly and the sign-on check uses it as typed
 
-### Requirement: Register a sign-on attribute listener (LDG-L0-22-013)
-ID: SWHJ9-R-1404
-Recovered from: LDG-L0-22-013
-The system SHALL register a sign-on attribute listener.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1404.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-013 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL register a sign-on attribute listener.
+#### Scenario: Check applies to every request
+- **GIVEN** a user who is not signed in
+- **WHEN** the user requests any page that is protected
+- **THEN** the sign-on check is applied to that request
 
 ### Requirement: Expire sessions after 15 minutes (LDG-L0-22-020)
 ID: SWHJ9-R-0076
@@ -253,38 +286,70 @@ ID: SWHJ9-R-0076.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL expire sessions after `15` minutes.
 
-### Requirement: Screen: Show a form titled Your Account Information that (LDG-L0-24-004)
+### Requirement: Show the account information form [SWHJ9-R-1410]
 ID: SWHJ9-R-1410
 Recovered from: LDG-L0-24-004
-The system SHALL show a form titled `Your Account Information` that POSTs with hidden action `create`. It SHALL show `Contact Information` with `First Name` (max 30, default `Duke`), `Last Name` (max 30, default `BluesPrints`), `Street Address` (max 70, default `1234 Moon Way`), a second address line (max 70, no default), `City` (max 70, default `Sunville`), a `State/Province` select offering `California`, `New York`, `Texas`, and `Postal Code` (max 12, default `10001`).
+The system SHALL show a form titled `Your Account Information`, submitted by POST to create the customer information. The form SHALL show a section `Contact Information` with `First Name` (max 30, default `Duke`), `Last Name` (max 30, default `BluesPrints`), `Street Address` (max 70, default `1234 Moon Way`), a second address line (max 70, no default), `City` (max 70, default `Sunville`), a `State/Province` select offering `California`, `New York`, `Texas`, and `Postal Code` (max 12, default `10001`).
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1410.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-24-004 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a form titled `Your Account Information` that POSTs with hidden action `create`. It SHALL show `Contact Information` with `First Name` (max 30, default `Duke`), `Last Name` (max 30, default `BluesPrints`), `Street Address` (max 70, default `1234 Moon Way`), a second address line (max 70, no default), `City` (max 70, default `Sunville`), a `State/Province` select offering `California`, `New York`, `Texas`, and `Postal Code` (max 12, default `10001`).
+#### Scenario: Defaults are prefilled
+- **GIVEN** a visitor opens the account information form
+- **WHEN** the form is shown
+- **THEN** First Name shows Duke, Last Name shows BluesPrints, Street Address shows 1234 Moon Way, City shows Sunville, Postal Code shows 10001 and the second address line is empty
 
-### Requirement: Screen: Offer a Country select with United States (value (LDG-L0-24-005)
+#### Scenario: State choices
+- **GIVEN** the form is shown
+- **WHEN** the visitor opens the State/Province select
+- **THEN** it offers exactly California, New York and Texas
+
+#### Scenario: Length limits
+- **GIVEN** the form is shown
+- **WHEN** the visitor types 31 characters into First Name
+- **THEN** only 30 characters are accepted
+
+### Requirement: Show country, contact and card fields with one card name [SWHJ9-R-1411]
 ID: SWHJ9-R-1411
 Recovered from: LDG-L0-24-005
-The system SHALL offer a `Country` select with `United States` (value `USA`), `Canada`, `Japan`, `China`. It SHALL show `Telephone Number` (default `408-555-5555`) and `E-Mail` (default `aaa@bbb.ccc`), both max 70. Under `Credit Card Information` it SHALL show `Credit Card Number` (max 30, default `0100-001-0001`) and a `Card Type` select with `Java(TM) Card`, `Duke Express`, `Meow Card` (submitted value `Meow Club`).
+The system SHALL offer a `Country` select with `United States` (stored as `USA`), `Canada`, `Japan`, `China`. It SHALL show `Telephone Number` (default `408-555-5555`) and `E-Mail` (default `aaa@bbb.ccc`), both max 70. Under `Credit Card Information` it SHALL show `Credit Card Number` (max 30, default `0100-001-0001`) and a `Card Type` select with `Java(TM) Card`, `Duke Express`, `Meow Card`. The card type option SHALL show and submit the same name, `Meow Card`.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1411.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-24-005 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL offer a `Country` select with `United States` (value `USA`), `Canada`, `Japan`, `China`. It SHALL show `Telephone Number` (default `408-555-5555`) and `E-Mail` (default `aaa@bbb.ccc`), both max 70. Under `Credit Card Information` it SHALL show `Credit Card Number` (max 30, default `0100-001-0001`) and a `Card Type` select with `Java(TM) Card`, `Duke Express`, `Meow Card` (submitted value `Meow Club`).
+#### Scenario: Country choices
+- **GIVEN** the form is shown
+- **WHEN** the visitor opens the Country select
+- **THEN** it offers United States, Canada, Japan and China
 
-### Requirement: Screen: Show Expiry Date with a month select 01 (LDG-L0-24-006)
+#### Scenario: Contact defaults
+- **GIVEN** the form is shown
+- **WHEN** the visitor looks at the telephone and e-mail fields
+- **THEN** they show 408-555-5555 and aaa@bbb.ccc
+
+#### Scenario: Meow Card is submitted under its shown name
+- **GIVEN** the visitor selects Meow Card as card type
+- **WHEN** the form is submitted
+- **THEN** the stored card type is Meow Card
+
+#### Scenario: Card defaults
+- **GIVEN** the form is shown
+- **WHEN** the visitor looks at the card number
+- **THEN** it shows 0100-001-0001
+
+### Requirement: Show expiry date choices on the card form [SWHJ9-R-2904]
 ID: SWHJ9-R-2904
 Recovered from: LDG-L0-24-006
-The system SHALL show `Expiry Date` with a month select `01` to `12` and a year select offering only `2001`, `2002`, `2003`, `2004`, all in the past. The system SHALL perform no client-side validation on submit, mark no fields required, and give telephone and email inputs size `12`.
+The system SHALL show `Expiry Date` with a month choice `01` to `12` and a year choice that starts at the current year and covers at least the next ten years. The form SHALL perform no client-side validation on submit and mark no fields required. The telephone and email inputs SHALL be 12 characters wide.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2904.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-24-006 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show `Expiry Date` with a month select `01` to `12` and a year select offering only `2001`, `2002`, `2003`, `2004`, all in the past. The system SHALL perform no client-side validation on submit, mark no fields required, and give telephone and email inputs size `12`.
+#### Scenario: Year list is current
+- **GIVEN** the current year is shown by the system clock
+- **WHEN** the form is shown
+- **THEN** the first year option is the current year and the list covers at least the next ten years
+
+#### Scenario: Month list
+- **GIVEN** the form is shown
+- **WHEN** the month choice is opened
+- **THEN** it offers `01` to `12`
+
+#### Scenario: No client-side checks
+- **GIVEN** fields are empty
+- **WHEN** the form is submitted
+- **THEN** the page does not block submission and marks no field required
 
 ### Requirement: Screen: Show Profile Information with I want MyPetStore to (LDG-L0-24-007)
 ID: SWHJ9-R-1412
@@ -297,71 +362,135 @@ ID: SWHJ9-R-1412.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show `Profile Information` with `I want MyPetStore to be in` select: `English` (`en_US`, default), `Japanese` (`ja_JP`), `Chinese` (`zh_CN`); `My favorite category is` select: `Birds` (default), `Cats`, `Dogs`, `Fish`, `Reptiles`; two unchecked checkboxes: `Yes, I want to enable the MyList feature.` with `MyList makes your favorite items and categories more prominent as you shop.`, and `Yes, I want to enable the pet tips banners.` with `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.`; and a `Submit` button.
 
-### Requirement: Screen: Show the account page titled Your Account Information (LDG-L0-25-001)
+### Requirement: Show the account page with a masked card number [SWHJ9-R-2913]
 ID: SWHJ9-R-2913
 Recovered from: LDG-L0-25-001
-The system SHALL show the account page titled `Your Account Information` with a read-only `Contact Information` section holding `First Name`, `Last Name`, `Street Address` (two lines), `City`, `State/Province`, `Postal Code`, `Country`, `Telephone Number` and `E-Mail` from the customer's account contact info. The system SHALL show a `Credit Card Information` section with `Card Type`, `Card Number` and `Card Expiry Date` as month / year. GIVEN the account page is displayed WHEN the credit card number is shown THEN the system SHALL show it in full, unmasked, as stored.
+The system SHALL show the page titled `Your Account Information` with a read-only `Contact Information` section holding `First Name`, `Last Name`, `Street Address` (two lines), `City`, `State/Province`, `Postal Code`, `Country`, `Telephone Number` and `E-Mail` from the customer's contact info. It SHALL show a `Credit Card Information` section with `Card Type`, `Card Number` and `Card Expiry Date` as month / year. The card number SHALL be shown masked with only the last four digits visible.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2913.01
-- **GIVEN** the account page is displayed
-- **WHEN** the credit card number is shown
-- **THEN** the system SHALL show it in full, unmasked, as stored
+#### Scenario: Contact section
+- **GIVEN** a customer with contact info
+- **WHEN** the account page is shown
+- **THEN** each labelled value of the contact info is shown read-only
 
-### Requirement: Screen: Show under Profile Information a non-editable language selector (LDG-L0-25-002)
+#### Scenario: Masked card number
+- **GIVEN** the stored card number is `1234567890123456`
+- **WHEN** the account page is shown
+- **THEN** only the last four digits `3456` are visible and the earlier digits are hidden
+
+#### Scenario: Expiry shown
+- **GIVEN** expiry month 05 and year 2030
+- **WHEN** the account page is shown
+- **THEN** the expiry is shown as month / year
+
+### Requirement: Show the read-only profile information [SWHJ9-R-1413]
 ID: SWHJ9-R-1413
 Recovered from: LDG-L0-25-002
-The system SHALL show under `Profile Information` a non-editable language selector `I want MyPetStore to be in` with the preferred language selected and the options English (`en_US`), Japanese (`ja_JP`) and Chinese (`zh_CN`). The system SHALL show a non-editable favorite category selector `My favorite category is` with the profile's category selected and the options BIRDS, CATS, DOGS, FISH and REPTILES. GIVEN the MyList preference is true WHEN the page is shown THEN the system SHALL show a green `Yes`, otherwise a red `No`, beside `I want to enable the MyList feature.` with the explanation `MyList makes your favorite items and categories more prominent as you shop.` GIVEN the banner preference is true WHEN the page is shown THEN the system SHALL show a green `Yes`, otherwise a red `No`, beside `I want to enable the Pet Tips banners.` with the explanation `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.` The system SHALL offer the link `Edit Your Account Information` to the update customer screen.
+The system SHALL show under `Profile Information` a non-editable language selector `I want MyPetStore to be in` with the preferred language selected and the options English (`en_US`), Japanese (`ja_JP`) and Chinese (`zh_CN`). It SHALL show a non-editable favorite category selector `My favorite category is` with the profile's category selected and the options BIRDS, CATS, DOGS, FISH and REPTILES. Beside `I want to enable the MyList feature.` with the explanation `MyList makes your favorite items and categories more prominent as you shop.` it SHALL show a green `Yes` when the profile's MyList preference is true, otherwise a red `No`. Beside `I want to enable the Pet Tips banners.` with the explanation `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.` it SHALL show a green `Yes` when the profile's banner preference is true, otherwise a red `No`. It SHALL offer the link `Edit Your Account Information` that leads to the page for editing the customer information.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1413.01
-- **GIVEN** the MyList preference is true
+#### Scenario: Preferences enabled
+- **GIVEN** a profile with MyList and banner preferences true
 - **WHEN** the page is shown
-- **THEN** the system SHALL show a green `Yes`, otherwise a red `No`, beside `I want to enable the MyList feature.` with the explanation `MyList makes your favorite items and categories more prominent as you shop.`
+- **THEN** a green Yes is shown beside both preference lines
 
-### Requirement: Screen: Show a red User Creation Error! heading followed (LDG-L0-25-003)
+#### Scenario: Preferences disabled
+- **GIVEN** a profile with both preferences false
+- **WHEN** the page is shown
+- **THEN** a red No is shown beside both preference lines
+
+#### Scenario: Selectors cannot be edited
+- **GIVEN** the page is shown with language ja_JP
+- **WHEN** the user tries to change the language selector
+- **THEN** it cannot be changed and Japanese stays selected
+
+#### Scenario: Edit link
+- **GIVEN** the page is shown
+- **WHEN** the user follows Edit Your Account Information
+- **THEN** the page for editing the customer information opens
+
+### Requirement: Show the duplicate user name page [SWHJ9-R-0402]
 ID: SWHJ9-R-0402
 Recovered from: LDG-L0-25-003
-WHEN the duplicate account page is displayed THEN the system SHALL show a red `User Creation Error!` heading followed by the message `The User name you have chosen is in use. Please choose another username.` The page itself SHALL NOT check whether the username is in use.
+WHEN the duplicate account page is displayed THEN the system SHALL show a red heading `User Creation Error!` followed by the message `The User name you have chosen is in use. Please choose another username.` The page SHALL show this content whenever it is displayed and SHALL NOT itself check whether the user name is in use.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0402.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-25-003 applies
-- **WHEN** the duplicate account page is displayed
-- **THEN** the system SHALL show a red `User Creation Error!` heading followed by the message `The User name you have chosen is in use. Please choose another username.` The page itself SHALL NOT check whether the username is in use
+#### Scenario: Heading and message
+- **GIVEN** the duplicate account page is requested
+- **WHEN** it is displayed
+- **THEN** a red heading `User Creation Error!` is shown, followed by `The User name you have chosen is in use. Please choose another username.`
 
-### Requirement: Screen: Show a page titled Your Account Information with (LDG-L0-26-001)
+#### Scenario: Shown without a check
+- **GIVEN** the duplicate account page is requested directly with a user name that is not in use
+- **WHEN** it is displayed
+- **THEN** the same heading and message are shown
+
+### Requirement: Show the customer information edit form in English [SWHJ9-R-0403]
 ID: SWHJ9-R-0403
 Recovered from: LDG-L0-26-001
-The system SHALL show a page titled `Your Account Information` with a form submitted by POST with hidden action `update` and a submit button `Update`. The form SHALL prefill the contact fields: given name (size 30, max 30, validated), family name (size 30, max 30, not validated), address 1 (size 55, max 70, validated), address 2 (size 55, max 70, not validated), city (size 55, max 70, validated). The form SHALL offer a State/Province dropdown with `California`, `New York`, `Texas` with the current state selected, and a Postal Code input (size 12, max 12, validated).
+The system SHALL show a page titled `Your Account Information` with a form that is submitted by POST as an update of the customer information and has a submit button `Update`. The form SHALL prefill the contact fields: given name (visible width 30, at most 30 characters, validated), family name (width 30, at most 30, not validated), address 1 (width 55, at most 70, validated), address 2 (width 55, at most 70, not validated) and city (width 55, at most 70, validated). The form SHALL offer a State/Province dropdown with `California`, `New York`, `Texas` with the current state selected, and a Postal Code input (width 12, at most 12, validated).
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0403.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-26-001 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a page titled `Your Account Information` with a form submitted by POST with hidden action `update` and a submit button `Update`. The form SHALL prefill the contact fields: given name (size 30, max 30, validated), family name (size 30, max 30, not validated), address 1 (size 55, max 70, validated), address 2 (size 55, max 70, not validated), city (size 55, max 70, validated). The form SHALL offer a State/Province dropdown with `California`, `New York`, `Texas` with the current state selected, and a Postal Code input (size 12, max 12, validated).
+#### Scenario: Form prefilled
+- **GIVEN** a customer with stored contact information
+- **WHEN** the page is shown
+- **THEN** the given name, family name, address lines and city are prefilled with the stored values and the current state is selected
 
-### Requirement: Screen: Offer a Country dropdown with USA (shown as (LDG-L0-26-002)
+#### Scenario: State choices
+- **GIVEN** the page is shown
+- **WHEN** the State/Province dropdown is opened
+- **THEN** it offers California, New York and Texas
+
+#### Scenario: Validated fields
+- **GIVEN** the page is shown with the given name and the postal code empty
+- **WHEN** the user submits
+- **THEN** the submission is stopped for the given name and the postal code, while an empty family name or address 2 does not stop it
+
+#### Scenario: Field limits
+- **GIVEN** the page is shown
+- **WHEN** the user types 31 characters in the given name
+- **THEN** only 30 are accepted
+
+#### Scenario: Update submitted
+- **GIVEN** the page is shown with valid values
+- **WHEN** the user presses `Update`
+- **THEN** the values are sent by POST as an update of the customer information
+
+### Requirement: Country, telephone and email inputs in the English customer form [SWHJ9-R-0404]
 ID: SWHJ9-R-0404
 Recovered from: LDG-L0-26-002
-The system SHALL offer a Country dropdown with `USA` (shown as `United States`), `Canada`, `Japan`, `China` with the current country selected. The system SHALL show telephone and email inputs, each size 12, max 70 and validated.
+The system SHALL offer a Country dropdown with `USA` (shown as `United States`), `Canada`, `Japan` and `China` with the current country selected. The system SHALL show a telephone input and an email input, each with a visible width of 12 characters, accepting at most 70 characters, and validated on submission.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0404.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-26-002 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL offer a Country dropdown with `USA` (shown as `United States`), `Canada`, `Japan`, `China` with the current country selected. The system SHALL show telephone and email inputs, each size 12, max 70 and validated.
+#### Scenario: Country choices
+- **GIVEN** a customer whose country is Canada
+- **WHEN** the page is shown
+- **THEN** the dropdown offers United States (value `USA`), Canada, Japan and China, with Canada selected
 
-### Requirement: Screen: Show a Credit Card Information section with Card (LDG-L0-26-003)
+#### Scenario: Telephone and email limits
+- **GIVEN** the page is shown
+- **WHEN** the user types 71 characters in the email input
+- **THEN** only 70 are accepted, and the input is 12 characters wide
+
+#### Scenario: Validation
+- **GIVEN** the telephone input is empty
+- **WHEN** the user submits
+- **THEN** the submission is stopped for the telephone input
+
+### Requirement: Edit card details with current expiry years [SWHJ9-R-2914]
 ID: SWHJ9-R-2914
 Recovered from: LDG-L0-26-003
-The system SHALL show a `Credit Card Information` section with `Card Number` (size 30, max 30, validated, existing number prefilled in a plain text input) and `Card Type` dropdown offering `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL show `Card Expiry Date` with months `01` to `12` and years `2002`, `2003`, `2004`, `2005`, with current values preselected. GIVEN a stored expiry year outside `2002` to `2005` WHEN the page renders THEN no year option matches.
+The system SHALL show a `Credit Card Information` section with `Card Number` (visible width 30, at most 30 characters, validated, prefilled with the existing number) and a `Card Type` dropdown offering `Java(TM) Card`, `Duke Express` and `Meow Card`. It SHALL show `Card Expiry Date` with months `01` to `12` and a year list that starts at the current year and covers the next several years (for example ten), with the current values preselected. A stored expiry year inside that range SHALL be preselected.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2914.01
-- **GIVEN** a stored expiry year outside `2002` to `2005`
-- **WHEN** the page renders
-- **THEN** no year option matches
+#### Scenario: Stored year preselected
+- **GIVEN** the stored expiry year is within the next ten years
+- **WHEN** the page is shown
+- **THEN** that year is preselected
+
+#### Scenario: Year list starts now
+- **GIVEN** any date
+- **WHEN** the page is shown
+- **THEN** the first year option is the current year
+
+#### Scenario: Card types
+- **GIVEN** the page is shown
+- **WHEN** the card type dropdown is opened
+- **THEN** it offers `Java(TM) Card`, `Duke Express` and `Meow Card`
 
 ### Requirement: Screen: Show Profile Information with a language dropdown after (LDG-L0-26-004)
 ID: SWHJ9-R-1414
@@ -374,49 +503,85 @@ ID: SWHJ9-R-1414.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show `Profile Information` with a language dropdown after `I want MyPetStore to be in` offering `en_US` English, `ja_JP` Japanese, `zh_CN` Chinese; a favorite category dropdown after `My favorite category is` offering BIRDS Birds, CATS Cats, DOGS Dogs, FISH Fish, REPTILES Reptiles; a MyList checkbox checked per profile preference with `Yes, I want to enable the MyList feature.` and `MyList makes your favorite items and categories more prominent as you shop.`; and a banner checkbox checked per profile preference with `Yes, I want to enable the pet tips banners.` and `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.`
 
-### Requirement: HTML-escape customer values when prefilling the form. The (LDG-L0-26-005)
+### Requirement: Escape customer values in the form [SWHJ9-R-2915]
 ID: SWHJ9-R-2915
 Recovered from: LDG-L0-26-005
-The system SHALL HTML-escape customer values when prefilling the form. The page SHALL apply no client-side required or format rules beyond the validation attribute and SHALL show no validation messages.
+The system SHALL escape customer values so that they are shown as text when it prefills a form. The page SHALL apply no client-side required or format rules beyond the validation of the fields and SHALL show no validation messages.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2915.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-26-005 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL HTML-escape customer values when prefilling the form. The page SHALL apply no client-side required or format rules beyond the validation attribute and SHALL show no validation messages.
+#### Scenario: Markup is shown as text
+- **GIVEN** a customer name contains `<b>x</b>`
+- **WHEN** the form is prefilled
+- **THEN** the characters are shown as text and are not interpreted as markup
 
-### Requirement: Screen: Show the Japanese customer-information page titled 顧客情報 with (LDG-L0-30-001)
+#### Scenario: No messages
+- **GIVEN** the form is shown
+- **WHEN** a field is left empty and the form is submitted
+- **THEN** the page shows no validation message
+
+### Requirement: Show the Japanese customer information form [SWHJ9-R-0405]
 ID: SWHJ9-R-0405
 Recovered from: LDG-L0-30-001
-The system SHALL show the Japanese customer-information page titled `顧客情報` with a contact section headed `連絡先`, submitting the form by POST with the action `create`. The system SHALL offer name inputs for family name (default `三舞`) and given name (default `九郎`), each size 30 and maxlength 30. The system SHALL offer a postal code input `郵便番号` of size 12, maxlength 12, default `100-0101`. The system SHALL offer a prefecture select `都道府県名` with options `東京都`, `大阪府`, `長野県`. The system SHALL offer a city input `市町村名` (default `山村市`), an address 1 input `町名番地` (default `月町 1234`) and an unlabelled address 2 input with no default, each size 55 and maxlength 70.
+The system SHALL show the Japanese customer-information page titled `顧客情報` with a contact section headed `連絡先`, submitted by POST as a create request. It SHALL offer name inputs for family name (default `三舞`) and given name (default `九郎`), each with width 30 and at most 30 characters. It SHALL offer a postal code input `郵便番号` of width 12 and at most 12 characters, default `100-0101`, and a prefecture select `都道府県名` with options `東京都`, `大阪府`, `長野県`. It SHALL offer a city input `市町村名` (default `山村市`), an address 1 input `町名番地` (default `月町 1234`) and an address 2 input without label and without default, each with width 55 and at most 70 characters.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0405.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-30-001 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show the Japanese customer-information page titled `顧客情報` with a contact section headed `連絡先`, submitting the form by POST with the action `create`. The system SHALL offer name inputs for family name (default `三舞`) and given name (default `九郎`), each size 30 and maxlength 30. The system SHALL offer a postal code input `郵便番号` of size 12, maxlength 12, default `100-0101`. The system SHALL offer a prefecture select `都道府県名` with options `東京都`, `大阪府`, `長野県`. The system SHALL offer a city input `市町村名` (default `山村市`), an address 1 input `町名番地` (default `月町 1234`) and an unlabelled address 2 input with no default, each size 55 and maxlength 70.
+#### Scenario: Defaults shown
+- **GIVEN** the page is opened
+- **WHEN** it is displayed
+- **THEN** family name shows 三舞, given name 九郎, postal code 100-0101, city 山村市, address 1 月町 1234 and address 2 is empty
 
-### Requirement: Screen: Show a profile section プロフィール情報 with a language (LDG-L0-30-003)
+#### Scenario: Prefecture choices
+- **GIVEN** the page is opened
+- **WHEN** the prefecture select is opened
+- **THEN** it offers 東京都, 大阪府 and 長野県
+
+#### Scenario: Field limits
+- **GIVEN** the page is opened
+- **WHEN** the user types 13 characters in the postal code
+- **THEN** only 12 are accepted
+
+#### Scenario: Create submission
+- **GIVEN** the page is shown
+- **WHEN** the form is submitted
+- **THEN** the values are sent by POST as a create request
+
+### Requirement: Show the Japanese profile section and submit button [SWHJ9-R-0406]
 ID: SWHJ9-R-0406
 Recovered from: LDG-L0-30-003
-The system SHALL show a profile section `プロフィール情報` with a language select offering `en_US` 英語, `ja_JP` 日本語 (selected by default) and `zh_CN` 中国語. The system SHALL offer a favorite category select with `BIRDS` (鳥, default), `CATS`, `DOGS`, `FISH`, `REPTILES` (爬虫類). The system SHALL show a checked-by-default MyList checkbox with the text `MyList 機能を有効にすることを希望します。`. The system SHALL show a checked-by-default banner checkbox with the text `ペットの情報バナー機能を有効にすることを希望します。` and a submit button labelled `送信`. GIVEN the page is rendered, THEN the system SHALL apply no client-side validation or required fields and SHALL submit any values as-is, the email input having size `12` though maxlength `70`.
+The system SHALL show a profile section `プロフィール情報` with a language select offering `en_US` 英語, `ja_JP` 日本語 (selected by default) and `zh_CN` 中国語. It SHALL offer a favorite category select with `BIRDS` (鳥, default), `CATS`, `DOGS`, `FISH` and `REPTILES` (爬虫類). It SHALL show a MyList checkbox, checked by default, with the text `MyList 機能を有効にすることを希望します。`, a banner checkbox, checked by default, with the text `ペットの情報バナー機能を有効にすることを希望します。`, and a submit button labelled `送信`. The page SHALL apply no client-side validation and no required fields, and SHALL submit any values as they are. The email input has a width of 12 characters and accepts at most 70.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0406.01
-- **GIVEN** the page is rendered
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL apply no client-side validation or required fields and SHALL submit any values as-is, the email input having size `12` though maxlength `70`
+#### Scenario: Defaults
+- **GIVEN** the page is opened
+- **WHEN** it is displayed
+- **THEN** the language is 日本語, the category is BIRDS, and both checkboxes are checked
 
-### Requirement: Screen: Display on the Japanese customer information screen the (LDG-L0-31-001)
+#### Scenario: Submit without values
+- **GIVEN** the page is shown with the contact fields cleared
+- **WHEN** the user presses `送信`
+- **THEN** the form is submitted as it is and no validation message is shown
+
+#### Scenario: Email input
+- **GIVEN** the page is shown
+- **WHEN** the user types 71 characters in the email input
+- **THEN** only 70 are accepted and the input is 12 characters wide
+
+### Requirement: Show Japanese customer information with masked card [SWHJ9-R-2916]
 ID: SWHJ9-R-2916
 Recovered from: LDG-L0-31-001
-The system SHALL display on the Japanese customer information screen the zip code (`郵便番号`) inside the same cell as its label with no separate value cell, with street 2 having no label and the other values following their labels. The system SHALL show the credit card section titled `クレジットカード情報` listing the card type (`クレジットカード種別`), the card number (`カード番号`) displayed unmasked in full, and the expiry (`有効期限`) as `月:` month and `年:` year. The system SHALL show a link `顧客情報を変更する` leading to the update-customer screen.
+The system SHALL show the Japanese customer information screen with the zip code (`郵便番号`) in the same cell as its label with no separate value cell, street 2 without a label, and the other values following their labels. It SHALL show the credit card section `クレジットカード情報` listing the card type (`クレジットカード種別`), the card number (`カード番号`) and the expiry (`有効期限`) as `月:` month and `年:` year. The card number SHALL show only its last four digits with all earlier digits hidden, and the full number SHALL never be displayed. The screen SHALL show a link `顧客情報を変更する` leading to the screen for updating the customer.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2916.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-31-001 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL display on the Japanese customer information screen the zip code (`郵便番号`) inside the same cell as its label with no separate value cell, with street 2 having no label and the other values following their labels. The system SHALL show the credit card section titled `クレジットカード情報` listing the card type (`クレジットカード種別`), the card number (`カード番号`) displayed unmasked in full, and the expiry (`有効期限`) as `月:` month and `年:` year. The system SHALL show a link `顧客情報を変更する` leading to the update-customer screen.
+#### Scenario: Masked card number
+- **GIVEN** the stored card number is `1234567890123456`
+- **WHEN** the screen is shown
+- **THEN** only `3456` is visible and the earlier digits are hidden
+
+#### Scenario: Zip code in label cell
+- **GIVEN** a customer with a zip code
+- **WHEN** the screen is shown
+- **THEN** the zip code appears in the same cell as `郵便番号`
+
+#### Scenario: Update link
+- **GIVEN** the screen is shown
+- **WHEN** the user selects `顧客情報を変更する`
+- **THEN** the update-customer screen opens
 
 ### Requirement: Screen: Show under the title プロフィール情報 the preferred language (LDG-L0-31-002)
 ID: SWHJ9-R-1415
@@ -451,27 +616,45 @@ ID: SWHJ9-R-2917.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show on the Japanese duplicate-account error page the heading `Error:` in red, in English, followed by a horizontal rule. The system SHALL tell the user `選択されたユーザ ID は、すでに使われております。ブラウザ上で 'Back' ボタンを 使用して、前の画面に戻って異なるユーザ ID を選択して下さい。`, meaning the chosen user ID is already in use and the user should go back with the browser's Back button and choose a different user ID.
 
-### Requirement: Screen: Show the customer edit page with title 顧客情報 (LDG-L0-32-001)
+### Requirement: Show the Japanese customer edit page [SWHJ9-R-1417]
 ID: SWHJ9-R-1417
 Recovered from: LDG-L0-32-001
-The system SHALL show the customer edit page with title `顧客情報` and section headings `連絡先`, `クレジットカード情報` and `プロフィール情報`. The system SHALL submit the form by POST with action `update` and a submit button labelled `更新`.
+The system SHALL show the customer edit page with title `顧客情報` and section headings `連絡先`, `クレジットカード情報` and `プロフィール情報`. The page SHALL have a submit button labelled `更新` that submits the entered values by POST as an update of the customer information.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1417.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-32-001 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show the customer edit page with title `顧客情報` and section headings `連絡先`, `クレジットカード情報` and `プロフィール情報`. The system SHALL submit the form by POST with action `update` and a submit button labelled `更新`.
+#### Scenario: Headings are shown
+- **GIVEN** a Japanese-language customer opens the edit page
+- **WHEN** the page is shown
+- **THEN** the title 顧客情報 and the headings 連絡先, クレジットカード情報 and プロフィール情報 are visible
 
-### Requirement: Screen: Offer a family name input and a given (LDG-L0-32-002)
+#### Scenario: Update submits
+- **GIVEN** the edit page is shown with changed values
+- **WHEN** the user presses 更新
+- **THEN** the values are sent by POST as an update of the customer information
+
+### Requirement: Validate family name, given name and postal code in the Japanese edit form [SWHJ9-R-0407]
 ID: SWHJ9-R-0407
 Recovered from: LDG-L0-32-002
-The system SHALL offer a family name input and a given name input, each prefilled from the contact info, each with size `30` and maxlength `30`. GIVEN the page is shown, WHEN the customer submits, THEN the given name SHALL be validated and the family name SHALL NOT be validated. The system SHALL offer a postal code input (label `郵便番号`) in the same cell as its label, prefilled from the address zip code, with size `12` and maxlength `12`, and SHALL validate it.
+The system SHALL offer a family name input and a given name input, each prefilled from the contact information, each with width 30 and at most 30 characters. WHEN the customer submits, the system SHALL validate the given name and the family name in the same way. The system SHALL offer a postal code input (label `郵便番号`), prefilled from the stored postal code, with width 12 and at most 12 characters, and SHALL validate it.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0407.01
-- **GIVEN** the page is shown
+#### Scenario: Family name validated
+- **GIVEN** the form is shown with the family name empty
 - **WHEN** the customer submits
-- **THEN** the given name SHALL be validated and the family name SHALL NOT be validated. The system SHALL offer a postal code input (label `郵便番号`) in the same cell as its label, prefilled from the address zip code, with size `12` and maxlength `12`, and SHALL validate it
+- **THEN** the submission is stopped for the family name
+
+#### Scenario: Given name validated
+- **GIVEN** the form is shown with the given name empty
+- **WHEN** the customer submits
+- **THEN** the submission is stopped for the given name
+
+#### Scenario: Postal code validated
+- **GIVEN** the form is shown with the postal code empty
+- **WHEN** the customer submits
+- **THEN** the submission is stopped for the postal code
+
+#### Scenario: Prefilled
+- **GIVEN** a customer with stored contact information
+- **WHEN** the form is shown
+- **THEN** names and postal code carry the stored values
 
 ### Requirement: Screen: Offer a prefecture select (label 都道府県名) with 東京都 (LDG-L0-32-003)
 ID: SWHJ9-R-1418
@@ -495,27 +678,35 @@ ID: SWHJ9-R-2918.01
 - **WHEN** the screen is displayed
 - **THEN** its visible width SHALL be `12` characters while it accepts up to `70`
 
-### Requirement: Screen: Offer a language select with prompt わたしの PetStore (LDG-L0-32-006)
+### Requirement: Japanese language and category selects with current values [SWHJ9-R-0408]
 ID: SWHJ9-R-0408
 Recovered from: LDG-L0-32-006
-The system SHALL offer a language select with prompt `わたしの PetStore は次の言語を希望します。` and choices `英語` (`en_US`), `日本語` (`ja_JP`), `中国語` (`zh_CN`). The system SHALL offer a favorite category select with prompt `私の好きなカテゴリは、` and choices BIRDS `鳥`, CATS `猫`, DOGS `犬`, FISH `魚`, REPTILES `爬虫類`. WHEN the page is shown, THEN the system SHALL preselect the customer's current state, country, card type, expiry month, expiry year, language and favorite category.
+The system SHALL offer a language select with the prompt `わたしの PetStore は次の言語を希望します。` and choices `英語` (`en_US`), `日本語` (`ja_JP`) and `中国語` (`zh_CN`). It SHALL offer a favorite category select with the prompt `私の好きなカテゴリは、` and choices BIRDS `鳥`, CATS `猫`, DOGS `犬`, FISH `魚` and REPTILES `爬虫類`. WHEN the page is shown, the system SHALL preselect the customer's current state, country, card type, expiry month, expiry year, language and favorite category.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0408.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-32-006 applies
+#### Scenario: Language and category choices
+- **GIVEN** the page is shown
+- **WHEN** the selects are opened
+- **THEN** the language offers 英語, 日本語 and 中国語 and the category offers 鳥, 猫, 犬, 魚 and 爬虫類
+
+#### Scenario: Current values preselected
+- **GIVEN** a customer with language zh_CN, category FISH, a stored state, country, card type, expiry month and expiry year
 - **WHEN** the page is shown
-- **THEN** the system SHALL preselect the customer's current state, country, card type, expiry month, expiry year, language and favorite category
+- **THEN** each select shows the stored value as selected
 
-### Requirement: Screen: Offer a MyList checkbox with text MyList 機能を有効にすることを希望します。 (LDG-L0-32-007)
+### Requirement: Japanese preference checkboxes with closed italics [SWHJ9-R-1419]
 ID: SWHJ9-R-1419
 Recovered from: LDG-L0-32-007
-The system SHALL offer a MyList checkbox with text `MyList 機能を有効にすることを希望します。` and an explanation, checked per the profile's MyList preference. The system SHALL offer a banner checkbox with text `ペットの情報バナー機能を有効にすることを希望します。` and an explanation, checked per the profile's banner preference.
+The system SHALL offer a MyList checkbox with text `MyList 機能を有効にすることを希望します。` and an explanation, checked according to the profile's MyList preference. The system SHALL offer a banner checkbox with text `ペットの情報バナー機能を有効にすることを希望します。` and an explanation, checked according to the profile's banner preference. Any italic formatting of the banner explanation SHALL end with that explanation, so that the content after it is not italic.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1419.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-32-007 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL offer a MyList checkbox with text `MyList 機能を有効にすることを希望します。` and an explanation, checked per the profile's MyList preference. The system SHALL offer a banner checkbox with text `ペットの情報バナー機能を有効にすることを希望します。` and an explanation, checked per the profile's banner preference.
+#### Scenario: Checkboxes follow the profile
+- **GIVEN** a profile with MyList true and banner false
+- **WHEN** the edit page is shown
+- **THEN** the MyList checkbox is checked and the banner checkbox is not
+
+#### Scenario: Italics do not leak
+- **GIVEN** the edit page is shown
+- **WHEN** the user reads the content after the banner explanation
+- **THEN** that content is not italic
 
 ### Requirement: Screen: Show on the Japanese sign-off page, in green (LDG-L0-36-003)
 ID: SWHJ9-R-1420
@@ -539,27 +730,45 @@ ID: SWHJ9-R-1421.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show the Japanese sign-on page with the title `ログイン` and the prompt `お店に入りますか ?`. The system SHALL show an existing-customer form with the text `お店に入る場合はこちらからログインしてください。`, labels `ユーザ ID:` and `パスワード:`, and a submit button `ログイン`, submitted by POST to the sign-on check.
 
-### Requirement: Prefill the user ID field (size 15) with (LDG-L0-36-005)
+### Requirement: Prefill Japanese sign-on form from remembered user ID [SWHJ9-R-2919]
 ID: SWHJ9-R-2919
 Recovered from: LDG-L0-36-005
-GIVEN the cookie `bp_signon` is present and not equal to '' WHEN the sign-on page is shown THEN the system SHALL prefill the user ID field (size `15`) with the cookie's value, leave the password field (size `15`) empty, and check the checkbox `ユーザ IDを保存する`. GIVEN the cookie is absent or equal to '' THEN the system SHALL default the user ID to `j2ee-ja`, prefill the password field (size `15`) with a non-empty default value, and leave the checkbox unchecked. The system SHALL offer the checkbox `ユーザ IDを保存する`.
+WHEN a remembered user ID exists and is not empty, the Japanese sign-on page SHALL prefill the user ID field (15 characters wide) with it, leave the password field (15 characters wide) empty and check the checkbox `ユーザ IDを保存する`. WHEN no remembered user ID exists or it is empty, the user ID and password fields SHALL be empty and the checkbox unchecked. The page SHALL always offer the checkbox `ユーザ IDを保存する`.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2919.01
-- **GIVEN** the cookie `bp_signon` is present and not equal to ''
-- **WHEN** the sign-on page is shown
-- **THEN** the system SHALL prefill the user ID field (size `15`) with the cookie's value, leave the password field (size `15`) empty, and check the checkbox `ユーザ IDを保存する`
+#### Scenario: Remembered ID
+- **GIVEN** the remembered user ID is `taro`
+- **WHEN** the page is shown
+- **THEN** the user ID field holds `taro`, the password field is empty and the checkbox is checked
 
-### Requirement: Screen: Show a new-customer form with the text 新規にユーザ登録する場合はこちらに必要事項を入力してください。 (LDG-L0-36-006)
+#### Scenario: Nothing remembered
+- **GIVEN** no remembered user ID exists
+- **WHEN** the page is shown
+- **THEN** both fields are empty and the checkbox is unchecked
+
+#### Scenario: Empty remembered ID
+- **GIVEN** the remembered value is empty
+- **WHEN** the page is shown
+- **THEN** both fields are empty and the checkbox is unchecked
+
+### Requirement: Show Japanese new-customer form with password check [SWHJ9-R-2905]
 ID: SWHJ9-R-2905
 Recovered from: LDG-L0-36-006
-The system SHALL show a new-customer form with the text `新規にユーザ登録する場合はこちらに必要事項を入力してください。`, labels `ユーザ ID:`, `パスワード:` and `パスワード (確認):`, fields of size `15`, and a submit button `新規ユーザ登録`, submitted by POST to the user-creation action. The system SHALL NOT check on the page that the two new-customer passwords match. Both forms use a validation setting named `validation`.
+The system SHALL show a new-customer form with the text `新規にユーザ登録する場合はこちらに必要事項を入力してください。`, labels `ユーザ ID:`, `パスワード:` and `パスワード (確認):`, fields 15 characters wide, and a submit button `新規ユーザ登録` that submits the entries as a create-user request. The form SHALL require user ID and password. WHEN the password and its confirmation differ, the form SHALL show a message and block submission.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2905.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-36-006 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a new-customer form with the text `新規にユーザ登録する場合はこちらに必要事項を入力してください。`, labels `ユーザ ID:`, `パスワード:` and `パスワード (確認):`, fields of size `15`, and a submit button `新規ユーザ登録`, submitted by POST to the user-creation action. The system SHALL NOT check on the page that the two new-customer passwords match. Both forms use a validation setting named `validation`.
+#### Scenario: Form content
+- **GIVEN** the sign-on page is shown
+- **WHEN** the new-customer form is displayed
+- **THEN** it shows the text, the three labels and the button `新規ユーザ登録`
+
+#### Scenario: Passwords differ
+- **GIVEN** the password and confirmation differ
+- **WHEN** the user presses `新規ユーザ登録`
+- **THEN** a message is shown and nothing is submitted
+
+#### Scenario: Missing required entry
+- **GIVEN** user ID or password is empty
+- **WHEN** the user presses `新規ユーザ登録`
+- **THEN** a message is shown and nothing is submitted
 
 ### Requirement: Screen: Show the heading ログインエラー, the message 入力された情報で認証できませんでした。 and (LDG-L0-36-007)
 ID: SWHJ9-R-1422
@@ -594,27 +803,45 @@ ID: SWHJ9-R-1424.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show a sign-on page titled `Sign In` that asks `Are you a returning customer?` and offers an existing-customer form, sent by POST, with `Yes.`, `User Name:`, `Password:` and a `Sign In` submit button.
 
-### Requirement: Prefill the user name field (size 15) with (LDG-L0-39-005)
+### Requirement: Prefill English sign-in form without default password [SWHJ9-R-2920]
 ID: SWHJ9-R-2920
 Recovered from: LDG-L0-39-005
-GIVEN the cookie `bp_signon` is present and not equal to an empty string WHEN the sign-on page is shown THEN the system SHALL prefill the user name field (size `15`) with the cookie value and leave the password field (size `15`) empty. GIVEN no such cookie WHEN the page is shown THEN the system SHALL prefill the user name with `j2ee` and the password field (size `15`) with a default value. The system SHALL show below the Sign In button a checkbox `Remember My User Name`, checked when the cookie is present and not equal to an empty string. The test compares the cookie object, not its value, to an empty string, so a present cookie with an empty value is still treated as set.
+WHEN a remembered user name exists and is not empty, the sign-in page SHALL prefill the user name field (15 characters wide) with it and leave the password field (15 characters wide) empty. The sign-in form SHALL NEVER prefill a password. WHEN no remembered user name exists or it is empty, both fields SHALL start empty. Below the Sign In button the page SHALL show a checkbox `Remember My User Name`, checked exactly when a non-empty remembered user name exists.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2920.01
-- **GIVEN** the cookie `bp_signon` is present and not equal to an empty string
-- **WHEN** the sign-on page is shown
-- **THEN** the system SHALL prefill the user name field (size `15`) with the cookie value and leave the password field (size `15`) empty
+#### Scenario: Remembered name
+- **GIVEN** the remembered user name is `duke`
+- **WHEN** the page is shown
+- **THEN** the user name field holds `duke`, the password field is empty and the checkbox is checked
 
-### Requirement: Screen: Show a new-customer form posted to the account (LDG-L0-39-006)
+#### Scenario: Nothing remembered
+- **GIVEN** no remembered user name exists
+- **WHEN** the page is shown
+- **THEN** both fields are empty and the checkbox is unchecked
+
+#### Scenario: Empty remembered value
+- **GIVEN** the remembered user name is an empty string
+- **WHEN** the page is shown
+- **THEN** both fields are empty and the checkbox is unchecked
+
+### Requirement: Show English new-account form with checks [SWHJ9-R-2906]
 ID: SWHJ9-R-2906
 Recovered from: LDG-L0-39-006
-The system SHALL show a new-customer form posted to the account creation action with `No. I would like to sign up for an account.`, fields `User Name:`, `Password:` and `Password (Repeat):` (size `15`) and a `Create New Account` submit button. WHEN the form is submitted THEN the page SHALL perform no required-field or password-match check and SHALL send the form to the server.
+The system SHALL show a new-account form with the text `No. I would like to sign up for an account.`, fields `User Name:`, `Password:` and `Password (Repeat):` (each 15 characters wide) and a `Create New Account` submit button that sends the entries as an account-creation request. The form SHALL require user name and password. WHEN the repeated password differs from the password, the form SHALL show a message and block submission.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2906.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-39-006 applies
-- **WHEN** the form is submitted
-- **THEN** the page SHALL perform no required-field or password-match check and SHALL send the form to the server
+#### Scenario: Form content
+- **GIVEN** the sign-on page is shown
+- **WHEN** the new-account form is displayed
+- **THEN** it shows the text, the three fields and the button `Create New Account`
+
+#### Scenario: Repeat differs
+- **GIVEN** the repeated password differs
+- **WHEN** the user presses `Create New Account`
+- **THEN** a message is shown and nothing is submitted
+
+#### Scenario: Required entries missing
+- **GIVEN** user name or password is empty
+- **WHEN** the user presses `Create New Account`
+- **THEN** a message is shown and nothing is submitted
 
 ### Requirement: Screen: Show the title Sign-in Error and the message (LDG-L0-39-007)
 ID: SWHJ9-R-1425
@@ -627,38 +854,65 @@ ID: SWHJ9-R-1425.01
 - **WHEN** the error page is shown
 - **THEN** the system SHALL show the title `Sign-in Error` and the message `There were errors signing you in. The user name and password you entered were not found in our records. Please try again.`
 
-### Requirement: Screen: Show a form titled 顾客信息 that submits by (LDG-L0-41-004)
+### Requirement: Show Chinese create-customer form [SWHJ9-R-2921]
 ID: SWHJ9-R-2921
 Recovered from: LDG-L0-41-004
-The system SHALL show a form titled `顾客信息` that submits by POST to the create-customer action with hidden action `create`. The system SHALL show a contact section `联系信息` with family name (max 30, default `万`) and given name (max 30, default `长城`). The system SHALL show a province select `所在省份` with options including `北京市`, `上海市` and `江苏省`, default `江苏省`. The system SHALL show postal code `邮政编码` (max 12, default `123456`). The form SHALL have no client-side validation and no required fields.
+The system SHALL show a form titled `顾客信息` that submits a create-customer request. It SHALL show a contact section `联系信息` with family name (at most 30 characters, default `万`) and given name (at most 30 characters, default `长城`). It SHALL show a province select `所在省份` with options including `北京市`, `上海市` and `江苏省`, default `江苏省`, and a postal code `邮政编码` (at most 12 characters, default `123456`). The form SHALL have no client-side validation and no required fields.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2921.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-41-004 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a form titled `顾客信息` that submits by POST to the create-customer action with hidden action `create`. The system SHALL show a contact section `联系信息` with family name (max 30, default `万`) and given name (max 30, default `长城`). The system SHALL show a province select `所在省份` with options including `北京市`, `上海市` and `江苏省`, default `江苏省`. The system SHALL show postal code `邮政编码` (max 12, default `123456`). The form SHALL have no client-side validation and no required fields.
+#### Scenario: Defaults shown
+- **GIVEN** the form is opened
+- **WHEN** it is displayed
+- **THEN** family name is `万`, given name is `长城`, province is `江苏省` and postal code is `123456`
 
-### Requirement: Screen: Show city (default 南京市), address line 1 (default (LDG-L0-41-005)
+#### Scenario: Submit creates customer
+- **GIVEN** the form is filled
+- **WHEN** the user submits
+- **THEN** a create-customer request with the entered values is sent
+
+#### Scenario: No client-side blocking
+- **GIVEN** fields are empty
+- **WHEN** the user submits
+- **THEN** the page does not block submission
+
+### Requirement: Chinese customer form: address, country and contact defaults [SWHJ9-R-0409]
 ID: SWHJ9-R-0409
 Recovered from: LDG-L0-41-005
-The system SHALL show city (default `南京市`), address line 1 (default `秦怀小区 1234`) and address line 2 (empty, no label or default) as text inputs with maxlength `70`; city and address inputs are size `55`. The system SHALL show a country select `国家` with options `美国`, `加拿大`, `日本`, `中国`, default `中国`. The system SHALL show phone (default `025－4316910` with full-width dash) and email (default `someone@somecompany.com`) inputs with maxlength `70` and size `12`.
+The system SHALL show city (default `南京市`), address line 1 (default `秦怀小区 1234`) and address line 2 (empty, without label or default) as text inputs accepting at most 70 characters, city and address inputs with width 55. It SHALL show a country select `国家` with options `美国`, `加拿大`, `日本`, `中国`, default `中国`. It SHALL show phone (default `025－4316910` with a full-width dash) and email (default `someone@somecompany.com`) inputs accepting at most 70 characters, each with width 12.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0409.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-41-005 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show city (default `南京市`), address line 1 (default `秦怀小区 1234`) and address line 2 (empty, no label or default) as text inputs with maxlength `70`; city and address inputs are size `55`. The system SHALL show a country select `国家` with options `美国`, `加拿大`, `日本`, `中国`, default `中国`. The system SHALL show phone (default `025－4316910` with full-width dash) and email (default `someone@somecompany.com`) inputs with maxlength `70` and size `12`.
+#### Scenario: Defaults
+- **GIVEN** the page is opened
+- **WHEN** it is displayed
+- **THEN** city is 南京市, address 1 is 秦怀小区 1234, address 2 is empty, country is 中国, phone is 025－4316910 and email is someone@somecompany.com
 
-### Requirement: Screen: Show a credit card section 信用卡信息 with a (LDG-L0-41-006)
+#### Scenario: Country choices
+- **GIVEN** the page is opened
+- **WHEN** the country select is opened
+- **THEN** it offers 美国, 加拿大, 日本 and 中国
+
+#### Scenario: Length limit
+- **GIVEN** the page is opened
+- **WHEN** the user types 71 characters in the city
+- **THEN** only 70 are accepted
+
+### Requirement: Show the Chinese credit card section with one card name [SWHJ9-R-1426]
 ID: SWHJ9-R-1426
 Recovered from: LDG-L0-41-006
-The system SHALL show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and a third option whose value is `Blue Jay Club` but shows `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options `2001`, `2002`, `2003`, `2004` and month options `01` to `12`.
+The system SHALL show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and `Meow Card`; the third option SHALL show and submit the same name, `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options `2001`, `2002`, `2003`, `2004` and month options `01` to `12`.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1426.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-41-006 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and a third option whose value is `Blue Jay Club` but shows `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options `2001`, `2002`, `2003`, `2004` and month options `01` to `12`.
+#### Scenario: Third card type shows what it submits
+- **GIVEN** the Chinese form is shown
+- **WHEN** the user selects the third card type and submits
+- **THEN** the option was shown as Meow Card and the stored card type is Meow Card
+
+#### Scenario: Card number default
+- **GIVEN** the form is shown
+- **WHEN** the user looks at the card number
+- **THEN** it shows 0100-0001-0001 and accepts at most 30 characters
+
+#### Scenario: Expiry choices
+- **GIVEN** the form is shown
+- **WHEN** the user opens the expiry selects
+- **THEN** years 2001 to 2004 and months 01 to 12 are offered
 
 ### Requirement: Screen: Show a summary section 概要信息 with a language (LDG-L0-41-007)
 ID: SWHJ9-R-1427
@@ -671,82 +925,140 @@ ID: SWHJ9-R-1427.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show a summary section `概要信息` with a language select labelled `我喜欢的 PetStore 语言界面是` with values `en_US` (`英语`), `ja_JP` (`日文`), `zh_CN` (`中文`), default `zh_CN`. The system SHALL show a favorite category select labelled `我喜欢的宠物种类是` with `BIRDS` (default), `CATS`, `DOGS`, `FISH`, `REPTILES` (`爬虫类`).
 
-### Requirement: Screen: Show a MyList checkbox, checked by default, with (LDG-L0-41-008)
+### Requirement: Show Chinese preference checkboxes and submit button [SWHJ9-R-1428]
 ID: SWHJ9-R-1428
 Recovered from: LDG-L0-41-008
 The system SHALL show a MyList checkbox, checked by default, with text `是的，我希望使用MyList功能。` and `MyList将在你 每次购物时更明显地提供给你喜欢的商品的信息`. The system SHALL show a banner checkbox, checked by default, with text `是的，我希望使用Pet Banner的提示功能。` and `它将在你每次购物时显示你喜欢的商品或种类 的提示信息`. The system SHALL show a submit button labelled `提交`.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1428.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-41-008 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a MyList checkbox, checked by default, with text `是的，我希望使用MyList功能。` and `MyList将在你 每次购物时更明显地提供给你喜欢的商品的信息`. The system SHALL show a banner checkbox, checked by default, with text `是的，我希望使用Pet Banner的提示功能。` and `它将在你每次购物时显示你喜欢的商品或种类 的提示信息`. The system SHALL show a submit button labelled `提交`.
+#### Scenario: Checkboxes start checked
+- **GIVEN** a new Chinese-language visitor opens the form
+- **WHEN** the form is shown
+- **THEN** both the MyList and the banner checkbox are checked and carry their texts
 
-### Requirement: Screen: Show the customer info page titled 顾客信息 with (LDG-L0-42-001)
+#### Scenario: Submit button
+- **GIVEN** the form is shown
+- **WHEN** the visitor looks at the button
+- **THEN** it is labelled 提交
+
+### Requirement: Show the Chinese customer information page [SWHJ9-R-0410]
 ID: SWHJ9-R-0410
 Recovered from: LDG-L0-42-001
-The system SHALL show the customer info page titled `顾客信息` with a section `联系信息`, showing labels `名` and `姓` (first and family name) and labels `所在省份`, `邮政编码`, `所在城市`, `详细街道地址`, `国家`, `电话号码`, `E-Mail 地址`, each with the value from the customer's contact info. GIVEN a second street address line exists, THEN the system SHALL show it beneath the first street line with no label.
+The system SHALL show the customer information page titled `顾客信息` with a section `联系信息`, showing the labels `名` and `姓` (first and family name), `所在省份`, `邮政编码`, `所在城市`, `详细街道地址`, `国家`, `电话号码` and `E-Mail 地址`, each with the value from the customer's contact information. GIVEN a second street address line exists, THEN the system SHALL show it beneath the first street line without a label.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0410.01
-- **GIVEN** a second street address line exists
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show it beneath the first street line with no label
+#### Scenario: Contact values shown
+- **GIVEN** a customer with stored contact information
+- **WHEN** the page is shown
+- **THEN** each label is shown with the stored value
 
-### Requirement: Screen: Show a credit card section 信用卡信息 with labels (LDG-L0-42-002)
+#### Scenario: Second street line
+- **GIVEN** a customer with a second street line `Room 5`
+- **WHEN** the page is shown
+- **THEN** `Room 5` appears beneath the first street line with no label
+
+#### Scenario: No second street line
+- **GIVEN** a customer without a second street line
+- **WHEN** the page is shown
+- **THEN** no extra line is shown
+
+### Requirement: Show Chinese card section with masked number [SWHJ9-R-2922]
 ID: SWHJ9-R-2922
 Recovered from: LDG-L0-42-002
-The system SHALL show a credit card section `信用卡信息` with labels `信用卡种类`, `卡号` and `有效期限`, the expiry shown as year `年` and month `月`. The system SHALL display the credit card number in full, unmasked.
+The system SHALL show a credit card section `信用卡信息` with labels `信用卡种类`, `卡号` and `有效期限`, the expiry shown as year `年` and month `月`. The card number SHALL be shown masked with only the last four digits visible.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2922.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-42-002 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a credit card section `信用卡信息` with labels `信用卡种类`, `卡号` and `有效期限`, the expiry shown as year `年` and month `月`. The system SHALL display the credit card number in full, unmasked.
+#### Scenario: Masked card number
+- **GIVEN** the stored card number is `1234567890123456`
+- **WHEN** the section is shown
+- **THEN** only `3456` is visible and the earlier digits are hidden
 
-### Requirement: Screen: Show a summary section 概要信息 with a read-only (LDG-L0-42-003)
+#### Scenario: Labels and expiry
+- **GIVEN** a stored card with expiry year 2030 and month 05
+- **WHEN** the section is shown
+- **THEN** the three labels are shown and the expiry shows `年` 2030 and `月` 05
+
+### Requirement: Show Chinese read-only language and category [SWHJ9-R-0411]
 ID: SWHJ9-R-0411
 Recovered from: LDG-L0-42-003
-The system SHALL show a summary section `概要信息` with a read-only language selector labelled `我希望我的PetStore使用以下的语言：` preselected to the profile's preferred language, offering `英语` (`en_US`), `日文` (`ja_JP`) and `中文` (`zh_CN`). The system SHALL show a read-only favorite category selector labelled `我喜欢的宠物种类是：` preselected to the profile's favorite category, offering `鸟` (BIRDS), `猫` (CATS), `狗` (DOGS), `鱼` (FISH) and `爬虫类` (REPTILES). The system SHALL NOT allow editing either selector.
+The system SHALL show a summary section `概要信息` with a read-only language selector labelled `我希望我的PetStore使用以下的语言：` preselected to the profile's preferred language, offering `英语` (`en_US`), `日文` (`ja_JP`) and `中文` (`zh_CN`). It SHALL show a read-only favorite category selector labelled `我喜欢的宠物种类是：` preselected to the profile's favorite category, offering `鸟` (BIRDS), `猫` (CATS), `狗` (DOGS), `鱼` (FISH) and `爬虫类` (REPTILES). The system SHALL NOT allow either selector to be changed.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0411.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-42-003 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a summary section `概要信息` with a read-only language selector labelled `我希望我的PetStore使用以下的语言：` preselected to the profile's preferred language, offering `英语` (`en_US`), `日文` (`ja_JP`) and `中文` (`zh_CN`). The system SHALL show a read-only favorite category selector labelled `我喜欢的宠物种类是：` preselected to the profile's favorite category, offering `鸟` (BIRDS), `猫` (CATS), `狗` (DOGS), `鱼` (FISH) and `爬虫类` (REPTILES). The system SHALL NOT allow editing either selector.
+#### Scenario: Preselected values
+- **GIVEN** a profile with language ja_JP and category CATS
+- **WHEN** the page is shown
+- **THEN** the language selector shows 日文 and the category selector shows 猫
 
-### Requirement: Screen: GIVEN myListPreference is true, the system SHALL show (LDG-L0-42-004)
+#### Scenario: Read-only
+- **GIVEN** the page is shown
+- **WHEN** the user tries to change either selector
+- **THEN** the value does not change
+
+#### Scenario: Options
+- **GIVEN** the page is shown
+- **WHEN** the selectors are inspected
+- **THEN** the language offers 英语, 日文, 中文 and the category offers 鸟, 猫, 狗, 鱼, 爬虫类
+
+### Requirement: Show the Chinese read-only preferences [SWHJ9-R-1429]
 ID: SWHJ9-R-1429
 Recovered from: LDG-L0-42-004
-GIVEN myListPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用MyList功能。` and `MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`. GIVEN bannerPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用Pet Banner的提示功能。` and `它将在你每次购物时显示你喜欢的商品或种类的提示信息`. The system SHALL offer a link `更改顾客信息` to the update customer screen.
+The system SHALL show, beside the MyList text and its explanation, a green `是` when the profile's MyList preference is true, otherwise a red `不是`. The MyList text is `是的，我希望使用MyList功能。` and its explanation is `MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`. It SHALL show, beside the banner text and its explanation, a green `是` when the profile's banner preference is true, otherwise a red `不是`. The banner text is `是的，我希望使用Pet Banner的提示功能。` and its explanation is `它将在你每次购物时显示你喜欢的商品或种类的提示信息`. It SHALL offer a link `更改顾客信息` that leads to the page for editing the customer information.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1429.01
-- **GIVEN** myListPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用MyList功能。` and `MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`
-- **WHEN** the screen is displayed
-- **THEN** GIVEN myListPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用MyList功能。` and `MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`. GIVEN bannerPreference is true, the system SHALL show green `是`, otherwise red `不是`, beside `是的，我希望使用Pet Banner的提示功能。` and `它将在你每次购物时显示你喜欢的商品或种类的提示信息`. The system SHALL offer a link `更改顾客信息` to the update customer screen.
+#### Scenario: Preference true
+- **GIVEN** a profile with MyList preference true
+- **WHEN** the page is shown
+- **THEN** a green 是 is shown beside the MyList text
 
-### Requirement: Screen: GIVEN account creation is rejected as duplicate, the (LDG-L0-42-005)
+#### Scenario: Preference false
+- **GIVEN** a profile with banner preference false
+- **WHEN** the page is shown
+- **THEN** a red 不是 is shown beside the banner text
+
+#### Scenario: Edit link
+- **GIVEN** the page is shown
+- **WHEN** the user follows 更改顾客信息
+- **THEN** the page for editing the customer information opens
+
+### Requirement: Duplicate user name handled in the sign-up page [SWHJ9-R-0412]
 ID: SWHJ9-R-0412
 Recovered from: LDG-L0-42-005
-GIVEN account creation is rejected as duplicate, the system SHALL show a red heading `创建用户出错！` followed by the message `你选用的用户帐户已经被使用，请按浏览器上的后退按钮回到前一个画面， 重新输入另一个用户名。`. The system SHALL NOT offer a link or redirect; the user must use the browser back button.
+WHEN account creation is rejected because the user name is already taken, the system SHALL show a clear message in the sign-up page itself, SHALL keep the data the user entered, and SHALL let the user choose another user name and submit again without using the browser back button.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0412.01
-- **GIVEN** account creation is rejected as duplicate, the system SHALL show a red heading `创建用户出错！` followed by the message `你选用的用户帐户已经被使用，请按浏览器上的后退按钮回到前一个画面， 重新输入另一个用户名。`. The system SHALL NOT offer a link or redirect; the user must use the browser back button
-- **WHEN** the screen is displayed
-- **THEN** GIVEN account creation is rejected as duplicate, the system SHALL show a red heading `创建用户出错！` followed by the message `你选用的用户帐户已经被使用，请按浏览器上的后退按钮回到前一个画面， 重新输入另一个用户名。`. The system SHALL NOT offer a link or redirect; the user must use the browser back button.
+#### Scenario: Message in sign-up page
+- **GIVEN** a user name that is already taken
+- **WHEN** a new user submits the sign-up form with that user name
+- **THEN** the sign-up page is shown again with a clear message that the user name is taken
 
-### Requirement: Screen: Display the Chinese customer edit page titled 顾客信息 (LDG-L0-43-001)
+#### Scenario: Entered data kept
+- **GIVEN** a user name that is already taken
+- **WHEN** a new user submits the sign-up form with that name and other data filled in
+- **THEN** the other entered data is still in the form
+
+#### Scenario: Choose another name
+- **GIVEN** the sign-up page shows the message
+- **WHEN** the user enters a free user name and submits
+- **THEN** the account is created without using the browser back button
+
+### Requirement: Show the Chinese customer edit page [SWHJ9-R-1430]
 ID: SWHJ9-R-1430
 Recovered from: LDG-L0-43-001
-The system SHALL display the Chinese customer edit page titled `顾客信息` with a section `联系地址`, posting the form with the action `update` and a submit button labelled `更新`. The system SHALL prefill the name fields from the customer contact info, with family name and given name each limited to `30` characters, validating the given name and not validating the family name. The system SHALL offer a province select labelled `所在省份`, preselected from the stored state, with options `北京市`, `上海市`, `江苏省`, and a postal code field labelled `邮政编码` of size `12`, maximum `12` characters, with validation.
+The system SHALL display the Chinese customer edit page titled `顾客信息` with a section `联系地址`, with a submit button labelled `更新` that submits the form by POST as an update of the customer information. The system SHALL prefill the name fields from the customer's contact information, with family name and given name each limited to `30` characters, validating the given name and not validating the family name. The system SHALL offer a province select labelled `所在省份`, preselected from the stored state, with options `北京市`, `上海市`, `江苏省`, and a postal code field labelled `邮政编码` of size `12`, maximum `12` characters, with validation.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1430.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-43-001 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL display the Chinese customer edit page titled `顾客信息` with a section `联系地址`, posting the form with the action `update` and a submit button labelled `更新`. The system SHALL prefill the name fields from the customer contact info, with family name and given name each limited to `30` characters, validating the given name and not validating the family name. The system SHALL offer a province select labelled `所在省份`, preselected from the stored state, with options `北京市`, `上海市`, `江苏省`, and a postal code field labelled `邮政编码` of size `12`, maximum `12` characters, with validation.
+#### Scenario: Prefilled names
+- **GIVEN** a customer with stored names
+- **WHEN** the page is shown
+- **THEN** family name and given name show the stored values, each accepting at most 30 characters
+
+#### Scenario: Province preselected
+- **GIVEN** a customer whose stored state is 江苏省
+- **WHEN** the page is shown
+- **THEN** 江苏省 is selected among 北京市, 上海市 and 江苏省
+
+#### Scenario: Update submits
+- **GIVEN** the page is shown
+- **WHEN** the user presses 更新
+- **THEN** the values are sent by POST as an update
+
+#### Scenario: Postal code limit
+- **GIVEN** the page is shown
+- **WHEN** the user types 13 characters into 邮政编码
+- **THEN** only 12 are accepted
 
 ### Requirement: Screen: Offer a city field labelled 所在县市 and a (LDG-L0-43-002)
 ID: SWHJ9-R-1431
@@ -759,60 +1071,95 @@ ID: SWHJ9-R-1431.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL offer a city field labelled `所在县市` and a street field labelled `详细街道地址`, each with a maximum of `70` characters and validation, and a second street line with a maximum of `70` characters and no validation. The system SHALL offer a country select labelled `国家`, preselected from the stored country, with options `美国`, `加拿大`, `日本`, `中国`. The system SHALL offer prefilled telephone (`电话号码`) and email (`E-Mail 地址`) inputs, each with a maximum of `70` characters and validation.
 
-### Requirement: Screen: Show a credit card section 信用卡信息 with a (LDG-L0-43-003)
+### Requirement: Edit Chinese card details with masked number [SWHJ9-R-2923]
 ID: SWHJ9-R-2923
 Recovered from: LDG-L0-43-003
-The system SHALL show a credit card section `信用卡信息` with a card type select labelled `信用卡种类`, preselected from the stored card type, with options `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL show a card number input labelled `信用卡卡号`, maximum `30` characters, with validation, prefilled with the stored card number in plain text. The system SHALL show expiry (`有效期限`) selects for year with options `2002` to `2005` (label `年`) and month `01` to `12` (label `月`), preselected from the stored values.
+The system SHALL show a credit card section `信用卡信息` with a card type select labelled `信用卡种类`, preselected from the stored card type, with options `Java(TM) Card`, `Duke Express` and `Meow Card`. It SHALL show a card number input labelled `信用卡卡号`, at most 30 characters, validated, showing the stored number masked; the stored number SHALL be replaced only if the user enters a new one. It SHALL show expiry (`有效期限`) selects for year (label `年`) and month `01` to `12` (label `月`), preselected from the stored values. The year list SHALL cover the current year and the following years and SHALL include the stored year.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2923.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-43-003 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a credit card section `信用卡信息` with a card type select labelled `信用卡种类`, preselected from the stored card type, with options `Java(TM) Card`, `Duke Express`, `Meow Card`. The system SHALL show a card number input labelled `信用卡卡号`, maximum `30` characters, with validation, prefilled with the stored card number in plain text. The system SHALL show expiry (`有效期限`) selects for year with options `2002` to `2005` (label `年`) and month `01` to `12` (label `月`), preselected from the stored values.
+#### Scenario: Masked number kept
+- **GIVEN** a stored number and the user changes nothing in that field
+- **WHEN** the form is submitted
+- **THEN** the stored number is unchanged
 
-### Requirement: Screen: Show a summary section 概要信息 with the language (LDG-L0-43-004)
+#### Scenario: New number replaces
+- **GIVEN** the user enters a new card number
+- **WHEN** the form is submitted
+- **THEN** the new number is stored
+
+#### Scenario: Stored year offered
+- **GIVEN** the stored expiry year is in the past
+- **WHEN** the form is shown
+- **THEN** the year list contains the stored year and the years from the current year on, and the stored year is preselected
+
+### Requirement: Show Chinese profile summary with preferences [SWHJ9-R-0413]
 ID: SWHJ9-R-0413
 Recovered from: LDG-L0-43-004
-The system SHALL show a summary section `概要信息` with the language select, labelled `我希望我的PetStore使用以下的语言：`, preselected from the profile, with options `en_US` 英語, `ja_JP` 日文, `zh_CN` 中文. The system SHALL show a favorite category select preselected from the stored favorite category, with options BIRDS 鸟, CATS 猫, DOGS 狗, FISH 鱼, REPTILES 爬虫类. The system SHALL show checkboxes checked from the profile preferences: MyList `是的，我希望使用MyList功能。` (`MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`) and Pet Banner `是的，我希望使用Pet Banner的提示功能。` (`它将在你每次购物时显示你喜欢的商品或种类的提示信息`).
+The system SHALL show a summary section `概要信息` with a language select labelled `我希望我的PetStore使用以下的语言：`, preselected from the profile, with options `en_US` 英語, `ja_JP` 日文, `zh_CN` 中文. It SHALL show a favorite category select preselected from the stored favorite category, with options BIRDS 鸟, CATS 猫, DOGS 狗, FISH 鱼, REPTILES 爬虫类. It SHALL show checkboxes checked from the profile preferences: MyList `是的，我希望使用MyList功能。` (`MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`) and Pet Banner `是的，我希望使用Pet Banner的提示功能。` (`它将在你每次购物时显示你喜欢的商品或种类的提示信息`). The styling of the Pet Banner label SHALL be fully closed so that it does not affect any text that follows.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0413.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-43-004 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a summary section `概要信息` with the language select, labelled `我希望我的PetStore使用以下的语言：`, preselected from the profile, with options `en_US` 英語, `ja_JP` 日文, `zh_CN` 中文. The system SHALL show a favorite category select preselected from the stored favorite category, with options BIRDS 鸟, CATS 猫, DOGS 狗, FISH 鱼, REPTILES 爬虫类. The system SHALL show checkboxes checked from the profile preferences: MyList `是的，我希望使用MyList功能。` (`MyList将在你每次购物时更明显地提供给你喜欢的商品的信息`) and Pet Banner `是的，我希望使用Pet Banner的提示功能。` (`它将在你每次购物时显示你喜欢的商品或种类的提示信息`).
+#### Scenario: Preselected values
+- **GIVEN** a profile with language zh_CN, category BIRDS, MyList true and banner false
+- **WHEN** the page is shown
+- **THEN** the language and category are preselected from the profile, the MyList box is checked and the banner box is not
 
-### Requirement: Screen: Show on the Chinese sign-off page the texts (LDG-L0-47-002)
+#### Scenario: Texts
+- **GIVEN** the page is shown
+- **WHEN** the checkboxes are read
+- **THEN** the labels and explanations read as given
+
+#### Scenario: Styling does not leak
+- **GIVEN** the page is shown
+- **WHEN** text that follows the Pet Banner label is displayed
+- **THEN** it is shown in the normal style
+
+### Requirement: Show the Chinese sign-off thanks [SWHJ9-R-1432]
 ID: SWHJ9-R-1432
 Recovered from: LDG-L0-47-002
-The system SHALL show on the Chinese sign-off page the texts `谢谢光临PetStore！` and `欢迎再次登录进入PetStore!`.
+The system SHALL show on the Chinese sign-off page the thanks `谢谢光临PetStore！` and the invitation to return `欢迎再次登录进入PetStore!`.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-1432.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-47-002 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show on the Chinese sign-off page the texts `谢谢光临PetStore！` and `欢迎再次登录进入PetStore!`.
+#### Scenario: Sign-off page texts
+- **GIVEN** a Chinese-language customer signs off
+- **WHEN** the sign-off page is shown
+- **THEN** it shows 谢谢光临PetStore！ and 欢迎再次登录进入PetStore!
 
-### Requirement: Screen: Show on the Chinese sign-on page the title (LDG-L0-47-003)
+### Requirement: Show Chinese sign-on page without default password [SWHJ9-R-2924]
 ID: SWHJ9-R-2924
 Recovered from: LDG-L0-47-003
-The system SHALL show on the Chinese sign-on page the title `登录进入` and the question `您曾经光临过本店吗？`. The system SHALL show an existing-customer form, posted to the sign-on check, with heading `再次光临请从这里登录`, labels `用户 ID ：` and `密码：`, and submit button `登录进入`. GIVEN the `bp_signon` cookie is not null and not equal to empty string WHEN the form is shown THEN the system SHALL prefill the username field (size `15`) with the cookie value and leave the password field (size `15`) empty. The cookie test compares the cookie object, not its value, so the non-empty check has no effect. GIVEN the `bp_signon` cookie is absent WHEN the form is shown THEN the system SHALL prefill the username with `j2ee-zh` and the password with a non-empty default value, both size `15`, with label `密码：`. The system SHALL always show the checkbox `j_remember_username` labelled `保存我的用户名`, checked when the cookie expression is true. That check compares the cookie object with '' rather than its value.
+The system SHALL show on the Chinese sign-on page the title `登录进入` and the question `您曾经光临过本店吗？`. It SHALL show an existing-customer form, submitted to the sign-on check, with heading `再次光临请从这里登录`, labels `用户 ID ：` and `密码：` and submit button `登录进入`. WHEN a remembered user name exists and is not empty, the user name field (15 characters wide) SHALL be prefilled with it and the password field (15 characters wide) SHALL be empty. Otherwise both fields SHALL be empty. The page SHALL never prefill a default password. The page SHALL always show the checkbox labelled `保存我的用户名`, checked exactly when a non-empty remembered user name exists.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2924.01
-- **GIVEN** the `bp_signon` cookie is not null and not equal to empty string
-- **WHEN** the form is shown
-- **THEN** the system SHALL prefill the username field (size `15`) with the cookie value and leave the password field (size `15`) empty. The cookie test compares the cookie object, not its value, so the non-empty check has no effect
+#### Scenario: Remembered name
+- **GIVEN** the remembered user name is `lao`
+- **WHEN** the page is shown
+- **THEN** the user name field holds `lao`, the password field is empty and the checkbox is checked
 
-### Requirement: Screen: Show a new-customer form, posted to the create-user (LDG-L0-47-004)
+#### Scenario: Nothing remembered
+- **GIVEN** no remembered user name exists
+- **WHEN** the page is shown
+- **THEN** both fields are empty and the checkbox is unchecked
+
+#### Scenario: Empty remembered value
+- **GIVEN** the remembered value is an empty string
+- **WHEN** the page is shown
+- **THEN** both fields are empty and the checkbox is unchecked
+
+### Requirement: Show Chinese new-customer form without default credentials [SWHJ9-R-2907]
 ID: SWHJ9-R-2907
 Recovered from: LDG-L0-47-004
-The system SHALL show a new-customer form, posted to the create-user action, with heading `首次光临请从这里登录进入`, fields `用户 ID：`, `密码：` and `密码：（确认〕` (each size `15`), and submit button `新用户登录`. The system SHALL NOT check on the page that the password equals the confirmation password. GIVEN no `bp_signon` cookie WHEN the sign-on form is shown THEN the system SHALL prefill a default username and a default password, so default credentials are offered on the page.
+The system SHALL show a new-customer form with heading `首次光临请从这里登录进入`, fields `用户 ID：`, `密码：` and `密码：（确认〔` (each 15 characters wide) and a submit button `新用户登录` that submits a create-user request. The system SHALL NOT check on the page that the password equals the confirmation. The sign-on page SHALL NOT offer any default user name or password: the fields SHALL be blank unless a remembered user name exists.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2907.01
-- **GIVEN** no `bp_signon` cookie
-- **WHEN** the sign-on form is shown
-- **THEN** the system SHALL prefill a default username and a default password, so default credentials are offered on the page
+#### Scenario: Form content
+- **GIVEN** the Chinese sign-on page is shown
+- **WHEN** the new-customer form is displayed
+- **THEN** it shows the heading, the three labelled fields and the button `新用户登录`
+
+#### Scenario: No defaults without cookie
+- **GIVEN** no remembered user name exists
+- **WHEN** the sign-on page is shown
+- **THEN** the user name and password fields are empty
+
+#### Scenario: Remembered name prefilled
+- **GIVEN** a remembered user name exists
+- **WHEN** the sign-on page is shown
+- **THEN** the user name field holds it and the password field is empty
 
 ### Requirement: Screen: Show the heading 登录错误！, the texts 登录进入时发生错误！ and (LDG-L0-47-005)
 ID: SWHJ9-R-1433
@@ -825,137 +1172,125 @@ ID: SWHJ9-R-1433.01
 - **WHEN** sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen
 - **THEN** The system SHALL, WHEN sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen.
 
-### Requirement: Configure a string setting for the customer event (LDG-L0-48-005)
-ID: SWHJ9-R-2926
-Recovered from: LDG-L0-48-005
-The system SHALL configure a string setting for the customer event handler of the controller.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2926.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-005 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL configure a string setting for the customer event handler of the controller.
-
-### Requirement: Configure a string setting for the create-user event (LDG-L0-48-008)
-ID: SWHJ9-R-2927
-Recovered from: LDG-L0-48-008
-The system SHALL configure a string setting for the create-user event handler of the controller.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2927.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-008 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL configure a string setting for the create-user event handler of the controller.
-
-### Requirement: Run retrieval of the user id on the (LDG-L0-48-021)
+### Requirement: Customer data operations are all or nothing [SWHJ9-R-1436]
 ID: SWHJ9-R-1436
 Recovered from: LDG-L0-48-021
-The system SHALL run retrieval of the user id on the facade within a transaction.
+Every operation of the system that reads, creates, changes or removes customer, account, profile or sign-on user data SHALL complete as a whole or have no effect: when any part of it fails, nothing of it is saved, and a read never shows data that is half-changed by another operation in progress.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1436.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-021 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run retrieval of the user id on the facade within a transaction.
+#### Scenario: Failed creation saves nothing
+- **GIVEN** a customer is being created together with its account and profile
+- **WHEN** saving the profile fails
+- **THEN** no customer, account or profile of this creation is stored
 
-### Requirement: Run customer creation from a string on the (LDG-L0-48-022)
-ID: SWHJ9-R-1437
-Recovered from: LDG-L0-48-022
-The system SHALL run customer creation from a string on the facade within a transaction.
+#### Scenario: Failed removal leaves data unchanged
+- **GIVEN** an existing customer that is being removed
+- **WHEN** the removal fails part way
+- **THEN** the customer data is exactly as it was before the removal
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1437.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-022 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run customer creation from a string on the facade within a transaction.
+#### Scenario: Read shows a consistent state
+- **GIVEN** a customer whose contact information is being changed
+- **WHEN** another user reads the customer at the same time
+- **THEN** the reader sees either all the old values or all the new values, never a mix
 
-### Requirement: Run setting the user id on the facade (LDG-L0-48-023)
-ID: SWHJ9-R-1438
-Recovered from: LDG-L0-48-023
-The system SHALL run setting the user id on the facade within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1438.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-023 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run setting the user id on the facade within a transaction.
-
-### Requirement: Run retrieval of the customer on the facade (LDG-L0-48-024)
-ID: SWHJ9-R-1439
-Recovered from: LDG-L0-48-024
-The system SHALL run retrieval of the customer on the facade within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1439.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-48-024 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run retrieval of the customer on the facade within a transaction.
-
-### Requirement: Publish the account bean under ejb/petstore/customer/Account with no (LDG-L0-49-013)
+### Requirement: Protect the account service like the other services [SWHJ9-R-2928]
 ID: SWHJ9-R-2928
 Recovered from: LDG-L0-49-013
-The system SHALL publish the account bean under `ejb/petstore/customer/Account` with no IOR security configuration, unlike the other three beans.
+The system SHALL protect access to the account service with the same access-security settings as the customer service, the catalog service and the ID generation service.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2928.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-49-013 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL publish the account bean under `ejb/petstore/customer/Account` with no IOR security configuration, unlike the other three beans.
+#### Scenario: Account service refuses what the customer service refuses
+- **GIVEN** a caller that does not meet the access-security settings the customer service requires
+- **WHEN** the caller uses the account service
+- **THEN** the request is refused in the same way the customer service refuses it
 
-### Requirement: Declare security role administrator in application SupplierEAR (LDG-L0-51-025)
+#### Scenario: Account service accepts what the customer service accepts
+- **GIVEN** a caller that meets the access-security settings the customer service requires
+- **WHEN** the caller uses the account service
+- **THEN** the request is accepted
+
+### Requirement: Administrator role [SWHJ9-R-0079]
 ID: SWHJ9-R-0079
 Recovered from: LDG-L0-51-025
-The system SHALL declare security role `administrator` in application SupplierEAR.
+The system SHALL recognise a role called `administrator` that can be given to users of the supplier and administrator pages, and SHALL allow only users with that role to use the pages reserved for it.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0079.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-51-025 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL declare security role `administrator` in application SupplierEAR.
+#### Scenario: User with the role
+- **GIVEN** a user who has the role `administrator`
+- **WHEN** the user opens a page reserved for administrators
+- **THEN** the page is shown
 
-### Requirement: Time out supplier sessions after 54 minutes (LDG-L0-53-008)
+#### Scenario: User without the role
+- **GIVEN** a signed-in user who does not have the role `administrator`
+- **WHEN** the user opens a page reserved for administrators
+- **THEN** access is refused
+
+### Requirement: Supplier session timeout [SWHJ9-R-1447]
 ID: SWHJ9-R-1447
 Recovered from: LDG-L0-53-008
-The system SHALL time out supplier sessions after `54` minutes.
+The system SHALL end a supplier session after `54` minutes.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1447.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-53-008 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL time out supplier sessions after `54` minutes.
+#### Scenario: Session ends after 54 minutes
+- **GIVEN** a supplier is signed in
+- **WHEN** 54 minutes have passed
+- **THEN** the supplier session has ended and further requests need a new sign-in
 
-### Requirement: Allow GET and POST to /RcvrRequestProcessor only for (LDG-L0-53-010)
+### Requirement: Administrator pages need an administrator login over an encrypted connection [SWHJ9-R-2932]
 ID: SWHJ9-R-2932
 Recovered from: LDG-L0-53-010
-The system SHALL allow GET and POST to `/RcvrRequestProcessor` only for users in role `administrator`, with transport confidentiality `NONE`. GIVEN only GET and POST are listed in the constraint and `/Populate` has no constraint, WHEN `/Populate` is requested, THEN the system SHALL serve it without authentication.
+The system SHALL serve every administrator page, including the data population page and the administrator request processing page, only to users who have signed in with the role `administrator`, and only over an encrypted connection. A request without an administrator login SHALL be refused or sent to the login form.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2932.01
-- **GIVEN** only GET and POST are listed in the constraint and `/Populate` has no constraint
-- **WHEN** `/Populate` is requested
-- **THEN** the system SHALL serve it without authentication
+#### Scenario: Data population page without login
+- **GIVEN** a visitor who has not signed in
+- **WHEN** the visitor requests the data population page
+- **THEN** the page is not served and the visitor is asked to sign in
 
-### Requirement: Use form login with login page /login.jsp, error (LDG-L0-53-011)
+#### Scenario: Administrator page by a non-administrator
+- **GIVEN** a signed-in user without the role administrator
+- **WHEN** the user requests an administrator page
+- **THEN** the request is refused
+
+#### Scenario: Administrator page by an administrator over encryption
+- **GIVEN** a user signed in with the role administrator on an encrypted connection
+- **WHEN** the user requests an administrator page
+- **THEN** the page is served
+
+#### Scenario: Administrator page over a plain connection
+- **GIVEN** an administrator
+- **WHEN** the administrator requests an administrator page over an unencrypted connection
+- **THEN** the page is not served over that connection
+
+### Requirement: Sign-in form and failure page over an encrypted connection [SWHJ9-R-0080]
 ID: SWHJ9-R-0080
 Recovered from: LDG-L0-53-011
-The system SHALL use form login with login page `/login.jsp`, error page `/error.jsp` and realm `default`. GIVEN a login failure, THEN the system SHALL show `/error.jsp`.
+The system SHALL ask users who must sign in to enter their credentials in a login form on the login page, and SHALL show the login-failure page when sign-in fails. The login page and the credentials submitted through it SHALL only be sent over an encrypted connection.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0080.01
-- **GIVEN** a login failure
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL show `/error.jsp`
+#### Scenario: Sign-in required
+- **GIVEN** a user who is not signed in
+- **WHEN** the user requests a protected page
+- **THEN** the login page with the login form is shown
 
-### Requirement: Declare security role administrator (LDG-L0-53-012)
+#### Scenario: Failed sign-in
+- **GIVEN** the login form is shown
+- **WHEN** the user submits wrong credentials
+- **THEN** the login-failure page is shown
+
+#### Scenario: Credentials only over encryption
+- **GIVEN** the login page is served
+- **WHEN** a request for the login page or the credentials submission is made over an unencrypted connection
+- **THEN** it is redirected to the encrypted address or refused, and no credentials are accepted unencrypted
+
+### Requirement: Administrator role for web pages [SWHJ9-R-0081]
 ID: SWHJ9-R-0081
 Recovered from: LDG-L0-53-012
-The system SHALL declare security role `administrator`.
+The system SHALL recognise a role called `administrator` that can be given to users, and SHALL allow only users with that role to use the web pages reserved for administrators.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0081.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-53-012 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL declare security role `administrator`.
+#### Scenario: Administrator uses reserved page
+- **GIVEN** a signed-in user with the role `administrator`
+- **WHEN** the user opens a page reserved for administrators
+- **THEN** the page is shown
+
+#### Scenario: Other user refused
+- **GIVEN** a signed-in user without the role `administrator`
+- **WHEN** the user opens a page reserved for administrators
+- **THEN** access is refused
 
 ### Requirement: Screen: Show the heading Login Error with the messages (LDG-L0-54-001)
 ID: SWHJ9-R-1448
@@ -968,60 +1303,90 @@ ID: SWHJ9-R-1448.01
 - **WHEN** supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point
 - **THEN** The system SHALL, WHEN supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point.
 
-### Requirement: Screen: Display a login form titled Please sign into (LDG-L0-54-004)
+### Requirement: Show the supplier login form [SWHJ9-R-2933]
 ID: SWHJ9-R-2933
 Recovered from: LDG-L0-54-004
-The system SHALL display a login form titled `Please sign into Java Pet Store Supplier Module` with labels `User ID:` and `Password:`, submitted by post to the container security check with fields for user name and password, using an image submit button.
+The system SHALL display a login form titled `Please sign into Java Pet Store Supplier Module` with the labels `User ID:` and `Password:` and an image submit button. Submitting the form SHALL send the entered user name and password to be checked for sign-in.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2933.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-54-004 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL display a login form titled `Please sign into Java Pet Store Supplier Module` with labels `User ID:` and `Password:`, submitted by post to the container security check with fields for user name and password, using an image submit button.
+#### Scenario: Supplier login form content
+- **GIVEN** a visitor who must sign in to the supplier module
+- **WHEN** the login form is shown
+- **THEN** it shows the title `Please sign into Java Pet Store Supplier Module`, the labels `User ID:` and `Password:` and an image submit button
 
-### Requirement: Screen: Prefill the User ID field (size 15) with (LDG-L0-54-005)
+#### Scenario: Submitting the supplier login form
+- **GIVEN** the supplier login form with a user ID and a password entered
+- **WHEN** the visitor presses the image submit button
+- **THEN** the entered user ID and password are checked and the visitor is signed in or shown the login failure page
+
+### Requirement: Supplier login form starts empty [SWHJ9-R-2934]
 ID: SWHJ9-R-2934
 Recovered from: LDG-L0-54-005
-The system SHALL prefill the User ID field (size 15) with `supplier` and prefill the password field (size 15) with a default value, so that the form can be submitted without typing a password.
+The system SHALL show the supplier login form with the User ID field and the password field empty, each 15 characters wide. The user MUST type both a user ID and a password before signing in.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-2934.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-54-005 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL prefill the User ID field (size 15) with `supplier` and prefill the password field (size 15) with a default value, so that the form can be submitted without typing a password.
+#### Scenario: Empty fields on display
+- **GIVEN** a visitor who opens the supplier login form
+- **WHEN** the form is shown
+- **THEN** the User ID field and the password field are both empty
 
-### Requirement: Screen: Display a logout page titled and headed Java (LDG-L0-54-006)
+#### Scenario: Sign-in without typing
+- **GIVEN** the supplier login form with both fields empty
+- **WHEN** the visitor submits it
+- **THEN** the visitor is not signed in
+
+### Requirement: Supplier logout page [SWHJ9-R-0416]
 ID: SWHJ9-R-0416
 Recovered from: LDG-L0-54-006
-The system SHALL display a logout page titled and headed `Java Pet Store - Supplier Home Page`, WHEN loaded invalidate the user's session, and show a link `Click here to enter Supplier` leading to the supplier request processor.
+The system SHALL display a logout page titled and headed `Java Pet Store - Supplier Home Page`. WHEN the page is loaded, the system SHALL end the user's session. The page SHALL show a link `Click here to enter Supplier` that leads to the supplier start page.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0416.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-54-006 applies
-- **WHEN** loaded invalidate the user's session, and show a link `Click here to enter Supplier` leading to the supplier request processor
-- **THEN** the system SHALL display a logout page titled and headed `Java Pet Store - Supplier Home Page`, WHEN loaded invalidate the user's session, and show a link `Click here to enter Supplier` leading to the supplier request processor.
+#### Scenario: Page content
+- **GIVEN** a signed-in supplier user
+- **WHEN** the logout page is loaded
+- **THEN** the title and heading `Java Pet Store - Supplier Home Page` and the link `Click here to enter Supplier` are shown
 
-### Requirement: Map the role administrator to principal supplier and (LDG-L0-56-014)
+#### Scenario: Session ended
+- **GIVEN** a signed-in supplier user
+- **WHEN** the logout page is loaded
+- **THEN** the session is ended and the next request needs a new sign-in
+
+#### Scenario: Link
+- **GIVEN** the logout page is shown
+- **WHEN** the user follows `Click here to enter Supplier`
+- **THEN** the supplier start page is requested
+
+### Requirement: Supplier module path and supplier user role [SWHJ9-R-2935]
 ID: SWHJ9-R-2935
 Recovered from: LDG-L0-56-014
-The system SHALL map the role `administrator` to principal `supplier` and group `administrator_group` for the web module. The system SHALL deploy the web module supplier.war with context root `supplier`.
+The system SHALL serve the supplier module under the path `supplier`, and SHALL give the user `supplier` the role `administrator`.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2935.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-56-014 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL map the role `administrator` to principal `supplier` and group `administrator_group` for the web module. The system SHALL deploy the web module supplier.war with context root `supplier`.
+#### Scenario: Supplier module path
+- **GIVEN** the running system
+- **WHEN** a visitor requests the path `supplier`
+- **THEN** the supplier module answers
 
-### Requirement: Allow the listed ContactInfo methods to be called (LDG-L0-64-015)
+#### Scenario: Supplier user has the administrator role
+- **GIVEN** the user `supplier` has signed in
+- **WHEN** the user opens a page reserved for the role administrator
+- **THEN** the page is served
+
+### Requirement: Restrict contact information and addresses [SWHJ9-R-2937]
 ID: SWHJ9-R-2937
 Recovered from: LDG-L0-64-015
-The system SHALL allow the listed ContactInfo methods to be called without a role restriction. The descriptor declares no security roles and no permission for Address.
+The system SHALL let only authenticated users with the proper role view or change contact information and addresses. Every create, change or remove operation on them SHALL complete fully or not at all.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2937.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-64-015 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL allow the listed ContactInfo methods to be called without a role restriction. The descriptor declares no security roles and no permission for Address.
+#### Scenario: Anonymous read refused
+- **GIVEN** a caller who is not signed in
+- **WHEN** the caller asks for a customer's contact information
+- **THEN** the request is refused and no data is shown
+
+#### Scenario: Authorised change
+- **GIVEN** a signed-in user with the proper role
+- **WHEN** the user changes an address
+- **THEN** the change is saved
+
+#### Scenario: Failed change saves nothing
+- **GIVEN** a signed-in user with the proper role changing contact information and an address together
+- **WHEN** part of the change fails
+- **THEN** neither part is saved
 
 ### Requirement: Represent the Active account status with the value (LDG-L0-66-021)
 ID: SWHJ9-R-1450
@@ -1045,16 +1410,15 @@ ID: SWHJ9-R-1451.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL represent the Disabled account status with the value `disabled`.
 
-### Requirement: WHEN a profile information object is constructed, the (LDG-L0-66-023)
+### Requirement: Keep the profile preferences as given [SWHJ9-R-1452]
 ID: SWHJ9-R-1452
 Recovered from: LDG-L0-66-023
-WHEN a profile information object is constructed, the system SHALL store the preferred language, favorite category, my-list preference and banner preference as given.
+WHEN a profile is created, the system SHALL store the preferred language, favorite category, my-list preference and banner preference exactly as given.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1452.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-66-023 applies
-- **WHEN** a profile information object is constructed, the system SHALL store the preferred language, favorite category, my-list preference and banner preference as given
-- **THEN** WHEN a profile information object is constructed, the system SHALL store the preferred language, favorite category, my-list preference and banner preference as given.
+#### Scenario: Profile keeps given values
+- **GIVEN** a profile is created with language ja_JP, category CATS, my-list false and banner true
+- **WHEN** the profile is read back
+- **THEN** it shows ja_JP, CATS, my-list false and banner true
 
 ### Requirement: Use en_US as the default preferred language for (LDG-L0-67-001)
 ID: SWHJ9-R-1454
@@ -1089,357 +1453,25 @@ ID: SWHJ9-R-1456.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL use `true` as the default banner preference for a profile.
 
-### Requirement: Allow any caller to invoke all methods () (LDG-L0-68-014)
+### Requirement: Explicit access rules for customer and account data [SWHJ9-R-2938]
 ID: SWHJ9-R-2938
 Recovered from: LDG-L0-68-014
-The system SHALL allow any caller to invoke all methods (`*`) of Profile, Address, ContactInfo and CreditCard (unchecked). No permission entry is visible for Customer or Account in the lines examined.
+The system SHALL define explicitly who may read or change customer, account, profile, address, contact info and credit card data. A caller who is not authorised SHALL NOT be able to read or change that data.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2938.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-68-014 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL allow any caller to invoke all methods (`*`) of Profile, Address, ContactInfo and CreditCard (unchecked). No permission entry is visible for Customer or Account in the lines examined.
+#### Scenario: Unauthorised read
+- **GIVEN** a caller without authorisation for a customer's data
+- **WHEN** the caller asks for the customer's profile or credit card
+- **THEN** the request is refused and no data is shown
 
-### Requirement: Run retrieval of a customer's account within a (LDG-L0-69-004)
-ID: SWHJ9-R-1457
-Recovered from: LDG-L0-69-004
-The system SHALL run retrieval of a customer's account within a transaction.
+#### Scenario: Unauthorised change
+- **GIVEN** a caller without authorisation for an account
+- **WHEN** the caller tries to change the account
+- **THEN** the request is refused and nothing is changed
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1457.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-004 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run retrieval of a customer's account within a transaction.
-
-### Requirement: Run retrieval of a customer's profile within a (LDG-L0-69-005)
-ID: SWHJ9-R-1458
-Recovered from: LDG-L0-69-005
-The system SHALL run retrieval of a customer's profile within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1458.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-005 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run retrieval of a customer's profile within a transaction.
-
-### Requirement: Run removal of a customer through the home (LDG-L0-69-006)
-ID: SWHJ9-R-1459
-Recovered from: LDG-L0-69-006
-The system SHALL run removal of a customer through the home interface within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1459.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-006 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run removal of a customer through the home interface within a transaction.
-
-### Requirement: Run removal of a customer through the local (LDG-L0-69-007)
-ID: SWHJ9-R-1460
-Recovered from: LDG-L0-69-007
-The system SHALL run removal of a customer through the local interface within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1460.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-007 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run removal of a customer through the local interface within a transaction.
-
-### Requirement: Run customer creation within a transaction (LDG-L0-69-008)
-ID: SWHJ9-R-1461
-Recovered from: LDG-L0-69-008
-The system SHALL run customer creation within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1461.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-008 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run customer creation within a transaction.
-
-### Requirement: Run customer lookup by primary key within a (LDG-L0-69-009)
-ID: SWHJ9-R-1462
-Recovered from: LDG-L0-69-009
-The system SHALL run customer lookup by primary key within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1462.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-009 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run customer lookup by primary key within a transaction.
-
-### Requirement: Run retrieval of all customers within a transaction (LDG-L0-69-010)
-ID: SWHJ9-R-1463
-Recovered from: LDG-L0-69-010
-The system SHALL run retrieval of all customers within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1463.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-010 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run retrieval of all customers within a transaction.
-
-### Requirement: Run retrieval of a customer's user id within (LDG-L0-69-011)
-ID: SWHJ9-R-1464
-Recovered from: LDG-L0-69-011
-The system SHALL run retrieval of a customer's user id within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1464.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-011 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run retrieval of a customer's user id within a transaction.
-
-### Requirement: Run removal of a profile through the home (LDG-L0-69-012)
-ID: SWHJ9-R-1465
-Recovered from: LDG-L0-69-012
-The system SHALL run removal of a profile through the home interface within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1465.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-012 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run removal of a profile through the home interface within a transaction.
-
-### Requirement: Run changes to a profile's preferred language within (LDG-L0-69-013)
-ID: SWHJ9-R-1466
-Recovered from: LDG-L0-69-013
-The system SHALL run changes to a profile's preferred language within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1466.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-013 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run changes to a profile's preferred language within a transaction.
-
-### Requirement: Run retrieval of a profile's my-list preference within (LDG-L0-69-014)
-ID: SWHJ9-R-1467
-Recovered from: LDG-L0-69-014
-The system SHALL run retrieval of a profile's my-list preference within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1467.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-014 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run retrieval of a profile's my-list preference within a transaction.
-
-### Requirement: Run profile lookup by primary key within a (LDG-L0-69-015)
-ID: SWHJ9-R-1468
-Recovered from: LDG-L0-69-015
-The system SHALL run profile lookup by primary key within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1468.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-69-015 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run profile lookup by primary key within a transaction.
-
-### Requirement: Run setting the customer profile's list preference inside (LDG-L0-70-001)
-ID: SWHJ9-R-1469
-Recovered from: LDG-L0-70-001
-The system SHALL run setting the customer profile's list preference inside a transaction, joining the caller's transaction or starting one (`Required`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1469.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-70-001 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run setting the customer profile's list preference inside a transaction, joining the caller's transaction or starting one (`Required`).
-
-### Requirement: Run reading the customer profile's preferred language inside (LDG-L0-70-002)
-ID: SWHJ9-R-1470
-Recovered from: LDG-L0-70-002
-The system SHALL run reading the customer profile's preferred language inside a transaction (`Required`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1470.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-70-002 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run reading the customer profile's preferred language inside a transaction (`Required`).
-
-### Requirement: Run creation of a customer profile with the (LDG-L0-70-003)
-ID: SWHJ9-R-1471
-Recovered from: LDG-L0-70-003
-The system SHALL run creation of a customer profile with the four arguments (String, String, boolean, boolean) inside a transaction (`Required`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1471.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-70-003 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run creation of a customer profile with the four arguments (String, String, boolean, boolean) inside a transaction (`Required`).
-
-### Requirement: Run removal of a customer profile inside a (LDG-L0-70-004)
-ID: SWHJ9-R-1472
-Recovered from: LDG-L0-70-004
-The system SHALL run removal of a customer profile inside a transaction (`Required`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1472.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-70-004 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run removal of a customer profile inside a transaction (`Required`).
-
-### Requirement: Run reading the banner preference of a customer (LDG-L0-70-005)
-ID: SWHJ9-R-1473
-Recovered from: LDG-L0-70-005
-The system SHALL run reading the banner preference of a customer profile inside a transaction (`Required`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1473.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-70-005 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run reading the banner preference of a customer profile inside a transaction (`Required`).
-
-### Requirement: Run setting the banner preference of a customer (LDG-L0-70-006)
-ID: SWHJ9-R-1474
-Recovered from: LDG-L0-70-006
-The system SHALL run setting the banner preference of a customer profile inside a transaction (`Required`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1474.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-70-006 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run setting the banner preference of a customer profile inside a transaction (`Required`).
-
-### Requirement: Run reading the favorite category of a customer (LDG-L0-70-007)
-ID: SWHJ9-R-1475
-Recovered from: LDG-L0-70-007
-The system SHALL run reading the favorite category of a customer profile inside a transaction (`Required`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1475.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-70-007 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run reading the favorite category of a customer profile inside a transaction (`Required`).
-
-### Requirement: Run setting the favorite category of a customer (LDG-L0-70-008)
-ID: SWHJ9-R-1476
-Recovered from: LDG-L0-70-008
-The system SHALL run setting the favorite category of a customer profile inside a transaction (`Required`).
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1476.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-70-008 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run setting the favorite category of a customer profile inside a transaction (`Required`).
-
-### Requirement: Run removal of an account by key through (LDG-L0-71-025)
-ID: SWHJ9-R-1477
-Recovered from: LDG-L0-71-025
-The system SHALL run removal of an account by key through the home interface within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1477.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-025 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run removal of an account by key through the home interface within a transaction.
-
-### Requirement: Run reading an account's contact info within a (LDG-L0-71-026)
-ID: SWHJ9-R-1478
-Recovered from: LDG-L0-71-026
-The system SHALL run reading an account's contact info within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1478.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-026 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run reading an account's contact info within a transaction.
-
-### Requirement: Run finding an account by primary key within (LDG-L0-71-027)
-ID: SWHJ9-R-1479
-Recovered from: LDG-L0-71-027
-The system SHALL run finding an account by primary key within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1479.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-027 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run finding an account by primary key within a transaction.
-
-### Requirement: Run reading an account status within a transaction (LDG-L0-71-028)
-ID: SWHJ9-R-1480
-Recovered from: LDG-L0-71-028
-The system SHALL run reading an account status within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1480.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-028 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run reading an account status within a transaction.
-
-### Requirement: Run creation of an account from a string (LDG-L0-71-029)
-ID: SWHJ9-R-1481
-Recovered from: LDG-L0-71-029
-The system SHALL run creation of an account from a string, contact info and credit card within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1481.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-029 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run creation of an account from a string, contact info and credit card within a transaction.
-
-### Requirement: Run setting an account credit card within a (LDG-L0-71-030)
-ID: SWHJ9-R-1482
-Recovered from: LDG-L0-71-030
-The system SHALL run setting an account credit card within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1482.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-030 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run setting an account credit card within a transaction.
-
-### Requirement: Run creation of an account from a string (LDG-L0-71-031)
-ID: SWHJ9-R-1483
-Recovered from: LDG-L0-71-031
-The system SHALL run creation of an account from a string within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1483.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-031 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run creation of an account from a string within a transaction.
-
-### Requirement: Run reading an account credit card within a (LDG-L0-71-032)
-ID: SWHJ9-R-1484
-Recovered from: LDG-L0-71-032
-The system SHALL run reading an account credit card within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1484.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-032 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run reading an account credit card within a transaction.
-
-### Requirement: Run removal of an account within a transaction (LDG-L0-71-033)
-ID: SWHJ9-R-1485
-Recovered from: LDG-L0-71-033
-The system SHALL run removal of an account within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1485.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-71-033 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run removal of an account within a transaction.
-
-### Requirement: Run the customer account contact-information update inside a (LDG-L0-72-001)
-ID: SWHJ9-R-1486
-Recovered from: LDG-L0-72-001
-The system SHALL run the customer account contact-information update inside a transaction, joining an existing one or starting one, so that it is all or nothing.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1486.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-72-001 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run the customer account contact-information update inside a transaction, joining an existing one or starting one, so that it is all or nothing.
-
-### Requirement: Run the customer account status update (String) inside (LDG-L0-72-002)
-ID: SWHJ9-R-1487
-Recovered from: LDG-L0-72-002
-The system SHALL run the customer account status update (String) inside a transaction, joining an existing one or starting one.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1487.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-72-002 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL run the customer account status update (String) inside a transaction, joining an existing one or starting one.
+#### Scenario: Authorised access
+- **GIVEN** the signed-in owner of the customer data
+- **WHEN** the owner views the data
+- **THEN** the data is shown
 
 ### Requirement: Limit a user id to a maximum length (LDG-L0-80-022)
 ID: SWHJ9-R-1488
@@ -1463,159 +1495,30 @@ ID: SWHJ9-R-1489.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL limit a password to a maximum length of `25`.
 
-### Requirement: A URL pattern and a roles list, store (LDG-L0-81-001)
-ID: SWHJ9-R-1490
-Recovered from: LDG-L0-81-001
-The system SHALL, WHEN a protected resource is created from a name, a URL pattern and a roles list, store those three values as given, without validation and without copying the roles list.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1490.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-81-001 applies
-- **WHEN** a protected resource is created from a name, a URL pattern and a roles list, store those three values as given, without validation and without copying the roles list
-- **THEN** The system SHALL, WHEN a protected resource is created from a name, a URL pattern and a roles list, store those three values as given, without validation and without copying the roles list.
-
-### Requirement: Provide the sign-on service as a stateless session (LDG-L0-82-004)
-ID: SWHJ9-R-1492
-Recovered from: LDG-L0-82-004
-The system SHALL provide the sign-on service as a stateless session component with container-managed transactions that uses the caller identity.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1492.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-004 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL provide the sign-on service as a stateless session component with container-managed transactions that uses the caller identity.
-
-### Requirement: Allow any caller, with no role check, to (LDG-L0-82-006)
+### Requirement: Protect user credentials [SWHJ9-R-2941]
 ID: SWHJ9-R-2941
 Recovered from: LDG-L0-82-006
-The system SHALL allow any caller, with no role check, to invoke the User methods matchPassword, remove, getEJBLocalHome, setPassword, findByPrimaryKey, findAllUsers, getUserName, getPassword, getPrimaryKey, create and isIdentical. GIVEN any caller WHEN reading or changing a User password through getPassword, setPassword, matchPassword, create or remove THEN no role SHALL be required, so any user's password can be read or set.
+The system SHALL let only the sign-on service itself read, set, check or create user credentials, and only the sign-on service and administrators remove them. Passwords SHALL be stored only in a protected, non-reversible form and SHALL never be returned to any caller.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2941.01
-- **GIVEN** any caller
-- **WHEN** reading or changing a User password through getPassword, setPassword, matchPassword, create or remove
-- **THEN** no role SHALL be required, so any user's password can be read or set
+#### Scenario: Other caller reads a password
+- **GIVEN** a caller that is neither the sign-on service nor an administrator
+- **WHEN** the caller asks for a user's password
+- **THEN** the request is refused and no password is returned
 
-### Requirement: Run it within a transaction. GIVEN calls to (LDG-L0-82-008)
-ID: SWHJ9-R-2942
-Recovered from: LDG-L0-82-008
-WHEN User create(String,String) is called THEN the system SHALL run it within a transaction. GIVEN calls to User getEJBLocalHome, getPrimaryKey or isIdentical THEN no transaction attribute SHALL be declared; only the listed methods are transactional.
+#### Scenario: Password is never returned
+- **GIVEN** the sign-on service or an administrator
+- **WHEN** user data is read
+- **THEN** no password or readable form of it is returned
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2942.01
-- **GIVEN** calls to User getEJBLocalHome, getPrimaryKey or isIdentical
-- **WHEN** User create(String,String) is called
-- **THEN** the system SHALL run it within a transaction
+#### Scenario: Removal by an administrator
+- **GIVEN** an administrator
+- **WHEN** the administrator removes a user
+- **THEN** the user is removed
 
-### Requirement: Run it within a transaction (LDG-L0-82-009)
-ID: SWHJ9-R-1493
-Recovered from: LDG-L0-82-009
-WHEN User getPassword is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1493.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-009 applies
-- **WHEN** User getPassword is called
-- **THEN** the system SHALL run it within a transaction
-
-### Requirement: Run it within a transaction (LDG-L0-82-010)
-ID: SWHJ9-R-1494
-Recovered from: LDG-L0-82-010
-WHEN User home remove(Object) is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1494.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-010 applies
-- **WHEN** User home remove(Object) is called
-- **THEN** the system SHALL run it within a transaction
-
-### Requirement: Run it within a transaction (LDG-L0-82-011)
-ID: SWHJ9-R-1495
-Recovered from: LDG-L0-82-011
-WHEN User remove() is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1495.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-011 applies
-- **WHEN** User remove() is called
-- **THEN** the system SHALL run it within a transaction
-
-### Requirement: Run it within a transaction (LDG-L0-82-012)
-ID: SWHJ9-R-1496
-Recovered from: LDG-L0-82-012
-WHEN User matchPassword is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1496.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-012 applies
-- **WHEN** User matchPassword is called
-- **THEN** the system SHALL run it within a transaction
-
-### Requirement: Run it within a transaction (LDG-L0-82-013)
-ID: SWHJ9-R-1497
-Recovered from: LDG-L0-82-013
-WHEN User findByPrimaryKey is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1497.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-013 applies
-- **WHEN** User findByPrimaryKey is called
-- **THEN** the system SHALL run it within a transaction
-
-### Requirement: Run it within a transaction (LDG-L0-82-014)
-ID: SWHJ9-R-1498
-Recovered from: LDG-L0-82-014
-WHEN User findAllUsers is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1498.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-014 applies
-- **WHEN** User findAllUsers is called
-- **THEN** the system SHALL run it within a transaction
-
-### Requirement: Run it within a transaction (LDG-L0-82-015)
-ID: SWHJ9-R-1499
-Recovered from: LDG-L0-82-015
-WHEN User setPassword is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1499.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-015 applies
-- **WHEN** User setPassword is called
-- **THEN** the system SHALL run it within a transaction
-
-### Requirement: Run it within a transaction (LDG-L0-82-016)
-ID: SWHJ9-R-1500
-Recovered from: LDG-L0-82-016
-WHEN User getUserName is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1500.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-016 applies
-- **WHEN** User getUserName is called
-- **THEN** the system SHALL run it within a transaction
-
-### Requirement: Run it within a transaction, all or nothing (LDG-L0-82-017)
-ID: SWHJ9-R-1501
-Recovered from: LDG-L0-82-017
-WHEN sign-on createUser is called THEN the system SHALL run it within a transaction, all or nothing.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1501.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-017 applies
-- **WHEN** sign-on createUser is called
-- **THEN** the system SHALL run it within a transaction, all or nothing
-
-### Requirement: Run it within a transaction (LDG-L0-82-018)
-ID: SWHJ9-R-1502
-Recovered from: LDG-L0-82-018
-WHEN sign-on authenticate is called THEN the system SHALL run it within a transaction.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1502.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-82-018 applies
-- **WHEN** sign-on authenticate is called
-- **THEN** the system SHALL run it within a transaction
+#### Scenario: Removal by anyone else
+- **GIVEN** a caller who is not an administrator or the sign-on service
+- **WHEN** the caller removes a user
+- **THEN** the request is refused
 
 ### Requirement: Time out a session after 30 minutes (LDG-L0-106-006)
 ID: SWHJ9-R-1390
@@ -1628,313 +1531,370 @@ ID: SWHJ9-R-1390.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL time out a session after `30` minutes.
 
-### Requirement: On a create-user request, read the request parameters (LDG-L1-6-001)
+### Requirement: Account creation requires matching passwords [SWHJ9-R-2946]
 ID: SWHJ9-R-2946
 Recovered from: LDG-L1-6-001
-The system SHALL, on a create-user request, read the request parameters `j_username`, `j_password` and `j_password_2` and store the user name in the session under the sign-on user-name key before any null check. GIVEN user name and password are both non-null WHEN the request is processed THEN the system SHALL return a create-user event carrying the user name and password. GIVEN user name or password is missing WHEN the request is processed THEN the system SHALL return no event (`null`), while the user name remains stored in the session unvalidated (no emptiness check). The system SHALL read `j_password_2` but never compare it with the password; no confirmation check is made.
+The system SHALL create an account only when the user name and the password are both supplied and the password is identical to its confirmation. WHEN the password and the confirmation differ, the system SHALL create no account and SHALL tell the user that the passwords do not match.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2946.01
-- **GIVEN** user name and password are both non-null
-- **WHEN** the request is processed
-- **THEN** the system SHALL return a create-user event carrying the user name and password
+#### Scenario: Matching passwords
+- **GIVEN** a user name, a password and an identical confirmation
+- **WHEN** the user submits account creation
+- **THEN** the account creation proceeds
 
-### Requirement: Set the preferred language, favorite category, my list (LDG-L1-7-021)
-ID: SWHJ9-R-1508
-Recovered from: LDG-L1-7-021
-The system SHALL, WHEN a profile is created, set the preferred language, favorite category, my list preference and banner preference, and return null.
+#### Scenario: Different confirmation
+- **GIVEN** a password and a different confirmation
+- **WHEN** the user submits account creation
+- **THEN** no account is created and the user is told the passwords do not match
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1508.01
-- **GIVEN** the legacy behaviour recorded as LDG-L1-7-021 applies
-- **WHEN** a profile is created, set the preferred language, favorite category, my list preference and banner preference, and return null
-- **THEN** The system SHALL, WHEN a profile is created, set the preferred language, favorite category, my list preference and banner preference, and return null.
+#### Scenario: Missing user name or password
+- **GIVEN** a request without a user name or without a password
+- **WHEN** the user submits account creation
+- **THEN** no account is created
 
-### Requirement: Reject creation of a user whose user ID (LDG-L1-11-001)
+### Requirement: Validate user creation [SWHJ9-R-2943]
 ID: SWHJ9-R-2943
 Recovered from: LDG-L1-11-001
-The system SHALL reject creation of a user whose user ID is longer than the maximum user ID length with a creation error carrying `User ID cant be more than <MAX_USERID_LENGTH> chars long`. The system SHALL reject creation of a user whose password is longer than the maximum password length with a creation error carrying `Password cant be more than <MAX_PASSWD_LENGTH> chars long`. The system SHALL reject creation of a user whose user name contains `%` or `*` with a creation error carrying `User Id cannot have '%' or '*' characters`. The system SHALL, when all checks pass, store the user name and password and return a null key. GIVEN a null user name or null password WHEN a user is created THEN the system SHALL fail with a null-pointer error rather than a creation error; the system SHALL apply no null check or minimum-length check and SHALL accept empty values.
+The system SHALL reject creation of a user with a clear message when the user ID or the password is missing or empty, when the user ID is longer than 25 characters, when the password is longer than 25 characters, or when the user ID contains `%` or `*`. The message for a too long user ID SHALL be `User ID cant be more than 25 chars long`, for a too long password `Password cant be more than 25 chars long`, and for `%` or `*` `User Id cannot have '%' or '*' characters`. WHEN all checks pass, the system SHALL store the user name and the password.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2943.01
-- **GIVEN** a null user name or null password
+#### Scenario: User ID too long
+- **GIVEN** a user ID of 26 characters
 - **WHEN** a user is created
-- **THEN** the system SHALL fail with a null-pointer error rather than a creation error; the system SHALL apply no null check or minimum-length check and SHALL accept empty values
+- **THEN** creation is rejected with `User ID cant be more than 25 chars long`
 
-### Requirement: Match a supplied password against the stored password (LDG-L1-11-002)
+#### Scenario: Password too long
+- **GIVEN** a password of 26 characters
+- **WHEN** a user is created
+- **THEN** creation is rejected with `Password cant be more than 25 chars long`
+
+#### Scenario: Forbidden character
+- **GIVEN** a user ID containing `*`
+- **WHEN** a user is created
+- **THEN** creation is rejected with `User Id cannot have '%' or '*' characters`
+
+#### Scenario: Missing or empty values
+- **GIVEN** an empty user ID, or a missing password
+- **WHEN** a user is created
+- **THEN** creation is rejected with a message saying the value is required
+
+#### Scenario: Valid user
+- **GIVEN** a unique user ID of 25 characters and a password of 25 characters without forbidden characters
+- **WHEN** a user is created
+- **THEN** the user is stored
+
+### Requirement: Match a supplied password case-sensitively [SWHJ9-R-2944]
 ID: SWHJ9-R-2944
 Recovered from: LDG-L1-11-002
-The system SHALL match a supplied password against the stored password case-sensitively and return the result. GIVEN a null password argument WHEN matching THEN the system SHALL fail with a null-pointer error.
+The system SHALL report that a supplied password matches only when it equals the user's password exactly, respecting upper and lower case. WHEN no password is supplied, the system SHALL refuse the check with an error.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2944.01
-- **GIVEN** a null password argument
-- **WHEN** matching
-- **THEN** the system SHALL fail with a null-pointer error
+#### Scenario: Exact match
+- **GIVEN** a user with password `Secret1`
+- **WHEN** `Secret1` is checked
+- **THEN** the result is a match
 
-### Requirement: Read from the web configuration the tags signon-form-login-page (LDG-L1-11-004)
-ID: SWHJ9-R-1503
-Recovered from: LDG-L1-11-004
-The system SHALL read from the web configuration the tags `signon-form-login-page`, `signon-form-error-page`, `security-constraint`, `web-resource-collection`, `web-resource-name`, `url-pattern`, `auth-constraint` and `role-name`.
+#### Scenario: Different case
+- **GIVEN** a user with password `Secret1`
+- **WHEN** `secret1` is checked
+- **THEN** the result is no match
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1503.01
-- **GIVEN** the legacy behaviour recorded as LDG-L1-11-004 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL read from the web configuration the tags `signon-form-login-page`, `signon-form-error-page`, `security-constraint`, `web-resource-collection`, `web-resource-name`, `url-pattern`, `auth-constraint` and `role-name`.
+#### Scenario: No password supplied
+- **GIVEN** a user
+- **WHEN** a check is made without a password
+- **THEN** the check is refused with an error
 
-### Requirement: When constructed with a configuration URL, load the (LDG-L1-11-005)
-ID: SWHJ9-R-1504
-Recovered from: LDG-L1-11-005
-The system SHALL, when constructed with a configuration URL, load the document and build the protected resources map. GIVEN the load fails WHEN protected resources are requested THEN the system SHALL fail with a null-pointer error because the root is null.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1504.01
-- **GIVEN** the load fails
-- **WHEN** protected resources are requested
-- **THEN** the system SHALL fail with a null-pointer error because the root is null
-
-### Requirement: Return the normalized root element when parsing succeeds (LDG-L1-11-006)
-ID: SWHJ9-R-0425
-Recovered from: LDG-L1-11-006
-The system SHALL return the normalized root element when parsing succeeds. GIVEN any exception during load WHEN loading THEN the system SHALL write a message to standard error and return null. GIVEN a parse exception THEN the system SHALL print `SignOnDAO ** Parsing error`, `, line <n>`, `, uri <id>` followed by `SignOnDAO error: <message>`. GIVEN any other exception THEN the system SHALL print `SignOnDAO error: <exception>`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0425.01
-- **GIVEN** any exception during load
-- **WHEN** loading
-- **THEN** the system SHALL write a message to standard error and return null
-
-### Requirement: Read signon-form-login-page and signon-form-error-page from the root, trimmed (LDG-L1-11-007)
+### Requirement: Read the sign-on configuration [SWHJ9-R-2945]
 ID: SWHJ9-R-2945
 Recovered from: LDG-L1-11-007
-The system SHALL read `signon-form-login-page` and `signon-form-error-page` from the root, trimmed, yielding an empty string when the tag is missing, has no text, or trims to empty. The system SHALL, for each security constraint, add each non-null, non-empty auth-constraint role name to that constraint's role list. The system SHALL, for each web resource collection whose name is not already in the map, store a protected resource with name, pattern and roles keyed by name. GIVEN a duplicate resource name THEN the system SHALL keep the first and write to standard error `*** Non Fatal errror: Protected Resource <name> defined more than once in screen definitions file`. The system SHALL share all roles of a constraint's auth-constraints with every resource in that constraint; roles are empty if there are none.
+The system SHALL read from the sign-on configuration the sign-on form page and the sign-on error page, each without surrounding spaces, and SHALL treat a page that is missing or empty as an empty value. For each protected resource in the configuration it SHALL record the resource name, its address pattern and its role names, ignoring empty role names. All roles named in a constraint SHALL apply to every resource of that constraint, and a constraint without roles gives an empty role list. WHEN the same resource name is defined more than once, the system SHALL keep the first and write the message `*** Non Fatal errror: Protected Resource <name> defined more than once in screen definitions file` to the error output.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2945.01
-- **GIVEN** a duplicate resource name
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL keep the first and write to standard error `*** Non Fatal errror: Protected Resource <name> defined more than once in screen definitions file`. The system SHALL share all roles of a constraint's auth-constraints with every resource in that constraint; roles are empty if there are none
+#### Scenario: Trimmed page names
+- **GIVEN** a configuration whose sign-on form page is written with spaces around it
+- **WHEN** the configuration is read
+- **THEN** the sign-on form page is read without the spaces
 
-### Requirement: Return the attribute value of the matching child (LDG-L1-11-008)
-ID: SWHJ9-R-1505
-Recovered from: LDG-L1-11-008
-The system SHALL return the attribute value of the matching child element when found, and an empty string otherwise.
+#### Scenario: Missing page
+- **GIVEN** a configuration without a sign-on error page
+- **WHEN** the configuration is read
+- **THEN** the sign-on error page is an empty value
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1505.01
-- **GIVEN** the legacy behaviour recorded as LDG-L1-11-008 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL return the attribute value of the matching child element when found, and an empty string otherwise.
+#### Scenario: Roles shared in a constraint
+- **GIVEN** a constraint with roles A and B and two resources
+- **WHEN** the configuration is read
+- **THEN** both resources have roles A and B
 
-### Requirement: Return the text of the child with the (LDG-L1-11-009)
+#### Scenario: No roles
+- **GIVEN** a constraint without roles
+- **WHEN** the configuration is read
+- **THEN** its resources have an empty role list
+
+#### Scenario: Duplicate resource name
+- **GIVEN** two resources with the name `x`
+- **WHEN** the configuration is read
+- **THEN** the first is kept and the message `*** Non Fatal errror: Protected Resource x defined more than once in screen definitions file` is written to the error output
+
+### Requirement: Empty child element reads as empty text [SWHJ9-R-1506]
 ID: SWHJ9-R-1506
 Recovered from: LDG-L1-11-009
-The system SHALL return the text of the child with the matching name when its first child has a non-null value, and an empty string otherwise. GIVEN an empty matching element with no first child WHEN reading THEN the system SHALL fail with a null-pointer error.
+WHEN the system reads the text of a named child element of the sign-on configuration and the element exists but has no text, it SHALL treat the value as empty text and SHALL NOT fail. WHEN the element has text, the system SHALL return that text; when the element is absent it SHALL return empty text.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1506.01
-- **GIVEN** an empty matching element with no first child
-- **WHEN** reading
-- **THEN** the system SHALL fail with a null-pointer error
+#### Scenario: Child with text
+- **GIVEN** a child element with the text `error`
+- **WHEN** its text is read
+- **THEN** the text `error` is returned
 
-### Requirement: Search all elements of the given tag name (LDG-L1-11-010)
+#### Scenario: Empty child
+- **GIVEN** a child element that is present but empty
+- **WHEN** its text is read
+- **THEN** empty text is returned and reading does not fail
+
+#### Scenario: Absent child
+- **GIVEN** no child element of that name
+- **WHEN** its text is read
+- **THEN** empty text is returned
+
+### Requirement: Empty configuration element reads as empty text [SWHJ9-R-0426]
 ID: SWHJ9-R-0426
 Recovered from: LDG-L1-11-010
-The system SHALL search all elements of the given tag name for a child of the given sub-tag name whose first child has a non-null value, and return the first such value, or an empty string otherwise. GIVEN a matching child with no first child THEN the system SHALL fail with a null-pointer error.
+WHEN the system reads a value from the sign-on configuration and the matching element exists but has no text, it SHALL treat the value as empty text and SHALL NOT fail. WHEN an element with a text is found, the system SHALL use the first such text; when none is found it SHALL use empty text.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0426.01
-- **GIVEN** a matching child with no first child
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL fail with a null-pointer error
+#### Scenario: Element with text
+- **GIVEN** a sign-on configuration whose sign-on page element has the text `signon`
+- **WHEN** the configuration is read
+- **THEN** the sign-on page is `signon`
 
-### Requirement: Return the first non-null value of the tag's (LDG-L1-11-011)
-ID: SWHJ9-R-1507
-Recovered from: LDG-L1-11-011
-The system SHALL return the first non-null value of the tag's first child when present, and an empty string otherwise.
+#### Scenario: Empty element
+- **GIVEN** a sign-on configuration whose sign-on page element is present but empty
+- **WHEN** the configuration is read
+- **THEN** the sign-on page is empty text and reading does not fail
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1507.01
-- **GIVEN** the legacy behaviour recorded as LDG-L1-11-011 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL return the first non-null value of the tag's first child when present, and an empty string otherwise.
+#### Scenario: Element absent
+- **GIVEN** a sign-on configuration without that element
+- **WHEN** the configuration is read
+- **THEN** the value is empty text
 
-### Requirement: Create the customer with the facade's user id (LDG-L10-1-009)
+### Requirement: Create or update a customer from a customer request [SWHJ9-R-2947]
 ID: SWHJ9-R-2947
 Recovered from: LDG-L10-1-009
-The system SHALL, WHEN the action type is CREATE, create the customer with the facade's user id and then update the customer. The system SHALL, WHEN the action type is UPDATE, only update the customer and return null. The system SHALL, WHEN the action type is neither, do nothing and return null.
+WHEN a customer request asks to create, the system SHALL create the customer with the user id of the current user and then apply the submitted data to the customer. WHEN it asks to update, the system SHALL only apply the submitted data to the customer. For any other request the system SHALL do nothing.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2947.01
-- **GIVEN** the legacy behaviour recorded as LDG-L10-1-009 applies
-- **WHEN** the action type is CREATE, create the customer with the facade's user id and then update the customer. The system SHALL
-- **THEN** The system SHALL, WHEN the action type is CREATE, create the customer with the facade's user id and then update the customer. The system SHALL, WHEN the action type is UPDATE, only update the customer and return null. The system SHALL, WHEN the action type is neither, do nothing and return null.
+#### Scenario: Create request
+- **GIVEN** a signed-in new user submitting customer data with the action create
+- **WHEN** the request is processed
+- **THEN** a customer exists for the user id with the submitted data
 
-### Requirement: Return the customer held by the shopping client (LDG-L11-1-001)
+#### Scenario: Update request
+- **GIVEN** an existing customer
+- **WHEN** customer data is submitted with the action update
+- **THEN** the customer data is changed and no new customer is created
+
+#### Scenario: Other request
+- **GIVEN** a customer request with neither action
+- **WHEN** the request is processed
+- **THEN** nothing is created or changed
+
+### Requirement: Report customer lookup errors [SWHJ9-R-2948]
 ID: SWHJ9-R-2948
 Recovered from: LDG-L11-1-001
-The system SHALL return the customer held by the shopping client facade of the session's shopping controller when customer lookup succeeds. GIVEN a finder error or any other exception occurs while getting the customer, WHEN the lookup runs, THEN the system SHALL write the error to standard error with the prefix `PetstoreComponentManager finder error: ` (finder error) or `PetstoreComponentManager error: ` (other error) and SHALL return `null` to the caller. The system SHALL NOT set the user id on the facade during customer lookup.
+The system SHALL return the customer of the current session when the lookup succeeds. WHEN the lookup fails because of an error, the system SHALL report an error to the caller. The system SHALL return an empty result only when the customer does not exist.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2948.01
-- **GIVEN** a finder error or any other exception occurs while getting the customer
-- **WHEN** the lookup runs
-- **THEN** the system SHALL write the error to standard error with the prefix `PetstoreComponentManager finder error: ` (finder error) or `PetstoreComponentManager error: ` (other error) and SHALL return `null` to the caller. The system SHALL NOT set the user id on the facade during customer lookup
+#### Scenario: Customer found
+- **GIVEN** a session of a signed-in customer
+- **WHEN** the customer is looked up
+- **THEN** the customer is returned
 
-### Requirement: On sign off, invalidate the current session, create (LDG-L13-1-002)
+#### Scenario: Customer does not exist
+- **GIVEN** a session whose user has no customer
+- **WHEN** the customer is looked up
+- **THEN** an empty result is returned and no error is reported
+
+#### Scenario: Lookup fails
+- **GIVEN** a lookup that fails because of an error
+- **WHEN** the customer is looked up
+- **THEN** an error is reported to the caller
+
+### Requirement: Sign off keeps the language of the customer [SWHJ9-R-0427]
 ID: SWHJ9-R-0427
 Recovered from: LDG-L13-1-002
-The system SHALL, on sign off, invalidate the current session, create a new session, store in it the locale saved from the old session, create and initialise a new component manager with the new session, and return a locale-change event carrying the preserved locale. GIVEN the old session has no locale WHEN signing off THEN the system SHALL store a null locale in the new session and return a locale-change event with a null locale, without validation.
+The system SHALL, on sign off, end the current session and start a new one that keeps the language (locale) the customer had in the old session, start the new session with a fresh working state, and show the sign-off result in that language. GIVEN the old session has no language WHEN signing off THEN the new session SHALL have no language either, and the sign-off SHALL still succeed without any check of that value.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0427.01
-- **GIVEN** the old session has no locale
-- **WHEN** signing off
-- **THEN** the system SHALL store a null locale in the new session and return a locale-change event with a null locale, without validation
+#### Scenario: Language kept
+- **GIVEN** a signed-in customer whose session language is ja_JP
+- **WHEN** the customer signs off
+- **THEN** the old session no longer works and the new session has language ja_JP
 
-### Requirement: When the session holds no EJB controller, create (LDG-L13-1-004)
+#### Scenario: Fresh state
+- **GIVEN** a signed-in customer with items in the cart
+- **WHEN** the customer signs off
+- **THEN** the new session starts without the earlier state
+
+#### Scenario: No language
+- **GIVEN** a signed-in customer whose session has no language
+- **WHEN** the customer signs off
+- **THEN** sign-off succeeds and the new session has no language
+
+### Requirement: Keep one request-processing context per session [SWHJ9-R-0429]
 ID: SWHJ9-R-0429
 Recovered from: LDG-L13-1-004
-The system SHALL, when the session holds no EJB controller, create a new one through its local home and return it without storing it in the session. GIVEN an EJB controller already exists in the session WHEN requested THEN the system SHALL return the existing one. GIVEN creation fails WHEN creating THEN the system SHALL fail with a general failure error carrying the exception message. GIVEN the service locator fails WHEN creating THEN the system SHALL fail with a general failure error carrying the exception message.
+The system SHALL give each user session its own request-processing context. WHEN the session has none, the system SHALL create one, store it in the session and use it; later requests in the same session SHALL reuse the stored one. GIVEN the context cannot be created or its service cannot be found, THEN the request SHALL fail with a general failure error carrying the message of the cause.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0429.01
-- **GIVEN** an EJB controller already exists in the session
-- **WHEN** requested
-- **THEN** the system SHALL return the existing one
+#### Scenario: Created on first use
+- **GIVEN** a new session
+- **WHEN** the first request is processed
+- **THEN** a context is created and kept in the session
 
-### Requirement: Obtain the session's EJB controller from the session's (LDG-L14-1-001)
+#### Scenario: Reused
+- **GIVEN** a session that already has a context
+- **WHEN** another request is processed
+- **THEN** the same context is used and no new one is created
+
+#### Scenario: Creation fails
+- **GIVEN** the context cannot be created
+- **WHEN** a request is processed
+- **THEN** the request fails with a general failure error that carries the message of the cause
+
+#### Scenario: Service not found
+- **GIVEN** the service needed to create the context cannot be found
+- **WHEN** a request is processed
+- **THEN** the request fails with a general failure error that carries the message of the cause
+
+### Requirement: Process one event at a time per session [SWHJ9-R-1511]
 ID: SWHJ9-R-1511
 Recovered from: LDG-L14-1-001
-The system SHALL, WHEN an event is handled for a user session, obtain the session's EJB controller from the session's component manager, process the event through it and return the resulting response, handling one event at a time. GIVEN processing raises an event exception, THEN the system SHALL pass that exception to the caller.
+WHEN an event is handled for a user session, the system SHALL process it in the context that belongs to that session and return the resulting response to the caller. The system SHALL handle events of one session one at a time. IF processing the event fails with an event error, the system SHALL pass that same error to the caller.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1511.01
-- **GIVEN** processing raises an event exception
-- **WHEN** an event is handled for a user session, obtain the session's EJB controller from the session's component manager, process the event through it and return the resulting response, handling one event at a time
-- **THEN** the system SHALL pass that exception to the caller
+#### Scenario: Event returns a response
+- **GIVEN** a user session exists
+- **WHEN** an event is handled for that session
+- **THEN** the response produced by processing the event is returned to the caller
 
-### Requirement: Get the session's EJB controller and remove it (LDG-L14-1-002)
+#### Scenario: Event error reaches the caller
+- **GIVEN** processing of an event fails with an event error
+- **WHEN** the event is handled for the session
+- **THEN** the caller receives that same event error and no response
+
+#### Scenario: Concurrent events are serialised
+- **GIVEN** two events are submitted for the same session at the same moment
+- **WHEN** both are handled
+- **THEN** one is processed completely before the other starts
+
+### Requirement: Release the session context when the session ends [SWHJ9-R-0430]
 ID: SWHJ9-R-0430
 Recovered from: LDG-L14-1-002
-The system SHALL, WHEN the controller is destroyed for a session, get the session's EJB controller and remove it. GIVEN removal raises a remove exception, THEN the system SHALL ignore it and only write it to debug output. GIVEN the session has no component manager attribute, WHEN destroy is called (or an event is handled), THEN the system SHALL NOT check for the missing value, and a null pointer error SHALL propagate uncaught to the caller.
+The system SHALL, WHEN a user session is destroyed, release the request-processing context of that session. GIVEN the release fails, THEN the system SHALL ignore the failure for the user and only write it to the debug output. GIVEN the session has no component holder, THEN the system SHALL NOT check for this and the resulting error SHALL be passed to the caller, not hidden.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0430.01
-- **GIVEN** removal raises a remove exception
-- **WHEN** the controller is destroyed for a session, get the session's EJB controller and remove it
-- **THEN** the system SHALL ignore it and only write it to debug output
+#### Scenario: Context released
+- **GIVEN** a session with a request-processing context
+- **WHEN** the session is destroyed
+- **THEN** the context is released
 
-### Requirement: Run sign-on processing WHEN a session attribute is (LDG-L15-1-001)
+#### Scenario: Release fails
+- **GIVEN** releasing the context fails
+- **WHEN** the session is destroyed
+- **THEN** the user sees no error and the failure is written to the debug output
+
+#### Scenario: No holder in session
+- **GIVEN** a session without a component holder
+- **WHEN** the session is destroyed or an event is handled
+- **THEN** an error reaches the caller
+
+### Requirement: Process sign-on and log failures [SWHJ9-R-1512]
 ID: SWHJ9-R-1512
 Recovered from: LDG-L15-1-001
-The system SHALL run sign-on processing WHEN a session attribute is added or replaced, its name is the signed-on-user attribute and its Boolean value is true; attributes with other names or a false value SHALL be ignored and removal SHALL do nothing. On sign-on the system SHALL build a sign-on event carrying the user name from the session, set the EJB action class name from the event mapping when a mapping exists for the event class, and have the session's web controller handle the event. GIVEN an EventException occurs while handling the event, THEN the system SHALL only print `SignOnNotifier Error handling event ` to stderr and continue processing. WHEN the customer attribute in the session is null after the event, THEN the system SHALL store the customer from the component manager in the session.
+WHEN a user session becomes signed on (the signed-on marker of the session is set or replaced with the value true), the system SHALL process a sign-on event for the user name held in the session. Setting the marker to any other value, or to false, SHALL do nothing, and removing the marker SHALL do nothing. WHEN, after the event, the session holds no customer, the system SHALL store in the session the customer of the signed-on user. IF handling the sign-on event fails, the system SHALL record the failure in the application log with the user name and the cause, and sign-on SHALL still complete for the customer.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1512.01
-- **GIVEN** an EventException occurs while handling the event
-- **WHEN** a session attribute is added or replaced, its name is the signed-on-user attribute and its Boolean value is true; attributes with other names or a false value SHALL be ignored and removal SHALL do nothing. On sign-on the system SHALL build a sign-on event carrying the user name from the session, set the EJB action class name from the event mapping when a mapping exists for the event class, and have the session's web controller handle the event
-- **THEN** the system SHALL only print `SignOnNotifier Error handling event ` to stderr and continue processing
+#### Scenario: Sign-on processes the event
+- **GIVEN** a session whose user name is set
+- **WHEN** the session is marked as signed on with the value true
+- **THEN** a sign-on event for that user name is processed and the session holds the customer afterwards
 
-### Requirement: Set the session locale from the preferred language (LDG-L15-1-002)
-ID: SWHJ9-R-0431
-Recovered from: LDG-L15-1-002
-The system SHALL set the session locale from the preferred language of the customer profile on sign-on. GIVEN the customer or profile is null, THEN a NullPointerException SHALL propagate. GIVEN the signed-on attribute value is not a Boolean, or the component manager is absent from the session, THEN a ClassCastException or NullPointerException SHALL propagate with no check.
+#### Scenario: Other values are ignored
+- **GIVEN** a session
+- **WHEN** the signed-on marker is set to false, or another marker is set, or the signed-on marker is removed
+- **THEN** no sign-on event is processed
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0431.01
-- **GIVEN** the customer or profile is null
-- **WHEN** the described situation occurs
-- **THEN** a NullPointerException SHALL propagate
+#### Scenario: Failure is logged and sign-on completes
+- **GIVEN** handling the sign-on event fails
+- **WHEN** the user signs on
+- **THEN** the application log holds an entry with the user name and the cause, and the customer is signed on
 
-### Requirement: Return the event mapping WHEN event mappings exist (LDG-L15-1-003)
-ID: SWHJ9-R-1513
-Recovered from: LDG-L15-1-003
-The system SHALL return the event mapping WHEN event mappings exist in the servlet context and contain the event class's fully qualified name; otherwise it SHALL return null.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1513.01
-- **GIVEN** the legacy behaviour recorded as LDG-L15-1-003 applies
-- **WHEN** event mappings exist in the servlet context and contain the event class's fully qualified name; otherwise it SHALL return null
-- **THEN** the system SHALL return the event mapping WHEN event mappings exist in the servlet context and contain the event class's fully qualified name; otherwise it SHALL return null.
-
-### Requirement: Destroy the web controller for the session WHEN (LDG-L15-1-004)
+### Requirement: Release session resources when a session ends [SWHJ9-R-1514]
 ID: SWHJ9-R-1514
 Recovered from: LDG-L15-1-004
-The system SHALL destroy the web controller for the session WHEN a session is destroyed and a web controller exists; any exception SHALL be swallowed silently.
+WHEN a user session ends, the system SHALL release whatever it holds for that session, if anything is held. IF the release fails, the failure SHALL NOT be shown to the user and SHALL NOT stop the session from ending.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1514.01
-- **GIVEN** the legacy behaviour recorded as LDG-L15-1-004 applies
-- **WHEN** a session is destroyed and a web controller exists; any exception SHALL be swallowed silently
-- **THEN** the system SHALL destroy the web controller for the session WHEN a session is destroyed and a web controller exists; any exception SHALL be swallowed silently.
+#### Scenario: Resources released
+- **GIVEN** a session holds resources
+- **WHEN** the session ends
+- **THEN** those resources are released
 
-### Requirement: Load URL mappings and event mappings from servlet (LDG-L15-1-005)
-ID: SWHJ9-R-1515
-Recovered from: LDG-L15-1-005
-The system SHALL load URL mappings and event mappings from servlet context attributes on initialisation.
+#### Scenario: Nothing held
+- **GIVEN** a session holds nothing
+- **WHEN** the session ends
+- **THEN** the session ends without error
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1515.01
-- **GIVEN** the legacy behaviour recorded as LDG-L15-1-005 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL load URL mappings and event mappings from servlet context attributes on initialisation.
+#### Scenario: Release failure hidden
+- **GIVEN** releasing the resources fails
+- **WHEN** the session ends
+- **THEN** the user sees no error and the session is ended
 
-### Requirement: Return the URL mapping WHEN the loaded URL (LDG-L15-1-006)
-ID: SWHJ9-R-1516
-Recovered from: LDG-L15-1-006
-The system SHALL return the URL mapping WHEN the loaded URL mappings contain the key; otherwise it SHALL return null.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1516.01
-- **GIVEN** the legacy behaviour recorded as LDG-L15-1-006 applies
-- **WHEN** the loaded URL mappings contain the key; otherwise it SHALL return null
-- **THEN** the system SHALL return the URL mapping WHEN the loaded URL mappings contain the key; otherwise it SHALL return null.
-
-### Requirement: Return the event mapping WHEN the loaded event (LDG-L15-1-007)
-ID: SWHJ9-R-1517
-Recovered from: LDG-L15-1-007
-The system SHALL return the event mapping WHEN the loaded event mappings contain the event class name; otherwise it SHALL return null.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1517.01
-- **GIVEN** the legacy behaviour recorded as LDG-L15-1-007 applies
-- **WHEN** the loaded event mappings contain the event class name; otherwise it SHALL return null
-- **THEN** the system SHALL return the event mapping WHEN the loaded event mappings contain the event class name; otherwise it SHALL return null.
-
-### Requirement: Take the screen name as the part of (LDG-L15-1-008)
+### Requirement: Choose the screen from the last part of the address [SWHJ9-R-0432]
 ID: SWHJ9-R-0432
 Recovered from: LDG-L15-1-008
-The system SHALL take the screen name as the part of the request URI after the last `/`; GIVEN a URI without `/`, THEN the whole URI SHALL be the screen name. WHEN no URL mapping is found for the screen name, or the mapping is not an action, THEN the system SHALL silently ignore the request: no action runs, no event is raised and no error is reported.
+The system SHALL take the screen name as the part of the request address after the last `/`. GIVEN an address without `/`, THEN the whole address SHALL be the screen name. WHEN no mapping is found for the screen name, or the mapping is not for an action, THEN the system SHALL ignore the request silently: no action runs, no event is raised and no error is reported.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0432.01
-- **GIVEN** a URI without `/`
-- **WHEN** no URL mapping is found for the screen name, or the mapping is not an action
-- **THEN** the whole URI SHALL be the screen name
+#### Scenario: Last part used
+- **GIVEN** a screen name that is mapped to an action and an address with several parts ending in that name
+- **WHEN** a request for that address is made
+- **THEN** the action mapped to that screen name runs
 
-### Requirement: Load and instantiate the web action class WHEN (LDG-L15-1-010)
+#### Scenario: Address without slash
+- **GIVEN** a screen name that is mapped to an action
+- **WHEN** a request is made whose whole address is that name
+- **THEN** the action mapped to that screen name runs
+
+#### Scenario: No mapping
+- **GIVEN** a screen name with no mapping
+- **WHEN** a request for it is made
+- **THEN** no action runs, no event is raised and no error is reported
+
+#### Scenario: Mapping is not an action
+- **GIVEN** a screen name whose mapping is not for an action
+- **WHEN** a request for it is made
+- **THEN** no action runs, no event is raised and no error is reported
+
+### Requirement: Report a web action that cannot be loaded [SWHJ9-R-0434]
 ID: SWHJ9-R-0434
 Recovered from: LDG-L15-1-010
-The system SHALL load and instantiate the web action class WHEN a URL mapping exists and is an action; otherwise it SHALL return null. GIVEN any exception (including a failed cast), THEN the system SHALL print `RequestProcessor caught loading action: ` followed by the exception text to stderr and return null.
+The system SHALL load and create the web action for a request WHEN a mapping exists and is for an action; otherwise it SHALL do nothing for that request. WHEN a web action cannot be loaded or created, the system SHALL record the failure in the application log and SHALL return an error response to the customer instead of silently ignoring the request.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0434.01
-- **GIVEN** any exception (including a failed cast)
-- **WHEN** a URL mapping exists and is an action; otherwise it SHALL return null
-- **THEN** the system SHALL print `RequestProcessor caught loading action: ` followed by the exception text to stderr and return null
+#### Scenario: Action runs
+- **GIVEN** a mapping to a working action
+- **WHEN** the request is made
+- **THEN** the action is created and runs
 
-### Requirement: Look up the User local home at java:comp/env/ejb/User (LDG-L2-7-007)
+#### Scenario: Action cannot be created
+- **GIVEN** a mapping to an action that cannot be loaded or created
+- **WHEN** the request is made
+- **THEN** the failure is recorded in the application log and the customer receives an error response
+
+#### Scenario: No action mapping
+- **GIVEN** no mapping for the requested screen
+- **WHEN** the request is made
+- **THEN** no action runs
+
+### Requirement: Fail when user data cannot be reached [SWHJ9-R-1519]
 ID: SWHJ9-R-1519
 Recovered from: LDG-L2-7-007
-The system SHALL, WHEN a sign-on instance is created, look up the User local home at `java:comp/env/ejb/User`. GIVEN the lookup fails THEN the system SHALL fail with an EJBException whose message is `SignOnEJB Got naming exception! ` followed by the naming exception message.
+WHEN the sign-on service is set up for use, it SHALL obtain access to the stored user data. IF that access cannot be obtained, the system SHALL fail with an error whose message is `SignOnEJB Got naming exception! ` followed by the message of the underlying cause.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1519.01
-- **GIVEN** the lookup fails
-- **WHEN** a sign-on instance is created, look up the User local home at `java:comp/env/ejb/User`
-- **THEN** the system SHALL fail with an EJBException whose message is `SignOnEJB Got naming exception! ` followed by the naming exception message
+#### Scenario: User data reachable
+- **GIVEN** the stored user data is available
+- **WHEN** the sign-on service is set up
+- **THEN** it is ready for use and no error is raised
+
+#### Scenario: User data unreachable
+- **GIVEN** the stored user data cannot be reached and the cause has the message `no such name`
+- **WHEN** the sign-on service is set up
+- **THEN** the system fails with an error whose message is `SignOnEJB Got naming exception! no such name`
 
 ### Requirement: Return the result of matching the supplied password (LDG-L2-7-008)
 ID: SWHJ9-R-0092
@@ -1947,357 +1907,500 @@ ID: SWHJ9-R-0092.01
 - **WHEN** the user is found by user name, return the result of matching the supplied password against the user's password
 - **THEN** the system SHALL return `false`, not an error
 
-### Requirement: Create a User with the given user name (LDG-L2-7-009)
+### Requirement: Store passwords hashed and reject invalid users [SWHJ9-R-2949]
 ID: SWHJ9-R-2949
 Recovered from: LDG-L2-7-009
-The system SHALL, WHEN creating a user, create a User with the given user name and password. The system SHALL NOT validate user name or password, SHALL pass the password as-is without hashing, and SHALL leave duplicate or invalid input to the entity creation; GIVEN creation fails THEN the creation error propagates.
+WHEN a user is created, the system SHALL store the password only as a salted one-way hash. The system SHALL reject creation with a clear error when the user name already exists or the input is invalid, and SHALL save nothing in that case.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2949.01
-- **GIVEN** creation fails
-- **WHEN** creating a user, create a User with the given user name and password. The system SHALL NOT validate user name or password, SHALL pass the password as-is without hashing, and SHALL leave duplicate or invalid input to the entity creation;
-- **THEN** the creation error propagates
+#### Scenario: Password stored hashed
+- **GIVEN** a valid new user name and password
+- **WHEN** the user is created
+- **THEN** only a salted one-way hash of the password is stored
 
-### Requirement: Set the signed-on session attribute to true after (LDG-L3-7-015)
+#### Scenario: Duplicate user name
+- **GIVEN** an existing user name
+- **WHEN** a user with the same name is created
+- **THEN** creation is rejected with a clear error and nothing is saved
+
+#### Scenario: Invalid input
+- **GIVEN** an empty user name
+- **WHEN** a user is created
+- **THEN** creation is rejected with a clear error
+
+### Requirement: Redirect after user creation [SWHJ9-R-2950]
 ID: SWHJ9-R-2950
 Recovered from: LDG-L3-7-015
-WHEN a POST creates a user successfully THEN the system SHALL set the signed-on session attribute to true after reading the original URL and redirect to that URL, without handling a null URL. WHEN user creation fails THEN it SHALL redirect to `user_creation_error.jsp`. The system SHALL log user name and password in clear text to stdout. The system SHALL read user name and password from request parameters without validating null or empty values. WHEN the sign-on EJB lookup fails THEN a ServletException SHALL propagate, as the lookup is outside the try block.
+WHEN a user is created successfully, the system SHALL mark the session as signed on and redirect to the originally requested address, or to the application home page when none is stored. WHEN user creation fails, the system SHALL redirect to the user creation error page. The system SHALL NOT write the user name together with the password, or the password, in readable form to any log. WHEN the sign-on service cannot be reached, the request SHALL fail with an error.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2950.01
-- **GIVEN** the legacy behaviour recorded as LDG-L3-7-015 applies
-- **WHEN** a POST creates a user successfully
-- **THEN** the system SHALL set the signed-on session attribute to true after reading the original URL and redirect to that URL, without handling a null URL
+#### Scenario: Success with stored address
+- **GIVEN** a stored original address
+- **WHEN** user creation succeeds
+- **THEN** the user is signed on and redirected to that address
 
-### Requirement: Look up the SignOn EJB at java:comp/env/ejb/SignOn and (LDG-L3-7-016)
+#### Scenario: Success without stored address
+- **GIVEN** no stored address
+- **WHEN** user creation succeeds
+- **THEN** the user is signed on and redirected to the home page
+
+#### Scenario: Creation fails
+- **GIVEN** a user name already in use
+- **WHEN** user creation is submitted
+- **THEN** the user is redirected to the user creation error page
+
+#### Scenario: No readable password in logs
+- **GIVEN** any user creation request
+- **WHEN** the request is processed
+- **THEN** no log shows the password in readable form
+
+#### Scenario: Sign-on service unreachable
+- **GIVEN** the sign-on service cannot be reached
+- **WHEN** user creation is submitted
+- **THEN** the request fails with an error
+
+### Requirement: Fail when sign-on service is unavailable in customer creation [SWHJ9-R-1521]
 ID: SWHJ9-R-1521
 Recovered from: LDG-L3-7-016
-The system SHALL look up the SignOn EJB at `java:comp/env/ejb/SignOn` and create an instance. WHEN a CreateException or NamingException occurs THEN it SHALL throw a ServletException `Failed to Create SignOn EJB: caught ` plus the cause.
+WHEN the user-creation page needs the sign-on service, the system SHALL obtain a ready instance of it. IF the service cannot be found or an instance cannot be created, the request SHALL fail with an error whose message is `Failed to Create SignOn EJB: caught ` followed by the cause.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1521.01
-- **GIVEN** the legacy behaviour recorded as LDG-L3-7-016 applies
-- **WHEN** a CreateException or NamingException occurs
-- **THEN** it SHALL throw a ServletException `Failed to Create SignOn EJB: caught ` plus the cause
+#### Scenario: Service available
+- **GIVEN** the sign-on service is available
+- **WHEN** a user is created through the page
+- **THEN** the request continues with the service
 
-### Requirement: Submit the sign-on form to the target j_signon_check (LDG-L3-8-001)
+#### Scenario: Service not found
+- **GIVEN** the sign-on service cannot be found
+- **WHEN** a user is created through the page
+- **THEN** the request fails with the message `Failed to Create SignOn EJB: caught ` followed by the cause
+
+#### Scenario: Instance not created
+- **GIVEN** an instance of the sign-on service cannot be created
+- **WHEN** a user is created through the page
+- **THEN** the request fails with the message `Failed to Create SignOn EJB: caught ` followed by the cause
+
+### Requirement: Submit sign-on form to the sign-on check [SWHJ9-R-1522]
 ID: SWHJ9-R-1522
 Recovered from: LDG-L3-8-001
-The system SHALL submit the sign-on form to the target `j_signon_check`.
+The sign-on form SHALL send the entered credentials to the sign-on check, which validates them.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1522.01
-- **GIVEN** the legacy behaviour recorded as LDG-L3-8-001 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL submit the sign-on form to the target `j_signon_check`.
+#### Scenario: Form submission reaches the check
+- **GIVEN** the sign-on form is shown
+- **WHEN** the user submits the form
+- **THEN** the credentials are sent to the sign-on check and validated
 
-### Requirement: Use request parameter j_username for the user name (LDG-L3-8-002)
-ID: SWHJ9-R-1523
-Recovered from: LDG-L3-8-002
-The system SHALL use request parameter `j_username` for the user name, `j_remember_username` for remember-username, session keys `j_signon_username`, `j_signon`, `j_signon_original_url`, create-user constant `j_create_user`, and cookie name `bp_signon`.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1523.01
-- **GIVEN** the legacy behaviour recorded as LDG-L3-8-002 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL use request parameter `j_username` for the user name, `j_remember_username` for remember-username, session keys `j_signon_username`, `j_signon`, `j_signon_original_url`, create-user constant `j_create_user`, and cookie name `bp_signon`.
-
-### Requirement: Load the error page, the sign-on page and (LDG-L3-8-003)
+### Requirement: Fail startup when sign-on configuration is unusable [SWHJ9-R-0437]
 ID: SWHJ9-R-0437
 Recovered from: LDG-L3-8-003
-The system SHALL, WHEN the configuration resource `/WEB-INF/signon-config.xml` is present at filter initialisation, load the error page, the sign-on page and the protected resources from it. GIVEN the resource is absent THEN all three SHALL remain unset. GIVEN a malformed URL THEN the system SHALL log `SignonFilter: malformed URL exception: ` to standard error and continue initialisation; other exceptions SHALL NOT be caught.
+The system SHALL, at start-up, load the sign-on page, the sign-on error page and the list of protected resources from its sign-on configuration. IF the sign-on configuration is missing or invalid THEN start-up SHALL fail with a logged error that names the configuration and the reason, and the system SHALL NOT run without a sign-on page or protected resources.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0437.01
-- **GIVEN** the resource is absent
-- **WHEN** the configuration resource `/WEB-INF/signon-config.xml` is present at filter initialisation, load the error page, the sign-on page and the protected resources from it
-- **THEN** all three SHALL remain unset
+#### Scenario: Valid configuration
+- **GIVEN** The sign-on configuration lists a sign-on page, an error page and protected resources
+- **WHEN** The system starts
+- **THEN** The sign-on page, the error page and the protected resources are in effect
 
-### Requirement: Handle a request whose path after the context (LDG-L3-8-005)
+#### Scenario: Missing configuration
+- **GIVEN** The sign-on configuration is absent
+- **WHEN** The system starts
+- **THEN** Start-up fails and a logged error names the configuration and says it is missing
+
+#### Scenario: Invalid configuration
+- **GIVEN** The sign-on configuration contains an invalid address or cannot be parsed
+- **WHEN** The system starts
+- **THEN** Start-up fails and a logged error names the configuration and the reason
+
+### Requirement: Protect resources behind sign-on [SWHJ9-R-0438]
 ID: SWHJ9-R-0438
 Recovered from: LDG-L3-8-005
-The system SHALL handle a request whose path after the context root equals `j_signon_check` as a sign-on validation and not pass it down the chain. The system SHALL read session attribute `j_signon` (false if absent) and, WHEN true, pass the request down the chain, otherwise continue to the protection check. GIVEN the user is not signed on WHEN the target URL matches a protected URL pattern THEN the system SHALL store the target URL in session attribute `j_signon_original_url` and forward to `/` plus the sign-on page; otherwise pass down the chain. GIVEN the request URI has no slash after the first character THEN the target SHALL be null, SHALL NOT be treated as a sign-on check or protected resource, and SHALL pass down the chain.
+The system SHALL treat a request to the sign-on check address as a sign-on validation and SHALL NOT process it as an ordinary page request. For any other request, WHEN the user is signed on THEN the system SHALL let the request proceed. WHEN the user is not signed on and the requested address matches a protected resource THEN the system SHALL remember the requested address and show the sign-on page. WHEN the user is not signed on and the address matches no protected resource THEN the system SHALL let the request proceed. A request address with no path segment after its first one SHALL be neither a sign-on check nor a protected resource and SHALL proceed.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0438.01
-- **GIVEN** the user is not signed on
-- **WHEN** true, pass the request down the chain, otherwise continue to the protection check
-- **THEN** the system SHALL store the target URL in session attribute `j_signon_original_url` and forward to `/` plus the sign-on page; otherwise pass down the chain
+#### Scenario: Protected page when signed off
+- **GIVEN** The user is not signed on and the address matches a protected resource
+- **WHEN** The user requests it
+- **THEN** The sign-on page is shown and the requested address is remembered
 
-### Requirement: Read the user name from j_username and the (LDG-L3-8-006)
+#### Scenario: Protected page when signed on
+- **GIVEN** The user is signed on
+- **WHEN** The user requests a protected resource
+- **THEN** The resource is shown
+
+#### Scenario: Unprotected page
+- **GIVEN** The user is not signed on
+- **WHEN** The user requests an address that matches no protected resource
+- **THEN** The page is shown
+
+#### Scenario: Address without second segment
+- **GIVEN** The user is not signed on
+- **WHEN** The request address has no slash after its first character
+- **THEN** The request proceeds and is not treated as a sign-on check or a protected resource
+
+### Requirement: Remember the user name only after a successful sign-on [SWHJ9-R-0439]
 ID: SWHJ9-R-0439
 Recovered from: LDG-L3-8-006
-The system SHALL read the user name from `j_username` and the password from the password parameter on sign-on form submission. WHEN `j_remember_username` is present THEN the system SHALL add cookie `bp_signon` holding the user name lasting `2678400` seconds, before authentication, regardless of the authentication result and without checking its value. WHEN it is absent and the request has a `bp_signon` cookie THEN the system SHALL expire the cookie with max age `0`.
+The system SHALL, WHEN the sign-on form is submitted, read the user name and the password from it and authenticate them. WHEN authentication succeeds and the remember-user-name option is present THEN the system SHALL set a cookie `bp_signon` holding the user name that lasts 2678400 seconds. WHEN authentication succeeds, the option is absent and the request has a `bp_signon` cookie THEN the system SHALL expire that cookie. WHEN authentication fails THEN the system SHALL leave the user's cookies unchanged.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0439.01
-- **GIVEN** the legacy behaviour recorded as LDG-L3-8-006 applies
-- **WHEN** `j_remember_username` is present
-- **THEN** the system SHALL add cookie `bp_signon` holding the user name lasting `2678400` seconds, before authentication, regardless of the authentication result and without checking its value
+#### Scenario: Remember on success
+- **GIVEN** Valid credentials and the remember option present
+- **WHEN** The form is submitted
+- **THEN** A `bp_signon` cookie with the user name and a lifetime of 2678400 seconds is set
 
-### Requirement: Store the user name in session key j_signon_username (LDG-L3-8-007)
+#### Scenario: Forget on success
+- **GIVEN** Valid credentials, no remember option and an existing `bp_signon` cookie
+- **WHEN** The form is submitted
+- **THEN** The `bp_signon` cookie is expired
+
+#### Scenario: Failure leaves cookies
+- **GIVEN** Wrong credentials, with or without the remember option
+- **WHEN** The form is submitted
+- **THEN** No cookie is set, changed or expired
+
+### Requirement: Redirect after sign-on [SWHJ9-R-0440]
 ID: SWHJ9-R-0440
 Recovered from: LDG-L3-8-007
-The system SHALL, WHEN authentication succeeds, store the user name in session key `j_signon_username`, set `j_signon` to true and redirect to the original URL stored in `j_signon_original_url` without a null check (null if none stored). GIVEN authentication returns false THEN the system SHALL redirect to the sign-on error page (possibly null if config is absent), with cookie changes already applied.
+The system SHALL, WHEN authentication succeeds, record the user name and mark the user as signed on, then redirect to the address the user originally requested, or to the home page when none was stored. WHEN authentication fails THEN the system SHALL redirect to the sign-on error page.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0440.01
-- **GIVEN** authentication returns false
-- **WHEN** authentication succeeds, store the user name in session key `j_signon_username`, set `j_signon` to true and redirect to the original URL stored in `j_signon_original_url` without a null check (null if none stored)
-- **THEN** the system SHALL redirect to the sign-on error page (possibly null if config is absent), with cookie changes already applied
+#### Scenario: Return to requested page
+- **GIVEN** The user was sent to sign-on from a protected page
+- **WHEN** Sign-on succeeds
+- **THEN** The user is redirected to that page
 
-### Requirement: Obtain the sign-on service by creating it from (LDG-L3-8-008)
+#### Scenario: Home page fallback
+- **GIVEN** The user opened the sign-on page directly
+- **WHEN** Sign-on succeeds
+- **THEN** The user is redirected to the home page
+
+#### Scenario: Failed sign-on
+- **GIVEN** Wrong credentials
+- **WHEN** The form is submitted
+- **THEN** The user is redirected to the sign-on error page
+
+### Requirement: Fail when sign-on service is unavailable at sign-on [SWHJ9-R-1525]
 ID: SWHJ9-R-1525
 Recovered from: LDG-L3-8-008
-The system SHALL obtain the sign-on service by creating it from its lookup. GIVEN the service cannot be created or looked up THEN the system SHALL fail with a servlet exception with message `Failed to Create SignOn EJB: caught ` followed by the cause.
+WHEN the sign-on check needs the sign-on service, the system SHALL obtain a ready instance of it. IF the service cannot be found or an instance cannot be created, the request SHALL fail with an error whose message is `Failed to Create SignOn EJB: caught ` followed by the cause.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1525.01
-- **GIVEN** the service cannot be created or looked up
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL fail with a servlet exception with message `Failed to Create SignOn EJB: caught ` followed by the cause
+#### Scenario: Service obtained
+- **GIVEN** the sign-on service is available
+- **WHEN** a user submits credentials
+- **THEN** the credentials are checked with the service
 
-### Requirement: Build a CREATE customer event from the contact (LDG-L5-2-002)
+#### Scenario: Service unavailable
+- **GIVEN** the sign-on service cannot be found or created
+- **WHEN** a user submits credentials
+- **THEN** the request fails with the message `Failed to Create SignOn EJB: caught ` followed by the cause
+
+### Requirement: Create or update a customer from the submitted form [SWHJ9-R-1526]
 ID: SWHJ9-R-1526
 Recovered from: LDG-L5-2-002
-The system SHALL, WHEN `action` equals `create`, build a CREATE customer event from the contact info (fields suffixed `_a`), credit card and profile info and record the pending event type as create. The system SHALL, WHEN `action` equals `update`, build an UPDATE customer event from the contact info (suffix `_a`), credit card and profile info without recording the event type.
+WHEN the customer form is submitted with the requested action create, the system SHALL build a create-customer request from the submitted contact information, credit card and profile information. WHEN it is submitted with the requested action update, the system SHALL build an update-customer request from the same information. The system SHALL decide from the current request alone whether the user is signed on, and SHALL keep no state shared between customers. A newly created customer SHALL be signed on. An update SHALL leave the session unchanged.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1526.01
-- **GIVEN** the legacy behaviour recorded as LDG-L5-2-002 applies
-- **WHEN** `action` equals `create`, build a CREATE customer event from the contact info (fields suffixed `_a`), credit card and profile info and record the pending event type as create. The system SHALL
-- **THEN** The system SHALL, WHEN `action` equals `create`, build a CREATE customer event from the contact info (fields suffixed `_a`), credit card and profile info and record the pending event type as create. The system SHALL, WHEN `action` equals `update`, build an UPDATE customer event from the contact info (suffix `_a`), credit card and profile info without recording the event type.
+#### Scenario: Create signs the customer on
+- **GIVEN** the customer form is submitted with the requested action create
+- **WHEN** the customer is created
+- **THEN** the new customer is signed on
 
-### Requirement: GIVEN language or favorite_category is blank after trimming (LDG-L5-2-003)
+#### Scenario: Update leaves the session unchanged
+- **GIVEN** the customer form is submitted with the requested action update
+- **WHEN** the customer is updated
+- **THEN** the session is not changed and the sign-on state stays as it was
+
+#### Scenario: Simultaneous requests do not interfere
+- **GIVEN** one customer is creating an account while another is updating
+- **WHEN** both requests run at the same time
+- **THEN** only the creating customer is signed on
+
+### Requirement: Require language and favorite category [SWHJ9-R-1527]
 ID: SWHJ9-R-1527
 Recovered from: LDG-L5-2-003
-The system SHALL, GIVEN `language` or `favorite_category` is blank after trimming, add `Language` / `Favorite Category` to a missing list that is never used or reported, and still build the profile without raising an error. The system SHALL set the my-list preference true when `mylist_on` is present and false when absent, and the banner preference true when `banners_on` is present and false when absent.
+WHEN the customer form is submitted with a language or a favorite category that is blank after trimming, the system SHALL tell the customer which of these fields is missing (`Language`, `Favorite Category`) and SHALL NOT create or update the profile until they are supplied. The my-list preference SHALL be true when the my-list option is chosen and false when it is not. The banner preference SHALL be true when the banner option is chosen and false when it is not.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1527.01
-- **GIVEN** `language` or `favorite_category` is blank after trimming, add `Language` / `Favorite Category` to a missing list that is never used or reported, and still build the profile without raising an error. The system SHALL set the my-list preference true when `mylist_on` is present and false when absent, and the banner preference true when `banners_on` is present and false when absent
-- **WHEN** the described situation occurs
-- **THEN** The system SHALL, GIVEN `language` or `favorite_category` is blank after trimming, add `Language` / `Favorite Category` to a missing list that is never used or reported, and still build the profile without raising an error. The system SHALL set the my-list preference true when `mylist_on` is present and false when absent, and the banner preference true when `banners_on` is present and false when absent.
+#### Scenario: Language missing
+- **GIVEN** the language is blank
+- **WHEN** the form is submitted
+- **THEN** the customer is told `Language` is missing and no profile is created or updated
 
-### Requirement: Remove any existing signed-on marker from the session (LDG-L5-2-007)
-ID: SWHJ9-R-0442
-Recovered from: LDG-L5-2-007
-The system SHALL, WHEN the pending event type is create, remove any existing signed-on marker from the session, set it to Boolean `true` (user signed on) and reset the event type to `-1`. The system SHALL, WHEN the event type is not create, leave the session untouched and still reset the event type to `-1`.
+#### Scenario: Both missing
+- **GIVEN** language and favorite category are both blank
+- **WHEN** the form is submitted
+- **THEN** the customer is told `Language` and `Favorite Category` are missing and nothing is saved
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0442.01
-- **GIVEN** the legacy behaviour recorded as LDG-L5-2-007 applies
-- **WHEN** the pending event type is create, remove any existing signed-on marker from the session, set it to Boolean `true` (user signed on) and reset the event type to `-1`. The system SHALL
-- **THEN** The system SHALL, WHEN the pending event type is create, remove any existing signed-on marker from the session, set it to Boolean `true` (user signed on) and reset the event type to `-1`. The system SHALL, WHEN the event type is not create, leave the session untouched and still reset the event type to `-1`.
+#### Scenario: Preferences from options
+- **GIVEN** language and favorite category are given, my-list is chosen and banners are not
+- **WHEN** the form is submitted
+- **THEN** the profile holds my-list true and banner false
 
-### Requirement: Hold the pending event type in an instance (LDG-L5-2-008)
-ID: SWHJ9-R-2951
-Recovered from: LDG-L5-2-008
-The system SHALL, WHEN action is create, hold the pending event type in an instance field of the action, shared across requests.
-
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2951.01
-- **GIVEN** the legacy behaviour recorded as LDG-L5-2-008 applies
-- **WHEN** action is create, hold the pending event type in an instance field of the action, shared across requests
-- **THEN** The system SHALL, WHEN action is create, hold the pending event type in an instance field of the action, shared across requests.
-
-### Requirement: Set the account status when an account is (LDG-L6-2-011)
+### Requirement: Create an account with status, contact info and credit card [SWHJ9-R-2952]
 ID: SWHJ9-R-2952
 Recovered from: LDG-L6-2-011
-The system SHALL set the account status when an account is created with status, contact info and credit card, and return null. The supplied contact info and credit card SHALL be linked only in the post-create step, not in the create step.
+WHEN an account is created with a status, contact info and a credit card, the system SHALL store the status and SHALL link the contact info and the credit card to the account.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2952.01
-- **GIVEN** the legacy behaviour recorded as LDG-L6-2-011 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL set the account status when an account is created with status, contact info and credit card, and return null. The supplied contact info and credit card SHALL be linked only in the post-create step, not in the create step.
+#### Scenario: Account with details
+- **GIVEN** a status, a contact info and a credit card
+- **WHEN** an account is created
+- **THEN** the account holds the status and is linked to that contact info and credit card
 
-### Requirement: On post-create with status only, set the status (LDG-L6-2-012)
+### Requirement: Create contact info and credit card for a new account [SWHJ9-R-0443]
 ID: SWHJ9-R-0443
 Recovered from: LDG-L6-2-012
-The system SHALL, on post-create with status only, set the status, create a contact info and a credit card and link them to the account. GIVEN the lookup of the contact info or credit card fails (naming exception) WHEN the account is created THEN the system SHALL fail the creation with a create error (`ContactInfoEJB error: naming exception looking up contact info or credit card`).
+The system SHALL, after an account is created with a status only, set the status, create a contact info and a credit card and link them to the account. IF the contact info or the credit card cannot be created THEN the system SHALL fail the account creation with the error `ContactInfoEJB error: naming exception looking up contact info or credit card`.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0443.01
-- **GIVEN** the lookup of the contact info or credit card fails (naming exception)
-- **WHEN** the account is created
-- **THEN** the system SHALL fail the creation with a create error (`ContactInfoEJB error: naming exception looking up contact info or credit card`)
+#### Scenario: Account completed
+- **GIVEN** An account is created with a status
+- **WHEN** Creation completes
+- **THEN** The account has the status, a contact info and a credit card
 
-### Requirement: Link the supplied contact info and credit card (LDG-L6-2-013)
+#### Scenario: Contact info or card unavailable
+- **GIVEN** The contact info or the credit card cannot be created
+- **WHEN** The account is created
+- **THEN** Creation fails with the error `ContactInfoEJB error: naming exception looking up contact info or credit card`
+
+### Requirement: Attach contact info and credit card to a new account [SWHJ9-R-1528]
 ID: SWHJ9-R-1528
 Recovered from: LDG-L6-2-013
-The system SHALL link the supplied contact info and credit card to the account on post-create.
+WHEN an account is created with contact info and a credit card, the system SHALL attach that contact info and that credit card to the account.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1528.01
-- **GIVEN** the legacy behaviour recorded as LDG-L6-2-013 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL link the supplied contact info and credit card to the account on post-create.
+#### Scenario: Account holds supplied data
+- **GIVEN** contact info and a credit card are supplied
+- **WHEN** the account is created
+- **THEN** the account shows exactly that contact info and that credit card
 
-### Requirement: Accept any account status value, including null, without (LDG-L6-2-017)
+### Requirement: Store the account status as given [SWHJ9-R-2953]
 ID: SWHJ9-R-2953
 Recovered from: LDG-L6-2-017
-The system SHALL accept any account status value, including `null`, without validation.
+The system SHALL store the status of an account as it is given, including no value, without checking its content.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2953.01
-- **GIVEN** the legacy behaviour recorded as LDG-L6-2-017 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL accept any account status value, including `null`, without validation.
+#### Scenario: Any status stored
+- **GIVEN** an account created with the status `X`
+- **WHEN** the account is read
+- **THEN** its status is `X`
 
-### Requirement: After a customer is created, create an Account (LDG-L7-5-009)
+#### Scenario: No status given
+- **GIVEN** an account created with no status
+- **WHEN** the account is read
+- **THEN** it has no status
+
+### Requirement: Create account and profile for a new customer [SWHJ9-R-0094]
 ID: SWHJ9-R-0094
 Recovered from: LDG-L7-5-009
-The system SHALL, after a customer is created, create an Account with Active status and a Profile with default language, category, my-list and banner preferences, and link both to the customer. GIVEN a naming lookup fails, THEN the system SHALL fail creation with a create error with message `could not lookup ejb. Exception is ` followed by the exception.
+The system SHALL, after a customer is created, create an account with the status Active and a profile with the default preferred language, the default favorite category, and the default my-list preference and banner preference, and SHALL link both to that customer. GIVEN the account or the profile cannot be created or reached WHEN the customer is created THEN the system SHALL fail the creation with an error whose message is `could not lookup ejb. Exception is ` followed by the cause.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0094.01
-- **GIVEN** a naming lookup fails
-- **WHEN** the flow is requested
-- **THEN** the system SHALL fail creation with a create error with message `could not lookup ejb. Exception is ` followed by the exception
+#### Scenario: Account and profile created
+- **GIVEN** a new customer is created
+- **WHEN** creation completes
+- **THEN** the customer has an account with status Active and a profile with the default preferences, both linked to the customer
 
-### Requirement: Do nothing extra when a Customer is removed (LDG-L7-5-016)
+#### Scenario: Creation fails when account or profile cannot be reached
+- **GIVEN** the account or profile cannot be created or reached
+- **WHEN** a customer is created
+- **THEN** creation fails with an error whose message starts with `could not lookup ejb. Exception is ` followed by the cause
+
+### Requirement: Removing a customer leaves account and profile [SWHJ9-R-0095]
 ID: SWHJ9-R-0095
 Recovered from: LDG-L7-5-016
-The system SHALL do nothing extra when a Customer is removed, SHALL NOT reject removal, and SHALL NOT remove the linked account and profile.
+The system SHALL allow a customer to be removed at any time, SHALL do nothing besides removing the customer, and SHALL NOT remove the account and the profile linked to that customer.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0095.01
-- **GIVEN** the legacy behaviour recorded as LDG-L7-5-016 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL do nothing extra when a Customer is removed, SHALL NOT reject removal, and SHALL NOT remove the linked account and profile.
+#### Scenario: Customer removed
+- **GIVEN** a customer with an account and a profile
+- **WHEN** the customer is removed
+- **THEN** the removal is accepted and the customer no longer exists
 
-### Requirement: Fail with ShoppingClientFacade: failed to look up name (LDG-L8-1-007)
+#### Scenario: Account and profile remain
+- **GIVEN** a customer with an account and a profile
+- **WHEN** the customer is removed
+- **THEN** the account and the profile still exist
+
+### Requirement: Return the current customer [SWHJ9-R-0444]
 ID: SWHJ9-R-0444
 Recovered from: LDG-L8-1-007
-GIVEN the user id is not set WHEN the customer is requested THEN the system SHALL fail with `ShoppingClientFacade: failed to look up name of customer: userId is not set`. GIVEN a service locator failure during home lookup THEN the system SHALL fail with a message prefixed `ShoppingClientFacade: failed to look up name of customer: caught ` plus the cause. GIVEN a finder failure THEN the system SHALL propagate it unchanged. Otherwise the system SHALL find the customer by user id, cache it and return it.
+The system SHALL return the customer of the current user, found by user id and remembered for later requests. IF the user id is not set THEN it SHALL fail with `ShoppingClientFacade: failed to look up name of customer: userId is not set`. IF a required service cannot be reached THEN it SHALL fail with `ShoppingClientFacade: failed to look up name of customer: caught ` followed by the cause. IF the customer search fails THEN that failure SHALL be passed on unchanged.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0444.01
-- **GIVEN** the user id is not set
-- **WHEN** the customer is requested
-- **THEN** the system SHALL fail with `ShoppingClientFacade: failed to look up name of customer: userId is not set`
+#### Scenario: Customer found
+- **GIVEN** A user id is set and the customer exists
+- **WHEN** The customer is requested
+- **THEN** The customer is returned
 
-### Requirement: Create a customer with the given user id (LDG-L8-1-008)
+#### Scenario: No user id
+- **GIVEN** No user id is set
+- **WHEN** The customer is requested
+- **THEN** It fails with `ShoppingClientFacade: failed to look up name of customer: userId is not set`
+
+#### Scenario: Service unreachable
+- **GIVEN** A required service cannot be reached
+- **WHEN** The customer is requested
+- **THEN** It fails with the message prefix `ShoppingClientFacade: failed to look up name of customer: caught ` plus the cause
+
+#### Scenario: Search failure
+- **GIVEN** The customer search fails
+- **WHEN** The customer is requested
+- **THEN** The same failure is returned to the caller
+
+### Requirement: Create a customer for a user id [SWHJ9-R-0445]
 ID: SWHJ9-R-0445
 Recovered from: LDG-L8-1-008
-The system SHALL create a customer with the given user id and remember the user id only after successful creation. GIVEN creation fails THEN the system SHALL fail with `ShoppingClientFacade: failed to create customer: caught ` plus the cause. GIVEN lookup fails THEN the system SHALL fail with `ShoppingClientFacade: failed to look up name of customer: caught ` plus the cause.
+The system SHALL create a customer with the given user id and remember that user id only after the creation succeeded. IF creation fails THEN it SHALL fail with `ShoppingClientFacade: failed to create customer: caught ` followed by the cause. IF a required service cannot be reached THEN it SHALL fail with `ShoppingClientFacade: failed to look up name of customer: caught ` followed by the cause.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0445.01
-- **GIVEN** creation fails
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL fail with `ShoppingClientFacade: failed to create customer: caught ` plus the cause
+#### Scenario: Customer created
+- **GIVEN** A user id
+- **WHEN** A customer is created
+- **THEN** The customer exists and the user id is remembered
 
-### Requirement: Read and write the facade user id directly (LDG-L8-1-014)
-ID: SWHJ9-R-2954
-Recovered from: LDG-L8-1-014
-The system SHALL read and write the facade user id directly, with no validation.
+#### Scenario: Creation fails
+- **GIVEN** Creation of the customer fails
+- **WHEN** A customer is created
+- **THEN** It fails with `ShoppingClientFacade: failed to create customer: caught ` plus the cause and the user id is not remembered
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2954.01
-- **GIVEN** the legacy behaviour recorded as LDG-L8-1-014 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL read and write the facade user id directly, with no validation.
+#### Scenario: Service unreachable
+- **GIVEN** A required service cannot be reached
+- **WHEN** A customer is created
+- **THEN** It fails with `ShoppingClientFacade: failed to look up name of customer: caught ` plus the cause
 
-### Requirement: Reject account creation with a duplicate-account error in (LDG-L9-2-001)
+### Requirement: Report account creation failures distinctly [SWHJ9-R-1536]
 ID: SWHJ9-R-1536
 Recovered from: LDG-L9-2-001
-The system SHALL reject account creation with a duplicate-account error in these cases: GIVEN the sign-on service lookup fails, THEN the error carries the lookup failure with the text `Failed to Create SignOn EJB: caught `; GIVEN creating the sign-on instance fails, THEN the error carries the create failure with the text `Failed to Create SignOn EJB: caught `; GIVEN creating the user fails, THEN the error message is `Bad UserName or password`.
+The system SHALL report a duplicate-account error only when the account already exists. IF the sign-on service cannot be found or cannot be set up, or the user cannot be created, the system SHALL report a distinct service-failure error that carries the underlying cause. For a lookup failure or a creation failure of the sign-on service, the cause text SHALL begin `Failed to Create SignOn EJB: caught `.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1536.01
-- **GIVEN** the sign-on service lookup fails
-- **WHEN** the described situation occurs
-- **THEN** the error carries the lookup failure with the text `Failed to Create SignOn EJB: caught `;
+#### Scenario: Account exists
+- **GIVEN** an account already exists for the user name
+- **WHEN** account creation is requested
+- **THEN** a duplicate-account error is reported
 
-### Requirement: Store the user name as the user id (LDG-L9-2-002)
+#### Scenario: Sign-on service not reachable
+- **GIVEN** the sign-on service cannot be found
+- **WHEN** account creation is requested
+- **THEN** a service-failure error is reported carrying the cause, beginning `Failed to Create SignOn EJB: caught `, and it is not a duplicate-account error
+
+#### Scenario: User not created
+- **GIVEN** the user cannot be created for a reason other than a duplicate
+- **WHEN** account creation is requested
+- **THEN** a service-failure error with the underlying cause is reported and it is not a duplicate-account error
+
+### Requirement: Identify the shopper by the new user name [SWHJ9-R-2955]
 ID: SWHJ9-R-2955
 Recovered from: LDG-L9-2-002
-The system SHALL, WHEN a user is created successfully, store the user name as the user id in the shopping client facade and return no response. The system SHALL NOT validate the user name or password in this step.
+WHEN a user is created successfully, the system SHALL use the user name as the user id of the shopper in the current session, and SHALL return no response. The system SHALL NOT validate the user name or password in this step.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2955.01
-- **GIVEN** the legacy behaviour recorded as LDG-L9-2-002 applies
-- **WHEN** a user is created successfully, store the user name as the user id in the shopping client facade and return no response. The system SHALL NOT validate the user name or password in this step
-- **THEN** The system SHALL, WHEN a user is created successfully, store the user name as the user id in the shopping client facade and return no response. The system SHALL NOT validate the user name or password in this step.
+#### Scenario: User id after creation
+- **GIVEN** a user was created with the name `anna`
+- **WHEN** the session continues
+- **THEN** the shopper of the session is identified by the user id `anna`
 
-### Requirement: Copy family name, given name, telephone, email, address (LDG-L9-2-003)
+### Requirement: Update a customer's details [SWHJ9-R-0446]
 ID: SWHJ9-R-0446
 Recovered from: LDG-L9-2-003
-The system SHALL, WHEN a customer is updated, copy family name, given name, telephone, email, address fields, credit card number, type and expiry, and profile preferences onto the customer, and set the session attribute `locale` from the preferred language. GIVEN the customer is not found, THEN the lookup failure is ignored and the update fails with a null-reference error. The system SHALL NOT validate the supplied contact, credit card or profile data.
+The system SHALL, WHEN a customer is updated, copy the family name, given name, telephone, email, address fields, credit card number, type and expiry, and the profile preferences onto the customer, and set the session language from the preferred language. The system SHALL NOT validate the supplied contact, credit card or profile data. IF the customer to update cannot be found THEN the system SHALL stop, return a clear 'customer not found' error and change nothing.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0446.01
-- **GIVEN** the customer is not found
-- **WHEN** a customer is updated, copy family name, given name, telephone, email, address fields, credit card number, type and expiry, and profile preferences onto the customer, and set the session attribute `locale` from the preferred language
-- **THEN** the lookup failure is ignored and the update fails with a null-reference error. The system SHALL NOT validate the supplied contact, credit card or profile data
+#### Scenario: Update stored
+- **GIVEN** An existing customer
+- **WHEN** An update with new contact, card and profile data is made
+- **THEN** All those values are stored and the session language is the preferred language
 
-### Requirement: On a sign-on event, store the event's user (LDG-L9-3-001)
+#### Scenario: Customer not found
+- **GIVEN** The customer does not exist
+- **WHEN** An update is made
+- **THEN** A 'customer not found' error is returned and nothing is changed
+
+#### Scenario: No validation
+- **GIVEN** An existing customer
+- **WHEN** An update with unusual values is made
+- **THEN** The values are stored as given
+
+### Requirement: Remember the user and set locale at sign-on [SWHJ9-R-1537]
 ID: SWHJ9-R-1537
 Recovered from: LDG-L9-3-001
-The system SHALL, on a sign-on event, store the event's user name as the user id in the session's shopping client facade for later retrieval. GIVEN a customer profile is found for the user WHEN sign-on is handled THEN the system SHALL set the session locale from the profile's preferred language AND set the same locale on the shopping cart.
+WHEN a user signs on, the system SHALL remember the user name as the identity of the user for the rest of the session. IF a customer profile is found for the user, the system SHALL set the session language and the shopping cart language to the preferred language of that profile.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-1537.01
-- **GIVEN** a customer profile is found for the user
-- **WHEN** sign-on is handled
-- **THEN** the system SHALL set the session locale from the profile's preferred language AND set the same locale on the shopping cart
+#### Scenario: Locale from profile
+- **GIVEN** the profile of the user has preferred language `ja_JP`
+- **WHEN** the user signs on
+- **THEN** the session and the shopping cart use `ja_JP`
 
-### Requirement: Ignore the error without logging or rethrowing, leave (LDG-L9-3-002)
+#### Scenario: User remembered
+- **GIVEN** a user signs on
+- **WHEN** the customer is looked up later in the session
+- **THEN** the lookup uses the user name given at sign-on
+
+### Requirement: Sign-on without a customer profile [SWHJ9-R-2956]
 ID: SWHJ9-R-2956
 Recovered from: LDG-L9-3-002
-GIVEN looking up the customer profile raises a not-found error WHEN sign-on is handled THEN the system SHALL ignore the error without logging or rethrowing, leave the session locale and cart locale unchanged, and return a null response. WHEN a sign-on event is handled THEN the system SHALL NOT check the user name or password, SHALL only record the user id and set the locale, and SHALL return a null response in every case including success. GIVEN the session has no shopping client facade WHEN sign-on is handled THEN the system SHALL fail with an unhandled null-pointer error.
+WHEN a user signs on and the customer profile cannot be found, the system SHALL record the failure in the log and SHALL use the store's default locale for the session and the cart. Sign-on SHALL NOT fail because of it. The sign-on step SHALL NOT check the user name or password. WHEN the session has no shopper state, sign-on SHALL fail with an error.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2956.01
-- **GIVEN** looking up the customer profile raises a not-found error
+#### Scenario: Profile missing
+- **GIVEN** a user whose profile cannot be found
+- **WHEN** the user signs on
+- **THEN** the failure is logged, the session and cart use the default locale and sign-on completes
+
+#### Scenario: Profile found
+- **GIVEN** a user with a profile
+- **WHEN** the user signs on
+- **THEN** the session and cart use the preferred language of the profile
+
+#### Scenario: No shopper state
+- **GIVEN** a session without shopper state
 - **WHEN** sign-on is handled
-- **THEN** the system SHALL ignore the error without logging or rethrowing, leave the session locale and cart locale unchanged, and return a null response
+- **THEN** it fails with an error
 
-### Requirement: The setup procedure SHALL create the realm group (SETUP-CUSTOMER-ACCOUNT-SIGNON-BUSINESS-RULE-0001)
+### Requirement: Create admin and supplier users with unique passwords [SWHJ9-R-2909]
 ID: SWHJ9-R-2909
 Recovered from: SETUP-CUSTOMER-ACCOUNT-SIGNON-BUSINESS-RULE-0001
-The setup procedure SHALL create the realm group `default` and add two realm users to it: `jps_admin` and `supplier`.
+The setup procedure SHALL create the user group `default` and add two users to it: `jps_admin` and `supplier`. It SHALL NOT use fixed credentials: each installation SHALL receive a generated or operator-supplied password for each of them, and each user SHALL have to change the password at first sign-in.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2909.01
-- **GIVEN** the legacy behaviour recorded as SETUP-CUSTOMER-ACCOUNT-SIGNON-BUSINESS-RULE-0001 applies
-- **WHEN** the described situation occurs
-- **THEN** The setup procedure SHALL create the realm group `default` and add two realm users to it: `jps_admin` and `supplier`.
+#### Scenario: Users and group created
+- **GIVEN** a fresh installation
+- **WHEN** the setup procedure runs
+- **THEN** group `default` exists and holds `jps_admin` and `supplier`
 
-### Requirement: Show the screen duplicate_account (PS-CUSTOMER-BUSI-0001)
+#### Scenario: Per-installation passwords
+- **GIVEN** two installations are set up
+- **WHEN** the passwords are compared
+- **THEN** they are not the same fixed value
+
+#### Scenario: Change at first sign-in
+- **GIVEN** a user was created by setup
+- **WHEN** the user signs in for the first time
+- **THEN** the user must change the password before continuing
+
+### Requirement: Show the duplicate account screen [SWHJ9-R-0447]
 ID: SWHJ9-R-0447
 Recovered from: PS-CUSTOMER-BUSI-0001
-GIVEN an account already exists for the sign-on WHEN the failure is raised THEN the system SHALL show the screen `duplicate_account`.
+The system SHALL show the Duplicate Account screen WHEN account creation is rejected because an account already exists for the sign-on.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0447.01
-- **GIVEN** an account already exists for the sign-on
-- **WHEN** the failure is raised
-- **THEN** the system SHALL show the screen `duplicate_account`
+#### Scenario: Account already exists
+- **GIVEN** An account exists for the sign-on
+- **WHEN** Another account is created for it
+- **THEN** The Duplicate Account screen is shown
 
-### Requirement: Show the sign-on form signon to unauthenticated users (PS-CUSTOMER-BUSI-0002)
+### Requirement: Which pages require sign-on [SWHJ9-R-2957]
 ID: SWHJ9-R-2957
 Recovered from: PS-CUSTOMER-BUSI-0002
-The system SHALL show the sign-on form `signon` to unauthenticated users and `signon_error` when sign-on fails, and SHALL require sign-on for the resources `customer.screen`, `customer.do`, `enter_order_information.screen` and `signon_welcome.screen`.
+The system SHALL show the sign-on form to users who are not signed on and the sign-on error page when sign-on fails. The system SHALL require sign-on, with no particular role, for the customer information screen, the customer action, the order information entry screen and the sign-on welcome screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2957.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-BUSI-0002 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL show the sign-on form `signon` to unauthenticated users and `signon_error` when sign-on fails, and SHALL require sign-on for the resources `customer.screen`, `customer.do`, `enter_order_information.screen` and `signon_welcome.screen`.
+#### Scenario: Protected page without sign-on
+- **GIVEN** a user not signed on
+- **WHEN** the user requests the order information entry screen
+- **THEN** the sign-on form is shown
 
-### Requirement: WHEN sign-on is required the system SHALL show (PS-SIGNON-SEC-0002)
+#### Scenario: Any signed-on user
+- **GIVEN** a signed-on user without any special role
+- **WHEN** the user requests the customer information screen
+- **THEN** the screen is shown
+
+#### Scenario: Failed sign-on
+- **GIVEN** wrong credentials
+- **WHEN** the user signs on
+- **THEN** the sign-on error page is shown
+
+### Requirement: Show the sign-on form and the sign-on error screen [SWHJ9-R-2958]
 ID: SWHJ9-R-2958
 Recovered from: PS-SIGNON-SEC-0002
-WHEN sign-on is required the system SHALL show the sign-on form screen `signon.screen`, and WHEN sign-on fails it SHALL show `signon_error.screen`, titled `Sign On Error` in en_US.
+WHEN sign-on is required the system SHALL show the sign-on form screen, and WHEN sign-on fails it SHALL show the sign-on error screen titled `Sign On Error` in en_US.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2958.01
-- **GIVEN** the legacy behaviour recorded as PS-SIGNON-SEC-0002 applies
-- **WHEN** sign-on is required the system SHALL show the sign-on form screen `signon.screen`, and
-- **THEN** WHEN sign-on is required the system SHALL show the sign-on form screen `signon.screen`, and WHEN sign-on fails it SHALL show `signon_error.screen`, titled `Sign On Error` in en_US.
+#### Scenario: Sign-on required
+- **GIVEN** a user not signed on requesting a protected page
+- **WHEN** the page is requested
+- **THEN** the sign-on form screen is shown
+
+#### Scenario: Sign-on fails
+- **GIVEN** wrong credentials with the language en_US
+- **WHEN** the user signs on
+- **THEN** the screen titled `Sign On Error` is shown
 
 ### Requirement: End a customer session after 15 minutes (signon.session.timeoutMinutes=15) (CONF-SIGNON-REQ-0001)
 ID: SWHJ9-R-0395
@@ -2310,181 +2413,275 @@ ID: SWHJ9-R-0395.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL end a customer session after `15` minutes (`signon.session.timeoutMinutes=15`) and SHALL remember the username in a cookie named `bp_signon`.
 
-### Requirement: Screen: Provide a screen update_customer titled Update Account in (PS-CUSTOMER-SCRE-0001)
+### Requirement: Show the update customer screen [SWHJ9-R-0448]
 ID: SWHJ9-R-0448
 Recovered from: PS-CUSTOMER-SCRE-0001
-The system SHALL provide a screen `update_customer` titled `Update Account` in `en_US`, `顧客情報を更新` in `ja_JP` and `更新顾客信息` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+The system SHALL provide the screen for updating customer information, composed of banner, sidebar, body, footer and my list, with the title `Update Account` in en_US, `顧客情報を更新` in ja_JP and `更新顾客信息` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0448.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0001 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `update_customer` titled `Update Account` in `en_US`, `顧客情報を更新` in `ja_JP` and `更新顾客信息` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Update Account`
 
-### Requirement: Screen: Provide a screen create_customer titled Create Customer in (PS-CUSTOMER-SCRE-0002)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `顧客情報を更新`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `更新顾客信息`
+
+### Requirement: Show the create customer screen [SWHJ9-R-0449]
 ID: SWHJ9-R-0449
 Recovered from: PS-CUSTOMER-SCRE-0002
-The system SHALL provide a screen `create_customer` titled `Create Customer` in `en_US`, `Create Customer` in `ja_JP` and `创建用户` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+The system SHALL provide the screen for creating a customer, composed of banner, sidebar, body, footer and my list, with the title `Create Customer` in en_US, `Create Customer` in ja_JP and `创建用户` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0449.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0002 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `create_customer` titled `Create Customer` in `en_US`, `Create Customer` in `ja_JP` and `创建用户` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Create Customer`
 
-### Requirement: Screen: Provide a screen customer titled Customer in en_US (PS-CUSTOMER-SCRE-0003)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `Create Customer`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `创建用户`
+
+### Requirement: Show the customer screen [SWHJ9-R-0450]
 ID: SWHJ9-R-0450
 Recovered from: PS-CUSTOMER-SCRE-0003
-The system SHALL provide a screen `customer` titled `Customer` in `en_US`, `顧客情報` in `ja_JP` and `顾客信息` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+The system SHALL provide the customer information screen, composed of banner, sidebar, body, footer and my list, with the title `Customer` in en_US, `顧客情報` in ja_JP and `顾客信息` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0450.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0003 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `customer` titled `Customer` in `en_US`, `顧客情報` in `ja_JP` and `顾客信息` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Customer`
 
-### Requirement: Screen: Provide a screen signoff titled Sign Off in (PS-CUSTOMER-SCRE-0004)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `顧客情報`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `顾客信息`
+
+### Requirement: Show the sign off screen [SWHJ9-R-0451]
 ID: SWHJ9-R-0451
 Recovered from: PS-CUSTOMER-SCRE-0004
-The system SHALL provide a screen `signoff` titled `Sign Off` in `en_US`, `Sign Off` in `ja_JP` and `登出` in `zh_CN`, composed of banner, sidebar, body and footer.
+The system SHALL provide the sign-off screen, composed of banner, sidebar, body and footer, with the title `Sign Off` in en_US, `Sign Off` in ja_JP and `登出` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0451.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0004 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `signoff` titled `Sign Off` in `en_US`, `Sign Off` in `ja_JP` and `登出` in `zh_CN`, composed of banner, sidebar, body and footer.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Sign Off`
 
-### Requirement: Screen: Provide a screen signon_welcome titled Welcome in en_US (PS-CUSTOMER-SCRE-0005)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `Sign Off`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `登出`
+
+### Requirement: Show the welcome screen [SWHJ9-R-0452]
 ID: SWHJ9-R-0452
 Recovered from: PS-CUSTOMER-SCRE-0005
-The system SHALL provide a screen `signon_welcome` titled `Welcome` in `en_US`, `Welcome` in `ja_JP` and `欢迎` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+The system SHALL provide the welcome screen shown after sign-on, composed of banner, sidebar, body, footer and my list, with the title `Welcome` in en_US, `Welcome` in ja_JP and `欢迎` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0452.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0005 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `signon_welcome` titled `Welcome` in `en_US`, `Welcome` in `ja_JP` and `欢迎` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Welcome`
 
-### Requirement: Screen: Provide a screen signon titled Sign On in (PS-CUSTOMER-SCRE-0006)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `Welcome`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `欢迎`
+
+### Requirement: Show the sign on screen [SWHJ9-R-0453]
 ID: SWHJ9-R-0453
 Recovered from: PS-CUSTOMER-SCRE-0006
-The system SHALL provide a screen `signon` titled `Sign On` in `en_US`, `Sign On` in `ja_JP` and `登入` in `zh_CN`, composed of banner, sidebar, body and footer.
+The system SHALL provide the sign-on screen, composed of banner, sidebar, body and footer, with the title `Sign On` in en_US, `Sign On` in ja_JP and `登入` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0453.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0006 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `signon` titled `Sign On` in `en_US`, `Sign On` in `ja_JP` and `登入` in `zh_CN`, composed of banner, sidebar, body and footer.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Sign On`
 
-### Requirement: Screen: Provide a screen duplicate_account titled Duplicate Account in (PS-CUSTOMER-SCRE-0007)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `Sign On`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `登入`
+
+### Requirement: Show the duplicate account screen title [SWHJ9-R-0454]
 ID: SWHJ9-R-0454
 Recovered from: PS-CUSTOMER-SCRE-0007
-The system SHALL provide a screen `duplicate_account` titled `Duplicate Account` in `en_US`, `Duplicate Account` in `ja_JP` and `重复帐户` in `zh_CN`, composed of banner, sidebar, body and footer.
+The system SHALL provide the duplicate-account screen, composed of banner, sidebar, body and footer, with the title `Duplicate Account` in en_US, `Duplicate Account` in ja_JP and `重复帐户` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0454.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0007 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `duplicate_account` titled `Duplicate Account` in `en_US`, `Duplicate Account` in `ja_JP` and `重复帐户` in `zh_CN`, composed of banner, sidebar, body and footer.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Duplicate Account`
 
-### Requirement: Screen: Provide a screen signon_create titled Create Sign On (PS-CUSTOMER-SCRE-0008)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `Duplicate Account`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `重复帐户`
+
+### Requirement: Show the create sign on screen [SWHJ9-R-0455]
 ID: SWHJ9-R-0455
 Recovered from: PS-CUSTOMER-SCRE-0008
-The system SHALL provide a screen `signon_create` titled `Create Sign On` in `en_US`, `Create Sign On` in `ja_JP` and `登入：创建帐户` in `zh_CN`, composed of banner, sidebar, body and footer.
+The system SHALL provide the screen for creating a sign-on, composed of banner, sidebar, body and footer, with the title `Create Sign On` in en_US, `Create Sign On` in ja_JP and `登入：创建帐户` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0455.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0008 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `signon_create` titled `Create Sign On` in `en_US`, `Create Sign On` in `ja_JP` and `登入：创建帐户` in `zh_CN`, composed of banner, sidebar, body and footer.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Create Sign On`
 
-### Requirement: Screen: Provide a screen signon_error titled Sign On Error (PS-CUSTOMER-SCRE-0009)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `Create Sign On`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `登入：创建帐户`
+
+### Requirement: Show the sign on error screen [SWHJ9-R-0456]
 ID: SWHJ9-R-0456
 Recovered from: PS-CUSTOMER-SCRE-0009
-The system SHALL provide a screen `signon_error` titled `Sign On Error` in `en_US`, `Sign On Error` in `ja_JP` and `登入错误` in `zh_CN`, composed of banner, sidebar, body and footer.
+The system SHALL provide the sign-on error screen, composed of banner, sidebar, body and footer, with the title `Sign On Error` in en_US, `Sign On Error` in ja_JP and `登入错误` in zh_CN.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0456.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-SCRE-0009 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide a screen `signon_error` titled `Sign On Error` in `en_US`, `Sign On Error` in `ja_JP` and `登入错误` in `zh_CN`, composed of banner, sidebar, body and footer.
+#### Scenario: English title
+- **GIVEN** The language is en_US
+- **WHEN** The screen is shown
+- **THEN** Its title is `Sign On Error`
 
-### Requirement: Process a sign-off event and show the screen (PS-CUSTOMER-WORK-0001)
+#### Scenario: Japanese title
+- **GIVEN** The language is ja_JP
+- **WHEN** The screen is shown
+- **THEN** Its title is `Sign On Error`
+
+#### Scenario: Chinese title
+- **GIVEN** The language is zh_CN
+- **WHEN** The screen is shown
+- **THEN** Its title is `登入错误`
+
+### Requirement: Sign off and show the sign off screen [SWHJ9-R-0457]
 ID: SWHJ9-R-0457
 Recovered from: PS-CUSTOMER-WORK-0001
-WHEN the request `signoff.do` is made THEN the system SHALL process a sign-off event and show the screen `signoff`.
+WHEN the user asks to sign off THEN the system SHALL process the sign-off and show the sign-off screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0457.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-WORK-0001 applies
-- **WHEN** the request `signoff.do` is made
-- **THEN** the system SHALL process a sign-off event and show the screen `signoff`
+#### Scenario: Sign off
+- **GIVEN** A signed-on user
+- **WHEN** The user asks to sign off
+- **THEN** The user is signed off and the sign-off screen is shown
 
-### Requirement: Process a create-user event and show the screen (PS-CUSTOMER-WORK-0002)
+### Requirement: Start creating a user [SWHJ9-R-0458]
 ID: SWHJ9-R-0458
 Recovered from: PS-CUSTOMER-WORK-0002
-WHEN the request `createuser.do` is made THEN the system SHALL process a create-user event and show the screen `create_customer`.
+WHEN the user asks to create a user THEN the system SHALL process the create-user event and show the create customer screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0458.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-WORK-0002 applies
-- **WHEN** the request `createuser.do` is made
-- **THEN** the system SHALL process a create-user event and show the screen `create_customer`
+#### Scenario: Create user
+- **GIVEN** A visitor
+- **WHEN** The visitor asks to create a user
+- **THEN** The create customer screen is shown
 
-### Requirement: Use a flow handler and, for the result (PS-CUSTOMER-WORK-0003)
+### Requirement: Show the main screen after creating a customer [SWHJ9-R-0459]
 ID: SWHJ9-R-0459
 Recovered from: PS-CUSTOMER-WORK-0003
-WHEN the request `createcustomer.do` completes THEN the system SHALL use a flow handler and, for the result `MAIN_SCREEN`, show the screen `main`.
+WHEN a customer-creation request completes with the outcome that the user goes to the main screen THEN the system SHALL show the main screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0459.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-WORK-0003 applies
-- **WHEN** the request `createcustomer.do` completes
-- **THEN** the system SHALL use a flow handler and, for the result `MAIN_SCREEN`, show the screen `main`
+#### Scenario: Main screen
+- **GIVEN** A customer-creation request that completes with the main-screen outcome
+- **WHEN** The request completes
+- **THEN** The main screen is shown
 
-### Requirement: Process a customer event and show the screen (PS-CUSTOMER-WORK-0004)
+### Requirement: Show the customer screen on request [SWHJ9-R-0460]
 ID: SWHJ9-R-0460
 Recovered from: PS-CUSTOMER-WORK-0004
-WHEN the request `customer.do` is made THEN the system SHALL process a customer event and show the screen `customer`.
+WHEN the user asks for customer information THEN the system SHALL process the customer event and show the customer screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0460.01
-- **GIVEN** the legacy behaviour recorded as PS-CUSTOMER-WORK-0004 applies
-- **WHEN** the request `customer.do` is made
-- **THEN** the system SHALL process a customer event and show the screen `customer`
+#### Scenario: Customer information
+- **GIVEN** A user
+- **WHEN** The user asks for customer information
+- **THEN** The customer screen is shown
 
-### Requirement: Show ACCOUNT_CREATED, and WHEN it returns result 3 (WAF-ACC-WF-0001)
+### Requirement: Show the result of account validation [SWHJ9-R-2959]
 ID: SWHJ9-R-2959
 Recovered from: WAF-ACC-WF-0001
-GIVEN a request at `/validatenewaccount` WHEN the account handler returns result `1` or `2` THEN the system SHALL show `ACCOUNT_CREATED`, and WHEN it returns result `3` THEN it SHALL show `MISSING_FORM_DATA`.
+WHEN a new account request is validated and the account is created, the system SHALL show the account-created screen. WHEN form data is missing, the system SHALL show the missing-form-data screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-2959.01
-- **GIVEN** a request at `/validatenewaccount`
-- **WHEN** the account handler returns result `1` or `2`
-- **THEN** the system SHALL show `ACCOUNT_CREATED`, and
+#### Scenario: Account created
+- **GIVEN** complete valid form data
+- **WHEN** the account request is validated at `/validatenewaccount`
+- **THEN** the account-created screen is shown
 
-### Requirement: Run the account handler and show ACCOUNT_UPDATED, and (WAF-ACC-WF-0002)
+#### Scenario: Missing form data
+- **GIVEN** incomplete form data
+- **WHEN** the account request is validated at `/validatenewaccount`
+- **THEN** the missing-form-data screen is shown
+
+### Requirement: Show the account updated screen [SWHJ9-R-0461]
 ID: SWHJ9-R-0461
 Recovered from: WAF-ACC-WF-0002
-GIVEN a request at `/updateaccount` WHEN it is processed THEN the system SHALL run the account handler and show `ACCOUNT_UPDATED`, and SHALL show `MISSING_FORM_DATA` at `/missingformdata`.
+WHEN the user submits an account update THEN the system SHALL process the account data and show the `Account Updated` screen. WHEN form data is missing THEN the system SHALL show the missing-form-data screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0461.01
-- **GIVEN** a request at `/updateaccount`
-- **WHEN** it is processed
-- **THEN** the system SHALL run the account handler and show `ACCOUNT_UPDATED`, and SHALL show `MISSING_FORM_DATA` at `/missingformdata`
+#### Scenario: Account update
+- **GIVEN** An account update with form data
+- **WHEN** It is submitted
+- **THEN** The `Account Updated` screen is shown
 
-### Requirement: Show SIGN_IN_ERROR; GIVEN a duplicate account WHEN the (WAF-ERR-REQ-0001)
+#### Scenario: Missing form data
+- **GIVEN** A submission with missing form data
+- **WHEN** It is submitted
+- **THEN** The missing-form-data screen is shown
+
+### Requirement: Show the right screen for each failure [SWHJ9-R-0462]
 ID: SWHJ9-R-0462
 Recovered from: WAF-ERR-REQ-0001
-GIVEN a failed sign-in WHEN the sign-in exception is raised THEN the system SHALL show `SIGN_IN_ERROR`; GIVEN a duplicate account WHEN the duplicate-account exception is raised THEN it SHALL show `DUPLICATE_ACCOUNT`; GIVEN any general failure THEN it SHALL show `ERROR`.
+WHEN sign-in fails THEN the system SHALL show the sign-in error screen. WHEN an account already exists THEN the system SHALL show the duplicate account screen. WHEN any other general failure occurs THEN the system SHALL show the error screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0462.01
-- **GIVEN** a failed sign-in
-- **WHEN** the sign-in exception is raised
-- **THEN** the system SHALL show `SIGN_IN_ERROR`;
+#### Scenario: Failed sign-in
+- **GIVEN** Wrong credentials
+- **WHEN** The user signs in
+- **THEN** The sign-in error screen is shown
+
+#### Scenario: Duplicate account
+- **GIVEN** An account already exists
+- **WHEN** It is created again
+- **THEN** The duplicate account screen is shown
+
+#### Scenario: General failure
+- **GIVEN** A general failure
+- **WHEN** It occurs during a request
+- **THEN** The error screen is shown
 
 ### Requirement: Show the screens CREATE_ACCOUNT, ACCOUNT_CREATED and ACCOUNT_UPDATED at (WAF-NAV-REQ-0003)
 ID: SWHJ9-R-0463
@@ -2508,178 +2705,242 @@ ID: SWHJ9-R-0464.01
 - **WHEN** the described situation occurs
 - **THEN** the system SHALL require sign-in at `/signin` and show the screen `SIGN_IN_SUCCESS` once signed in.
 
-### Requirement: Show the screen MAIN as the default screen (WAF-NAV-WF-0001)
+### Requirement: Default, sign-in and sign-in error screens [SWHJ9-R-0465]
 ID: SWHJ9-R-0465
 Recovered from: WAF-NAV-WF-0001
-The system SHALL show the screen `MAIN` as the default screen, the screen `SIGN_IN` as the sign-in screen and the screen `SIGN_IN_ERROR` as the sign-in error screen.
+The system SHALL show the main screen by default, the sign-in screen when sign-in is required, and the sign-in error screen when sign-in fails.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0465.01
-- **GIVEN** the legacy behaviour recorded as WAF-NAV-WF-0001 applies
-- **WHEN** the flow is requested
-- **THEN** the system SHALL show the screen `MAIN` as the default screen, the screen `SIGN_IN` as the sign-in screen and the screen `SIGN_IN_ERROR` as the sign-in error screen.
+#### Scenario: Default
+- **GIVEN** No specific screen is requested
+- **WHEN** The user opens the store
+- **THEN** The main screen is shown
 
-### Requirement: Screen: Provide the screen ACCOUNT_CREATED with the page title (WAF-SCR-SCREEN-0009)
+#### Scenario: Sign-in required
+- **GIVEN** Sign-in is required
+- **WHEN** The user asks for it
+- **THEN** The sign-in screen is shown
+
+#### Scenario: Sign-in failed
+- **GIVEN** Wrong credentials
+- **WHEN** The user signs in
+- **THEN** The sign-in error screen is shown
+
+### Requirement: Show the account created screen [SWHJ9-R-0466]
 ID: SWHJ9-R-0466
 Recovered from: WAF-SCR-SCREEN-0009
-The system SHALL provide the screen `ACCOUNT_CREATED` with the page title `Account Created`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the account-created screen with the page title `Account Created`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0466.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0009 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `ACCOUNT_CREATED` with the page title `Account Created`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** An account was created
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Account Created`
 
-### Requirement: Screen: Provide the screen ACCOUNT_UPDATED with the page title (WAF-SCR-SCREEN-0010)
+### Requirement: Show the account updated screen with its title [SWHJ9-R-0467]
 ID: SWHJ9-R-0467
 Recovered from: WAF-SCR-SCREEN-0010
-The system SHALL provide the screen `ACCOUNT_UPDATED` with the page title `Account Updated`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the account-updated screen with the page title `Account Updated`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0467.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0010 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `ACCOUNT_UPDATED` with the page title `Account Updated`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** An account was updated
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Account Updated`
 
-### Requirement: Screen: Provide the screen CREATE_ACCOUNT with the page title (WAF-SCR-SCREEN-0011)
+### Requirement: Show the create new account screen [SWHJ9-R-0468]
 ID: SWHJ9-R-0468
 Recovered from: WAF-SCR-SCREEN-0011
-The system SHALL provide the screen `CREATE_ACCOUNT` with the page title `Create New Account`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the create-account screen with the page title `Create New Account`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0468.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0011 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `CREATE_ACCOUNT` with the page title `Create New Account`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** A visitor asks to create an account
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Create New Account`
 
-### Requirement: Screen: Provide the screen EDIT_ACCOUNT with the page title (WAF-SCR-SCREEN-0012)
+### Requirement: Show the edit account screen [SWHJ9-R-0469]
 ID: SWHJ9-R-0469
 Recovered from: WAF-SCR-SCREEN-0012
-The system SHALL provide the screen `EDIT_ACCOUNT` with the page title `Edit Account`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the edit-account screen with the page title `Edit Account`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0469.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0012 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `EDIT_ACCOUNT` with the page title `Edit Account`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** A signed-on user asks to edit the account
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Edit Account`
 
-### Requirement: Screen: Provide the screen DUPLICATE_ACCOUNT with the page title (WAF-SCR-SCREEN-0021)
+### Requirement: Show the duplicate account error screen [SWHJ9-R-0470]
 ID: SWHJ9-R-0470
 Recovered from: WAF-SCR-SCREEN-0021
-The system SHALL provide the screen `DUPLICATE_ACCOUNT` with the page title `Duplicate Account Error`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the duplicate-account screen with the page title `Duplicate Account Error`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0470.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0021 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `DUPLICATE_ACCOUNT` with the page title `Duplicate Account Error`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** Account creation was rejected as a duplicate
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Duplicate Account Error`
 
-### Requirement: Screen: Provide the screen SIGN_IN with the page title (WAF-SCR-SCREEN-0022)
+### Requirement: Show the sign in screen [SWHJ9-R-0471]
 ID: SWHJ9-R-0471
 Recovered from: WAF-SCR-SCREEN-0022
-The system SHALL provide the screen `SIGN_IN` with the page title `Sign In`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the sign-in screen with the page title `Sign In`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0471.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0022 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `SIGN_IN` with the page title `Sign In`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** Sign-in is required
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Sign In`
 
-### Requirement: Screen: Provide the screen SIGN_IN_SUCCESS with the page title (WAF-SCR-SCREEN-0023)
+### Requirement: Show the sign in success screen [SWHJ9-R-0472]
 ID: SWHJ9-R-0472
 Recovered from: WAF-SCR-SCREEN-0023
-The system SHALL provide the screen `SIGN_IN_SUCCESS` with the page title `Welcome`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the sign-in-success screen with the page title `Welcome`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0472.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0023 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `SIGN_IN_SUCCESS` with the page title `Welcome`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** A user signed in
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Welcome`
 
-### Requirement: Screen: Provide the screen SIGN_IN_ERROR with the page title (WAF-SCR-SCREEN-0024)
+### Requirement: Show the sign in error screen [SWHJ9-R-0473]
 ID: SWHJ9-R-0473
 Recovered from: WAF-SCR-SCREEN-0024
-The system SHALL provide the screen `SIGN_IN_ERROR` with the page title `Sign In`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the sign-in-error screen with the page title `Sign In`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0473.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0024 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `SIGN_IN_ERROR` with the page title `Sign In`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** Sign-in failed
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Sign In`
 
-### Requirement: Screen: Provide the screen SIGN_OUT with the page title (WAF-SCR-SCREEN-0025)
+### Requirement: Show the sign out screen [SWHJ9-R-0474]
 ID: SWHJ9-R-0474
 Recovered from: WAF-SCR-SCREEN-0025
-The system SHALL provide the screen `SIGN_OUT` with the page title `Sign Off`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the sign-out screen with the page title `Sign Off`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Screen contract
-ID: SWHJ9-R-0474.01
-- **GIVEN** the legacy behaviour recorded as WAF-SCR-SCREEN-0025 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL provide the screen `SIGN_OUT` with the page title `Sign Off`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Title
+- **GIVEN** A user signed out
+- **WHEN** The screen is shown
+- **THEN** Its page title is `Sign Off`
 
-### Requirement: Run a sign-out handler and show the screen (WAF-SGN-WF-0001)
+### Requirement: Sign out and show the sign out screen [SWHJ9-R-0475]
 ID: SWHJ9-R-0475
 Recovered from: WAF-SGN-WF-0001
-GIVEN a sign-out request at `/signout` WHEN it is processed THEN the system SHALL run a sign-out handler and show the screen `SIGN_OUT`.
+WHEN the user asks to sign out THEN the system SHALL process the sign-out and show the sign-out screen.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0475.01
-- **GIVEN** a sign-out request at `/signout`
-- **WHEN** it is processed
-- **THEN** the system SHALL run a sign-out handler and show the screen `SIGN_OUT`
+#### Scenario: Sign out
+- **GIVEN** A signed-in user
+- **WHEN** The user asks to sign out
+- **THEN** The user is signed out and the sign-out screen is shown
 
-### Requirement: Show SIGN_IN_SUCCESS, and WHEN it returns result 2 (WAF-SGN-WF-0002)
+### Requirement: Show the screen for the sign in result [SWHJ9-R-0476]
 ID: SWHJ9-R-0476
 Recovered from: WAF-SGN-WF-0002
-GIVEN a request at `/verifysignin` WHEN the sign-in handler returns result `1` THEN the system SHALL show `SIGN_IN_SUCCESS`, and WHEN it returns result `2` THEN it SHALL show `SIGN_IN_ERROR`.
+WHEN a user submits sign-in credentials THEN the system SHALL show the sign-in-success screen if sign-in succeeds and the sign-in-error screen if it fails.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0476.01
-- **GIVEN** a request at `/verifysignin`
-- **WHEN** the sign-in handler returns result `1`
-- **THEN** the system SHALL show `SIGN_IN_SUCCESS`, and
+#### Scenario: Sign-in succeeds
+- **GIVEN** Valid credentials
+- **WHEN** They are submitted
+- **THEN** The sign-in-success screen is shown
 
-### Requirement: Store an account keyed by account_id (max 40) (DDL-DM-ENT-0006)
+#### Scenario: Sign-in fails
+- **GIVEN** Wrong credentials
+- **WHEN** They are submitted
+- **THEN** The sign-in-error screen is shown
+
+### Requirement: Store accounts with status, contact and card [SWHJ9-R-0006]
 ID: SWHJ9-R-0006
 Recovered from: DDL-DM-ENT-0006
-The system SHALL store an account keyed by `account_id` (max 40) with `status` (max 20), `contact_id` and `card_id` all required, referencing `contact_info` and `credit_card` respectively.
+The system SHALL store each account under a unique account id of at most 40 characters, with a status of at most 20 characters, a contact record and a credit card record. All of these are required. The system SHALL accept an account only when the contact record and the credit card record it points to exist.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0006.01
-- **GIVEN** the legacy behaviour recorded as DDL-DM-ENT-0006 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL store an account keyed by `account_id` (max 40) with `status` (max 20), `contact_id` and `card_id` all required, referencing `contact_info` and `credit_card` respectively.
+#### Scenario: Store a complete account
+- **GIVEN** a stored contact record and a stored credit card record
+- **WHEN** an account is saved with an account id, a status, and those two records
+- **THEN** the account is stored and can be read back with the same values
 
-### Requirement: Store a customer keyed by user_id (max 50) (DDL-DM-ENT-0007)
+#### Scenario: Reject missing status
+- **GIVEN** a stored contact record and a stored credit card record
+- **WHEN** an account is saved without a status
+- **THEN** the save is refused and nothing is stored
+
+#### Scenario: Reject unknown credit card
+- **GIVEN** a stored contact record and no credit card record with the given identity
+- **WHEN** an account is saved pointing to that credit card
+- **THEN** the save is refused and nothing is stored
+
+#### Scenario: Reject too long account id
+- **GIVEN** a complete account
+- **WHEN** the account id is 41 characters long
+- **THEN** the save is refused
+
+### Requirement: Store customers linked to sign-on user, account and profile [SWHJ9-R-0007]
 ID: SWHJ9-R-0007
 Recovered from: DDL-DM-ENT-0007
-The system SHALL store a customer keyed by `user_id` (max 50), requiring `account_id` and `profile_id`, with `user_id` referencing `signon_user` (`username`), `account_id` referencing `account` and `profile_id` referencing `profile`.
+The system SHALL store each customer under a unique user id of at most 50 characters, together with the account and the profile of that customer. Account and profile are required. The system SHALL accept a customer only when its user id belongs to an existing sign-on user and the account and the profile it points to exist.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0007.01
-- **GIVEN** the legacy behaviour recorded as DDL-DM-ENT-0007 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL store a customer keyed by `user_id` (max 50), requiring `account_id` and `profile_id`, with `user_id` referencing `signon_user` (`username`), `account_id` referencing `account` and `profile_id` referencing `profile`.
+#### Scenario: Store a complete customer
+- **GIVEN** an existing sign-on user, an existing account and an existing profile
+- **WHEN** a customer is saved with the user name of that sign-on user and those two records
+- **THEN** the customer is stored and can be read back
 
-### Requirement: Store each sign-on user with a unique mandatory (DDL3-SIGNON-0001)
+#### Scenario: Reject unknown sign-on user
+- **GIVEN** no sign-on user with the given user name
+- **WHEN** a customer is saved with that user id
+- **THEN** the save is refused and nothing is stored
+
+#### Scenario: Reject missing profile
+- **GIVEN** an existing sign-on user and an existing account
+- **WHEN** a customer is saved without a profile
+- **THEN** the save is refused and nothing is stored
+
+#### Scenario: Reject too long user id
+- **GIVEN** a complete customer
+- **WHEN** the user id is 51 characters long
+- **THEN** the save is refused
+
+### Requirement: Store sign-on users without readable passwords [SWHJ9-R-0072]
 ID: SWHJ9-R-0072
 Recovered from: DDL3-SIGNON-0001
-The system SHALL store each sign-on user with a unique mandatory `username` of at most 50 characters and a mandatory `password` of at most 50 characters.
+The system SHALL store each sign-on user under a unique user name of at most 50 characters, and a password. The system SHALL NEVER store a password in readable form: it SHALL store only a salted one-way hash of it and, at sign-on, SHALL compare the hash of the supplied password with the stored hash.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0072.01
-- **GIVEN** the legacy behaviour recorded as DDL3-SIGNON-0001 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL store each sign-on user with a unique mandatory `username` of at most 50 characters and a mandatory `password` of at most 50 characters.
+#### Scenario: Password is not readable in storage
+- **GIVEN** a new sign-on user is saved with password `secret1`
+- **WHEN** the stored data of that user is inspected
+- **THEN** the text `secret1` appears nowhere in it and only a salted hash is held
 
-### Requirement: Store each user profile with a unique mandatory (DDL3-PROFILE-0001)
+#### Scenario: Sign on with the right password
+- **GIVEN** a stored sign-on user
+- **WHEN** the user signs on with the original password
+- **THEN** the hashes match and sign-on succeeds
+
+#### Scenario: Sign on with a wrong password
+- **GIVEN** a stored sign-on user
+- **WHEN** the user signs on with another password
+- **THEN** sign-on is refused
+
+#### Scenario: Same password gives different hashes
+- **GIVEN** two sign-on users saved with the same password
+- **WHEN** their stored hashes are compared
+- **THEN** the hashes differ
+
+#### Scenario: Duplicate user name refused
+- **GIVEN** a stored sign-on user named U1
+- **WHEN** another user named U1 is saved
+- **THEN** the save is refused
+
+### Requirement: Store user profiles [SWHJ9-R-0013]
 ID: SWHJ9-R-0013
 Recovered from: DDL3-PROFILE-0001
-The system SHALL store each user profile with a unique mandatory `profile_id` (at most 40 characters), a mandatory `preferred_language` (at most 10 characters), an optional `favorite_category` (at most 10 characters), and mandatory numeric `my_list_preference` and `banner_preference` flags.
+The system SHALL store each user profile under a unique identifier of at most 40 characters, with a preferred language of at most 10 characters, an optional favorite category of at most 10 characters, and a my-list preference and a banner preference, each a numeric flag. Identifier, preferred language and both preferences are required. The favorite category SHALL NOT have to match any other stored value.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0013.01
-- **GIVEN** the legacy behaviour recorded as DDL3-PROFILE-0001 applies
-- **WHEN** a record of this entity is stored
-- **THEN** the system SHALL store each user profile with a unique mandatory `profile_id` (at most 40 characters), a mandatory `preferred_language` (at most 10 characters), an optional `favorite_category` (at most 10 characters), and mandatory numeric `my_list_preference` and `banner_preference` flags.
+#### Scenario: Store a profile without favorite category
+- **GIVEN** no profile with identifier P1
+- **WHEN** a profile P1 is saved with language en_US and both preferences set and no favorite category
+- **THEN** the profile is stored
+
+#### Scenario: Reject duplicate identifier
+- **GIVEN** a stored profile P1
+- **WHEN** another profile P1 is saved
+- **THEN** the save is refused
+
+#### Scenario: Reject missing preferred language
+- **GIVEN** a profile without a preferred language
+- **WHEN** it is saved
+- **THEN** the save is refused
+
+#### Scenario: Reject missing preference flag
+- **GIVEN** a profile without a banner preference
+- **WHEN** it is saved
+- **THEN** the save is refused

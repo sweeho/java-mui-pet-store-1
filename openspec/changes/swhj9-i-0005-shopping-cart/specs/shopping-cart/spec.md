@@ -1,279 +1,279 @@
 ## ADDED Requirements
 
-### Requirement: 'GIVEN no cart exists WHEN the shopping cart
+### Requirement: Create the shopping cart once and reuse it [SWHJ9-R-2589]
 ID: SWHJ9-R-2589
 Recovered from: LDG-L8-1-009
-'GIVEN no cart exists WHEN the shopping cart is requested THEN the system SHALL create it once, cache it and return the same cart on later calls. GIVEN cart creation fails THEN the system SHALL fail with `ShoppingClientFacade: failed to create cart: caught ` plus the cause. GIVEN cart home lookup fails THEN the system SHALL fail with `ShoppingClientFacade: failed to look up name of cart: caught ` plus the cause.'
+GIVEN no shopping cart exists for the session WHEN the shopping cart is requested THEN the system SHALL create it once, keep it and return the same cart on later requests. GIVEN the creation of the cart fails THEN the system SHALL fail with the message `ShoppingClientFacade: failed to create cart: caught ` followed by the cause. GIVEN the cart service cannot be found THEN the system SHALL fail with the message `ShoppingClientFacade: failed to look up name of cart: caught ` followed by the cause.
 
-#### Scenario: LDG-L8-1-009 holds
-ID: SWHJ9-R-2589.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L8-1-009 is exercised
-- **THEN** the system satisfies: 'GIVEN no cart exists WHEN the shopping cart is requested THEN the system SHALL create it once, cache it and return the same cart on later calls. GIVEN cart creation fails THEN the system SHALL fail with `ShoppingClientFacade: failed to create cart: caught ` plus the cause. GIVEN cart home lookup fails THEN the system SHALL fail with `ShoppingClientFacade: failed to look up name of cart: caught ` plus the cause.'
+#### Scenario: Cart created once
+- **GIVEN** a session without a cart
+- **WHEN** the cart is requested twice
+- **THEN** the same cart is returned both times and only one cart was created
 
-### Requirement: Identify the cart action type ADD_ITEM with the
-ID: SWHJ9-R-2533
-Recovered from: LDG-L0-16-001
-The system SHALL identify the cart action type ADD_ITEM with the value `1`.
+#### Scenario: Creation fails
+- **GIVEN** a session where creating the cart fails
+- **WHEN** the cart is requested
+- **THEN** the request fails with `ShoppingClientFacade: failed to create cart: caught ` followed by the cause
 
-#### Scenario: LDG-L0-16-001 holds
-ID: SWHJ9-R-2533.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-001 is exercised
-- **THEN** the system satisfies: The system SHALL identify the cart action type ADD_ITEM with the value `1`.
+#### Scenario: Service not found
+- **GIVEN** a session where the cart service cannot be found
+- **WHEN** the cart is requested
+- **THEN** the request fails with `ShoppingClientFacade: failed to look up name of cart: caught ` followed by the cause
 
-### Requirement: Identify the cart action type DELETE_ITEM with the
-ID: SWHJ9-R-2534
-Recovered from: LDG-L0-16-002
-The system SHALL identify the cart action type DELETE_ITEM with the value `2`.
-
-#### Scenario: LDG-L0-16-002 holds
-ID: SWHJ9-R-2534.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-002 is exercised
-- **THEN** the system satisfies: The system SHALL identify the cart action type DELETE_ITEM with the value `2`.
-
-### Requirement: Identify the cart action type UPDATE_ITEMS with the
-ID: SWHJ9-R-2535
-Recovered from: LDG-L0-16-003
-The system SHALL identify the cart action type UPDATE_ITEMS with the value `3`.
-
-#### Scenario: LDG-L0-16-003 holds
-ID: SWHJ9-R-2535.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-003 is exercised
-- **THEN** the system satisfies: The system SHALL identify the cart action type UPDATE_ITEMS with the value `3`.
-
-### Requirement: Identify the cart action type EMPTY with the
-ID: SWHJ9-R-2536
-Recovered from: LDG-L0-16-004
-The system SHALL identify the cart action type EMPTY with the value `4`.
-
-#### Scenario: LDG-L0-16-004 holds
-ID: SWHJ9-R-2536.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-004 is exercised
-- **THEN** the system satisfies: The system SHALL identify the cart action type EMPTY with the value `4`.
-
-### Requirement: SHALL, WHEN a cart event is created with
+### Requirement: Cart change to empty the cart [SWHJ9-R-2537]
 ID: SWHJ9-R-2537
 Recovered from: LDG-L0-16-005
-The system SHALL, WHEN a cart event is created with an action type only (used to empty the cart), record the action type, set the quantity to `1` and set no item id.
+The system SHALL, when a cart change is created with only a kind of change (used to empty the cart), record that kind, set the quantity to 1 and set no item id.
 
-#### Scenario: LDG-L0-16-005 holds
-ID: SWHJ9-R-2537.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-005 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN a cart event is created with an action type only (used to empty the cart), record the action type, set the quantity to `1` and set no item id.
+#### Scenario: Kind only
+- **GIVEN** a cart change created with only a kind
+- **WHEN** it is read
+- **THEN** it has that kind, quantity 1 and no item id
 
-### Requirement: SHALL, WHEN a cart event is created with (LDG-L0-16-006)
+### Requirement: Cart change for one item [SWHJ9-R-2538]
 ID: SWHJ9-R-2538
 Recovered from: LDG-L0-16-006
-The system SHALL, WHEN a cart event is created with an action type and an item id (add/delete), record both and keep the quantity at the default `1`.
+The system SHALL, when a cart change is created with a kind of change and an item id, record both and keep the quantity at the default 1.
 
-#### Scenario: LDG-L0-16-006 holds
-ID: SWHJ9-R-2538.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-006 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN a cart event is created with an action type and an item id (add/delete), record both and keep the quantity at the default `1`.
+#### Scenario: Kind and item
+- **GIVEN** a cart change created with kind add and item I
+- **WHEN** it is read
+- **THEN** it has that kind, item I and quantity 1
 
-### Requirement: SHALL, WHEN a cart event is created with (LDG-L0-16-007)
+### Requirement: Cart change with a quantity [SWHJ9-R-2539]
 ID: SWHJ9-R-2539
 Recovered from: LDG-L0-16-007
-The system SHALL, WHEN a cart event is created with an action type, item id and quantity, record the action type, the item id and the given quantity.
+The system SHALL, when a cart change is created with a kind of change, an item id and a quantity, record all three.
 
-#### Scenario: LDG-L0-16-007 holds
-ID: SWHJ9-R-2539.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-007 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN a cart event is created with an action type, item id and quantity, record the action type, the item id and the given quantity.
+#### Scenario: Kind, item and quantity
+- **GIVEN** a cart change created with kind add, item I and quantity 5
+- **WHEN** it is read
+- **THEN** it has that kind, item I and quantity 5
 
-### Requirement: SHALL, WHEN a cart event is created with (LDG-L0-16-008)
+### Requirement: Create a cart change from a map of quantities [SWHJ9-R-0899]
 ID: SWHJ9-R-0899
 Recovered from: LDG-L0-16-008
-The system SHALL, WHEN a cart event is created with an action type and a map of item id to quantity, store the map as given without copying it, leave the item id null and the quantity at `1`, and not enforce removal of items with quantity 0 (only a comment states it).
+The system SHALL, when a cart change is created with a kind of change and a map of item id to quantity, hold those quantities as given, set no single item id, and leave the single quantity at 1. The system SHALL NOT itself enforce removal of items whose quantity is 0.
 
-#### Scenario: LDG-L0-16-008 holds
-ID: SWHJ9-R-0899.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-008 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN a cart event is created with an action type and a map of item id to quantity, store the map as given without copying it, leave the item id null and the quantity at `1`, and not enforce removal of items with quantity 0 (only a comment states it).
+#### Scenario: Map held
+- **GIVEN** a kind of change and a map {A:2, B:0}
+- **WHEN** the cart change is created
+- **THEN** it holds A:2 and B:0, has no item id and its quantity is 1
 
-### Requirement: SHALL, WHEN an update-items event is created, produce
+### Requirement: Update-items change copies the quantities [SWHJ9-R-2540]
 ID: SWHJ9-R-2540
 Recovered from: LDG-L0-16-009
-The system SHALL, WHEN an update-items event is created, produce an UPDATE_ITEMS cart event holding a defensive copy of the supplied map.
+The system SHALL, when an update-items cart change is created from a map of item id to quantity, hold its own copy of that map, so that later changes to the supplied map do not affect the cart change.
 
-#### Scenario: LDG-L0-16-009 holds
-ID: SWHJ9-R-2540.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-009 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN an update-items event is created, produce an UPDATE_ITEMS cart event holding a defensive copy of the supplied map.
+#### Scenario: Copy independent
+- **GIVEN** an update-items change created from map {A:2}
+- **WHEN** the supplied map is later changed to {A:9}
+- **THEN** the cart change still holds A:2
 
-### Requirement: Default a cart event's action type to -1
+### Requirement: Cart change defaults and no validation [SWHJ9-R-0900]
 ID: SWHJ9-R-0900
 Recovered from: LDG-L0-16-020
-The system SHALL default a cart event's action type to `-1` and validate neither action type, item id nor quantity in any constructor (quantity may be zero or negative). GIVEN a cart event not built from a map, THEN its items are `null`.
+The system SHALL give a cart change no kind of change until one is supplied, and SHALL NOT validate the kind, the item id or the quantity when creating it, so a quantity of zero or a negative number is accepted. A cart change not created from a map of quantities SHALL hold no map.
 
-#### Scenario: LDG-L0-16-020 holds
-ID: SWHJ9-R-0900.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-16-020 is exercised
-- **THEN** the system satisfies: The system SHALL default a cart event's action type to `-1` and validate neither action type, item id nor quantity in any constructor (quantity may be zero or negative). GIVEN a cart event not built from a map, THEN its items are `null`.
+#### Scenario: Negative quantity accepted
+- **GIVEN** a cart change request with quantity -3
+- **WHEN** the cart change is created
+- **THEN** it holds -3 without refusal
 
-### Requirement: Store the message given when an empty-cart order
+#### Scenario: No map
+- **GIVEN** a cart change created for a single item
+- **WHEN** its map of quantities is read
+- **THEN** there is none
+
+### Requirement: Empty-cart order failure carries its message [SWHJ9-R-0901]
 ID: SWHJ9-R-0901
 Recovered from: LDG-L0-17-011
-The system SHALL store the message given when an empty-cart order failure is created and return it from the message accessor. GIVEN the failure is created THEN the system SHALL NOT check the cart or fail anything itself.
+The system SHALL, when an empty-cart order failure is created with a message, keep that message and return it when asked. Creating the failure SHALL NOT check the cart or cause any other failure.
 
-#### Scenario: LDG-L0-17-011 holds
-ID: SWHJ9-R-0901.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-17-011 is exercised
-- **THEN** the system satisfies: The system SHALL store the message given when an empty-cart order failure is created and return it from the message accessor. GIVEN the failure is created THEN the system SHALL NOT check the cart or fail anything itself.
+#### Scenario: Message kept
+- **GIVEN** an empty-cart order failure created with the message 'cart empty'
+- **WHEN** its message is requested
+- **THEN** 'cart empty' is returned
 
-### Requirement: With no default text
+### Requirement: Empty-cart order failure message has no default [SWHJ9-R-0902]
 ID: SWHJ9-R-0902
 Recovered from: LDG-L0-17-013
-WHEN the message of an empty-cart order failure is requested THEN the system SHALL return the stored message, with no default text.
+The system SHALL return exactly the message stored in an empty-cart order failure when it is requested, and no default text.
 
-#### Scenario: LDG-L0-17-013 holds
-ID: SWHJ9-R-0902.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-17-013 is exercised
-- **THEN** the system satisfies: WHEN the message of an empty-cart order failure is requested THEN the system SHALL return the stored message, with no default text.
+#### Scenario: No default text
+- **GIVEN** an empty-cart order failure created with a given message
+- **WHEN** its message is requested
+- **THEN** exactly that message is returned, with nothing added
 
-### Requirement: Use the key name cart as the cart
-ID: SWHJ9-R-0905
-Recovered from: LDG-L0-22-002
-The system SHALL use the key name `cart` as the cart scope key; it is a key name, not a storage action.
-
-#### Scenario: LDG-L0-22-002 holds
-ID: SWHJ9-R-0905.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-22-002 is exercised
-- **THEN** the system satisfies: The system SHALL use the key name `cart` as the cart scope key; it is a key name, not a storage action.
-
-### Requirement: Cart screen: English cart page empty and list states
+### Requirement: Show the English cart page [SWHJ9-R-3074]
 ID: SWHJ9-R-3074
 Recovered from: LDG-L0-23-004
-The system SHALL show `Your Shopping Cart is Empty.` WHEN the cart count is 0; WHEN the cart is not empty, the system SHALL use the US locale `en_US`, show title `Shopping Cart`, list the items in a form posting to the cart with hidden action `update`, where the update button posts quantities with action `update` and the `Remove` link sends action `remove` with the itemId.
+The system SHALL show `Your Shopping Cart is Empty.` WHEN the cart holds no items. WHEN the cart is not empty, the system SHALL format currency for the US locale en_US, show the title `Shopping Cart`, and list the items in a form. The update button of the form SHALL submit the quantities to update the cart, and the `Remove` link of an item SHALL remove that item from the cart.
 
-#### Scenario: LDG-L0-23-004 holds
-ID: SWHJ9-R-3074.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: The system SHALL show `Your Shopping Cart is Empty.` WHEN the cart count is 0; WHEN the cart is not empty, the system SHALL use the US locale `en_US`, show title `Shopping Cart`, list the items in a form posting to the cart with hidden action `update`, where the update button posts quantities with action `update` and the `Remove` link sends action `remove` with the itemId.
+#### Scenario: Empty cart
+- **GIVEN** a cart with no items
+- **WHEN** the cart page is shown
+- **THEN** the page shows `Your Shopping Cart is Empty.`
 
-### Requirement: Cart screen: English cart item rows and footer
+#### Scenario: Cart with items
+- **GIVEN** a cart with items
+- **WHEN** the cart page is shown
+- **THEN** the page has the title `Shopping Cart`, lists the items and shows currency in en_US format
+
+#### Scenario: Update quantities
+- **GIVEN** the cart page with items
+- **WHEN** the user changes a quantity and presses the update button
+- **THEN** the cart holds the new quantity
+
+#### Scenario: Remove an item
+- **GIVEN** the cart page with an item
+- **WHEN** the user follows the `Remove` link of that item
+- **THEN** the item is no longer in the cart
+
+### Requirement: Show the cart in English [SWHJ9-R-2550]
 ID: SWHJ9-R-2550
 Recovered from: LDG-L0-23-005
-The system SHALL show for each cart item a link to the item with attribute and name, a `Remove` link (action remove, itemId), a quantity input named `itemQuantity_<itemId>` with max length `10`, and the unit cost as currency prefixed with @; and SHALL show an `Update Cart` button, `Total:` with the subtotal formatted as currency, and a `Check Out` link to order information entry.
+The system SHALL show for each cart item a link to the item with its attribute and name, a `Remove` link that removes the item, a quantity input with maximum length 10 and the unit cost as currency prefixed with @. The system SHALL show an `Update Cart` button, `Total:` with the subtotal as currency, and a `Check Out` link to order information entry.
 
-#### Scenario: LDG-L0-23-005 holds
-ID: SWHJ9-R-2550.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: The system SHALL show for each cart item a link to the item with attribute and name, a `Remove` link (action remove, itemId), a quantity input named `itemQuantity_<itemId>` with max length `10`, and the unit cost as currency prefixed with @; and SHALL show an `Update Cart` button, `Total:` with the subtotal formatted as currency, and a `Check Out` link to order information entry.
+#### Scenario: Item row
+- **GIVEN** a cart with one item
+- **WHEN** the page is shown
+- **THEN** the item link, `Remove`, a quantity input limited to 10 characters and @ with the unit cost are shown
 
-### Requirement: SHALL, WHEN no shopping controller exists in the
+#### Scenario: Footer
+- **GIVEN** a non-empty cart
+- **WHEN** the page is shown
+- **THEN** `Update Cart`, `Total:` with the subtotal and `Check Out` are shown
+
+#### Scenario: Check out
+- **GIVEN** the cart page
+- **WHEN** the user follows `Check Out`
+- **THEN** the order information entry is shown
+
+### Requirement: Fail the request when shopping cannot be set up [SWHJ9-R-0915]
 ID: SWHJ9-R-0915
 Recovered from: LDG-L10-1-010
-The system SHALL, WHEN no shopping controller exists in the session, create one and store it in the session, otherwise return the existing one. The system SHALL, WHEN creation fails with a create or service locator error, throw a general failure error carrying the caught exception's message and not store the controller in the session.
+The system SHALL give each web session one shopping controller, created on first need and reused afterwards. When it cannot be created, the request SHALL fail with a general failure error carrying the message of the underlying cause, and no shopping controller SHALL be kept for the session.
 
-#### Scenario: LDG-L10-1-010 holds
-ID: SWHJ9-R-0915.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L10-1-010 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN no shopping controller exists in the session, create one and store it in the session, otherwise return the existing one. The system SHALL, WHEN creation fails with a create or service locator error, throw a general failure error carrying the caught exception's message and not store the controller in the session.
+#### Scenario: Reuse
+- **GIVEN** a session that already has a shopping controller
+- **WHEN** shopping is requested again
+- **THEN** the same controller is used
 
-### Requirement: SHALL, when a web session is initialised, store
+#### Scenario: Creation fails
+- **GIVEN** a session without a controller and a creation failure with message M
+- **WHEN** shopping is requested
+- **THEN** a general failure error with message M is raised and the session keeps no controller
+
+### Requirement: Give every new session a cart [SWHJ9-R-0917]
 ID: SWHJ9-R-0917
 Recovered from: LDG-L12-1-001
-The system SHALL, when a web session is initialised, store the component manager in the session under the component manager key and store the shopping cart in the session under the cart key. GIVEN the cart lookup fails WHEN the session is initialised THEN the system SHALL propagate the exception to the caller. WHEN either session initialisation or session creation runs THEN the system SHALL store the result of a new cart lookup under the cart key, replacing any earlier cart attribute.
+The system SHALL, when a web session is initialised or created, store the component manager in it and store the shopping cart in it, replacing any earlier cart of that session. When the cart cannot be obtained, the failure SHALL be passed on to the caller.
 
-#### Scenario: LDG-L12-1-001 holds
-ID: SWHJ9-R-0917.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L12-1-001 is exercised
-- **THEN** the system satisfies: The system SHALL, when a web session is initialised, store the component manager in the session under the component manager key and store the shopping cart in the session under the cart key. GIVEN the cart lookup fails WHEN the session is initialised THEN the system SHALL propagate the exception to the caller. WHEN either session initialisation or session creation runs THEN the system SHALL store the result of a new cart lookup under the cart key, replacing any earlier cart attribute.
+#### Scenario: Cart provided
+- **GIVEN** a new session
+- **WHEN** it is initialised
+- **THEN** the session holds the component manager and a cart
 
-### Requirement: SHALL, when an HTTP session is created, invoke
-ID: SWHJ9-R-0918
-Recovered from: LDG-L12-1-002
-The system SHALL, when an HTTP session is created, invoke the parent session-created behaviour (its effects are not shown in the evidence) and store the shopping cart in the new session under the cart key. GIVEN the cart lookup fails WHEN the session is created THEN the system SHALL propagate the exception.
+#### Scenario: Cart replaced
+- **GIVEN** a session already holding a cart
+- **WHEN** it is initialised again
+- **THEN** the session holds the newly obtained cart
 
-#### Scenario: LDG-L12-1-002 holds
-ID: SWHJ9-R-0918.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L12-1-002 is exercised
-- **THEN** the system satisfies: The system SHALL, when an HTTP session is created, invoke the parent session-created behaviour (its effects are not shown in the evidence) and store the shopping cart in the new session under the cart key. GIVEN the cart lookup fails WHEN the session is created THEN the system SHALL propagate the exception.
+#### Scenario: Cart lookup fails
+- **GIVEN** the cart cannot be obtained
+- **WHEN** the session is initialised
+- **THEN** the failure reaches the caller
 
-### Requirement: Cart screen: Chinese cart page and item rows
+### Requirement: Show the cart in Chinese [SWHJ9-R-0909]
 ID: SWHJ9-R-0909
 Recovered from: LDG-L0-40-004
-GIVEN the cart count is 0, THEN the system SHALL show `购物筐是空的。`. GIVEN the cart is not empty, THEN the system SHALL show title `购物筐` and a form posting to the cart with hidden action `update`, formatting currency with locale zh_CN. The system SHALL show for each item a row with a link to the item screen with the item id whose text is the item attribute followed by the item name, a remove link `删除` with action `remove` and the item id, a quantity text input named itemQuantity_<itemId> (maxlength `10`, size 3), and `@` with the unit cost as currency.
+The system SHALL, when the cart holds no items, show `购物筐是空的。`. When the cart is not empty it SHALL show the title `购物筐` and a form that submits the quantities to update the cart, with currency formatted for zh_CN. For each item it SHALL show a row with a link to the item whose text is the item attribute followed by the item name, a remove link `删除` that removes that item, a quantity text input (maximum length 10, size 3), and `@` with the unit cost as currency.
 
-#### Scenario: LDG-L0-40-004 holds
-ID: SWHJ9-R-0909.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: GIVEN the cart count is 0, THEN the system SHALL show `购物筐是空的。`. GIVEN the cart is not empty, THEN the system SHALL show title `购物筐` and a form posting to the cart with hidden action `update`, formatting currency with locale zh_CN. The system SHALL show for each item a row with a link to the item screen with the item id whose text is the item attribute followed by the item name, a remove link `删除` with action `remove` and the item id, a quantity text input named itemQuantity_<itemId> (maxlength `10`, size 3), and `@` with the unit cost as currency.
+#### Scenario: Empty cart
+- **GIVEN** a cart with no items in Chinese
+- **WHEN** the page is shown
+- **THEN** `购物筐是空的。` is shown
 
-### Requirement: Cart screen: Chinese cart footer
+#### Scenario: Item row
+- **GIVEN** a cart with one item
+- **WHEN** the page is shown
+- **THEN** the title `购物筐` and a row with item link, `删除`, quantity input and `@` with zh_CN currency are shown
+
+#### Scenario: Remove link
+- **GIVEN** a cart with one item
+- **WHEN** the user follows `删除`
+- **THEN** that item is removed from the cart
+
+### Requirement: Cart footer with validated quantity entry [SWHJ9-R-3072]
 ID: SWHJ9-R-3072
 Recovered from: LDG-L0-40-005
-The system SHALL show a footer row with an update button `更新购物筐`, the label `总计：` and the subtotal formatted as currency, and a checkout link `付款` to the order information screen. WHEN the cart form is submitted, THEN the system SHALL apply no client-side validation to the quantity inputs; the only limit is maxlength `10`.
+The system SHALL show a footer row with an update button `更新购物筐`, the label `总计：` and the subtotal formatted as currency, and a checkout link `付款` to the order information screen. The quantity inputs SHALL accept at most 10 characters and only whole numbers of 0 or more, and the system SHALL show an immediate message for an invalid entry before the form is submitted.
 
-#### Scenario: LDG-L0-40-005 holds
-ID: SWHJ9-R-3072.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: The system SHALL show a footer row with an update button `更新购物筐`, the label `总计：` and the subtotal formatted as currency, and a checkout link `付款` to the order information screen. WHEN the cart form is submitted, THEN the system SHALL apply no client-side validation to the quantity inputs; the only limit is maxlength `10`.
+#### Scenario: Footer content
+- **GIVEN** a cart with items
+- **WHEN** the cart is shown
+- **THEN** the footer shows the button `更新购物筐`, `总计：` with the subtotal as currency, and the link `付款` to the order information screen
 
-### Requirement: Process each event on the controller within a
-ID: SWHJ9-R-2557
-Recovered from: LDG-L0-48-025
-The system SHALL process each event on the controller within a transaction so that its effects are all or nothing.
+#### Scenario: Invalid quantity
+- **GIVEN** the cart form is shown
+- **WHEN** the user enters abc or -1 in a quantity input
+- **THEN** a message is shown at once and the form is not submitted
 
-#### Scenario: LDG-L0-48-025 holds
-ID: SWHJ9-R-2557.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-48-025 is exercised
-- **THEN** the system satisfies: The system SHALL process each event on the controller within a transaction so that its effects are all or nothing.
+#### Scenario: Valid quantity
+- **GIVEN** the cart form is shown
+- **WHEN** the user enters 0 or 4 in a quantity input
+- **THEN** no message is shown and the form can be submitted
 
-### Requirement: Cart screen: Japanese cart page empty and title
+### Requirement: Show the cart in Japanese with ja_JP locale [SWHJ9-R-2551]
 ID: SWHJ9-R-2551
 Recovered from: LDG-L0-29-001
-The system SHALL, GIVEN the cart holds no items, show `ショッピングカートには何も入ってません。`. WHEN the cart is not empty THEN the system SHALL show the title `ショッピングカート`, set the page locale to `ja_JP`, and submit the cart form to the cart handler with the action `update`.
+The system SHALL, when the cart holds no items, show `ショッピングカートには何も入ってません。`. When it is not empty, the system SHALL show the title `ショッピングカート`, use the ja_JP locale for the page, and submit the cart form to update the cart quantities.
 
-#### Scenario: LDG-L0-29-001 holds
-ID: SWHJ9-R-2551.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: The system SHALL, GIVEN the cart holds no items, show `ショッピングカートには何も入ってません。`. WHEN the cart is not empty THEN the system SHALL show the title `ショッピングカート`, set the page locale to `ja_JP`, and submit the cart form to the cart handler with the action `update`.
+#### Scenario: Empty
+- **GIVEN** an empty cart
+- **WHEN** the Japanese page is shown
+- **THEN** `ショッピングカートには何も入ってません。` is shown
 
-### Requirement: Cart screen: Japanese cart item rows
+#### Scenario: Not empty
+- **GIVEN** a cart with items
+- **WHEN** the page is shown
+- **THEN** the title `ショッピングカート` is shown with ja_JP formatting
+
+#### Scenario: Submit
+- **GIVEN** changed quantities
+- **WHEN** the form is submitted
+- **THEN** the cart quantities are updated
+
+### Requirement: Show cart items in Japanese [SWHJ9-R-0908]
 ID: SWHJ9-R-0908
 Recovered from: LDG-L0-29-002
-The system SHALL, for each cart item, show a link to the item with its attribute and name, a remove link labelled `削除`, a quantity text input (maxlength `10`, size `3`) prefilled with the item's current quantity, then ` @` followed by the unit cost formatted as currency. The system SHALL NOT validate the quantity on the client.
+The system SHALL, for each cart item, show a link to the item with its attribute and name, a remove link labelled `削除`, a quantity text input (maximum length 10, size 3) prefilled with the item's current quantity, then ` @` followed by the unit cost formatted as Japanese (ja_JP) currency. The system SHALL NOT validate the quantity in the browser.
 
-#### Scenario: LDG-L0-29-002 holds
-ID: SWHJ9-R-0908.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: The system SHALL, for each cart item, show a link to the item with its attribute and name, a remove link labelled `削除`, a quantity text input (maxlength `10`, size `3`) prefilled with the item's current quantity, then ` @` followed by the unit cost formatted as currency. The system SHALL NOT validate the quantity on the client.
+#### Scenario: Item row
+- **GIVEN** a Japanese cart page with an item of quantity 2
+- **WHEN** the page is shown
+- **THEN** the row has the item link, the link `削除`, a quantity input holding 2 and ` @` with the unit cost in ja_JP currency
 
-### Requirement: Cart screen: Japanese cart footer
+#### Scenario: Input limits
+- **GIVEN** the quantity input
+- **WHEN** a user types
+- **THEN** at most 10 characters are accepted and no browser-side validation message appears
+
+### Requirement: Japanese cart footer [SWHJ9-R-2552]
 ID: SWHJ9-R-2552
 Recovered from: LDG-L0-29-003
-WHEN the cart is not empty THEN the system SHALL show an update button `カートを更新`, the label `総合計:` with the subtotal as currency, and a checkout link labelled `チェクアウトへ` leading to the order information screen.
+The system SHALL, when the cart is not empty, show an update button `カートを更新`, the label `総合計:` with the subtotal as currency, and a checkout link `チェクアウトへ` leading to the order information screen.
 
-#### Scenario: LDG-L0-29-003 holds
-ID: SWHJ9-R-2552.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: WHEN the cart is not empty THEN the system SHALL show an update button `カートを更新`, the label `総合計:` with the subtotal as currency, and a checkout link labelled `チェクアウトへ` leading to the order information screen.
+#### Scenario: Footer
+- **GIVEN** a non-empty cart
+- **WHEN** the Japanese page is shown
+- **THEN** `カートを更新`, `総合計:` with the subtotal and `チェクアウトへ` are shown
+
+#### Scenario: Checkout
+- **GIVEN** the Japanese cart page
+- **WHEN** the user follows `チェクアウトへ`
+- **THEN** the order information screen is shown
 
 ### Requirement: Create a cart item holding category, item id,
 ID: SWHJ9-R-0156
@@ -297,302 +297,375 @@ ID: SWHJ9-R-0157.01
 - **WHEN** the behaviour described by LDG-L0-59-009 is exercised
 - **THEN** the system satisfies: The system SHALL compute a cart item's total cost as quantity multiplied by unit cost, with no rounding.
 
-### Requirement: Hold cart item quantity as an integer and
+### Requirement: Describe a cart item [SWHJ9-R-3077]
 ID: SWHJ9-R-3077
 Recovered from: LDG-L0-59-010
-The system SHALL hold cart item quantity as an integer and unit cost as a decimal (double) number, expose category, item id, product id, name, attribute, quantity and unit cost for reading, and offer no way to change them after creation.
+The system SHALL hold the quantity of a cart item as a whole number and its unit cost as a decimal number, SHALL make the category, item id, product id, name, attribute, quantity and unit cost readable, and SHALL offer no way to change any of them after the cart item is created.
 
-#### Scenario: LDG-L0-59-010 holds
-ID: SWHJ9-R-3077.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-59-010 is exercised
-- **THEN** the system satisfies: The system SHALL hold cart item quantity as an integer and unit cost as a decimal (double) number, expose category, item id, product id, name, attribute, quantity and unit cost for reading, and offer no way to change them after creation.
+#### Scenario: Read a cart item
+- **GIVEN** a cart item created with category, item id, product id, name, attribute, quantity 2 and unit cost 9.5
+- **WHEN** its values are read
+- **THEN** all seven values are returned as created
 
-### Requirement: Keep the shopping cart as a stateful component
+#### Scenario: No change
+- **GIVEN** a created cart item
+- **WHEN** a change of its quantity or unit cost is attempted
+- **THEN** the system offers no way to do it and the values stay as created
+
+### Requirement: Keep a cart per customer [SWHJ9-R-2565]
 ID: SWHJ9-R-2565
 Recovered from: LDG-L0-60-001
-The system SHALL keep the shopping cart as a stateful component per customer, with all transactions managed by the container and the caller identity propagated to the components it calls.
+The system SHALL keep a separate shopping cart for each customer across that customer's requests, and SHALL carry the caller's identity to the components it calls.
 
-#### Scenario: LDG-L0-60-001 holds
-ID: SWHJ9-R-2565.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-001 is exercised
-- **THEN** the system satisfies: The system SHALL keep the shopping cart as a stateful component per customer, with all transactions managed by the container and the caller identity propagated to the components it calls.
+#### Scenario: Separate carts
+- **GIVEN** two customers each adding an item
+- **WHEN** each views their cart
+- **THEN** each sees only their own item
 
-### Requirement: Allow any caller to invoke all methods of
+#### Scenario: Cart persists
+- **GIVEN** a customer who added an item
+- **WHEN** the customer makes a later request
+- **THEN** the item is still in the cart
+
+### Requirement: Cart operations open to every caller [SWHJ9-R-0158]
 ID: SWHJ9-R-0158
 Recovered from: LDG-L0-60-003
-The system SHALL allow any caller to invoke all methods of the shopping cart without role restriction.
+The system SHALL allow any caller to use every shopping cart operation without a role restriction.
 
-#### Scenario: LDG-L0-60-003 holds
-ID: SWHJ9-R-0158.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-003 is exercised
-- **THEN** the system satisfies: The system SHALL allow any caller to invoke all methods of the shopping cart without role restriction.
+#### Scenario: Caller without a role
+- **GIVEN** a caller who holds no role
+- **WHEN** the caller adds an item to the cart
+- **THEN** the item is added and no authorization refusal occurs
 
-### Requirement: Run adding an item to the cart in
-ID: SWHJ9-R-2567
-Recovered from: LDG-L0-60-004
-The system SHALL run adding an item to the cart in a transaction, all or nothing.
+#### Scenario: Caller with a role
+- **GIVEN** a caller who holds some role
+- **WHEN** the caller reads the cart subtotal
+- **THEN** the subtotal is returned
 
-#### Scenario: LDG-L0-60-004 holds
-ID: SWHJ9-R-2567.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-004 is exercised
-- **THEN** the system satisfies: The system SHALL run adding an item to the cart in a transaction, all or nothing.
-
-### Requirement: Run deleting a cart item in a transaction
-ID: SWHJ9-R-2568
-Recovered from: LDG-L0-60-005
-The system SHALL run deleting a cart item in a transaction.
-
-#### Scenario: LDG-L0-60-005 holds
-ID: SWHJ9-R-2568.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-005 is exercised
-- **THEN** the system satisfies: The system SHALL run deleting a cart item in a transaction.
-
-### Requirement: Run updating an item quantity in a transaction
-ID: SWHJ9-R-2569
-Recovered from: LDG-L0-60-006
-The system SHALL run updating an item quantity in a transaction.
-
-#### Scenario: LDG-L0-60-006 holds
-ID: SWHJ9-R-2569.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-006 is exercised
-- **THEN** the system satisfies: The system SHALL run updating an item quantity in a transaction.
-
-### Requirement: Run setting the cart locale in a transaction
-ID: SWHJ9-R-2570
-Recovered from: LDG-L0-60-007
-The system SHALL run setting the cart locale in a transaction.
-
-#### Scenario: LDG-L0-60-007 holds
-ID: SWHJ9-R-2570.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-007 is exercised
-- **THEN** the system satisfies: The system SHALL run setting the cart locale in a transaction.
-
-### Requirement: Run retrieving the cart subtotal in a transaction
+### Requirement: Run every cart operation in a transaction [SWHJ9-R-0159]
 ID: SWHJ9-R-0159
 Recovered from: LDG-L0-60-010
-The system SHALL run retrieving the cart subtotal in a transaction.
+The system SHALL run every shopping cart operation, whether it changes the cart or only reads it, as one transaction, so that its effects are all or nothing.
 
-#### Scenario: LDG-L0-60-010 holds
-ID: SWHJ9-R-0159.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-010 is exercised
-- **THEN** the system satisfies: The system SHALL run retrieving the cart subtotal in a transaction.
+#### Scenario: Failed change leaves the cart unchanged
+- **GIVEN** a cart holding items
+- **WHEN** a cart change fails part-way
+- **THEN** the cart is exactly as it was before the change
 
-### Requirement: Run emptying the cart in a transaction
-ID: SWHJ9-R-2573
-Recovered from: LDG-L0-60-011
-The system SHALL run emptying the cart in a transaction.
+#### Scenario: Read sees a consistent cart
+- **GIVEN** a cart holding items
+- **WHEN** the subtotal is requested
+- **THEN** the result reflects only fully completed changes
 
-#### Scenario: LDG-L0-60-011 holds
-ID: SWHJ9-R-2573.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-60-011 is exercised
-- **THEN** the system satisfies: The system SHALL run emptying the cart in a transaction.
-
-### Requirement: SHALL, for each event handled for a session,
+### Requirement: Handle session events one at a time [SWHJ9-R-0919]
 ID: SWHJ9-R-0919
 Recovered from: LDG-L13-1-001
-The system SHALL, for each event handled for a session, serialize calls, obtain the component manager held in the session, obtain the shopping controller for that session and return the response from processing the event, propagating any event exception to the caller. GIVEN the session holds no component manager WHEN an event is handled THEN the system SHALL fail with a null-pointer error, because no check is made.
+The system SHALL process the events of one session one at a time, using the session's component manager and shopping controller, and return the response of the event. A failure of the event SHALL be passed on to the caller. When the session holds no component manager, handling SHALL fail with a null-pointer error.
 
-#### Scenario: LDG-L13-1-001 holds
-ID: SWHJ9-R-0919.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L13-1-001 is exercised
-- **THEN** the system satisfies: The system SHALL, for each event handled for a session, serialize calls, obtain the component manager held in the session, obtain the shopping controller for that session and return the response from processing the event, propagating any event exception to the caller. GIVEN the session holds no component manager WHEN an event is handled THEN the system SHALL fail with a null-pointer error, because no check is made.
+#### Scenario: Event handled
+- **GIVEN** a session with a component manager
+- **WHEN** an event is handled
+- **THEN** the response of the event is returned
 
-### Requirement: SHALL, GIVEN request parameter action is absent or
+#### Scenario: Event fails
+- **GIVEN** an event that fails
+- **WHEN** it is handled
+- **THEN** the failure reaches the caller
+
+#### Scenario: No component manager
+- **GIVEN** a session without a component manager
+- **WHEN** an event is handled
+- **THEN** a null-pointer error occurs
+
+#### Scenario: Concurrent events
+- **GIVEN** two events for the same session at once
+- **WHEN** both are handled
+- **THEN** one finishes before the other starts
+
+### Requirement: Turn a cart request into a cart change [SWHJ9-R-0912]
 ID: SWHJ9-R-0912
 Recovered from: LDG-L1-5-012
-The system SHALL, GIVEN request parameter `action` is absent or any value other than `purchase`, `remove` or `update`, return no event. GIVEN `action` is `purchase`, THEN the system SHALL create an add-item cart event for request parameter `itemId`. GIVEN `action` is `remove`, THEN it SHALL create a delete-item cart event for `itemId`. The system SHALL create an HTTP session if none exists for any request.
+The system SHALL, when a cart request asks to purchase an item, create an add-item change for the given item id, and when it asks to remove an item, create a delete-item change for the given item id. A request that asks for neither, or that asks for no action, SHALL create no change. The system SHALL create a web session for any such request if none exists.
 
-#### Scenario: LDG-L1-5-012 holds
-ID: SWHJ9-R-0912.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-5-012 is exercised
-- **THEN** the system satisfies: The system SHALL, GIVEN request parameter `action` is absent or any value other than `purchase`, `remove` or `update`, return no event. GIVEN `action` is `purchase`, THEN the system SHALL create an add-item cart event for request parameter `itemId`. GIVEN `action` is `remove`, THEN it SHALL create a delete-item cart event for `itemId`. The system SHALL create an HTTP session if none exists for any request.
+#### Scenario: Purchase
+- **GIVEN** a request to purchase item I
+- **WHEN** it is processed
+- **THEN** an add-item change for I is created
 
-### Requirement: SHALL, GIVEN action is purchase or remove with
+#### Scenario: Remove
+- **GIVEN** a request to remove item I
+- **WHEN** it is processed
+- **THEN** a delete-item change for I is created
+
+#### Scenario: Unknown or no action
+- **GIVEN** a request with an unknown action or none
+- **WHEN** it is processed
+- **THEN** no change is created
+
+#### Scenario: Session created
+- **GIVEN** a request without a session
+- **WHEN** it is processed
+- **THEN** a session exists afterwards
+
+### Requirement: Read quantity updates and reject bad quantities [SWHJ9-R-0913]
 ID: SWHJ9-R-0913
 Recovered from: LDG-L1-5-013
-The system SHALL, GIVEN `action` is `purchase` or `remove` with `itemId` absent, create the event with a null item id and no validation. GIVEN `action` is `update`, THEN for each request parameter whose name starts with `itemQuantity_`, the system SHALL use the remainder as the item id and the value as the quantity, and build an update-items event from the map. Only the first value of each such parameter SHALL be used, negative quantities are not validated, and a quantity that is empty or not a valid integer SHALL be treated as `0`.
+The system SHALL, when a purchase or remove request has no item id, create the change with no item id and no validation. When a request updates the cart, the system SHALL read each submitted item quantity (the first value for each item) and build an update-items change from them. A quantity that is empty, not a whole number or negative SHALL be rejected with a message, and the cart's existing quantity for that item SHALL be kept.
 
-#### Scenario: LDG-L1-5-013 holds
-ID: SWHJ9-R-0913.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-5-013 is exercised
-- **THEN** the system satisfies: The system SHALL, GIVEN `action` is `purchase` or `remove` with `itemId` absent, create the event with a null item id and no validation. GIVEN `action` is `update`, THEN for each request parameter whose name starts with `itemQuantity_`, the system SHALL use the remainder as the item id and the value as the quantity, and build an update-items event from the map. Only the first value of each such parameter SHALL be used, negative quantities are not validated, and a quantity that is empty or not a valid integer SHALL be treated as `0`.
+#### Scenario: Valid update
+- **GIVEN** a cart with item A at quantity 1
+- **WHEN** the user submits quantity 4 for A
+- **THEN** the update change holds A:4
 
-### Requirement: Return the number of cart items WHEN items
+#### Scenario: Non-numeric quantity
+- **GIVEN** a cart with item A at quantity 1
+- **WHEN** the user submits `abc` for A
+- **THEN** a message is shown and A keeps quantity 1
+
+#### Scenario: Empty quantity
+- **GIVEN** a cart with item A at quantity 3
+- **WHEN** the user submits an empty quantity for A
+- **THEN** a message is shown and A keeps quantity 3
+
+#### Scenario: Negative quantity
+- **GIVEN** a cart with item A at quantity 3
+- **WHEN** the user submits -1 for A
+- **THEN** a message is shown and A keeps quantity 3
+
+#### Scenario: Purchase without item id
+- **GIVEN** a purchase request without an item id
+- **WHEN** it is processed
+- **THEN** a change with no item id is created
+
+### Requirement: Report the number of items in the cart [SWHJ9-R-2575]
 ID: SWHJ9-R-2575
 Recovered from: LDG-L1-7-004
-The system SHALL return the number of cart items WHEN items is not null, and otherwise SHALL return `0`.
+The system SHALL return the number of items in the cart, and SHALL return 0 when the cart holds no items.
 
-#### Scenario: LDG-L1-7-004 holds
-ID: SWHJ9-R-2575.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-7-004 is exercised
-- **THEN** the system satisfies: The system SHALL return the number of cart items WHEN items is not null, and otherwise SHALL return `0`.
+#### Scenario: Cart with items
+- **GIVEN** a cart holding three different items
+- **WHEN** the number of items is requested
+- **THEN** the system returns 3
 
-### Requirement: Return an iterator over the cart items GIVEN
+#### Scenario: Cart without items
+- **GIVEN** a cart holding no items
+- **WHEN** the number of items is requested
+- **THEN** the system returns 0
+
+### Requirement: List the items of a cart, also when it is empty [SWHJ9-R-2576]
 ID: SWHJ9-R-2576
 Recovered from: LDG-L1-7-005
-The system SHALL return an iterator over the cart items. GIVEN items is null THEN the call SHALL fail with a NullPointerException.
+The system SHALL return the items of the cart as a list. A cart with no items SHALL return an empty item list and a total cost of 0, and SHALL NOT fail.
 
-#### Scenario: LDG-L1-7-005 holds
-ID: SWHJ9-R-2576.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-7-005 is exercised
-- **THEN** the system satisfies: The system SHALL return an iterator over the cart items. GIVEN items is null THEN the call SHALL fail with a NullPointerException.
+#### Scenario: List a cart with items
+- **GIVEN** a cart holding two items
+- **WHEN** the items are requested
+- **THEN** the system returns both items
 
-### Requirement: Compute the cart total cost as the sum
+#### Scenario: List an empty cart
+- **GIVEN** a cart that has no items
+- **WHEN** the items and the total cost are requested
+- **THEN** the system returns an empty list and a total cost of 0 without any failure
+
+### Requirement: Compute the cart total cost [SWHJ9-R-0160]
 ID: SWHJ9-R-0160
 Recovered from: LDG-L1-7-006
-The system SHALL compute the cart total cost as the sum of each item's total cost, starting at `0`, with no rounding. GIVEN items is null THEN the call SHALL fail with a NullPointerException.
+The system SHALL compute the cart total cost as the sum of each item's total cost, starting at 0, with no rounding. A cart with no items SHALL return an empty item list and a total cost of 0 instead of failing.
 
-#### Scenario: LDG-L1-7-006 holds
-ID: SWHJ9-R-0160.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-7-006 is exercised
-- **THEN** the system satisfies: The system SHALL compute the cart total cost as the sum of each item's total cost, starting at `0`, with no rounding. GIVEN items is null THEN the call SHALL fail with a NullPointerException.
+#### Scenario: Total of several items
+- **GIVEN** a cart with two items whose total costs are 2.5 and 1.25
+- **WHEN** the total cost is requested
+- **THEN** the total is 3.75 with no rounding
 
-### Requirement: SHALL, WHEN a cart is copied, make a
+#### Scenario: Empty cart total
+- **GIVEN** a cart with no items
+- **WHEN** the total cost and the item list are requested
+- **THEN** the total is 0, the item list is empty and no failure occurs
+
+### Requirement: Copy a cart sharing its items [SWHJ9-R-2577]
 ID: SWHJ9-R-2577
 Recovered from: LDG-L1-7-007
-The system SHALL, WHEN a cart is copied, make a shallow copy that shares the source's items collection.
+The system SHALL, when a cart is copied, produce a cart that holds the same items as the source and shares them with it, so that a change to the items made through either cart is seen through the other.
 
-#### Scenario: LDG-L1-7-007 holds
-ID: SWHJ9-R-2577.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-7-007 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN a cart is copied, make a shallow copy that shares the source's items collection.
+#### Scenario: Copy holds the same items
+- **GIVEN** a cart holding two items
+- **WHEN** the cart is copied
+- **THEN** the copy lists the same two items
 
-### Requirement: SHALL, WHEN the cart is requested, return the
-ID: SWHJ9-R-0914
-Recovered from: LDG-L1-7-008
-The system SHALL, WHEN the cart is requested, return the underlying items collection itself, which may be null.
+#### Scenario: Change is shared
+- **GIVEN** a cart and its copy
+- **WHEN** an item is added through the copy
+- **THEN** the source cart also lists that item
 
-#### Scenario: LDG-L1-7-008 holds
-ID: SWHJ9-R-0914.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-7-008 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN the cart is requested, return the underlying items collection itself, which may be null.
-
-### Requirement: SHALL, GIVEN a cart is created from a
+### Requirement: Create a cart from a given set of items [SWHJ9-R-2578]
 ID: SWHJ9-R-2578
 Recovered from: LDG-L1-7-024
-The system SHALL, GIVEN a cart is created from a supplied collection, WHEN construction completes THEN hold that collection as the items of the cart.
+The system SHALL, when a cart is created from a supplied collection of items, hold that collection as the items of the cart.
 
-#### Scenario: LDG-L1-7-024 holds
-ID: SWHJ9-R-2578.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-7-024 is exercised
-- **THEN** the system satisfies: The system SHALL, GIVEN a cart is created from a supplied collection, WHEN construction completes THEN hold that collection as the items of the cart.
+#### Scenario: Create from a collection
+- **GIVEN** a collection of three items
+- **WHEN** a cart is created from it
+- **THEN** the cart lists those three items
 
-### Requirement: SHALL, GIVEN a cart is created without any
+### Requirement: Start a new cart empty [SWHJ9-R-2579]
 ID: SWHJ9-R-2579
 Recovered from: LDG-L1-7-025
-The system SHALL, GIVEN a cart is created without any arguments, WHEN construction completes THEN hold a cart whose items collection is null.
+The system SHALL, when a cart is created without any items supplied, create an empty cart with zero items, an empty item list and a subtotal of 0, and SHALL NOT fail when any of these is requested.
 
-#### Scenario: LDG-L1-7-025 holds
-ID: SWHJ9-R-2579.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L1-7-025 is exercised
-- **THEN** the system satisfies: The system SHALL, GIVEN a cart is created without any arguments, WHEN construction completes THEN hold a cart whose items collection is null.
+#### Scenario: New cart is empty
+- **GIVEN** a cart created without any items
+- **WHEN** the item count, the item list and the subtotal are requested
+- **THEN** the count is 0, the list is empty and the subtotal is 0, with no failure
 
-### Requirement: Return the shopping cart from the session's shopping
+### Requirement: Return the shopping cart of the session and pass on failures [SWHJ9-R-2580]
 ID: SWHJ9-R-2580
 Recovered from: LDG-L11-1-002
-The system SHALL return the shopping cart from the session's shopping controller facade. GIVEN an exception occurs while getting the cart, WHEN the cart is requested, THEN the system SHALL propagate the exception to the caller without catching it.
+The system SHALL return the shopping cart of the session when it is requested. WHEN obtaining the cart fails, the system SHALL fail the request with the same error and SHALL NOT hide it or replace it with another result.
 
-#### Scenario: LDG-L11-1-002 holds
-ID: SWHJ9-R-2580.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L11-1-002 is exercised
-- **THEN** the system satisfies: The system SHALL return the shopping cart from the session's shopping controller facade. GIVEN an exception occurs while getting the cart, WHEN the cart is requested, THEN the system SHALL propagate the exception to the caller without catching it.
+#### Scenario: Cart is returned
+- **GIVEN** a session with a shopping cart
+- **WHEN** the cart is requested
+- **THEN** the system returns that cart
 
-### Requirement: SHALL, WHEN the web controller is destroyed, obtain
+#### Scenario: Failure is passed on
+- **GIVEN** a session for which obtaining the cart fails
+- **WHEN** the cart is requested
+- **THEN** the request fails with the error of that failure
+
+### Requirement: Release shopping resources when the session ends [SWHJ9-R-0916]
 ID: SWHJ9-R-0916
 Recovered from: LDG-L11-1-003
-The system SHALL, WHEN the web controller is destroyed, obtain the component manager from the session attribute, obtain the shopping controller from it, and remove the shopping controller. GIVEN the component manager is absent (null), WHEN destroy is called, THEN the system SHALL fail with a null-pointer error that is not handled. GIVEN removal raises a remove error, WHEN destroy runs, THEN the system SHALL ignore the error (debug print only) and complete normally. GIVEN any other exception, THEN the system SHALL propagate it.
+The system SHALL, when the web controller of a session is destroyed, release the session's shopping controller. A failure to release it SHALL be ignored, and the destruction SHALL complete normally. Any other failure SHALL be passed on to the caller. If the session has no component manager, the destruction SHALL fail with an unhandled null-pointer error.
 
-#### Scenario: LDG-L11-1-003 holds
-ID: SWHJ9-R-0916.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L11-1-003 is exercised
-- **THEN** the system satisfies: The system SHALL, WHEN the web controller is destroyed, obtain the component manager from the session attribute, obtain the shopping controller from it, and remove the shopping controller. GIVEN the component manager is absent (null), WHEN destroy is called, THEN the system SHALL fail with a null-pointer error that is not handled. GIVEN removal raises a remove error, WHEN destroy runs, THEN the system SHALL ignore the error (debug print only) and complete normally. GIVEN any other exception, THEN the system SHALL propagate it.
+#### Scenario: Normal release
+- **GIVEN** a session with a component manager and a shopping controller
+- **WHEN** the web controller is destroyed
+- **THEN** the shopping controller is released
 
-### Requirement: Return as the screen the value of request
+#### Scenario: Release failure
+- **GIVEN** releasing the shopping controller fails with a removal error
+- **WHEN** the web controller is destroyed
+- **THEN** the error is ignored and destruction completes
+
+#### Scenario: No component manager
+- **GIVEN** a session with no component manager
+- **WHEN** the web controller is destroyed
+- **THEN** an unhandled null-pointer error occurs
+
+### Requirement: Accept only trusted client-supplied state [SWHJ9-R-0897]
 ID: SWHJ9-R-0897
 Recovered from: LDG-L0-103-003
-The system SHALL return as the screen the value of request parameter `referring_screen`, which is null if absent. GIVEN a non-empty parameter map WHEN a parameter key starts with the cache identifier followed by `_attribute_` THEN the system SHALL Base64-decode the first value and deserialize it, and SHALL ignore other parameters. GIVEN the cache identifier parameter is absent WHEN processing THEN only keys with the prefix `null_attribute_` SHALL match. GIVEN an empty parameter map THEN the system SHALL skip the loop and return the screen. WHEN deserialization succeeds THEN the system SHALL set the object as a request attribute named by the parameter name with the `cacheId_attribute_` prefix removed.
+The system SHALL return the referring screen supplied with the request, or no screen when none is supplied. The system SHALL accept an item of client-supplied state only if it is a known, allowed kind of data and, ideally, its integrity is protected so that it cannot be forged or altered; the system SHALL reject any other content. The system SHALL handle a request without a cache identifier safely and without an error. A request with no client-supplied state SHALL just return the referring screen.
 
-#### Scenario: LDG-L0-103-003 holds
-ID: SWHJ9-R-0897.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-103-003 is exercised
-- **THEN** the system satisfies: The system SHALL return as the screen the value of request parameter `referring_screen`, which is null if absent. GIVEN a non-empty parameter map WHEN a parameter key starts with the cache identifier followed by `_attribute_` THEN the system SHALL Base64-decode the first value and deserialize it, and SHALL ignore other parameters. GIVEN the cache identifier parameter is absent WHEN processing THEN only keys with the prefix `null_attribute_` SHALL match. GIVEN an empty parameter map THEN the system SHALL skip the loop and return the screen. WHEN deserialization succeeds THEN the system SHALL set the object as a request attribute named by the parameter name with the `cacheId_attribute_` prefix removed.
+#### Scenario: Allowed protected state accepted
+- **GIVEN** a request carrying a state item of an allowed kind with valid integrity protection
+- **WHEN** the request is processed
+- **THEN** the state item is made available to the request and the referring screen is returned
 
-### Requirement: 'The system SHALL, WHEN deserialization throws an optional-data,
+#### Scenario: Forged or unknown state rejected
+- **GIVEN** a request carrying a state item that is not an allowed kind or whose protection is invalid
+- **WHEN** the request is processed
+- **THEN** the item is not made available and the referring screen is still returned
+
+#### Scenario: No cache identifier
+- **GIVEN** a request with other parameters but no cache identifier
+- **WHEN** the request is processed
+- **THEN** no error occurs and no state item is accepted
+
+#### Scenario: No referring screen
+- **GIVEN** a request without a referring screen
+- **WHEN** the request is processed
+- **THEN** no screen is returned and no error occurs
+
+### Requirement: Log rejected client state and carry on [SWHJ9-R-0898]
 ID: SWHJ9-R-0898
 Recovered from: LDG-L0-103-004
-'The system SHALL, WHEN deserialization throws an optional-data, class-not-found or I/O exception, print the message to the error stream with prefix `ClientCacheLinkFlowHandler caught: `, skip that attribute and continue the loop; other runtime exceptions such as class-cast SHALL NOT be caught. GIVEN the cache identifier parameter is absent while the parameter map is non-empty THEN the prefix SHALL be `null_attribute_` and no null-pointer error SHALL occur. WHEN a decoded stream deserializes successfully THEN the system SHALL deserialize any serializable object from client-supplied data without class filtering and set it as a request attribute, and a later parameter with the same attribute name SHALL overwrite an earlier one. WHEN processing ends THEN the system SHALL return the screen from `referring_screen`, even if some attributes failed.'
+The system SHALL, when any client-supplied state item cannot be read or is rejected, record the failure in the application's normal security and error log, not accept that item, and still return the referring screen, without exposing technical details to the user. A later item with the same name SHALL replace an earlier accepted one.
 
-#### Scenario: LDG-L0-103-004 holds
-ID: SWHJ9-R-0898.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L0-103-004 is exercised
-- **THEN** the system satisfies: 'The system SHALL, WHEN deserialization throws an optional-data, class-not-found or I/O exception, print the message to the error stream with prefix `ClientCacheLinkFlowHandler caught: `, skip that attribute and continue the loop; other runtime exceptions such as class-cast SHALL NOT be caught. GIVEN the cache identifier parameter is absent while the parameter map is non-empty THEN the prefix SHALL be `null_attribute_` and no null-pointer error SHALL occur. WHEN a decoded stream deserializes successfully THEN the system SHALL deserialize any serializable object from client-supplied data without class filtering and set it as a request attribute, and a later parameter with the same attribute name SHALL overwrite an earlier one. WHEN processing ends THEN the system SHALL return the screen from `referring_screen`, even if some attributes failed.'
+#### Scenario: Unreadable item
+- **GIVEN** a request with one unreadable state item and one valid one
+- **WHEN** the request is processed
+- **THEN** the failure is logged, the valid item is accepted, the unreadable one is not, and the referring screen is returned
 
-### Requirement: SHALL, for a cart action of type add
+#### Scenario: No technical details shown
+- **GIVEN** a request with a rejected state item
+- **WHEN** the response is shown
+- **THEN** the user sees no technical error details
+
+#### Scenario: Same name twice
+- **GIVEN** two valid items with the same name
+- **WHEN** the request is processed
+- **THEN** the later one is the one made available
+
+### Requirement: Apply cart changes [SWHJ9-R-0922]
 ID: SWHJ9-R-0922
 Recovered from: LDG-L9-1-008
-The system SHALL, for a cart action of type add item, add the item to the cart; for delete item, delete the item from the cart; for update items, update the quantity for each item id WHEN the items map is non-null, and do nothing for a null map. The system SHALL always return a `null` response. GIVEN an action type other than add item, delete item or update items THEN nothing SHALL be done and `null` returned.
+The system SHALL apply a cart change by its kind: add item adds the item to the cart; delete item removes the item; update items sets the quantity of each item id in the map, and does nothing when the map is absent. For any other kind the system SHALL do nothing. The system SHALL always return no response content.
 
-#### Scenario: LDG-L9-1-008 holds
-ID: SWHJ9-R-0922.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L9-1-008 is exercised
-- **THEN** the system satisfies: The system SHALL, for a cart action of type add item, add the item to the cart; for delete item, delete the item from the cart; for update items, update the quantity for each item id WHEN the items map is non-null, and do nothing for a null map. The system SHALL always return a `null` response. GIVEN an action type other than add item, delete item or update items THEN nothing SHALL be done and `null` returned.
+#### Scenario: Add
+- **GIVEN** an add-item change for I
+- **WHEN** applied
+- **THEN** I is in the cart
 
-### Requirement: Start every newly constructed or created shopping cart
+#### Scenario: Delete
+- **GIVEN** a cart with I
+- **WHEN** a delete-item change for I is applied
+- **THEN** I is not in the cart
+
+#### Scenario: Update
+- **GIVEN** a cart with A:1
+- **WHEN** an update change {A:3} is applied
+- **THEN** A has quantity 3
+
+#### Scenario: Update with no map
+- **GIVEN** an update change with no map
+- **WHEN** applied
+- **THEN** the cart is unchanged
+
+#### Scenario: Other kind
+- **GIVEN** a change of another kind such as emptying
+- **WHEN** applied
+- **THEN** the cart is unchanged and no response content is returned
+
+### Requirement: Start every new cart with no items [SWHJ9-R-2581]
 ID: SWHJ9-R-2581
 Recovered from: LDG-L6-2-001
-The system SHALL start every newly constructed or created shopping cart with no items (an empty map of item id to quantity).
+The system SHALL start every newly created shopping cart with no items.
 
-#### Scenario: LDG-L6-2-001 holds
-ID: SWHJ9-R-2581.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L6-2-001 is exercised
-- **THEN** the system satisfies: The system SHALL start every newly constructed or created shopping cart with no items (an empty map of item id to quantity).
+#### Scenario: New cart has no items
+- **GIVEN** a shopping cart that has just been created
+- **WHEN** its items are requested
+- **THEN** the cart holds no items
 
-### Requirement: Use the US English locale (LocaleUS) for a
+### Requirement: Default and set the cart locale [SWHJ9-R-2582]
 ID: SWHJ9-R-2582
 Recovered from: LDG-L6-2-002
-The system SHALL use the US English locale (`Locale.US`) for a cart until a locale is set, and SHALL replace it with the locale set afterwards.
+The system SHALL use the US English locale en_US for a cart until a locale is set, and SHALL replace it with the locale set afterwards.
 
-#### Scenario: LDG-L6-2-002 holds
-ID: SWHJ9-R-2582.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L6-2-002 is exercised
-- **THEN** the system satisfies: The system SHALL use the US English locale (`Locale.US`) for a cart until a locale is set, and SHALL replace it with the locale set afterwards.
+#### Scenario: Default locale
+- **GIVEN** a cart for which no locale was set
+- **WHEN** its locale is requested
+- **THEN** the locale is en_US
 
-### Requirement: 'The system SHALL, for each item id in
+#### Scenario: Locale replaced
+- **GIVEN** a cart for which the locale ja_JP is set
+- **WHEN** its locale is requested
+- **THEN** the locale is ja_JP
+
+### Requirement: List the cart items from the catalog [SWHJ9-R-3078]
 ID: SWHJ9-R-3078
 Recovered from: LDG-L6-2-003
-'The system SHALL, for each item id in the cart, look up the item in the catalog using the cart locale and build a cart item with item id, product id, category, product name, attribute, cart quantity and list cost, and return the list of cart items. GIVEN the catalog lookup fails for an item WHEN the cart items are listed THEN the system SHALL skip that item silently (a message `ShoppingCartEJB caught: ` is printed to stdout), and SHALL still return the remaining items. The system SHALL return items in unspecified order.'
+The system SHALL, for each item in the cart, look up the item in the catalog using the cart locale and return a cart item with its item id, product id, category, product name, attribute, cart quantity and list cost. The items SHALL be returned in no specified order. GIVEN the catalog lookup fails for an item WHEN the cart items are listed THEN the system SHALL NOT silently drop that item: the caller SHALL be told that the item could not be looked up.
 
-#### Scenario: LDG-L6-2-003 holds
-ID: SWHJ9-R-3078.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L6-2-003 is exercised
-- **THEN** the system satisfies: 'The system SHALL, for each item id in the cart, look up the item in the catalog using the cart locale and build a cart item with item id, product id, category, product name, attribute, cart quantity and list cost, and return the list of cart items. GIVEN the catalog lookup fails for an item WHEN the cart items are listed THEN the system SHALL skip that item silently (a message `ShoppingCartEJB caught: ` is printed to stdout), and SHALL still return the remaining items. The system SHALL return items in unspecified order.'
+#### Scenario: List items
+- **GIVEN** a cart with two items known to the catalog
+- **WHEN** the cart items are listed
+- **THEN** two cart items are returned, each with item id, product id, category, product name, attribute, cart quantity and list cost
+
+#### Scenario: Lookup fails
+- **GIVEN** a cart with two items of which the catalog lookup of one fails
+- **WHEN** the cart items are listed
+- **THEN** the result tells the caller that the one item could not be looked up and does not omit it silently
 
 ### Requirement: Set the quantity of an item added without
 ID: SWHJ9-R-2583
@@ -605,16 +678,25 @@ ID: SWHJ9-R-2583.01
 - **WHEN** the behaviour described by LDG-L6-2-004 is exercised
 - **THEN** the system satisfies: The system SHALL set the quantity of an item added without a quantity to `1`, replacing any existing quantity.
 
-### Requirement: Set the quantity of an item added with
+### Requirement: Add an item with a quantity of at least 1 [SWHJ9-R-2584]
 ID: SWHJ9-R-2584
 Recovered from: LDG-L6-2-005
-The system SHALL set the quantity of an item added with a quantity to that quantity, replacing (not adding to) any existing quantity, with no validation.
+The system SHALL, when an item is added with a quantity, require the quantity to be at least 1 and set the quantity of the item to it, replacing and not adding to any existing quantity. A quantity of 0 or a negative quantity SHALL be rejected and the cart SHALL stay unchanged.
 
-#### Scenario: LDG-L6-2-005 holds
-ID: SWHJ9-R-2584.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L6-2-005 is exercised
-- **THEN** the system satisfies: The system SHALL set the quantity of an item added with a quantity to that quantity, replacing (not adding to) any existing quantity, with no validation.
+#### Scenario: Valid quantity replaces
+- **GIVEN** a cart holding item A with quantity 2
+- **WHEN** item A is added with quantity 5
+- **THEN** the cart holds item A with quantity 5
+
+#### Scenario: Zero rejected
+- **GIVEN** a cart without item A
+- **WHEN** item A is added with quantity 0
+- **THEN** the request is rejected and the cart still holds no item A
+
+#### Scenario: Negative rejected
+- **GIVEN** a cart without item A
+- **WHEN** item A is added with quantity -3
+- **THEN** the request is rejected and the cart still holds no item A
 
 ### Requirement: Remove an item from the cart when it
 ID: SWHJ9-R-2585
@@ -649,16 +731,25 @@ ID: SWHJ9-R-2587.01
 - **WHEN** the behaviour described by LDG-L6-2-008 is exercised
 - **THEN** the system satisfies: The system SHALL report the cart count as the number of distinct items in the cart, not the total quantity.
 
-### Requirement: Compute the cart subtotal as the sum of
+### Requirement: Compute the cart subtotal and show incomplete lookups [SWHJ9-R-3079]
 ID: SWHJ9-R-3079
 Recovered from: LDG-L6-2-009
-The system SHALL compute the cart subtotal as the sum of unit cost times quantity over the cart items, starting from `0.0`, with no rounding, returned as a Double. The subtotal SHALL exclude any item whose catalog lookup failed, so it understates the cart. The branch returning `null` when the item list is null is unreachable, because the item list is never null.
+The system SHALL compute the cart subtotal as the sum of unit cost times quantity over the cart items, with no rounding, and a subtotal of 0 for a cart with no items. GIVEN any cart item cannot be looked up in the catalog THEN the system SHALL show the problem and SHALL NOT present the subtotal as complete, and SHALL NOT silently exclude that item from the total.
 
-#### Scenario: LDG-L6-2-009 holds
-ID: SWHJ9-R-3079.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by LDG-L6-2-009 is exercised
-- **THEN** the system satisfies: The system SHALL compute the cart subtotal as the sum of unit cost times quantity over the cart items, starting from `0.0`, with no rounding, returned as a Double. The subtotal SHALL exclude any item whose catalog lookup failed, so it understates the cart. The branch returning `null` when the item list is null is unreachable, because the item list is never null.
+#### Scenario: Sum of items
+- **GIVEN** a cart with an item at unit cost 2.5 quantity 2 and an item at unit cost 1.25 quantity 1
+- **WHEN** the subtotal is requested
+- **THEN** the subtotal is 6.25
+
+#### Scenario: Empty cart
+- **GIVEN** a cart with no items
+- **WHEN** the subtotal is requested
+- **THEN** the subtotal is 0
+
+#### Scenario: Item not found
+- **GIVEN** a cart where the lookup of one item fails
+- **WHEN** the subtotal is shown
+- **THEN** the problem is shown and the subtotal is not presented as complete
 
 ### Requirement: Remove all items from the cart when it
 ID: SWHJ9-R-2588
@@ -671,49 +762,60 @@ ID: SWHJ9-R-2588.01
 - **WHEN** the behaviour described by LDG-L6-2-010 is exercised
 - **THEN** the system satisfies: The system SHALL remove all items from the cart when it is emptied.
 
-### Requirement: Cart screen: Cart page titles and regions per locale
+### Requirement: Provide the cart screen with localized titles [SWHJ9-R-0923]
 ID: SWHJ9-R-0923
 Recovered from: PS-SHOPPING-SCRE-0001
-The system SHALL show the shopping cart page using the default template with title `Cart` and the regions `banner`, `sidebar`, `body`, `mylist`, `advicebanner`, `footer`; in locale ja_JP the title is `Cart` and in locale zh_CN it is `购物筐`, each locale using its own template and region pages.
+The system SHALL provide a cart screen titled `Cart` for en_US, `Cart` for ja_JP and `购物筐` for zh_CN, made of banner, sidebar, body and footer plus a list of items (mylist) and an advice banner.
 
-#### Scenario: PS-SHOPPING-SCRE-0001 holds
-ID: SWHJ9-R-0923.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: The system SHALL show the shopping cart page using the default template with title `Cart` and the regions `banner`, `sidebar`, `body`, `mylist`, `advicebanner`, `footer`; in locale ja_JP the title is `Cart` and in locale zh_CN it is `购物筐`, each locale using its own template and region pages.
+#### Scenario: English title
+- **GIVEN** a user with locale en_US
+- **WHEN** the cart screen is shown
+- **THEN** the title is `Cart`
 
-### Requirement: WHEN a request for cartdo is made the
+#### Scenario: Japanese title
+- **GIVEN** locale ja_JP
+- **WHEN** the cart screen is shown
+- **THEN** the title is `Cart`
+
+#### Scenario: Chinese title
+- **GIVEN** locale zh_CN
+- **WHEN** the cart screen is shown
+- **THEN** the title is `购物筐`
+
+#### Scenario: Parts
+- **GIVEN** the cart screen
+- **WHEN** shown
+- **THEN** banner, sidebar, body, footer, mylist and advice banner appear
+
+### Requirement: Process a cart request and show the cart [SWHJ9-R-0924]
 ID: SWHJ9-R-0924
 Recovered from: PS-SHOPPING-WORK-0001
-WHEN a request for `cart.do` is made the system SHALL process the cart action and then show the shopping cart page.
+The system SHALL, when the cart is requested, process the requested cart change and then show the cart screen.
 
-#### Scenario: PS-SHOPPING-WORK-0001 holds
-ID: SWHJ9-R-0924.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by PS-SHOPPING-WORK-0001 is exercised
-- **THEN** the system satisfies: WHEN a request for `cart.do` is made the system SHALL process the cart action and then show the shopping cart page.
+#### Scenario: Cart request
+- **GIVEN** a request to purchase item I
+- **WHEN** the cart is requested
+- **THEN** I is added and the cart screen is shown
 
-### Requirement: Without requiring sign-in
+### Requirement: Show the cart without sign-in [SWHJ9-R-0925]
 ID: SWHJ9-R-0925
 Recovered from: WAF-CRT-WF-0001
-GIVEN a request at `/cart` WHEN it is processed THEN the system SHALL run a cart handler and show the screen `CART`, without requiring sign-in.
+The system SHALL, when the cart is requested, handle the cart request and show the cart screen, without requiring the user to sign in.
 
-#### Scenario: WAF-CRT-WF-0001 holds
-ID: SWHJ9-R-0925.01
-- **GIVEN** the shopping-cart capability is in operation
-- **WHEN** the behaviour described by WAF-CRT-WF-0001 is exercised
-- **THEN** the system satisfies: GIVEN a request at `/cart` WHEN it is processed THEN the system SHALL run a cart handler and show the screen `CART`, without requiring sign-in.
+#### Scenario: Anonymous user
+- **GIVEN** a visitor who has not signed in
+- **WHEN** the visitor requests the cart
+- **THEN** the cart screen is shown with no sign-in prompt
 
-### Requirement: Cart screen: CART screen composition
+### Requirement: Cart screen layout [SWHJ9-R-0926]
 ID: SWHJ9-R-0926
 Recovered from: WAF-SCR-SCREEN-0004
-The system SHALL provide the screen `CART` with the page title `Cart`, composed from the template parts banner, top index, body, pet footer, footer and a developer annotation panel.
+The system SHALL show the cart screen with the page title `Cart`, made of a banner, a top index, a body with the cart, a pet footer, a footer and a developer annotation panel.
 
-#### Scenario: WAF-SCR-SCREEN-0004 holds
-ID: SWHJ9-R-0926.01
-- **GIVEN** the shopping cart screen
-- **WHEN** the screen is requested and displayed
-- **THEN** the screen satisfies: The system SHALL provide the screen `CART` with the page title `Cart`, composed from the template parts banner, top index, body, pet footer, footer and a developer annotation panel.
+#### Scenario: Layout
+- **GIVEN** the cart screen
+- **WHEN** shown
+- **THEN** the title is `Cart` and the banner, top index, body, pet footer, footer and annotation panel appear
 
 ### Requirement: Refuse any write that leaves inventoryquantity below 0
 ID: SWHJ9-R-0020

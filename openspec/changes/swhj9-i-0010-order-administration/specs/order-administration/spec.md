@@ -1,124 +1,159 @@
 ## ADDED Requirements
 
-### Requirement: Behaviour ADM-ORDADM-REQ-0007: provide the admin client in English (default) and
+### Requirement: Translate statuses and categories [SWHJ9-R-3032]
 ID: SWHJ9-R-3032
 Recovered from: ADM-ORDADM-REQ-0007
+The system SHALL provide the admin client in English (default) and German, and SHALL show the order statuses Approved, Denied, Pending and Completed and the pet categories Cats, Birds, Reptiles, Fish and Dogs translated in both languages, so that no label is left untranslated.
 
-The system SHALL provide the admin client in English (default) and German; the German bundle does not localize the order statuses (`APPROVED=Angenommen`, `DENIED=Abgelehnt`, `PENDING=Offen`, `COMPLETED=Erledigt`) or categories (`CATS=Katzen`, `BIRDS=Vögel`, `REPTILES=Reptilien`, `FISH=Fische`, `DOGS=Hunde`) in the client app, which the bundle comment says are not currently localized.
+#### Scenario: German statuses
+- **GIVEN** the client runs in German
+- **WHEN** an order status is shown
+- **THEN** it reads Angenommen, Abgelehnt, Offen or Erledigt for Approved, Denied, Pending or Completed
 
-#### Scenario: ADM-ORDADM-REQ-0007 behaviour observed
-ID: SWHJ9-R-3032.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL provide the admin client in English (default) and German; the German bundle does not localize the order statuses (`APPROVED=Angenommen`, `DENIED=Abgelehnt`, `PENDING=Offen`, `COMPLETED=Erledigt`) or categories (`CATS=Katzen`, `BIRDS=Vögel`, `REPTILES=Reptilien`, `FISH=Fische`, `DOGS=Hunde`) in the client app, which the bundle comment says are not currently localized.
+#### Scenario: German categories
+- **GIVEN** the client runs in German
+- **WHEN** a category is shown
+- **THEN** it reads Katzen, Vögel, Reptilien, Fische or Hunde for Cats, Birds, Reptiles, Fish or Dogs
 
-### Requirement: Behaviour LDG-L0-1-006: GIVEN a POST WHEN the currentScreen parameter is
+#### Scenario: English
+- **GIVEN** the client runs in English
+- **WHEN** statuses and categories are shown
+- **THEN** they read Approved, Denied, Pending, Completed, Cats, Birds, Reptiles, Fish and Dogs
+
+### Requirement: Handle the admin launcher request [SWHJ9-R-3033]
 ID: SWHJ9-R-3033
 Recovered from: LDG-L0-1-006
+WHEN a POST arrives without a screen choice, the system SHALL return no content. WHEN the screen choice (trimmed) is logout, the system SHALL send the user to the logout page and then stop, with no further checks or output. WHEN the choice (trimmed) is the order management, the system SHALL answer with the generated launch file with content type `application/x-java-jnlp-file`, then flush and close the output. WHEN the choice is any other value, the system SHALL forward nowhere and write no content.
 
-GIVEN a POST WHEN the `currentScreen` parameter is absent THEN the system SHALL return with no response content. WHEN the trimmed `currentScreen` equals `logout` THEN the system SHALL forward to `/logout.jsp`, and processing SHALL continue to the next check without returning after the forward. WHEN the trimmed `currentScreen` equals `manageorders` THEN the system SHALL respond with the generated JNLP file with content type `application/x-java-jnlp-file`, then flush and close the stream. WHEN `currentScreen` is neither `logout` nor `manageorders` THEN the system SHALL not forward and not write content, ending with an empty default response.
+#### Scenario: No choice
+- **GIVEN** a POST without a screen choice
+- **WHEN** it is processed
+- **THEN** the response has no content
 
-#### Scenario: LDG-L0-1-006 behaviour observed
-ID: SWHJ9-R-3033.01
-- **GIVEN** a POST
-- **WHEN** the `currentScreen` parameter is absent
-- **THEN** the outcome stated in the requirement holds: GIVEN a POST WHEN the `currentScreen` parameter is absent THEN the system SHALL return with no response content.
+#### Scenario: Logout
+- **GIVEN** the screen choice is logout, with surrounding spaces
+- **WHEN** it is processed
+- **THEN** the user is sent to the logout page and no further output is produced
 
-### Requirement: Behaviour LDG-L0-10-001: provide the order-processing admin facade as a stateless
-ID: SWHJ9-R-3034
-Recovered from: LDG-L0-10-001
+#### Scenario: Order management
+- **GIVEN** the screen choice is the order management
+- **WHEN** it is processed
+- **THEN** the response is the launch file with content type `application/x-java-jnlp-file`
 
-The system SHALL provide the order-processing admin facade as a stateless component with container-managed transactions, exposed remotely through a remote home and remote interface.
+#### Scenario: Other choice
+- **GIVEN** an unknown screen choice
+- **WHEN** it is processed
+- **THEN** nothing is forwarded and no content is written
 
-#### Scenario: LDG-L0-10-001 behaviour observed
-ID: SWHJ9-R-3034.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL provide the order-processing admin facade as a stateless component with container-managed transactions, exposed remotely through a remote home and remote interface.
-
-### Requirement: Behaviour LDG-L0-3-025: , GIVEN the model view mode is null
+### Requirement: Default to the top level view [SWHJ9-R-3036]
 ID: SWHJ9-R-3036
 Recovered from: LDG-L0-3-025
+WHEN a chart has no view mode set, the system SHALL use the top level view.
 
-The system SHALL, GIVEN the model view mode is `null`, use the top level view.
+#### Scenario: No view mode
+- **GIVEN** a chart whose view mode is not set
+- **WHEN** its data is requested
+- **THEN** the top level view is used
 
-#### Scenario: LDG-L0-3-025 behaviour observed
-ID: SWHJ9-R-3036.01
-- **GIVEN** the model view mode is `null`, use the top level view.
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN the model view mode is `null`, use the top level view.
-
-### Requirement: Behaviour LDG-L0-4-003: disable the refresh, about and exit actions WHEN
+### Requirement: Disable and enable client actions [SWHJ9-R-3037]
 ID: SWHJ9-R-3037
 Recovered from: LDG-L0-4-003
+WHEN actions are disabled, the system SHALL disable the Refresh, About and Exit actions. WHEN actions are enabled, it SHALL enable them. Any other change SHALL leave the actions as they are.
 
-The system SHALL disable the refresh, about and exit actions WHEN the disable-actions property change occurs. The system SHALL enable the refresh, about and exit actions WHEN the enable-actions property change occurs. GIVEN any other property name, THEN no action changes.
+#### Scenario: Disable
+- **GIVEN** a request to the server starts
+- **WHEN** actions are disabled
+- **THEN** Refresh, About and Exit cannot be used
 
-#### Scenario: LDG-L0-4-003 behaviour observed
-ID: SWHJ9-R-3037.01
-- **GIVEN** any other property name
-- **WHEN** the disable-actions property change occurs
-- **THEN** the outcome stated in the requirement holds: The system SHALL disable the refresh, about and exit actions WHEN the disable-actions property change occurs.
+#### Scenario: Enable
+- **GIVEN** actions are disabled
+- **WHEN** actions are enabled
+- **THEN** Refresh, About and Exit can be used again
 
-### Requirement: Behaviour LDG-L0-5-020: , WHEN the header renderer is invoked for
-ID: SWHJ9-R-3038
-Recovered from: LDG-L0-5-020
+#### Scenario: Unrelated change
+- **GIVEN** some other value changes
+- **WHEN** the change is announced
+- **THEN** no action changes
 
-The system SHALL, WHEN the header renderer is invoked for the sorting column, show a down arrow icon `/resources/arrowDown.gif` when ascending and an up arrow icon `/resources/arrowUp.gif` when descending.
-
-#### Scenario: LDG-L0-5-020 behaviour observed
-ID: SWHJ9-R-3038.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the header renderer is invoked for the sorting column, show a down arrow icon `/resources/arrowDown.gif` when ascending and an up arrow icon `/resources/arrowUp.gif` when descending.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the header renderer is invoked for the sorting column, show a down arrow icon `/resources/arrowDown.gif` when ascending and an up arrow icon `/resources/arrowUp.gif` when descending.
-
-### Requirement: Behaviour LDG-L1-1-004: return null for any cell when orders is
+### Requirement: Values of the non-pending orders table [SWHJ9-R-3040]
 ID: SWHJ9-R-3040
 Recovered from: LDG-L1-1-004
+WHEN there are no orders, the system SHALL return no value for any cell. Otherwise the system SHALL return, for column 0 the order id as a whole number (-1 if the id is not numeric), for column 1 the user id, for column 2 the date, for column 3 the amount as a decimal number and for column 4 the status. For any other column the system SHALL write a message beginning `This shouldn't happen: (` to the error output and return no value. WHEN the row mapping is not built or the row is out of range, reads SHALL return no value and updates SHALL be ignored, with no unhandled error.
 
-The system SHALL return null for any cell when orders is null. WHEN column `0` is requested THEN the system SHALL return the order id as an Integer, and `-1` if the id is not numeric. WHEN column `1`, `2`, `3` or `4` is requested THEN the system SHALL return respectively the user id, the date, the amount as a Float, and the status. WHEN any other column is requested THEN the system SHALL write a message beginning `This shouldn''t happen: (` to standard error and return null. GIVEN orders is non-null and the row is beyond the row mapping or the mapping is not yet built THEN the system SHALL perform no bounds check and the access fails with an unhandled ArrayIndexOutOfBounds or NullPointerException.
+#### Scenario: Known column
+- **GIVEN** an order with id 7
+- **WHEN** column 0 of its row is read
+- **THEN** the value is 7
 
-#### Scenario: LDG-L1-1-004 behaviour observed
-ID: SWHJ9-R-3040.01
-- **GIVEN** orders is non-null and the row is beyond the row mapping or the mapping is not yet built
-- **WHEN** column `0` is requested
-- **THEN** the outcome stated in the requirement holds: The system SHALL return null for any cell when orders is null.
+#### Scenario: Non-numeric id
+- **GIVEN** an order whose id is not numeric
+- **WHEN** column 0 is read
+- **THEN** the value is -1
 
-### Requirement: Behaviour LDG-L1-4-018: , WHEN attached to a table, disable column
-ID: SWHJ9-R-3042
-Recovered from: LDG-L1-4-018
+#### Scenario: No orders
+- **GIVEN** no orders are held
+- **WHEN** any cell is read
+- **THEN** no value is returned
 
-The system SHALL, WHEN attached to a table, disable column selection, add a header click listener, and set the header default renderer to createDefaultRenderer(), which is not defined in this class (inherited or missing). WHEN the header is clicked at x, the system SHALL convert the view column index to the model index before sorting.
+#### Scenario: Row out of range
+- **GIVEN** three orders
+- **WHEN** row 10 is read or updated
+- **THEN** a read returns no value, an update is ignored and nothing fails
 
-#### Scenario: LDG-L1-4-018 behaviour observed
-ID: SWHJ9-R-3042.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** attached to a table, disable column selection, add a header click listener, and set the header default renderer to createDefaultRenderer(), which is not defined in this class (inherited or missing)
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN attached to a table, disable column selection, add a header click listener, and set the header default renderer to createDefaultRenderer(), which is not defined in this class (inherited or missing).
+#### Scenario: Unknown column
+- **GIVEN** orders are held
+- **WHEN** column 9 is read
+- **THEN** a message beginning `This shouldn't happen: (` is written to the error output and no value is returned
 
-### Requirement: Behaviour LDG-L10-1-008: , for each Order element in an update
+### Requirement: Process an order update request [SWHJ9-R-3043]
 ID: SWHJ9-R-3043
 Recovered from: LDG-L10-1-008
+For each `Order` element in an update request, the system SHALL add the order to the approval only if it has both `OrderId` and `OrderStatus`. WHEN an order lacks either, the system SHALL skip or reject it and reply with a clear error naming it, without crashing. WHEN no valid orders remain, the system SHALL NOT submit an approval and SHALL reply with a message saying nothing was updated. WHEN the update succeeds, the system SHALL reply `<Type>UPDATEORDERS</Type>`, `<Status>SUCCESS</Status>`, `</Response>`. WHEN the back end fails, the system SHALL reply `<Error>Exception while processing : ` followed by the message and `. Please try again</Error>` then `</Response>`.
 
-The system SHALL, for each `Order` element in an update request, add a changed order to approval only if both `OrderId` and `OrderStatus` are non-null. The system SHALL, WHEN the update succeeds, reply `<Type>UPDATEORDERS</Type>`, `<Status>SUCCESS</Status>`, `</Response>`. The system SHALL, WHEN an admin back-end exception occurs on update, reply `<Error>Exception while processing : ` followed by the message and `. Please try again</Error>` then `</Response>`. GIVEN an UPDATESTATUS request with no valid orders, the system SHALL still submit an empty approval; GIVEN a missing OrderId or OrderStatus child element, the request fails with an unhandled NullPointerException.
+#### Scenario: Valid update
+- **GIVEN** an update with one complete order
+- **WHEN** it is processed
+- **THEN** the reply holds `<Type>UPDATEORDERS</Type>` and `<Status>SUCCESS</Status>`
 
-#### Scenario: LDG-L10-1-008 behaviour observed
-ID: SWHJ9-R-3043.01
-- **GIVEN** an UPDATESTATUS request with no valid orders, the system SHALL still submit an empty approval; GIVEN a missing OrderId or OrderStatus child element, the request fails with an unhandled NullPointerException.
-- **WHEN** the update succeeds, reply `<Type>UPDATEORDERS</Type>`, `<Status>SUCCESS</Status>`, `</Response>`
-- **THEN** the outcome stated in the requirement holds: The system SHALL, for each `Order` element in an update request, add a changed order to approval only if both `OrderId` and `OrderStatus` are non-null.
+#### Scenario: Missing status
+- **GIVEN** an order without `OrderStatus`
+- **WHEN** the update is processed
+- **THEN** that order is not approved, the reply names it as an error and nothing crashes
 
-### Requirement: Behaviour LDG-L2-1-002: set the left inset to the widest label
+#### Scenario: Nothing valid
+- **GIVEN** an update with no valid orders
+- **WHEN** it is processed
+- **THEN** no approval is submitted and the reply says nothing was updated
+
+#### Scenario: Back end failure
+- **GIVEN** the back end fails with message M
+- **WHEN** an update is processed
+- **THEN** the reply is `<Error>Exception while processing : ` M `. Please try again</Error>` then `</Response>`
+
+### Requirement: Bar chart margins and bar width [SWHJ9-R-3044]
 ID: SWHJ9-R-3044
 Recovered from: LDG-L2-1-002
+The system SHALL leave a left margin equal to the width of the widest vertical axis label plus twice the empty space plus the tic length, and a top margin equal to the font height plus twice the empty space plus the tic length. The bar width SHALL be (panel width minus twice the left margin) divided by the number of keys. WHEN all order counts are 0 or there are no keys, the maximum value SHALL be 0, the tic interval 0 and every vertical axis label `0.0`. WHEN there are no keys the chart SHALL draw no bars, and the bar width SHALL never be negative or undefined, however narrow the panel.
 
-The system SHALL set the left inset to the widest label + 2*EMPTY_SPACE + TIC_LEN, the top inset to font height + 2*EMPTY_SPACE + TIC_LEN, and the bar width to (panel width - 2*left inset) / number of keys. GIVEN all orders counts are `0` or there are no keys WHEN values are determined THEN the maximum value SHALL be `0`, the tick interval SHALL be `0` and all y-axis labels SHALL be `0.0`.
+#### Scenario: Margins
+- **GIVEN** a bar chart with data
+- **WHEN** it is drawn
+- **THEN** the left and top margins follow the stated sums
 
-#### Scenario: LDG-L2-1-002 behaviour observed
-ID: SWHJ9-R-3044.01
-- **GIVEN** all orders counts are `0` or there are no keys
-- **WHEN** values are determined
-- **THEN** the outcome stated in the requirement holds: The system SHALL set the left inset to the widest label + 2*EMPTY_SPACE + TIC_LEN, the top inset to font height + 2*EMPTY_SPACE + TIC_LEN, and the bar width to (panel width - 2*left inset) / number of keys.
+#### Scenario: No keys
+- **GIVEN** a chart with no keys
+- **WHEN** it is drawn
+- **THEN** no bars are drawn and the axis labels read `0.0`
+
+#### Scenario: Narrow panel
+- **GIVEN** a panel narrower than twice the left margin
+- **WHEN** the chart is drawn
+- **THEN** the bar width is not negative and nothing invalid is drawn
+
+#### Scenario: All counts zero
+- **GIVEN** every category has 0 orders
+- **WHEN** the chart is drawn
+- **THEN** the maximum is 0, the interval is 0 and the labels read `0.0`
 
 ### Requirement: Behaviour LDG-L2-1-016: post an ORDERS sales request and read Category
 ID: SWHJ9-R-3046
@@ -132,29 +167,55 @@ ID: SWHJ9-R-3046.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL post an `ORDERS` sales request and read `Category` elements when the category is null, otherwise `Item` elements, keyed by the `name` attribute.
 
-### Requirement: Screen LDG-L2-2-001: present the orders approval table as sortable by
+### Requirement: Orders approval table behaviour [SWHJ9-R-3047]
 ID: SWHJ9-R-3047
 Recovered from: LDG-L2-2-001
+The system SHALL show the orders approval table inside a scrolling area with an etched border. The user SHALL be able to sort it by clicking a column header and to select rows, but SHALL NOT be able to reorder the columns. The column titled `Status` SHALL use a choice list for editing, and its row height SHALL fit the choice list. WHEN the status is `APPROVED`, `DENIED` or `PENDING`, the cell SHALL be shown with the status colouring. Any other status value SHALL be shown with default rendering. Only the status column SHALL be shown this way.
 
-The system SHALL present the orders approval table as sortable by clicking column headers, with columns not reorderable, row selection allowed and an etched border, inside a scroll pane. The system SHALL give the column titled by the localized `OrdersTable.status` a combo-box cell editor and a status renderer, and SHALL set the row height to the combo box preferred height. GIVEN a status value that is not `APPROVED`, `DENIED` or `PENDING`, WHEN the status renderer is applied, THEN the system SHALL use default rendering; the renderer applies only to the status column.
+#### Scenario: Sorting
+- **GIVEN** the approval table is shown
+- **WHEN** the user clicks a header
+- **THEN** the rows are sorted by that column
 
-#### Scenario: LDG-L2-2-001 behaviour observed
-ID: SWHJ9-R-3047.01
-- **GIVEN** a status value that is not `APPROVED`, `DENIED` or `PENDING`
-- **WHEN** the status renderer is applied
-- **THEN** the outcome stated in the requirement holds: The system SHALL present the orders approval table as sortable by clicking column headers, with columns not reorderable, row selection allowed and an etched border, inside a scroll pane.
+#### Scenario: Column order fixed
+- **GIVEN** the approval table is shown
+- **WHEN** the user drags a header
+- **THEN** the columns do not move
 
-### Requirement: Behaviour LDG-L3-1-004: draw nothing and show no message when the
+#### Scenario: Unknown status
+- **GIVEN** a status other than the three known
+- **WHEN** the cell is drawn
+- **THEN** default rendering is used
+
+#### Scenario: Other columns
+- **GIVEN** any column other than status
+- **WHEN** its cells are drawn
+- **THEN** no status colouring is applied
+
+### Requirement: Draw the bar chart bars [SWHJ9-R-3048]
 ID: SWHJ9-R-3048
 Recovered from: LDG-L3-1-004
+The system SHALL draw nothing and show no message when the chart has no keys. WHEN keys are present, the system SHALL draw one bar per key; each bar's top edge SHALL be at the chart's maximum height minus the bar height plus the top inset, each following bar SHALL start one bar width to the right of the previous one, and bar width and height SHALL be truncated to whole numbers. WHEN the maximum value is zero, the system SHALL draw every bar with zero height and SHALL NOT fail or draw an invalid shape. Bar colours SHALL cycle through the colour list, using the list's own length to wrap around.
 
-The system SHALL draw nothing and show no message when the chart model keys are null (a no-data message is a TODO). GIVEN keys are present WHEN the chart is drawn THEN the system SHALL compute bar y as maxHeight - barHeight + INSET_TOP, advance x by barWidth for each bar, and truncate bar width and height to integers. GIVEN maxVal is zero WHEN bar heights are computed THEN the system SHALL apply no guard against division by zero.
-
-#### Scenario: LDG-L3-1-004 behaviour observed
-ID: SWHJ9-R-3048.01
-- **GIVEN** keys are present
+#### Scenario: No keys draws nothing
+- **GIVEN** a bar chart whose model has no keys
 - **WHEN** the chart is drawn
-- **THEN** the outcome stated in the requirement holds: The system SHALL draw nothing and show no message when the chart model keys are null (a no-data message is a TODO).
+- **THEN** nothing is drawn and no message is shown
+
+#### Scenario: Bars positioned by value
+- **GIVEN** a chart with three keys and a positive maximum value
+- **WHEN** the chart is drawn
+- **THEN** each bar's top is at maximum height minus bar height plus the top inset, each bar starts one bar width after the previous, and sizes are whole numbers
+
+#### Scenario: Zero maximum value
+- **GIVEN** a chart with keys whose order counts are all zero
+- **WHEN** the chart is drawn
+- **THEN** every bar has zero height and the chart does not fail or draw invalid shapes
+
+#### Scenario: More keys than colours
+- **GIVEN** a chart with more keys than colours in the colour list
+- **WHEN** the chart is drawn
+- **THEN** bar colours repeat from the start of the list in order
 
 ### Requirement: Behaviour LDG-L3-1-009: WHEN committing the approve table THEN the system
 ID: SWHJ9-R-3049
@@ -168,113 +229,190 @@ ID: SWHJ9-R-3049.01
 - **WHEN** committing the approve table
 - **THEN** the outcome stated in the requirement holds: WHEN committing the approve table THEN the system SHALL collect each row whose column `4` value equals APPROVED as approved and each equal to DENIED as denied, ignoring other rows.
 
-### Requirement: Screen LDG-L4-1-010: , WHEN the toolbar is created, show orders
+### Requirement: Show the toolbar buttons [SWHJ9-R-3050]
 ID: SWHJ9-R-3050
 Recovered from: LDG-L4-1-010
+WHEN the admin client toolbar is shown, it SHALL contain an Orders toggle button and a Sales toggle button, of which at most one is selected at a time, showing only their icons with no text and with tooltips taken from their short descriptions. A separator SHALL follow them, and the Orders button SHALL be initially selected. After the separator the toolbar SHALL contain a Refresh button and an About button, each with a tooltip taken from its short description and each showing the action's long description in the status bar while the pointer is over it.
 
-The system SHALL, WHEN the toolbar is created, show orders and sales toggle buttons in a mutually exclusive group, icon only with text cleared and tooltips from their short descriptions, followed by a separator, with the orders button initially selected. The system SHALL add refresh and about buttons after the separator, with tooltips from their short descriptions and a mouse listener.
+#### Scenario: Initial toolbar state
+- **GIVEN** the admin client has just started
+- **WHEN** the toolbar is shown
+- **THEN** the Orders button is selected, the Sales button is not, both show icons only, and a separator follows them
 
-#### Scenario: LDG-L4-1-010 behaviour observed
-ID: SWHJ9-R-3050.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the toolbar is created, show orders and sales toggle buttons in a mutually exclusive group, icon only with text cleared and tooltips from their short descriptions, followed by a separator, with the orders button initially selected
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the toolbar is created, show orders and sales toggle buttons in a mutually exclusive group, icon only with text cleared and tooltips from their short descriptions, followed by a separator, with the orders button initially selected.
+#### Scenario: Exclusive selection
+- **GIVEN** the Orders button is selected
+- **WHEN** the user selects the Sales button
+- **THEN** the Sales button is selected and the Orders button is not
 
-### Requirement: Behaviour LDG-L7-1-009: , GIVEN request is not REVENUE and category
+#### Scenario: Tooltips on buttons
+- **GIVEN** the toolbar is shown
+- **WHEN** the pointer rests on the Refresh button
+- **THEN** the tooltip shows the Refresh action's short description
+
+### Requirement: Compute order quantities and validate chart request type [SWHJ9-R-3052]
 ID: SWHJ9-R-3052
 Recovered from: LDG-L7-1-009
+The system SHALL accept only the defined chart request types, revenue and quantity; a missing or any other value SHALL be rejected with a clear error. GIVEN the request type is quantity and no category is given, the system SHALL sum quantities as whole numbers per category. GIVEN a category is given, the system SHALL count only line items of that category and sum quantities per item. GIVEN the lookup of purchase orders for the period fails, the system SHALL fail the request with the message `Unable to find PurchaseOrders in given period : ` followed by the message of the lookup failure.
 
-The system SHALL, GIVEN request is not `REVENUE` and category is null, sum quantities (Integer) per category id; GIVEN category is not null, count only line items of that category and sum quantities per item id. GIVEN the finder fails for the period THEN the system SHALL throw a facade exception `Unable to find PurchaseOrders in given period : ` followed by the finder message. GIVEN a null request THEN a NullPointerException SHALL occur, as there is no null check.
+#### Scenario: Quantity per category
+- **GIVEN** orders in the period and no category
+- **WHEN** quantity chart data is requested
+- **THEN** whole-number quantity totals per category are returned
 
-#### Scenario: LDG-L7-1-009 behaviour observed
-ID: SWHJ9-R-3052.01
-- **GIVEN** request is not `REVENUE` and category is null, sum quantities (Integer) per category id; GIVEN category is not null, count only line items of that category and sum quantities per item id
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN request is not `REVENUE` and category is null, sum quantities (Integer) per category id; GIVEN category is not null, count only line items of that category and sum quantities per item id.
+#### Scenario: Quantity per item
+- **GIVEN** a category is given
+- **WHEN** quantity chart data is requested
+- **THEN** only that category's line items are counted, totals per item
 
-### Requirement: Behaviour LDG-L8-1-004: convert an order approval update to XML and
+#### Scenario: Lookup failure
+- **GIVEN** the purchase order lookup fails with message M
+- **WHEN** chart data is requested
+- **THEN** the request fails with `Unable to find PurchaseOrders in given period : M`
+
+#### Scenario: Missing request type
+- **GIVEN** a chart request without a type
+- **WHEN** it is processed
+- **THEN** it is rejected with a clear error
+
+#### Scenario: Unknown request type
+- **GIVEN** a chart request with an undefined type
+- **WHEN** it is processed
+- **THEN** it is rejected with a clear error
+
+### Requirement: Send order approval updates [SWHJ9-R-3053]
 ID: SWHJ9-R-3053
 Recovered from: LDG-L8-1-004
+The system SHALL convert an order approval update to XML and send it asynchronously as a message. WHEN locating or creating the message sender fails, or the conversion to XML fails, the system SHALL record the error details in the log and then fail with an admin error carrying the original failure message.
 
-The system SHALL convert an order approval update to XML and send it asynchronously as a message. GIVEN the service locator fails looking up the async sender home THEN the system SHALL print the stack trace and raise an admin delegate error with the original message. GIVEN the XML conversion throws an XML document error THEN the system SHALL print the stack trace and raise an admin delegate error with the original message. GIVEN the sender create fails THEN the system SHALL raise an admin delegate error with the original message and SHALL NOT print a stack trace.
+#### Scenario: Update sent
+- **GIVEN** an order approval update
+- **WHEN** it is submitted
+- **THEN** it is converted to XML and sent as an asynchronous message
 
-#### Scenario: LDG-L8-1-004 behaviour observed
-ID: SWHJ9-R-3053.01
-- **GIVEN** the service locator fails looking up the async sender home
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL convert an order approval update to XML and send it asynchronously as a message.
+#### Scenario: Sender cannot be found
+- **GIVEN** the message sender cannot be located
+- **WHEN** an update is submitted
+- **THEN** the error details are logged and an admin error with the original message is raised
 
-### Requirement: Behaviour LDG-L0-11-016: allow all methods (*) of the OPC admin
+#### Scenario: Sender creation fails
+- **GIVEN** creating the message sender fails
+- **WHEN** an update is submitted
+- **THEN** the error details are logged and an admin error with the original message is raised
+
+#### Scenario: XML conversion fails
+- **GIVEN** conversion to XML fails
+- **WHEN** an update is submitted
+- **THEN** the error details are logged and an admin error with the original message is raised
+
+### Requirement: Restrict admin order operations [SWHJ9-R-3035]
 ID: SWHJ9-R-3035
 Recovered from: LDG-L0-11-016
+The system SHALL allow only signed-in users holding the administrator role to call the admin order operations, SHALL let the internal order processing handlers accept messages only from trusted internal senders, and SHALL refuse every other caller.
 
-The system SHALL allow all methods (`*`) of the OPC admin facade, the purchase order, invoice, order approval, invoice mail, approval mail and completed order mail message handlers to be called without any role restriction.
+#### Scenario: Administrator
+- **GIVEN** a signed-in user with the administrator role
+- **WHEN** the user calls an admin order operation
+- **THEN** the operation runs
 
-#### Scenario: LDG-L0-11-016 behaviour observed
-ID: SWHJ9-R-3035.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL allow all methods (`*`) of the OPC admin facade, the purchase order, invoice, order approval, invoice mail, approval mail and completed order mail message handlers to be called without any role restriction.
+#### Scenario: Other user
+- **GIVEN** a user without the administrator role or not signed in
+- **WHEN** the user calls an admin order operation
+- **THEN** the call is refused
 
-### Requirement: Behaviour LDG-L0-6-006: serve the admin request processor at /AdminRequestProcessor and
-ID: SWHJ9-R-3039
-Recovered from: LDG-L0-6-006
+#### Scenario: Untrusted message
+- **GIVEN** a message from a sender that is not a trusted internal sender
+- **WHEN** it reaches an order processing handler
+- **THEN** it is refused
 
-The system SHALL serve the admin request processor at `/AdminRequestProcessor` and restrict GET and POST access to the `administrator` role.
-
-#### Scenario: LDG-L0-6-006 behaviour observed
-ID: SWHJ9-R-3039.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL serve the admin request processor at `/AdminRequestProcessor` and restrict GET and POST access to the `administrator` role.
-
-### Requirement: Behaviour LDG-L1-2-016: request revenue with type REVENUE and include Category
+### Requirement: Read revenue from the store server [SWHJ9-R-3041]
 ID: SWHJ9-R-3041
 Recovered from: LDG-L1-2-016
+The system SHALL request revenue from the store server with the request type `REVENUE` and SHALL include a `Category` or `Item` entry in the result only if its `name` is present and its revenue is 0 or more. An entry whose revenue cannot be read as a number SHALL be left out. WHEN the request to the store server fails, the system SHALL report a clear error to the user, log the cause and not crash.
 
-The system SHALL request revenue with type `REVENUE` and include `Category` or `Item` entries only if the `name` is non-null and revenue is >= 0. GIVEN a float parse failure (`-1`) THEN the entry SHALL be filtered out. GIVEN a failed post returning a null document THEN a NullPointerException SHALL be thrown.
+#### Scenario: Valid entries
+- **GIVEN** a reply with a named entry of revenue 12.5
+- **WHEN** revenue is read
+- **THEN** the entry is in the result
 
-#### Scenario: LDG-L1-2-016 behaviour observed
-ID: SWHJ9-R-3041.01
-- **GIVEN** a float parse failure (`-1`)
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL request revenue with type `REVENUE` and include `Category` or `Item` entries only if the `name` is non-null and revenue is >= 0.
+#### Scenario: Unreadable revenue
+- **GIVEN** a reply entry whose revenue is not a number
+- **WHEN** revenue is read
+- **THEN** the entry is left out
 
-### Requirement: Behaviour LDG-L2-1-004: , GIVEN keys are null, return without recalculating
+#### Scenario: Missing name
+- **GIVEN** a reply entry without a name
+- **WHEN** revenue is read
+- **THEN** the entry is left out
+
+#### Scenario: Failed request
+- **GIVEN** the store server cannot be reached
+- **WHEN** revenue is requested
+- **THEN** the user sees a clear error, the cause is logged and the client keeps running
+
+### Requirement: Chart totals [SWHJ9-R-3045]
 ID: SWHJ9-R-3045
 Recovered from: LDG-L2-1-004
+WHEN a chart has no keys (no sales data), the system SHALL keep the previous total revenue and total orders. WHEN keys are present, the system SHALL set total revenue and total orders to 0 and then add up the values of all keys.
 
-The system SHALL, GIVEN keys are null, return without recalculating and retain previous totals. GIVEN keys are present, reset total revenue and total orders to `0` and sum them across all keys.
+#### Scenario: No keys
+- **GIVEN** totals of 100 revenue and 5 orders and no sales data
+- **WHEN** totals are calculated
+- **THEN** the totals stay at 100 and 5
 
-#### Scenario: LDG-L2-1-004 behaviour observed
-ID: SWHJ9-R-3045.01
-- **GIVEN** keys are null, return without recalculating and retain previous totals
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN keys are null, return without recalculating and retain previous totals.
+#### Scenario: With keys
+- **GIVEN** two keys with revenue 10 and 20
+- **WHEN** totals are calculated
+- **THEN** total revenue is 30, recomputed from 0
 
-### Requirement: Behaviour LDG-L7-1-008: , when chart info is requested, get purchase
+### Requirement: Compute revenue for chart requests [SWHJ9-R-3051]
 ID: SWHJ9-R-3051
 Recovered from: LDG-L7-1-008
+WHEN chart information is requested for a start time and end time, the system SHALL take the purchase orders placed in that period and aggregate every line item of them. GIVEN the request type is `REVENUE` and no category is given, the system SHALL sum revenue per line item category. GIVEN the request type is `REVENUE` and a category is given, the system SHALL count only line items of that category and sum revenue per item. Revenue of a line item SHALL be quantity times unit price, computed with exact decimal arithmetic, and each revenue total SHALL be rounded to the currency's minor unit.
 
-The system SHALL, when chart info is requested, get purchase orders between the start and end times from the finder (inclusivity determined by the finder) and iterate and aggregate every line item. GIVEN the request equals `REVENUE` and category is null THEN revenue (quantity*unit price, as Float, float arithmetic, no rounding) SHALL be summed per line item category id. GIVEN request is `REVENUE` and category is not null THEN only line items of that category SHALL be counted, with revenue summed per item id.
+#### Scenario: Revenue per category
+- **GIVEN** orders in the period with line items in two categories and no category requested
+- **WHEN** revenue is requested
+- **THEN** one total per category is returned, each equal to the exact sum of quantity times unit price rounded to the minor unit
 
-#### Scenario: LDG-L7-1-008 behaviour observed
-ID: SWHJ9-R-3051.01
-- **GIVEN** the request equals `REVENUE` and category is null
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when chart info is requested, get purchase orders between the start and end times from the finder (inclusivity determined by the finder) and iterate and aggregate every line item.
+#### Scenario: Revenue per item of a category
+- **GIVEN** a category is requested
+- **WHEN** revenue is requested
+- **THEN** only line items of that category are counted and totals are given per item
 
-### Requirement: Behaviour LDG-L9-1-002: , WHEN the request equals REVENUE, emit one
+#### Scenario: No float drift
+- **GIVEN** a line item with quantity 3 and unit price 0.10
+- **WHEN** revenue is requested
+- **THEN** the revenue is exactly 0.30
+
+### Requirement: Return chart information as XML [SWHJ9-R-3054]
 ID: SWHJ9-R-3054
 Recovered from: LDG-L9-1-002
+WHEN the request type is `REVENUE`, the system SHALL return one element per entry carrying the entry's name and its decimal revenue, followed by a `TotalSales` element holding the sum of the revenues. WHEN the request type is orders, the system SHALL return one element per entry with its whole-number quantity, followed by a `TotalSales` element holding the sum of the quantities. Start, End and category values written into the XML SHALL be escaped. Any other request type SHALL be rejected with a clear error. WHEN the admin data service fails, the system SHALL log the failure and return a clear error response to the caller, never `null`.
 
-The system SHALL, WHEN the request equals `REVENUE`, emit one element per map entry with a `name="…">` attribute and a float amount, sum the amounts starting at `0f`, then emit `<TotalSales>` with the float total `</TotalSales>\n`. WHEN the request is not `REVENUE` (orders), the system SHALL emit one element per entry with an integer quantity and `<TotalSales>` as the integer sum of quantities, in an element named `TotalSales` as for revenue. GIVEN any request value other than `REVENUE` THEN it SHALL be treated as orders with integer totals, with no validation of the request type, and Start, End and category values SHALL be echoed into the XML without escaping. WHEN an AdminBDException is raised THEN the system SHALL print the stack trace and return `null`.
+#### Scenario: Revenue response
+- **GIVEN** revenue entries 10.5 and 4.5
+- **WHEN** REVENUE is requested
+- **THEN** two entries with their amounts and TotalSales 15.0 are returned
 
-#### Scenario: LDG-L9-1-002 behaviour observed
-ID: SWHJ9-R-3054.01
-- **GIVEN** any request value other than `REVENUE`
-- **WHEN** the request equals `REVENUE`, emit one element per map entry with a `name="…">` attribute and a float amount, sum the amounts starting at `0f`, then emit `<TotalSales>` with the float total `</TotalSales>\n`
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the request equals `REVENUE`, emit one element per map entry with a `name="…">` attribute and a float amount, sum the amounts starting at `0f`, then emit `<TotalSales>` with the float total `</TotalSales>\n`.
+#### Scenario: Orders response
+- **GIVEN** order entries 3 and 4
+- **WHEN** orders are requested
+- **THEN** two entries with whole-number quantities and TotalSales 7 are returned
+
+#### Scenario: Special characters escaped
+- **GIVEN** a category containing `<&>`
+- **WHEN** chart data is requested
+- **THEN** the category appears escaped in the XML and the document stays well formed
+
+#### Scenario: Unknown request type
+- **GIVEN** a request type that is neither REVENUE nor orders
+- **WHEN** it is processed
+- **THEN** it is rejected with a clear error
+
+#### Scenario: Data service failure
+- **GIVEN** the admin data service fails
+- **WHEN** chart data is requested
+- **THEN** the failure is logged and the caller receives a clear error response
 
 ### Requirement: Behaviour ADM-ORDADM-BR-0005: GIVEN a date entered in the sales tab
 ID: SWHJ9-R-0748
@@ -312,17 +450,20 @@ ID: SWHJ9-R-0750.01
 - **WHEN** the administrator refreshes
 - **THEN** the outcome stated in the requirement holds: GIVEN uncommitted changes exist WHEN the administrator refreshes THEN the system SHALL warn `Data is not committed. Are you sure you want to refresh?` under the title `Warning`.
 
-### Requirement: Screen ADM-ORDADM-SCR-0001: present the admin landing page titled Java Pet
+### Requirement: Show the admin landing page [SWHJ9-R-0751]
 ID: SWHJ9-R-0751
 Recovered from: ADM-ORDADM-SCR-0001
+The system SHALL present an admin landing page titled `Java Pet Store Admin Page` with the heading `Java Pet Store Admin Page` and a link labelled `Click here to enter Admin` that leads an administrator to the admin request entry point.
 
-The system SHALL present the admin landing page titled `Java Pet Store Admin Page`, with the heading `Java Pet Store Admin Page` and a link labelled `Click here to enter Admin` that leads to the admin request entry point `/admin/AdminRequestProcessor`.
+#### Scenario: Landing page content
+- **GIVEN** a visitor opens the admin landing page
+- **WHEN** the page is displayed
+- **THEN** the page title and heading read `Java Pet Store Admin Page` and a link labelled `Click here to enter Admin` is shown
 
-#### Scenario: ADM-ORDADM-SCR-0001 behaviour observed
-ID: SWHJ9-R-0751.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL present the admin landing page titled `Java Pet Store Admin Page`, with the heading `Java Pet Store Admin Page` and a link labelled `Click here to enter Admin` that leads to the admin request entry point `/admin/AdminRequestProcessor`.
+#### Scenario: Enter admin
+- **GIVEN** the landing page is displayed
+- **WHEN** the visitor follows the link `Click here to enter Admin`
+- **THEN** the visitor reaches the admin request entry point
 
 ### Requirement: Screen ADM-ORDADM-SCR-0002: present the admin client with a window titled
 ID: SWHJ9-R-0752
@@ -360,53 +501,70 @@ ID: SWHJ9-R-0754.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL show a sales tab offering `Pie Chart` and `Bar Chart` representations (`Showing total % of sales per category` and `Showing total # of sales per category`), with inputs `Start Date` and `End Date`, a `Get Data` button and `from`/`to` labels; the pie chart uses indent `40`, the bar chart `5` tics, tic length `3` and empty space `3`.
 
-### Requirement: Behaviour LDG-L0-11-018: run the order-by-status query of the OPC admin
+### Requirement: Read orders by status within a transaction [SWHJ9-R-0757]
 ID: SWHJ9-R-0757
 Recovered from: LDG-L0-11-018
+The system SHALL run the request for orders of a given status as one unit of work that joins the caller's transaction if one exists and otherwise starts a new one, so that its work is all or nothing.
 
-The system SHALL run the order-by-status query of the OPC admin facade in a transaction.
+#### Scenario: Read inside caller transaction
+- **GIVEN** a caller holding a transaction
+- **WHEN** the caller requests orders of a status
+- **THEN** the read takes part in that transaction
 
-#### Scenario: LDG-L0-11-018 behaviour observed
-ID: SWHJ9-R-0757.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL run the order-by-status query of the OPC admin facade in a transaction.
+#### Scenario: Read without caller transaction
+- **GIVEN** a caller without a transaction
+- **WHEN** the caller requests orders of a status
+- **THEN** the read runs in a new transaction that ends when the request ends
 
-### Requirement: Behaviour LDG-L0-2-010: GIVEN the names array is empty or null
+### Requirement: About panel with no names [SWHJ9-R-0760]
 ID: SWHJ9-R-0760
 Recovered from: LDG-L0-2-010
+The system SHALL, WHEN the list of names shown in the About panel is empty or missing, show no name and keep running without raising an error.
 
-GIVEN the names array is empty or null WHEN the panel paints THEN the system SHALL perform no validation, and reading the name throws an exception and the modulo by the names length divides by zero.
+#### Scenario: Empty list of names
+- **GIVEN** the About panel has an empty list of names
+- **WHEN** the panel is drawn
+- **THEN** no name is shown and no error occurs
 
-#### Scenario: LDG-L0-2-010 behaviour observed
-ID: SWHJ9-R-0760.01
-- **GIVEN** the names array is empty or null
-- **WHEN** the panel paints
-- **THEN** the outcome stated in the requirement holds: GIVEN the names array is empty or null WHEN the panel paints THEN the system SHALL perform no validation, and reading the name throws an exception and the modulo by the names length divides by zero.
+#### Scenario: Missing list of names
+- **GIVEN** the About panel has no list of names
+- **WHEN** the panel is drawn repeatedly by the animation
+- **THEN** no name is shown and no error occurs
 
-### Requirement: Behaviour LDG-L0-2-012: WHEN fading or the icon index <= the
+### Requirement: Animate the names in the About panel [SWHJ9-R-0761]
 ID: SWHJ9-R-0761
 Recovered from: LDG-L0-2-012
+The system SHALL, on every animation tick of the About panel, advance the icon index by one while fading is active or the icon index is at most the icon count. WHILE fading, the system SHALL decrease the fade level by `0.05f` per tick. WHEN the fade level is `0.0f` or lower, the system SHALL move to the next name, wrapping to the first after the last, reset the vertical position of the name to `-10`, stop fading and set the fade level to `1.0f`.
 
-WHEN fading or the icon index <= the icon count THEN the system SHALL increment the icon index. WHEN fading THEN the system SHALL decrease the fade by `0.05f` per tick. WHEN fade <= `0.0f` THEN the system SHALL move to the next name (wrapping), reset the name y to `-10`, set fading false and set fade to `1.0f`.
+#### Scenario: Fade step
+- **GIVEN** a name is fading with fade level 1.0f
+- **WHEN** one tick passes
+- **THEN** the fade level is 0.95f
 
-#### Scenario: LDG-L0-2-012 behaviour observed
-ID: SWHJ9-R-0761.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** fading or the icon index <= the icon count
-- **THEN** the outcome stated in the requirement holds: WHEN fading or the icon index <= the icon count THEN the system SHALL increment the icon index.
+#### Scenario: Move to next name
+- **GIVEN** the last name is fading and the fade level drops to 0.0f or lower
+- **WHEN** the tick is processed
+- **THEN** the first name is shown, its vertical position is -10, fading is off and the fade level is 1.0f
 
-### Requirement: Behaviour LDG-L0-3-003: , WHEN drawing the bar chart axes, draw
+### Requirement: Draw the bar chart axes [SWHJ9-R-0764]
 ID: SWHJ9-R-0764
 Recovered from: LDG-L0-3-003
+The system SHALL draw the bar chart with a black vertical axis and a black horizontal axis. For each key it SHALL draw a tic and a label centered below the horizontal axis, advancing by the bar width. The system SHALL label the vertical axis starting at `0.0` at the bottom and increasing by the value interval at each tic up to the configured number of tics, the last tic being at the top of the chart. The label of the last tic SHALL be positioned at the same height as the tic line drawn at the top of the chart.
 
-The system SHALL, WHEN drawing the bar chart axes, draw a black y-axis and x-axis, and for each key draw a tic and a label centered below the x-axis, advancing by the bar width. The system SHALL draw the y-axis labels as follows: a loop draws NUM_TICS-1 tics from the bottom axis point, each labelled with the float string of the value, starting at `0.0` and increasing by the value interval; then a final tic is drawn at the top inset, labelled with the accumulated value, with the label y position taken from the accumulated y (so the label can be misaligned with the final tic). GIVEN the tic spacing is the integer division (height - 2*top inset)/(NUM_TICS-1), WHEN drawing THEN rounding error accumulates, which is why the last tic is drawn separately at the top inset.
+#### Scenario: Axes and key labels
+- **GIVEN** a bar chart with three keys
+- **WHEN** the chart is drawn
+- **THEN** black axes are drawn and each key has a tic and a label centered below the horizontal axis
 
-#### Scenario: LDG-L0-3-003 behaviour observed
-ID: SWHJ9-R-0764.01
-- **GIVEN** the tic spacing is the integer division (height - 2*top inset)/(NUM_TICS-1)
-- **WHEN** drawing the bar chart axes, draw a black y-axis and x-axis, and for each key draw a tic and a label centered below the x-axis, advancing by the bar width
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN drawing the bar chart axes, draw a black y-axis and x-axis, and for each key draw a tic and a label centered below the x-axis, advancing by the bar width.
+#### Scenario: Last label aligned
+- **GIVEN** a bar chart is drawn
+- **WHEN** the top tic and its label are drawn
+- **THEN** the label is at the same height as the top tic line
+
+#### Scenario: First label
+- **GIVEN** a bar chart is drawn
+- **WHEN** the vertical axis labels are drawn
+- **THEN** the lowest label reads `0.0`
 
 ### Requirement: Behaviour LDG-L0-3-019: default the chart start date to 1/1/2001 and
 ID: SWHJ9-R-0765
@@ -420,197 +578,215 @@ ID: SWHJ9-R-0765.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL default the chart start date to `1/1/2001` and end date to `12/31/2002`.
 
-### Requirement: Behaviour LDG-L0-3-024: , WHEN a chart model is created, start
+### Requirement: Default chart dates and view [SWHJ9-R-0766]
 ID: SWHJ9-R-0766
 Recovered from: LDG-L0-3-024
+WHEN a chart model is created, the system SHALL set its start date to `1/1/2001`, its end date to `12/31/2002` and its view to the top level view.
 
-The system SHALL, WHEN a chart model is created, start with start date `1/1/2001`, end date `12/31/2002` and view mode `null` (top level view); the constructor does nothing itself.
+#### Scenario: New chart model
+- **GIVEN** a chart model has just been created
+- **WHEN** its dates and view are read
+- **THEN** the start date is 1/1/2001, the end date is 12/31/2002 and the view is the top level view
 
-#### Scenario: LDG-L0-3-024 behaviour observed
-ID: SWHJ9-R-0766.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a chart model is created, start with start date `1/1/2001`, end date `12/31/2002` and view mode `null` (top level view); the constructor does nothing itself.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a chart model is created, start with start date `1/1/2001`, end date `12/31/2002` and view mode `null` (top level view); the constructor does nothing itself.
-
-### Requirement: Behaviour LDG-L0-4-009: , GIVEN a status that is not one
+### Requirement: Validate the order status [SWHJ9-R-0768]
 ID: SWHJ9-R-0768
 Recovered from: LDG-L0-4-009
+The system SHALL accept an order status only if its text equals one of `PENDING`, `DENIED`, `APPROVED` or `COMPLETED`. A status whose text matches none of the four SHALL be rejected with an illegal-argument error. A status with matching text SHALL be accepted however it was produced.
 
-The system SHALL, GIVEN a status that is not one of the four constants by reference comparison, do nothing and accept it without an exception. GIVEN a status string equal in text to a constant but a different String instance, THEN it counts as invalid by that comparison, and no exception is thrown either way.
+#### Scenario: Unknown status
+- **GIVEN** an order is created with status `SHIPPED`
+- **WHEN** the status is checked
+- **THEN** an illegal-argument error is raised
 
-#### Scenario: LDG-L0-4-009 behaviour observed
-ID: SWHJ9-R-0768.01
-- **GIVEN** a status that is not one of the four constants by reference comparison, do nothing and accept it without an exception
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN a status that is not one of the four constants by reference comparison, do nothing and accept it without an exception.
+#### Scenario: Equal text accepted
+- **GIVEN** an order is created with a status text built at run time that reads `APPROVED`
+- **WHEN** the status is checked
+- **THEN** the status is accepted
 
-### Requirement: Behaviour LDG-L0-4-014: , WHEN the orders value is not -1
+### Requirement: Describe a sales entry as text [SWHJ9-R-0769]
 ID: SWHJ9-R-0769
 Recovered from: LDG-L0-4-014
+The system SHALL describe a sales entry as text that ends with ` orders=` followed by the order count as a decimal number (for example 5.0) when the entry holds an order count, and otherwise with ` revenue=` followed by the revenue.
 
-The system SHALL, WHEN the orders value is not `-1`, append ` orders=` with the orders value as a float (e.g. 5.0), and otherwise append ` revenue=` with the revenue.
+#### Scenario: Entry with order count
+- **GIVEN** a sales entry holding an order count of 5
+- **WHEN** it is described as text
+- **THEN** the text ends with ` orders=5.0`
 
-#### Scenario: LDG-L0-4-014 behaviour observed
-ID: SWHJ9-R-0769.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the orders value is not `-1`, append ` orders=` with the orders value as a float (e.g
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the orders value is not `-1`, append ` orders=` with the orders value as a float (e.g. 5.0), and otherwise append ` revenue=` with the revenue.
+#### Scenario: Entry with revenue
+- **GIVEN** a sales entry holding a revenue and no order count
+- **WHEN** it is described as text
+- **THEN** the text ends with ` revenue=` followed by that revenue
 
-### Requirement: Behaviour LDG-L0-4-017: , WHEN the sales order count is read
+### Requirement: Report the sales order count as a decimal number [SWHJ9-R-0772]
 ID: SWHJ9-R-0772
 Recovered from: LDG-L0-4-017
+The system SHALL report the order count of a sales entry as a decimal number, so that a count of 5 is reported as 5.0.
 
-The system SHALL, WHEN the sales order count is read, return the int orders value as a float.
+#### Scenario: Count reported as decimal
+- **GIVEN** a sales entry with 5 orders
+- **WHEN** its order count is read
+- **THEN** the value is 5.0
 
-#### Scenario: LDG-L0-4-017 behaviour observed
-ID: SWHJ9-R-0772.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the sales order count is read, return the int orders value as a float.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the sales order count is read, return the int orders value as a float.
-
-### Requirement: Behaviour LDG-L0-5-003: render the pie chart legend so that, for
+### Requirement: Draw the pie chart legend [SWHJ9-R-0773]
 ID: SWHJ9-R-0773
 Recovered from: LDG-L0-5-003
+The system SHALL draw a legend for the pie chart with one entry per key. Each entry SHALL be a filled square of side boxWH at x `10`, coloured with entry i's colour taken from the colour list at position i modulo the number of colours in the list, followed by the key text at x `10`+boxWH+`2` in black, aligned to the bottom of the square. Each following entry SHALL be placed boxWH+`2` below the previous one. Every entry SHALL get a colour even when there are more keys than colours.
 
-The system SHALL render the pie chart legend so that, for each key index i, the box color is colorList[i % number of keys], the box is a square of side boxWH at x `10`, the text is drawn at x `10`+boxWH+`2` with baseline y+boxWH-descent in `Color.black`, and y advances by boxWH+`2`.
+#### Scenario: More keys than colours
+- **GIVEN** a pie chart with 7 keys and 5 colours
+- **WHEN** the legend is drawn
+- **THEN** entries 6 and 7 use the first and second colour
 
-#### Scenario: LDG-L0-5-003 behaviour observed
-ID: SWHJ9-R-0773.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL render the pie chart legend so that, for each key index i, the box color is colorList[i % number of keys], the box is a square of side boxWH at x `10`, the text is drawn at x `10`+boxWH+`2` with baseline y+boxWH-descent in `Color.black`, and y advances by boxWH+`2`.
+#### Scenario: Legend spacing
+- **GIVEN** a legend with two entries
+- **WHEN** it is drawn
+- **THEN** the second entry is boxWH+2 below the first
 
-### Requirement: Behaviour LDG-L0-5-010: forward value reads to the underlying model. GIVEN
+### Requirement: Forward value reads to the underlying table data [SWHJ9-R-0774]
 ID: SWHJ9-R-0774
 Recovered from: LDG-L0-5-010
+The system SHALL return, for a value read on a table that wraps another table data source, the value held by that underlying source for the same row and column.
 
-The system SHALL forward value reads to the underlying model. GIVEN the model is not set (null) WHEN a value read, value write, column name, column class or cell editability request is made THEN the system SHALL fail with a NullPointerException, because there is no null check.
+#### Scenario: Read forwarded
+- **GIVEN** a wrapping table over a source whose cell at row 2, column 1 holds `X`
+- **WHEN** the value at row 2, column 1 is read
+- **THEN** `X` is returned
 
-#### Scenario: LDG-L0-5-010 behaviour observed
-ID: SWHJ9-R-0774.01
-- **GIVEN** the model is not set (null)
-- **WHEN** a value read, value write, column name, column class or cell editability request is made
-- **THEN** the outcome stated in the requirement holds: The system SHALL forward value reads to the underlying model.
-
-### Requirement: Behaviour LDG-L0-5-019: , WHEN the table and its header are
+### Requirement: Show the sort direction in the column header [SWHJ9-R-0775]
 ID: SWHJ9-R-0775
 Recovered from: LDG-L0-5-019
+The system SHALL draw each column header cell with the foreground colour, background colour and font of the table header. For the sorted column the header SHALL show a down arrow when ascending and an up arrow when descending; other columns SHALL show no arrow. The header text SHALL be empty when the value is null and otherwise the value as text, with the standard table header cell border.
 
-The system SHALL, WHEN the table and its header are non-null, give the header cell the header's foreground, background and font. WHEN the column is the sorting column and ascending THEN it SHALL show the down arrow icon `/resources/arrowDown.gif`. WHEN it is the sorting column and not ascending THEN it SHALL show the up arrow icon `/resources/arrowUp.gif`. GIVEN the column is not the sorting column WHEN the table and header are non-null THEN the icon SHALL be cleared (null); if the header is null the icon is left unchanged. The cell text SHALL be empty WHEN the value is null and otherwise the value's string, with the border `TableHeader.cellBorder`.
+#### Scenario: Ascending column
+- **GIVEN** a table sorted ascending by the Date column
+- **WHEN** the headers are drawn
+- **THEN** the Date header shows a down arrow and the other headers show none
 
-#### Scenario: LDG-L0-5-019 behaviour observed
-ID: SWHJ9-R-0775.01
-- **GIVEN** the column is not the sorting column
-- **WHEN** the table and its header are non-null, give the header cell the header's foreground, background and font
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the table and its header are non-null, give the header cell the header's foreground, background and font.
+#### Scenario: Descending column
+- **GIVEN** a table sorted descending by the Amount column
+- **WHEN** the headers are drawn
+- **THEN** the Amount header shows an up arrow
 
-### Requirement: Behaviour LDG-L0-6-005: make the worker wait while the queue is
+#### Scenario: Empty header value
+- **GIVEN** a column whose header value is null
+- **WHEN** the header is drawn
+- **THEN** the header text is empty
+
+### Requirement: Run queued work in order until stopped [SWHJ9-R-0778]
 ID: SWHJ9-R-0778
 Recovered from: LDG-L0-6-005
+The system SHALL run queued work items one at a time, away from the user interface, in the order they were queued, waiting while the queue is empty. WHEN the queue is stopped, the system SHALL run no remaining queued items. WHEN the wait is interrupted, the system SHALL stop the queue and end quietly without reporting an error. WHEN a work item fails with an unexpected error, the system SHALL not catch it, the processing SHALL end and later items SHALL never run.
 
-The system SHALL make the worker wait while the queue is empty and not stopped, otherwise loop forever taking the first item and running it outside the lock in FIFO order. GIVEN stopped is true after wake WHEN the worker resumes THEN it SHALL return and not run any remaining queued items. GIVEN the worker is interrupted while waiting WHEN the interruption occurs THEN it SHALL set stopped to true and exit silently, swallowing the interruption. GIVEN a work item throws a RuntimeException WHEN it runs THEN the exception SHALL NOT be caught, the worker thread SHALL terminate and later items SHALL never run.
+#### Scenario: First in first out
+- **GIVEN** items A, B and C queued in that order
+- **WHEN** the queue is processed
+- **THEN** A, B, C run in that order
 
-#### Scenario: LDG-L0-6-005 behaviour observed
-ID: SWHJ9-R-0778.01
-- **GIVEN** stopped is true after wake
-- **WHEN** the worker resumes
-- **THEN** the outcome stated in the requirement holds: The system SHALL make the worker wait while the queue is empty and not stopped, otherwise loop forever taking the first item and running it outside the lock in FIFO order.
+#### Scenario: Stopped queue
+- **GIVEN** items waiting in a stopped queue
+- **WHEN** processing resumes
+- **THEN** none of the waiting items run
 
-### Requirement: Screen LDG-L0-6-015: show the admin page titled Javatm Pet Store
+#### Scenario: Interrupted wait
+- **GIVEN** processing waits on an empty queue
+- **WHEN** the wait is interrupted
+- **THEN** the queue is stopped and no error is shown
+
+#### Scenario: Failing item
+- **GIVEN** items A, B, C where B fails unexpectedly
+- **WHEN** the queue is processed
+- **THEN** A runs, B fails, and C never runs
+
+### Requirement: Show the admin information page [SWHJ9-R-0779]
 ID: SWHJ9-R-0779
 Recovered from: LDG-L0-6-015
+The system SHALL show an admin page titled `Java[tm] Pet Store Admin Page` with the heading `Java Pet Store Admin Page` and descriptive text on the Admin Client and Java WebStart, with a link to `http://java.sun.com/products/javawebstart/`, stating that the admin can get sales, revenue, orders by state and approve or deny pending orders.
 
-The system SHALL show the admin page titled `Java[tm] Pet Store Admin Page` with heading `Java Pet Store Admin Page`, and descriptive text on the Admin Client and Java WebStart with a link to `http://java.sun.com/products/javawebstart/`, stating that the admin can get sales, revenue, orders by state and approve/deny pending orders.
+#### Scenario: Page content
+- **GIVEN** an administrator opens the admin page
+- **WHEN** the page is displayed
+- **THEN** the title and heading are shown and the text says the admin can get sales, revenue, orders by state and approve or deny pending orders
 
-#### Scenario: LDG-L0-6-015 behaviour observed
-ID: SWHJ9-R-0779.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL show the admin page titled `Java[tm] Pet Store Admin Page` with heading `Java Pet Store Admin Page`, and descriptive text on the Admin Client and Java WebStart with a link to `http://java.sun.com/products/javawebstart/`, stating that the admin can get sales, revenue, orders by state and approve/deny pending orders.
+#### Scenario: WebStart link
+- **GIVEN** the admin page is displayed
+- **WHEN** the administrator follows the Java WebStart link
+- **THEN** the administrator reaches `http://java.sun.com/products/javawebstart/`
 
-### Requirement: Behaviour LDG-L0-6-017: list index.html as the welcome file, although the
+### Requirement: Show the landing page at the admin site root [SWHJ9-R-0780]
 ID: SWHJ9-R-0780
 Recovered from: LDG-L0-6-017
+WHEN a visitor opens the root of the admin site, the system SHALL show the admin landing page.
 
-The system SHALL list `index.html` as the welcome file, although the page present is index.jsp.
+#### Scenario: Open site root
+- **GIVEN** the admin site is running
+- **WHEN** a visitor opens its root address
+- **THEN** the admin landing page is shown and no not-found error occurs
 
-#### Scenario: LDG-L0-6-017 behaviour observed
-ID: SWHJ9-R-0780.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL list `index.html` as the welcome file, although the page present is index.jsp.
-
-### Requirement: Behaviour LDG-L0-7-006: map the queue connection factory reference to the
-ID: SWHJ9-R-0781
-Recovered from: LDG-L0-7-006
-
-The system SHALL map the queue connection factory reference to the admin queue connection factory. WHEN the AsyncSender component obtains the queue connection factory THEN the system SHALL use the default resource principal with name `j2ee` and a stored password.
-
-#### Scenario: LDG-L0-7-006 behaviour observed
-ID: SWHJ9-R-0781.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the AsyncSender component obtains the queue connection factory
-- **THEN** the outcome stated in the requirement holds: The system SHALL map the queue connection factory reference to the admin queue connection factory.
-
-### Requirement: Behaviour LDG-L0-8-001: build an order details value holding the order
+### Requirement: Hold the details of an order unchanged [SWHJ9-R-0782]
 ID: SWHJ9-R-0782
 Recovered from: LDG-L0-8-001
+The system SHALL hold an order's id, user id, order date, order value (decimal) and order status exactly as given and SHALL return each of them exactly as supplied. The system SHALL accept any of them, including empty values and any decimal value, without validation.
 
-The system SHALL build an order details value holding the order id, user id, order date, order value (float) and order status exactly as given, and SHALL return each of them exactly as supplied. GIVEN any argument is null or any float value is given WHEN the order details is constructed THEN the system SHALL accept it with no validation.
+#### Scenario: Values returned as given
+- **GIVEN** an order created with id `7`, user `u1`, date `01/02/2002`, value 9.5 and status `PENDING`
+- **WHEN** each field is read
+- **THEN** each field equals the value supplied
 
-#### Scenario: LDG-L0-8-001 behaviour observed
-ID: SWHJ9-R-0782.01
-- **GIVEN** any argument is null or any float value is given
-- **WHEN** the order details is constructed
-- **THEN** the outcome stated in the requirement holds: The system SHALL build an order details value holding the order id, user id, order date, order value (float) and order status exactly as given, and SHALL return each of them exactly as supplied.
+#### Scenario: No validation
+- **GIVEN** an order created with an empty user id and a negative value
+- **WHEN** it is created
+- **THEN** it is accepted
 
-### Requirement: Behaviour LDG-L0-8-008: expose the orders transfer object as a read-only
-ID: SWHJ9-R-0783
-Recovered from: LDG-L0-8-008
-
-The system SHALL expose the orders transfer object as a read-only collection offering iterator, size, contains, containsAll, equals, hashCode, isEmpty and toArray, with a mutable list-backed collection as its only implementation.
-
-#### Scenario: LDG-L0-8-008 behaviour observed
-ID: SWHJ9-R-0783.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL expose the orders transfer object as a read-only collection offering iterator, size, contains, containsAll, equals, hashCode, isEmpty and toArray, with a mutable list-backed collection as its only implementation.
-
-### Requirement: Behaviour LDG-L1-1-003: , when the orders view model is updated
+### Requirement: Filter the orders table by status [SWHJ9-R-0784]
 ID: SWHJ9-R-0784
 Recovered from: LDG-L1-1-003
+WHEN the orders shown are updated, the system SHALL show in the orders table each order whose status is in the status filter, in the order they were received, and SHALL show each such order at most once even if its status is listed more than once in the filter. WHEN there are no orders, the table SHALL show no rows. In both cases the system SHALL tell the table that the order data changed.
 
-The system SHALL, when the orders view model is updated and orders is not null, rebuild the row mapping so that it holds the indices of orders whose status matches an entry of the status list, adding an order once for each matching status-list entry (duplicates possible). GIVEN orders is null THEN the mapping SHALL NOT be rebuilt. The system SHALL always, even when orders is null, fire the orders-data-changed notification `ORDER_DATA_CHANGED`.
+#### Scenario: Duplicate filter entry
+- **GIVEN** a status filter listing `APPROVED` twice and one approved order
+- **WHEN** the orders are updated
+- **THEN** the table shows that order once
 
-#### Scenario: LDG-L1-1-003 behaviour observed
-ID: SWHJ9-R-0784.01
-- **GIVEN** orders is null
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the orders view model is updated and orders is not null, rebuild the row mapping so that it holds the indices of orders whose status matches an entry of the status list, adding an order once for each matching status-list entry (duplicates possible).
+#### Scenario: No orders
+- **GIVEN** no orders are available
+- **WHEN** the orders are updated
+- **THEN** the table shows no rows and is told the order data changed
 
-### Requirement: Behaviour LDG-L1-1-006: WHEN a status value is set on a
+### Requirement: Set the status of an order in the approval table [SWHJ9-R-0785]
 ID: SWHJ9-R-0785
 Recovered from: LDG-L1-1-006
+WHEN a status is set on a row of the approval table, the system SHALL replace that order locally with an order having the same id, user, date and amount and the new status, update that row on screen without reloading all data, and make no update on the server in this step. The column given SHALL not matter: the status is always replaced. WHEN there are no orders, the row mapping is not built or the row is out of range, reads SHALL return no value and updates SHALL be ignored without an unhandled error.
 
-WHEN a status value is set on a row of the approve table THEN the system SHALL replace the order locally with a new order having the same id, user, date and amount and the new status, and fire a row-updated event without refreshing all data. The system SHALL cast the value to a string without validating the status, make the change locally only with no server update in this operation, and ignore the column argument, always replacing the status. GIVEN the value is not a string THEN the operation fails with an unhandled ClassCastException.
+#### Scenario: Set status
+- **GIVEN** a row for order 5 with status `PENDING`
+- **WHEN** the status `APPROVED` is set on that row
+- **THEN** order 5 shows `APPROVED` with unchanged id, user, date and amount, and no server update is made
 
-#### Scenario: LDG-L1-1-006 behaviour observed
-ID: SWHJ9-R-0785.01
-- **GIVEN** the value is not a string
-- **WHEN** a status value is set on a row of the approve table
-- **THEN** the outcome stated in the requirement holds: WHEN a status value is set on a row of the approve table THEN the system SHALL replace the order locally with a new order having the same id, user, date and amount and the new status, and fire a row-updated event without refreshing all data.
+#### Scenario: Row out of range
+- **GIVEN** the table has two rows
+- **WHEN** a status is set on row 9
+- **THEN** the update is ignored and no error is shown
 
-### Requirement: Behaviour LDG-L1-1-010: WHEN a refresh-chart response arrives THEN the system
+#### Scenario: No orders
+- **GIVEN** no orders are loaded
+- **WHEN** a row is read
+- **THEN** no value is returned
+
+### Requirement: Apply the refreshed chart data [SWHJ9-R-0786]
 ID: SWHJ9-R-0786
 Recovered from: LDG-L1-1-010
+WHEN the server's chart data arrives, the system SHALL store the sales data in the pie chart or bar chart being refreshed, update that chart, clear the status bar message and enable the actions again.
 
-WHEN a refresh-chart response arrives THEN the system SHALL cast the returned value to a sales array and store it only for a pie or bar chart model (neither otherwise), then update the model, set the status bar message to null and fire `ENABLE_ACTIONS`. GIVEN the value is not a sales array THEN an unhandled ClassCastException occurs.
+#### Scenario: Pie chart refreshed
+- **GIVEN** a pie chart refresh is under way
+- **WHEN** the sales data arrives
+- **THEN** the pie chart shows the new data, the status bar message is cleared and the actions are enabled
 
-#### Scenario: LDG-L1-1-010 behaviour observed
-ID: SWHJ9-R-0786.01
-- **GIVEN** the value is not a sales array
-- **WHEN** a refresh-chart response arrives
-- **THEN** the outcome stated in the requirement holds: WHEN a refresh-chart response arrives THEN the system SHALL cast the returned value to a sales array and store it only for a pie or bar chart model (neither otherwise), then update the model, set the status bar message to null and fire `ENABLE_ACTIONS`.
+#### Scenario: Bar chart refreshed
+- **GIVEN** a bar chart refresh is under way
+- **WHEN** the sales data arrives
+- **THEN** the bar chart shows the new data, the status bar message is cleared and the actions are enabled
 
 ### Requirement: Behaviour LDG-L1-2-002: format request dates and parse order dates using
 ID: SWHJ9-R-0789
@@ -624,65 +800,70 @@ ID: SWHJ9-R-0789.01
 - **WHEN** parsing
 - **THEN** the outcome stated in the requirement holds: The system SHALL format request dates and parse order dates using the pattern `MM/dd/yyyy`.
 
-### Requirement: Behaviour LDG-L1-2-004: send each request as a POST with Content-Type
+### Requirement: Post requests to the store server [SWHJ9-R-0790]
 ID: SWHJ9-R-0790
 Recovered from: LDG-L1-2-004
+The system SHALL send each request to the store server as a `POST` with `Content-Type` `application/x-www-form-urlencoded` and a `JSESSIONID` header of `HAHAHAHA`, and SHALL read the reply as XML. WHEN a request to the store server fails at connecting, sending, reading or parsing, the system SHALL report a clear error to the user, log the cause, release the connection and not crash while reading orders or revenue.
 
-The system SHALL send each request as a `POST` with `Content-Type` `application/x-www-form-urlencoded` and a `JSESSIONID` header of `HAHAHAHA`, with caches off and output on, then connect. The system SHALL write the request body using the low byte of each character, read the response one character at a time using the platform default charset, and parse it as XML. GIVEN any exception during connect, send, read or parse WHEN posting THEN the system SHALL disconnect if a connection exists, swallow the exception and return `null`. WHEN finished THEN the system SHALL close output and input streams if non-null and ignore IOExceptions on close.
+#### Scenario: Request format
+- **GIVEN** a request is sent to the store server
+- **WHEN** the server receives it
+- **THEN** it is a POST with content type application/x-www-form-urlencoded and header JSESSIONID of HAHAHAHA
 
-#### Scenario: LDG-L1-2-004 behaviour observed
-ID: SWHJ9-R-0790.01
-- **GIVEN** any exception during connect, send, read or parse
-- **WHEN** posting
-- **THEN** the outcome stated in the requirement holds: The system SHALL send each request as a `POST` with `Content-Type` `application/x-www-form-urlencoded` and a `JSESSIONID` header of `HAHAHAHA`, with caches off and output on, then connect.
+#### Scenario: Server unreachable
+- **GIVEN** the store server cannot be reached
+- **WHEN** orders are requested
+- **THEN** the user sees a clear error, the cause is logged and the application keeps running
 
-### Requirement: Behaviour LDG-L1-2-006: return the first child's value of a node
+### Requirement: Read the text of an element in a reply [SWHJ9-R-0791]
 ID: SWHJ9-R-0791
 Recovered from: LDG-L1-2-006
+The system SHALL return the text content of the first child of a given element of a reply, or of the first element with a given tag in a document. WHEN the element is missing or cannot be read, the system SHALL log the failure and return no value.
 
-The system SHALL return the first child's value of a node as its body. GIVEN any exception, including a null node, WHEN reading the body THEN the system SHALL print the stack trace and return `null`. The document variant SHALL take the first element with the given tag and return `null` on failure.
+#### Scenario: Text present
+- **GIVEN** an element holding the text `abc`
+- **WHEN** its body is read
+- **THEN** `abc` is returned
 
-#### Scenario: LDG-L1-2-006 behaviour observed
-ID: SWHJ9-R-0791.01
-- **GIVEN** any exception, including a null node
-- **WHEN** reading the body
-- **THEN** the outcome stated in the requirement holds: The system SHALL return the first child's value of a node as its body.
+#### Scenario: Element missing
+- **GIVEN** no such element
+- **WHEN** its body is read
+- **THEN** no value is returned and the failure is logged
 
-### Requirement: Behaviour LDG-L1-2-007: parse a date from a node using MM/dd/yyyy
-ID: SWHJ9-R-0792
-Recovered from: LDG-L1-2-007
-
-The system SHALL parse a date from a node using `MM/dd/yyyy`, yielding `null` for unparseable text. GIVEN an exception such as a null body WHEN parsing THEN the system SHALL print the stack trace and return `null`.
-
-#### Scenario: LDG-L1-2-007 behaviour observed
-ID: SWHJ9-R-0792.01
-- **GIVEN** an exception such as a null body
-- **WHEN** parsing
-- **THEN** the outcome stated in the requirement holds: The system SHALL parse a date from a node using `MM/dd/yyyy`, yielding `null` for unparseable text.
-
-### Requirement: Behaviour LDG-L1-2-012: parse an order node by iterating element children
+### Requirement: Read an order from the store server reply [SWHJ9-R-0793]
 ID: SWHJ9-R-0793
 Recovered from: LDG-L1-2-012
+The system SHALL read an order from the store server's reply by taking the child elements `OrderId`, `OrderStatus`, `UserId`, `OrderDate` and `OrderAmount` as the order's id, status, user id, date and amount. The amount SHALL be `-1.0f` when it cannot be read. WHEN the status text is not one of the known statuses, the order SHALL have no status.
 
-The system SHALL parse an order node by iterating element children only, mapping `OrderId`, `UserId`, `OrderDate`, `OrderAmount` (default `-1.0f`) and `OrderStatus` to the order's fields. GIVEN an `OrderStatus` text not among the known values WHEN parsing THEN the status SHALL be null. GIVEN a null `OrderStatus` body THEN a NullPointerException SHALL abort parsing.
+#### Scenario: Complete order
+- **GIVEN** an order element with id 5, user `u1`, date 01/02/2002, amount 9.5 and status `APPROVED`
+- **WHEN** it is read
+- **THEN** the order has those values
 
-#### Scenario: LDG-L1-2-012 behaviour observed
-ID: SWHJ9-R-0793.01
-- **GIVEN** an `OrderStatus` text not among the known values
-- **WHEN** parsing
-- **THEN** the outcome stated in the requirement holds: The system SHALL parse an order node by iterating element children only, mapping `OrderId`, `UserId`, `OrderDate`, `OrderAmount` (default `-1.0f`) and `OrderStatus` to the order's fields.
+#### Scenario: Unknown status
+- **GIVEN** an order element whose status text is `SHIPPED`
+- **WHEN** it is read
+- **THEN** the order has no status
 
-### Requirement: Behaviour LDG-L1-2-013: request orders with <Type>GETORDERS</Type> and <Status> status </Status>
+#### Scenario: Unreadable amount
+- **GIVEN** an order element whose amount is not a number
+- **WHEN** it is read
+- **THEN** the amount is -1.0f
+
+### Requirement: Request orders of a status from the store server [SWHJ9-R-0794]
 ID: SWHJ9-R-0794
 Recovered from: LDG-L1-2-013
+The system SHALL request orders from the store server with a request holding `<Type>GETORDERS</Type>` and the wanted status in `<Status>`, and SHALL read every `Order` element of the reply as one order. WHEN the request to the store server fails, the system SHALL report a clear error to the user, log the cause and not crash while reading orders.
 
-The system SHALL request orders with `<Type>GETORDERS</Type>` and `<Status>` status `</Status>` (status inserted unescaped), and parse every element named `Order` into an order, including all. GIVEN the HTTP post fails and returns null WHEN getting orders THEN the system SHALL throw a NullPointerException.
+#### Scenario: Orders returned
+- **GIVEN** the store server holds three orders of status `PENDING`
+- **WHEN** orders of `PENDING` are requested
+- **THEN** three orders are returned
 
-#### Scenario: LDG-L1-2-013 behaviour observed
-ID: SWHJ9-R-0794.01
-- **GIVEN** the HTTP post fails and returns null
-- **WHEN** getting orders
-- **THEN** the outcome stated in the requirement holds: The system SHALL request orders with `<Type>GETORDERS</Type>` and `<Status>` status `</Status>` (status inserted unescaped), and parse every element named `Order` into an order, including all.
+#### Scenario: Server failure
+- **GIVEN** the store server cannot be reached
+- **WHEN** orders are requested
+- **THEN** the user sees a clear error, the cause is logged and the application keeps running
 
 ### Requirement: Behaviour LDG-L1-2-015: build a sales request from Type, Start, End
 ID: SWHJ9-R-0795
@@ -720,413 +901,500 @@ ID: SWHJ9-R-0797.01
 - **WHEN** the mouse exits any component.
 - **THEN** the outcome stated in the requirement holds: The system SHALL set the status bar message to `null` WHEN the mouse exits any component.
 
-### Requirement: Behaviour LDG-L1-3-007: return false for a point-containment test WHEN there
+### Requirement: Show a tooltip for a pie chart slice [SWHJ9-R-0798]
 ID: SWHJ9-R-0798
 Recovered from: LDG-L1-3-007
+WHEN the pointer is over a slice of the pie chart, the system SHALL show the tooltip text `key (percentage%)`, where the percentage is formatted with two fraction digits at most. WHEN slices overlap at the pointer, the last matching slice SHALL win. WHEN the pointer is over no slice, or the chart has no slices, the system SHALL show no slice tooltip.
 
-The system SHALL return `false` for a point-containment test WHEN there are no arcs. GIVEN the point lies within an arc WHEN tested THEN the system SHALL set the tooltip to the key followed by ` (`, the percentage formatted with the decimal format, and `%)`, and return `true`; the system SHALL continue through all arcs so the last matching arc wins, and SHALL return `false` if none match.
+#### Scenario: Over a slice
+- **GIVEN** a pie chart with a slice `Cats` of 12.5 percent
+- **WHEN** the pointer is over that slice
+- **THEN** the tooltip reads `Cats (12.5%)`
 
-#### Scenario: LDG-L1-3-007 behaviour observed
-ID: SWHJ9-R-0798.01
-- **GIVEN** the point lies within an arc
-- **WHEN** there are no arcs
-- **THEN** the outcome stated in the requirement holds: The system SHALL return `false` for a point-containment test WHEN there are no arcs.
+#### Scenario: Over no slice
+- **GIVEN** a pie chart with slices
+- **WHEN** the pointer is outside every slice
+- **THEN** no slice tooltip is shown
 
-### Requirement: Behaviour LDG-L1-4-005: compare String columns by compareTo result normalised to
+#### Scenario: No slices
+- **GIVEN** a pie chart without slices
+- **WHEN** the pointer moves over it
+- **THEN** no slice tooltip is shown
+
+### Requirement: Compare column values for sorting [SWHJ9-R-0800]
 ID: SWHJ9-R-0800
 Recovered from: LDG-L1-4-005
+The system SHALL compare two values of a text column by their text ordering, giving `-1`, `1` or `0`. The system SHALL compare two values of a yes/no column so that equal values give `0`, and otherwise the true value is greater (`1`) than the false value (`-1`). The system SHALL compare values of any other column by their text form, giving `-1`, `1` or `0`.
 
-The system SHALL compare String columns by compareTo result normalised to `-1`, `1` or `0`. The system SHALL compare Boolean columns as: equal gives `0`; first true gives `1`; otherwise `-1` (false is less than true). The system SHALL compare any other column class by toString() values as strings giving `-1`, `1` or `0`. GIVEN a column class that is a Number subclass but not a direct subclass, or a Date subclass such as java.sql.Timestamp, WHEN compared THEN the system SHALL use the toString string comparison.
+#### Scenario: Text values
+- **GIVEN** values `apple` and `banana` in a text column
+- **WHEN** they are compared
+- **THEN** the result is -1
 
-#### Scenario: LDG-L1-4-005 behaviour observed
-ID: SWHJ9-R-0800.01
-- **GIVEN** a column class that is a Number subclass but not a direct subclass, or a Date subclass such as java.sql.Timestamp
-- **WHEN** compared
-- **THEN** the outcome stated in the requirement holds: The system SHALL compare String columns by compareTo result normalised to `-1`, `1` or `0`.
+#### Scenario: Yes/no values
+- **GIVEN** true and false in a yes/no column
+- **WHEN** true is compared with false
+- **THEN** the result is 1
 
-### Requirement: Behaviour LDG-L1-4-008: , WHEN the model changes, reallocate indexes, resort
+#### Scenario: Other values
+- **GIVEN** two values of another column type
+- **WHEN** they are compared
+- **THEN** their text forms are compared and the result is -1, 1 or 0
+
+### Requirement: Keep the table sorted when its data changes [SWHJ9-R-0801]
 ID: SWHJ9-R-0801
 Recovered from: LDG-L1-4-008
+WHEN the data of a sortable table changes, the system SHALL recompute the row order, sort again by the previously chosen sorting columns and direction, and then tell the table's listeners about the change. WHEN no sorting column has been chosen, the rows SHALL stay in their original order.
 
-The system SHALL, WHEN the model changes, reallocate indexes, resort, then forward the event to listeners. The re-sort SHALL use the previously chosen sorting columns and direction; GIVEN none chosen, order SHALL stay identity.
+#### Scenario: Data changes while sorted
+- **GIVEN** a table sorted by Amount descending
+- **WHEN** a new order is added to the data
+- **THEN** the rows are shown sorted by Amount descending including the new order
 
-#### Scenario: LDG-L1-4-008 behaviour observed
-ID: SWHJ9-R-0801.01
-- **GIVEN** none chosen, order SHALL stay identity.
-- **WHEN** the model changes, reallocate indexes, resort, then forward the event to listeners
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the model changes, reallocate indexes, resort, then forward the event to listeners. The re-sort SHALL use the previously chosen sorting columns and direction; GIVEN none chosen, order SHALL stay identity.
+#### Scenario: Data changes unsorted
+- **GIVEN** a table with no sorting column chosen
+- **WHEN** the data changes
+- **THEN** the rows are in their original order
 
-### Requirement: Behaviour LDG-L1-4-015: , WHEN a value is written, check the
+### Requirement: Write a value through the sorted table [SWHJ9-R-0803]
 ID: SWHJ9-R-0803
 Recovered from: LDG-L1-4-015
+WHEN a value is written to a sorted table, the system SHALL first check that the sorted view matches the underlying data, printing a message when it does not, and then write the value to the underlying data at the row that the displayed row stands for.
 
-The system SHALL, WHEN a value is written, check the model first (printing the message on mismatch), then write to the model at the mapped row.
+#### Scenario: Write in sorted view
+- **GIVEN** a table sorted so that displayed row 0 is underlying row 3
+- **WHEN** a value is written to displayed row 0
+- **THEN** the value is stored in underlying row 3
 
-#### Scenario: LDG-L1-4-015 behaviour observed
-ID: SWHJ9-R-0803.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a value is written, check the model first (printing the message on mismatch), then write to the model at the mapped row.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a value is written, check the model first (printing the message on mismatch), then write to the model at the mapped row.
-
-### Requirement: Behaviour LDG-L1-4-019: , WHEN the click count is exactly 1
+### Requirement: Sort by clicking a column header [SWHJ9-R-0804]
 ID: SWHJ9-R-0804
 Recovered from: LDG-L1-4-019
+WHEN a column header is clicked exactly once and the click is on a column, the system SHALL sort by that column ascending, or descending when the shift key is held. The table SHALL be redrawn on every click.
 
-The system SHALL, WHEN the click count is exactly `1` and the column is not `-1`, sort ascending when the shift mask is `0`, else descending. The system SHALL repaint on every click regardless.
+#### Scenario: Plain click
+- **GIVEN** a table with a header
+- **WHEN** the Date header is clicked once without shift
+- **THEN** the rows are sorted by Date ascending
 
-#### Scenario: LDG-L1-4-019 behaviour observed
-ID: SWHJ9-R-0804.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the click count is exactly `1` and the column is not `-1`, sort ascending when the shift mask is `0`, else descending
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the click count is exactly `1` and the column is not `-1`, sort ascending when the shift mask is `0`, else descending.
+#### Scenario: Shift click
+- **GIVEN** a table with a header
+- **WHEN** the Date header is clicked once with shift held
+- **THEN** the rows are sorted by Date descending
 
-### Requirement: Behaviour LDG-L10-1-003: , GIVEN no session exists, WHEN a request
+#### Scenario: Double click
+- **GIVEN** a table with a header
+- **WHEN** a header is double clicked
+- **THEN** the sort does not change and the table is redrawn
+
+### Requirement: Refuse requests without a session [SWHJ9-R-0805]
 ID: SWHJ9-R-0805
 Recovered from: LDG-L10-1-003
+WHEN a request arrives and no session exists, the system SHALL reply as XML with content type `text/xml`, holding the message `Session Timed Out; Please exit and login as admin from the login page` as an error inside the reply, and SHALL not process the request. WHEN a session exists, the system SHALL process the request body and reply as XML with content type `text/xml`.
 
-The system SHALL, GIVEN no session exists, WHEN a request is received, write the header plus `<Error>Session Timed Out; Please exit and login as admin from the login page</Error>` inside Response, without setting the content type, and not process the request. The system SHALL, GIVEN a session exists, set the content type to `text/xml`, read the request body line by line appending `\n` after each line until end of input, then write the processed response.
-
-#### Scenario: LDG-L10-1-003 behaviour observed
-ID: SWHJ9-R-0805.01
+#### Scenario: No session
 - **GIVEN** no session exists
-- **WHEN** a request is received, write the header plus `<Error>Session Timed Out; Please exit and login as admin from the login page</Error>` inside Response, without setting the content type, and not process the request
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN no session exists, WHEN a request is received, write the header plus `<Error>Session Timed Out; Please exit and login as admin from the login page</Error>` inside Response, without setting the content type, and not process the request.
+- **WHEN** a request arrives
+- **THEN** the reply has content type text/xml, holds the error `Session Timed Out; Please exit and login as admin from the login page`, and the request is not processed
 
-### Requirement: Behaviour LDG-L10-1-004: , GIVEN the orders listing returns null (no
+#### Scenario: With session
+- **GIVEN** a session exists
+- **WHEN** a request arrives
+- **THEN** it is processed and the reply has content type text/xml
+
+### Requirement: Reply to an orders listing request [SWHJ9-R-0806]
 ID: SWHJ9-R-0806
 Recovered from: LDG-L10-1-004
+WHEN the order listing for a requested status fails, the system SHALL return an XML error reply that names the failure. WHEN there are no orders for the requested status, the system SHALL return a normal reply with a total count of zero. The system SHALL never output the text 'null' as a reply. The status and order values placed in the XML reply SHALL be escaped.
 
-The system SHALL, GIVEN the orders listing returns null (no orders or a back-end admin exception), WHEN the request is processed, print the string `null` to the client with no XML error reply.
+#### Scenario: Listing fails
+- **GIVEN** the back end cannot list orders
+- **WHEN** an administrator client asks for the orders of a status
+- **THEN** the reply is an XML error reply naming the failure and does not contain the text 'null'
 
-#### Scenario: LDG-L10-1-004 behaviour observed
-ID: SWHJ9-R-0806.01
-- **GIVEN** the orders listing returns null (no orders or a back-end admin exception)
-- **WHEN** the request is processed, print the string `null` to the client with no XML error reply.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN the orders listing returns null (no orders or a back-end admin exception), WHEN the request is processed, print the string `null` to the client with no XML error reply.
+#### Scenario: No orders for the status
+- **GIVEN** no order has the requested status
+- **WHEN** the orders of that status are requested
+- **THEN** the reply is a normal reply with a total count of 0
 
-### Requirement: Behaviour LDG-L10-1-007: , WHEN orders for the requested Status are
+#### Scenario: Special characters are escaped
+- **GIVEN** a status value or order value contains the characters < and &
+- **WHEN** the orders are returned
+- **THEN** those characters appear escaped in the XML and the XML stays well formed
+
+### Requirement: Return the orders of a status as XML [SWHJ9-R-0807]
 ID: SWHJ9-R-0807
 Recovered from: LDG-L10-1-007
+WHEN orders of the requested status are found, the system SHALL reply with `<Type>GETORDERS</Type>`, `<Status>`, `<TotalCount>`, and for each order an `<Order>` holding `<OrderId>`, `<UserId>`, `<OrderDate>`, `<OrderAmount>` and `<OrderStatus>`, ending with `</Response>`. WHEN no orders have the status, the system SHALL return this reply as a valid response with zero orders. WHEN the orders cannot be retrieved, the system SHALL return a clear error response with a failure status. All values placed in the XML SHALL be escaped.
 
-The system SHALL, WHEN orders for the requested `Status` are null, return null with no response body. The system SHALL, WHEN orders are found, reply with `<Type>GETORDERS</Type>`, `<Status>`, `<TotalCount>`, and per `<Order>` the `<OrderId>`, `<UserId>`, `<OrderDate>`, `<OrderAmount>` and `<OrderStatus>`, ending with `</Response>`. The system SHALL, WHEN an admin back-end exception occurs while getting orders, print the stack trace and return null. The system SHALL append Status and order values to the XML without escaping.
+#### Scenario: Orders found
+- **GIVEN** two orders have status PENDING
+- **WHEN** the orders of status PENDING are requested
+- **THEN** the reply holds GETORDERS, the status, a total count of 2 and two order entries each with order id, user id, order date, order amount and order status
 
-#### Scenario: LDG-L10-1-007 behaviour observed
-ID: SWHJ9-R-0807.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** orders for the requested `Status` are null, return null with no response body
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN orders for the requested `Status` are null, return null with no response body.
+#### Scenario: No orders found
+- **GIVEN** no order has the requested status
+- **WHEN** the orders of that status are requested
+- **THEN** the reply is valid, has a total count of 0 and no order entries
 
-### Requirement: Behaviour LDG-L2-1-001: , when determining chart values, start the maximum
+#### Scenario: Retrieval fails
+- **GIVEN** the back end cannot retrieve orders
+- **WHEN** the orders are requested
+- **THEN** the reply is an error response with a failure status
+
+#### Scenario: Values are escaped
+- **GIVEN** an order value contains the character &
+- **WHEN** the orders are returned
+- **THEN** the character appears escaped in the XML
+
+### Requirement: Scale the bar chart vertical axis [SWHJ9-R-0808]
 ID: SWHJ9-R-0808
 Recovered from: LDG-L2-1-001
+The system SHALL take as the maximum value the largest orders count among all categories, starting from 0. The system SHALL set the interval between vertical axis ticks to the maximum value divided by (number of ticks - 1). The vertical axis labels SHALL start at 0 at the bottom and increase by that interval at each tick, shown as decimal numbers. The width reserved for the vertical axis labels SHALL be based on the widest label among the ticks actually drawn.
 
-The system SHALL, when determining chart values, start the maximum value at `0f` and set it to the largest orders count among all keys; set the y-axis tick interval to the maximum value divided by (number of ticks - 1); find the widest y-axis label string width by iterating over the keys (not the tick count), with label values starting at `0f` and increasing by the tick interval and rendered as float strings.
+#### Scenario: Interval from the largest count
+- **GIVEN** the largest orders count is 40 and 5 ticks are configured
+- **WHEN** the bar chart is drawn
+- **THEN** the vertical axis labels are 0.0, 10.0, 20.0, 30.0 and 40.0
 
-#### Scenario: LDG-L2-1-001 behaviour observed
-ID: SWHJ9-R-0808.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when determining chart values, start the maximum value at `0f` and set it to the largest orders count among all keys; set the y-axis tick interval to the maximum value divided by (number of ticks - 1); find the widest y-axis label string width by iterating over the keys (not the tick count), with label values starting at `0f` and increasing by the tick interval and rendered as float strings.
+#### Scenario: Few categories, many ticks
+- **GIVEN** 2 categories and 5 ticks
+- **WHEN** the chart is drawn
+- **THEN** all 5 tick labels fit in the reserved label width
 
-### Requirement: Behaviour LDG-L2-1-003: return false for a point hit-test when there
+#### Scenario: Many categories, few ticks
+- **GIVEN** 8 categories and 3 ticks whose widest label is narrow
+- **WHEN** the chart is drawn
+- **THEN** the reserved label width fits the widest of the 3 drawn labels and not the number of categories
+
+### Requirement: Show a tooltip with the order count of a bar [SWHJ9-R-0809]
 ID: SWHJ9-R-0809
 Recovered from: LDG-L2-1-003
+WHEN the pointer is over one or more bars of the bar chart, the system SHALL show a tooltip with the order count of the bar, truncated to a whole number, followed by ` orders`. WHEN several bars contain the pointer, the system SHALL show the text of the last such bar. WHEN the chart has no bars, or the pointer is over no bar, the system SHALL show no bar tooltip.
 
-The system SHALL return false for a point hit-test when there are no bars. GIVEN bars exist WHEN a point is tested THEN the system SHALL check every bar containing the point (not stopping at the first match), set the tooltip to the order count truncated to an integer followed by ` orders` for each matching bar (last match wins), and return true.
+#### Scenario: Pointer over a bar
+- **GIVEN** a bar with order count 5.0
+- **WHEN** the pointer is over that bar
+- **THEN** the tooltip reads '5 orders'
 
-#### Scenario: LDG-L2-1-003 behaviour observed
-ID: SWHJ9-R-0809.01
-- **GIVEN** bars exist
-- **WHEN** a point is tested
-- **THEN** the outcome stated in the requirement holds: The system SHALL return false for a point hit-test when there are no bars.
+#### Scenario: Overlapping bars
+- **GIVEN** two bars both contain the pointer, with counts 3.0 and 7.0 in drawing order
+- **WHEN** the pointer is over the overlap
+- **THEN** the tooltip reads '7 orders'
 
-### Requirement: Behaviour LDG-L2-1-006: , on construction of the data source, assign
+#### Scenario: No bars
+- **GIVEN** the chart has no bars
+- **WHEN** the pointer moves over the chart
+- **THEN** no tooltip is shown
+
+### Requirement: Report a failed server connection [SWHJ9-R-0810]
 ID: SWHJ9-R-0810
 Recovered from: LDG-L2-1-006
+WHEN the connection to the store server cannot be set up, the system SHALL tell the user that the connection failed, SHALL log the cause, and SHALL NOT continue with an unusable connection.
 
-The system SHALL, on construction of the data source, assign the parent only after setup completes. GIVEN an exception is caught WHEN constructing THEN the exception SHALL only be printed as a stack trace and the parent and server SHALL remain null.
+#### Scenario: Connection cannot be set up
+- **GIVEN** the store server address cannot be used
+- **WHEN** the admin client starts and tries to connect
+- **THEN** the user is told the connection failed and no data is requested through that connection
 
-#### Scenario: LDG-L2-1-006 behaviour observed
-ID: SWHJ9-R-0810.01
-- **GIVEN** an exception is caught
-- **WHEN** constructing
-- **THEN** the outcome stated in the requirement holds: The system SHALL, on construction of the data source, assign the parent only after setup completes.
-
-### Requirement: Screen LDG-L2-2-005: present the orders view table with a sorter
+### Requirement: Present the non-pending orders table [SWHJ9-R-0811]
 ID: SWHJ9-R-0811
 Recovered from: LDG-L2-2-005
+The system SHALL present the orders table of the view of non-pending orders in a scrollable area with an etched border. The user SHALL be able to sort it by clicking a column header and to select rows. The user SHALL NOT be able to reorder the columns.
 
-The system SHALL present the orders view table with a sorter, sorting by header click, columns not reorderable, row selection allowed and an etched border, inside a scroll pane. No cell editor is set on it; read-only is not enforced by this code and depends on the table model.
+#### Scenario: Sort by header click
+- **GIVEN** the orders table shows several orders
+- **WHEN** the user clicks a column header
+- **THEN** the rows are sorted by that column
 
-#### Scenario: LDG-L2-2-005 behaviour observed
-ID: SWHJ9-R-0811.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL present the orders view table with a sorter, sorting by header click, columns not reorderable, row selection allowed and an etched border, inside a scroll pane. No cell editor is set on it; read-only is not enforced by this code and depends on the table model.
+#### Scenario: Columns fixed
+- **GIVEN** the orders table is shown
+- **WHEN** the user drags a column header to another position
+- **THEN** the column order does not change
 
-### Requirement: Screen LDG-L2-2-007: , WHEN the about dialog has not yet
+#### Scenario: Select a row
+- **GIVEN** the orders table shows orders
+- **WHEN** the user clicks a row
+- **THEN** the row is selected
+
+### Requirement: Show the About dialog [SWHJ9-R-0812]
 ID: SWHJ9-R-0812
 Recovered from: LDG-L2-2-007
+WHEN the user chooses About, the system SHALL show a modal dialog with the about title and the about message, centered relative to the application window. WHEN the dialog was shown before and the user chooses About again, the system SHALL show it again, centered relative to the window.
 
-The system SHALL, WHEN the about dialog has not yet been created, create it with the title `About.title` and message `About.message`, center it relative to the window and show it. GIVEN the about dialog already exists, WHEN about is invoked, THEN the system SHALL reuse it, re-center it and show it again. The dialog is created modal (`true`).
+#### Scenario: First time
+- **GIVEN** About has not been chosen yet
+- **WHEN** the user chooses About
+- **THEN** a modal dialog with the about title and message appears centered on the window
 
-#### Scenario: LDG-L2-2-007 behaviour observed
-ID: SWHJ9-R-0812.01
-- **GIVEN** the about dialog already exists
-- **WHEN** the about dialog has not yet been created, create it with the title `About.title` and message `About.message`, center it relative to the window and show it
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the about dialog has not yet been created, create it with the title `About.title` and message `About.message`, center it relative to the window and show it.
+#### Scenario: Second time
+- **GIVEN** the About dialog was shown and closed
+- **WHEN** the user chooses About again
+- **THEN** the dialog appears again centered on the window
 
-### Requirement: Behaviour LDG-L2-2-008: use the first character of the localized string
+### Requirement: Keyboard shortcut of a label [SWHJ9-R-0813]
 ID: SWHJ9-R-0813
 Recovered from: LDG-L2-2-008
+The system SHALL use the first character of a label as its keyboard mnemonic. WHEN a label has no text, the system SHALL use no keyboard mnemonic for it and continue normally without error.
 
-The system SHALL use the first character of the localized string for a key as its mnemonic. GIVEN the localized string is empty, WHEN the mnemonic is requested, THEN a StringIndexOutOfBounds error occurs, is not handled and propagates to the caller.
+#### Scenario: Label with text
+- **GIVEN** a button label 'Approve'
+- **WHEN** the button is shown
+- **THEN** its keyboard mnemonic is 'A'
 
-#### Scenario: LDG-L2-2-008 behaviour observed
-ID: SWHJ9-R-0813.01
-- **GIVEN** the localized string is empty
-- **WHEN** the mnemonic is requested
-- **THEN** the outcome stated in the requirement holds: The system SHALL use the first character of the localized string for a key as its mnemonic.
+#### Scenario: Label without text
+- **GIVEN** a label whose text is empty
+- **WHEN** the label is shown
+- **THEN** it has no mnemonic and the application keeps working without error
 
-### Requirement: Behaviour LDG-L2-2-009: return -1 after printing the stack trace WHEN
+### Requirement: Reject an unreadable whole-number setting [SWHJ9-R-0814]
 ID: SWHJ9-R-0814
 Recovered from: LDG-L2-2-009
+WHEN a configured whole-number value cannot be read or is not a whole number, the system SHALL report a clear error (or an explicit 'no value') instead of using a substitute number, and SHALL record the failure in the log.
 
-The system SHALL return `-1` after printing the stack trace WHEN reading the localized string throws or its value is not an integer (number format error or any other exception); the default result is `-1`.
+#### Scenario: Value is not a number
+- **GIVEN** a setting whose value is 'abc' but a whole number is expected
+- **WHEN** the value is read
+- **THEN** a clear error is reported, the failure is logged and no substitute number is used
 
-#### Scenario: LDG-L2-2-009 behaviour observed
-ID: SWHJ9-R-0814.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** reading the localized string throws or its value is not an integer (number format error or any other exception); the default result is `-1`.
-- **THEN** the outcome stated in the requirement holds: The system SHALL return `-1` after printing the stack trace WHEN reading the localized string throws or its value is not an integer (number format error or any other exception); the default result is `-1`.
+#### Scenario: Value cannot be read
+- **GIVEN** a setting that cannot be read
+- **WHEN** the value is read
+- **THEN** a clear error or an explicit no-value result is returned and the failure is logged
 
-### Requirement: Behaviour LDG-L2-7-006: , WHEN an administrator requests orders of a
+### Requirement: Get orders of a status for an administrator [SWHJ9-R-0815]
 ID: SWHJ9-R-0815
 Recovered from: LDG-L2-7-006
+WHEN an administrator requests the orders of a given status, the system SHALL return the orders found with that status without removing duplicates. WHEN the lookup fails, the system SHALL pass the failure on to the caller.
 
-The system SHALL, WHEN an administrator requests orders of a given status, return the collection returned by the Manager finder for that status, with no distinctness enforced. GIVEN the finder fails THEN the finder error propagates.
+#### Scenario: Orders found
+- **GIVEN** three orders have status DENIED
+- **WHEN** the orders of status DENIED are requested
+- **THEN** all three are returned
 
-#### Scenario: LDG-L2-7-006 behaviour observed
-ID: SWHJ9-R-0815.01
-- **GIVEN** the finder fails
-- **WHEN** an administrator requests orders of a given status, return the collection returned by the Manager finder for that status, with no distinctness enforced
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN an administrator requests orders of a given status, return the collection returned by the Manager finder for that status, with no distinctness enforced.
+#### Scenario: Lookup fails
+- **GIVEN** the order lookup fails
+- **WHEN** the orders of a status are requested
+- **THEN** the caller receives the failure
 
-### Requirement: Behaviour LDG-L3-1-001: read the bar chart tic count from the
-ID: SWHJ9-R-0816
-Recovered from: LDG-L3-1-001
-
-The system SHALL read the bar chart tic count from the setting `BarChart.numTics` as an integer; the `-1` fallback is not shown in the code.
-
-#### Scenario: LDG-L3-1-001 behaviour observed
-ID: SWHJ9-R-0816.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL read the bar chart tic count from the setting `BarChart.numTics` as an integer; the `-1` fallback is not shown in the code.
-
-### Requirement: Behaviour LDG-L3-1-008: GIVEN a refresh fails WHEN the exception is
-ID: SWHJ9-R-0817
-Recovered from: LDG-L3-1-008
-
-GIVEN a refresh fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; the dialog and exit code 1 are not visible in this code.
-
-#### Scenario: LDG-L3-1-008 behaviour observed
-ID: SWHJ9-R-0817.01
-- **GIVEN** a refresh fails
-- **WHEN** the exception is handled
-- **THEN** the outcome stated in the requirement holds: GIVEN a refresh fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; the dialog and exit code 1 are not visible in this code.
-
-### Requirement: Behaviour LDG-L3-1-013: GIVEN an update fails WHEN the exception is
-ID: SWHJ9-R-0818
-Recovered from: LDG-L3-1-013
-
-GIVEN an update fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; dialog and exit code 1 are not shown here.
-
-#### Scenario: LDG-L3-1-013 behaviour observed
-ID: SWHJ9-R-0818.01
-- **GIVEN** an update fails
-- **WHEN** the exception is handled
-- **THEN** the outcome stated in the requirement holds: GIVEN an update fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; dialog and exit code 1 are not shown here.
-
-### Requirement: Behaviour LDG-L3-1-015: GIVEN a chart refresh fails WHEN the exception
-ID: SWHJ9-R-0819
-Recovered from: LDG-L3-1-015
-
-GIVEN a chart refresh fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; dialog and exit code 1 are not shown here.
-
-#### Scenario: LDG-L3-1-015 behaviour observed
-ID: SWHJ9-R-0819.01
-- **GIVEN** a chart refresh fails
-- **WHEN** the exception is handled
-- **THEN** the outcome stated in the requirement holds: GIVEN a chart refresh fails WHEN the exception is handled THEN the system SHALL print the stack trace and report a fatal server error with the exception message; dialog and exit code 1 are not shown here.
-
-### Requirement: Screen LDG-L3-1-016: show a menu bar with a File menu
+### Requirement: Show the menu bar [SWHJ9-R-0820]
 ID: SWHJ9-R-0820
 Recovered from: LDG-L3-1-016
+The system SHALL show a menu bar with a File menu, with its keyboard mnemonic, containing the Exit action with its keyboard mnemonic. The Orders menu item SHALL show a tooltip with the short description of the orders action. The Sales menu item SHALL show no tooltip.
 
-The system SHALL show a menu bar with a File menu (name `FileAction.name`, mnemonic `FileAction.mnemonic`) containing the exit action with mnemonic `ExitAction.mnemonic`. The system SHALL set a tooltip only on the Orders item (from the orders action short description); Sales has none.
+#### Scenario: File menu
+- **GIVEN** the admin client is open
+- **WHEN** the user opens the File menu
+- **THEN** it contains the Exit action with its mnemonic
 
-#### Scenario: LDG-L3-1-016 behaviour observed
-ID: SWHJ9-R-0820.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL show a menu bar with a File menu (name `FileAction.name`, mnemonic `FileAction.mnemonic`) containing the exit action with mnemonic `ExitAction.mnemonic`.
+#### Scenario: Orders tooltip
+- **GIVEN** the admin client is open
+- **WHEN** the pointer rests on the Orders menu item
+- **THEN** a tooltip with the orders short description appears
 
-### Requirement: Behaviour LDG-L3-1-018: GIVEN keys are null THEN the system SHALL
+#### Scenario: Sales has no tooltip
+- **GIVEN** the admin client is open
+- **WHEN** the pointer rests on the Sales menu item
+- **THEN** no tooltip appears
+
+### Requirement: Draw the sales pie chart [SWHJ9-R-0821]
 ID: SWHJ9-R-0821
 Recovered from: LDG-L3-1-018
+WHEN there are no categories, the system SHALL draw nothing. Otherwise the system SHALL compute each category's percentage as revenue / total revenue * `100`. WHEN total revenue is zero, every percentage SHALL be treated as 0 and no slices SHALL be drawn, so no invalid value is shown. The pie diameter SHALL be the smaller of the chart width and height; WHEN width and height differ, the pie SHALL be offset by (height - width) / 2 as truncated integer division, and WHEN they are equal there SHALL be no offset. The system SHALL draw slices starting at angle `0`, each with an extent of percentage * `360` / `100`, filled with the colour at position i modulo the number of slices from the colour list, outlined in black, and then draw the legend.
 
-GIVEN keys are null THEN the system SHALL draw nothing. GIVEN keys are present THEN the system SHALL compute each percentage as revenue / totalRevenue * `100`; a zero total gives non-finite values. GIVEN width differs from height THEN the system SHALL size the pie to the smaller dimension with offset (height-width)/2 as truncated integer division, and no offset when equal. WHEN drawing slices THEN the system SHALL start at angle `0`, give each slice extent percentage*`360`/`100`, fill with colorList[i % percentages.length], outline in black, then render the legend.
+#### Scenario: No categories
+- **GIVEN** the chart has no categories
+- **WHEN** it is drawn
+- **THEN** nothing is drawn
 
-#### Scenario: LDG-L3-1-018 behaviour observed
-ID: SWHJ9-R-0821.01
-- **GIVEN** keys are null
-- **WHEN** drawing slices
-- **THEN** the outcome stated in the requirement holds: GIVEN keys are null THEN the system SHALL draw nothing.
+#### Scenario: Two slices
+- **GIVEN** revenues 25 and 75
+- **WHEN** the chart is drawn
+- **THEN** slices of 25% and 75% (90 and 270 degrees) start at angle 0, are outlined in black and the legend follows
 
-### Requirement: Screen LDG-L4-1-006: , WHEN the order approval button panel is
+#### Scenario: Zero total revenue
+- **GIVEN** all revenues are 0
+- **WHEN** the chart is drawn
+- **THEN** no slices are drawn and no invalid value is shown
+
+#### Scenario: Non-square area
+- **GIVEN** width 200 and height 300
+- **WHEN** the chart is drawn
+- **THEN** the pie diameter is 200 and it is offset by 50
+
+### Requirement: Show the order approval buttons [SWHJ9-R-0823]
 ID: SWHJ9-R-0823
 Recovered from: LDG-L4-1-006
+WHEN the order approval panel is shown, the system SHALL show the buttons Approve, Deny and Commit in that order, laid out in a row, with labels and keyboard mnemonics taken from the localized texts.
 
-The system SHALL, WHEN the order approval button panel is created, show Approve, Deny and Commit buttons in that order in a flow layout, with labels and mnemonics taken from localized resources. No error path is shown in this code.
+#### Scenario: Button order
+- **GIVEN** the approval panel is shown
+- **WHEN** the user looks at the buttons
+- **THEN** they appear in a row as Approve, Deny, Commit
 
-#### Scenario: LDG-L4-1-006 behaviour observed
-ID: SWHJ9-R-0823.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the order approval button panel is created, show Approve, Deny and Commit buttons in that order in a flow layout, with labels and mnemonics taken from localized resources
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the order approval button panel is created, show Approve, Deny and Commit buttons in that order in a flow layout, with labels and mnemonics taken from localized resources. No error path is shown in this code.
+#### Scenario: Mnemonics
+- **GIVEN** the approval panel is shown
+- **WHEN** the user uses the mnemonic of a button
+- **THEN** the button is activated
 
-### Requirement: Behaviour LDG-L4-1-007: , WHEN Approve is clicked, set the value
+### Requirement: Approve selected orders [SWHJ9-R-0824]
 ID: SWHJ9-R-0824
 Recovered from: LDG-L4-1-007
+WHEN the user clicks Approve, the system SHALL set the status of each selected row of the approval table to APPROVED and redraw the table after each row. WHEN no row is selected, nothing SHALL happen.
 
-The system SHALL, WHEN Approve is clicked, set the value in column index `4` to `APPROVED` for each selected table row and repaint the table after each row. GIVEN no selection, THEN nothing happens.
+#### Scenario: Approve two rows
+- **GIVEN** two rows are selected
+- **WHEN** the user clicks Approve
+- **THEN** both rows show status APPROVED
 
-#### Scenario: LDG-L4-1-007 behaviour observed
-ID: SWHJ9-R-0824.01
-- **GIVEN** no selection
-- **WHEN** Approve is clicked, set the value in column index `4` to `APPROVED` for each selected table row and repaint the table after each row
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN Approve is clicked, set the value in column index `4` to `APPROVED` for each selected table row and repaint the table after each row.
+#### Scenario: No selection
+- **GIVEN** no row is selected
+- **WHEN** the user clicks Approve
+- **THEN** nothing changes
 
-### Requirement: Behaviour LDG-L4-1-008: , WHEN Deny is clicked, set the value
+### Requirement: Deny selected orders [SWHJ9-R-0825]
 ID: SWHJ9-R-0825
 Recovered from: LDG-L4-1-008
+WHEN the user clicks Deny, the system SHALL set the status of each selected row of the approval table to DENIED and redraw the table after each row. WHEN no row is selected, nothing SHALL happen.
 
-The system SHALL, WHEN Deny is clicked, set the value in column index `4` to `DENIED` for each selected table row and repaint the table after each row. GIVEN no selection, THEN nothing happens.
+#### Scenario: Deny two rows
+- **GIVEN** two rows are selected
+- **WHEN** the user clicks Deny
+- **THEN** both rows show status DENIED
 
-#### Scenario: LDG-L4-1-008 behaviour observed
-ID: SWHJ9-R-0825.01
-- **GIVEN** no selection
-- **WHEN** Deny is clicked, set the value in column index `4` to `DENIED` for each selected table row and repaint the table after each row
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN Deny is clicked, set the value in column index `4` to `DENIED` for each selected table row and repaint the table after each row.
+#### Scenario: No selection
+- **GIVEN** no row is selected
+- **WHEN** the user clicks Deny
+- **THEN** nothing changes
 
-### Requirement: Screen LDG-L5-1-001: , when the bar chart panel is built
+### Requirement: Lay out the bar chart panel [SWHJ9-R-0826]
 ID: SWHJ9-R-0826
 Recovered from: LDG-L5-1-001
+WHEN the bar chart panel is shown, the system SHALL show at the top a label made of the bar chart description text, a space and the 'from' text, a start date field, a 'to' label and an end date field, both date fields filled from the chart's start and end dates, and a submit button labelled with the submit button text in that same top area. The bar chart SHALL fill the centre.
 
-The system SHALL, when the bar chart panel is built, show a north panel containing a label made of the `BarChart.description` text, a space and the `Chart.from` text, a start date field, a `Chart.to` label and an end date field, both date fields initialised from the model dates. The system SHALL add a submit button labelled with the `SubmitButton.text` text to that north panel (not placed separately) and place the bar chart in the center.
+#### Scenario: Top area
+- **GIVEN** the chart has start 1/1/2001 and end 12/31/2002
+- **WHEN** the panel is shown
+- **THEN** the top area shows the description label, the two date fields with those dates, and the submit button
 
-#### Scenario: LDG-L5-1-001 behaviour observed
-ID: SWHJ9-R-0826.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the bar chart panel is built, show a north panel containing a label made of the `BarChart.description` text, a space and the `Chart.from` text, a start date field, a `Chart.to` label and an end date field, both date fields initialised from the model dates.
+#### Scenario: Chart in centre
+- **GIVEN** the panel is shown
+- **WHEN** the user looks below the top area
+- **THEN** the bar chart fills the centre
 
-### Requirement: Screen LDG-L7-1-002: wire listeners so that the client listens to
+### Requirement: Keep screens in step with data and action state [SWHJ9-R-0827]
 ID: SWHJ9-R-0827
 Recovered from: LDG-L7-1-002
+WHEN order data changes, the orders view and the approval panel SHALL update. WHEN pie chart data changes, the pie chart panel SHALL update. WHEN bar chart data changes, the bar chart panel SHALL update. WHEN actions are disabled or enabled, the client, the approval panel, the pie chart panel and the bar chart panel SHALL all disable or enable their controls. WHEN the admin client is first shown, the Orders tabs SHALL be shown and the Sales tabs SHALL NOT be shown until the user chooses Sales.
 
-The system SHALL wire listeners so that the client listens to enable/disable actions; the orders view panel to order data changes; the approve panel to order data changes and enable/disable; the pie chart panel to pie data changes and enable/disable; the bar chart panel to bar data changes and enable/disable. GIVEN the admin client UI is created THEN the sales tabbed pane (pie and bar charts) is built but not added to the content pane by this creation step.
+#### Scenario: Order data changes
+- **GIVEN** the orders views are open
+- **WHEN** order data changes
+- **THEN** both the orders view and the approval panel show the new data
 
-#### Scenario: LDG-L7-1-002 behaviour observed
-ID: SWHJ9-R-0827.01
-- **GIVEN** the admin client UI is created
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL wire listeners so that the client listens to enable/disable actions; the orders view panel to order data changes; the approve panel to order data changes and enable/disable; the pie chart panel to pie data changes and enable/disable; the bar chart panel to bar data changes and enable/disable.
+#### Scenario: Actions disabled
+- **GIVEN** a refresh is in progress
+- **WHEN** actions are disabled
+- **THEN** the controls of the client and of all four panels are disabled until actions are enabled
 
-### Requirement: Behaviour LDG-L7-1-006: , when orders of a given status are
+#### Scenario: Initial screen
+- **GIVEN** the admin client has just started
+- **WHEN** it is shown
+- **THEN** the Orders tabs are visible and the Sales tabs are not
+
+### Requirement: List the orders of a status with details [SWHJ9-R-0828]
 ID: SWHJ9-R-0828
 Recovered from: LDG-L7-1-006
+WHEN the orders of a given status are requested, the system SHALL return for each order of that status the order id, user id, date, value and the requested status. The order date SHALL be shown in a standard, locale-appropriate date format with consistent zero padding.
 
-The system SHALL, when orders of a given status are requested, find for each manager entry returned by the process manager for that status the purchase order by order id, and add an order detail with po id, user id, date, value and the requested status (not read from the order). The system SHALL format the order date as month/day/year with no zero padding, using `(month+1)/date/(year+1900)` with `/` separators.
+#### Scenario: Order details
+- **GIVEN** an order with id 7, user 'j2ee', value 12.5 and status PENDING
+- **WHEN** the PENDING orders are requested
+- **THEN** the list holds an entry with id 7, user j2ee, its date, value 12.5 and status PENDING
 
-#### Scenario: LDG-L7-1-006 behaviour observed
-ID: SWHJ9-R-0828.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when orders of a given status are requested, find for each manager entry returned by the process manager for that status the purchase order by order id, and add an order detail with po id, user id, date, value and the requested status (not read from the order).
+#### Scenario: Date format
+- **GIVEN** an order placed on 3 February 2002
+- **WHEN** the orders are listed
+- **THEN** the date is shown in the standard format of the locale with zero padding applied consistently
 
-### Requirement: Behaviour LDG-L7-1-007: , GIVEN a purchase order or orders cannot
+### Requirement: Fail when orders of a status cannot be found [SWHJ9-R-0829]
 ID: SWHJ9-R-0829
 Recovered from: LDG-L7-1-007
+WHEN a purchase order or the orders of a status cannot be found, the system SHALL fail with the message `Unable to find PurchaseOrders of given status : ` followed by the message of the lookup failure, and SHALL also write the lookup message to the error log as `finder Ex while getOrdByStat :` followed by the message. For a chart request the log line SHALL start with `finder Ex while getChart :`.
 
-The system SHALL, GIVEN a purchase order or orders cannot be found, throw a facade exception with message `Unable to find PurchaseOrders of given status : ` followed by the finder message, and also write the finder message to standard error as `finder Ex while getOrdByStat :` followed by the message (getChartInfo writes `finder Ex while getChart :`).
+#### Scenario: Orders not found
+- **GIVEN** the lookup of orders of a status fails with message 'x'
+- **WHEN** the orders are requested
+- **THEN** the request fails with 'Unable to find PurchaseOrders of given status : x' and the log holds 'finder Ex while getOrdByStat :' followed by x
 
-#### Scenario: LDG-L7-1-007 behaviour observed
-ID: SWHJ9-R-0829.01
-- **GIVEN** a purchase order or orders cannot be found, throw a facade exception with message `Unable to find PurchaseOrders of given status : ` followed by the finder message, and also write the finder message to standard error as `finder Ex while getOrdByStat :` followed by the message (getChartInfo writes `finder Ex while getChart :`).
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN a purchase order or orders cannot be found, throw a facade exception with message `Unable to find PurchaseOrders of given status : ` followed by the finder message, and also write the finder message to standard error as `finder Ex while getOrdByStat :` followed by the message (getChartInfo writes `finder Ex while getChart :`).
+#### Scenario: Chart lookup fails
+- **GIVEN** the lookup for a chart fails with message 'y'
+- **WHEN** chart data is requested
+- **THEN** the log holds 'finder Ex while getChart :' followed by y
 
-### Requirement: Behaviour LDG-L8-1-005: return the chart map from the OPC admin
+### Requirement: Return chart data to the caller [SWHJ9-R-0831]
 ID: SWHJ9-R-0831
 Recovered from: LDG-L8-1-005
+WHEN chart data is requested for a request type, start date, end date and category, the system SHALL return the chart data for them. WHEN the call to the back end fails or the back end reports an administration failure, the system SHALL log the failure and fail the request with an administration error carrying the original message.
 
-The system SHALL return the chart map from the OPC admin facade for the given request, start date, end date and category. GIVEN a remote exception THEN the system SHALL print the stack trace and raise an admin delegate error with the original message. GIVEN an OPC admin facade exception THEN the system SHALL print the stack trace and raise an admin delegate error with the original message.
+#### Scenario: Chart data returned
+- **GIVEN** sales exist in the date range
+- **WHEN** chart data is requested
+- **THEN** the chart data is returned
 
-#### Scenario: LDG-L8-1-005 behaviour observed
-ID: SWHJ9-R-0831.01
-- **GIVEN** a remote exception
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL return the chart map from the OPC admin facade for the given request, start date, end date and category.
+#### Scenario: Back end unreachable
+- **GIVEN** the call to the back end fails with message 'down'
+- **WHEN** chart data is requested
+- **THEN** the failure is logged and the request fails with an administration error with message 'down'
 
-### Requirement: Behaviour LDG-L9-1-001: , WHEN chart info is requested, read the
+#### Scenario: Administration failure
+- **GIVEN** the back end reports an administration failure with message 'bad'
+- **WHEN** chart data is requested
+- **THEN** the failure is logged and the request fails with an administration error with message 'bad'
+
+### Requirement: Reply to a chart information request [SWHJ9-R-0832]
 ID: SWHJ9-R-0832
 Recovered from: LDG-L9-1-001
+WHEN chart information is requested, the system SHALL read the values of `Start`, `End` and `ReqCategory` from the request and fetch chart data for the request type, start date, end date and category. All date problems in the request SHALL be caught and returned as a clear validation error, and the request SHALL NOT be processed with invalid dates. The reply SHALL start with `<?xml version="1.0" standalone="yes"?>` and `<Response>`, then echo `<Type>`…`</Type>`, `<Start>`…`</Start>` and `<End>`…`</End>`, each followed by a newline. WHEN the category is null, entries SHALL be named `Category` and an empty `<ReqCategory/>` followed by a newline SHALL be emitted. Otherwise entries SHALL be named `Item` and `<ReqCategory>`…`</ReqCategory>` followed by a newline SHALL hold the category. WHEN `ReqCategory` has no text, the category SHALL be null. The reply SHALL end with `</Response>` followed by a newline.
 
-The system SHALL, WHEN chart info is requested, read the `Start`, `End` and `ReqCategory` element values from the request and fetch chart data for the request type, start date, end date and category. The reply SHALL start with the reply header, then echo `<Type>`…`</Type>\n`, `<Start>`…`</Start>\n` and `<End>`…`</End>\n`. GIVEN category is null THEN entries SHALL be named `Category` and an empty `<ReqCategory/>\n` SHALL be emitted; otherwise entries SHALL be named `Item` and `<ReqCategory>`…`</ReqCategory>\n` SHALL hold the category. GIVEN the `ReqCategory` element has no text content THEN the category SHALL be null, giving `Category` entries and `<ReqCategory/>\n`. The reply SHALL be closed with `</Response>\n`.
+#### Scenario: Request without category
+- **GIVEN** a request with a start, an end and an empty ReqCategory
+- **WHEN** chart information is requested
+- **THEN** the reply echoes type, start and end, holds an empty ReqCategory and names entries Category
 
-#### Scenario: LDG-L9-1-001 behaviour observed
-ID: SWHJ9-R-0832.01
-- **GIVEN** category is null
-- **WHEN** chart info is requested, read the `Start`, `End` and `ReqCategory` element values from the request and fetch chart data for the request type, start date, end date and category
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN chart info is requested, read the `Start`, `End` and `ReqCategory` element values from the request and fetch chart data for the request type, start date, end date and category. The reply SHALL start with the reply header, then echo `<Type>`…`</Type>\n`, `<Start>`…`</Start>\n` and `<End>`…`</End>\n`.
+#### Scenario: Request with category
+- **GIVEN** a request with category Cats
+- **WHEN** chart information is requested
+- **THEN** the reply holds ReqCategory with Cats and names entries Item
 
-### Requirement: Behaviour LDG-L0-1-003: generate a JNLP document that starts with <?xml
+#### Scenario: Invalid date
+- **GIVEN** a request whose start date is 'abc'
+- **WHEN** chart information is requested
+- **THEN** a clear validation error is returned and no chart data is fetched
+
+### Requirement: Generate the launch document of the rich client [SWHJ9-R-2202]
 ID: SWHJ9-R-2202
 Recovered from: LDG-L0-1-003
+The system SHALL generate a Java Web Start launch document that starts with `<?xml version="1.0" encoding="UTF-8"?>` and a `<jnlp codebase="http://` element whose codebase is the request's server name and server port followed by `/admin">`. It SHALL hold an information block with `<title>Pet Store Admin Rich Client</title>`, `<vendor>J2EE BluePrints</vendor>`, `<description>Example of Java Web Start Enabled Rich Client For a J2EE application</description>` and an empty `<description kind="short"></description>`. It SHALL hold a resources block listing `<j2se version="1.4"/>`, `<j2se version="1.3"/>`, `<jar href="AdminApp.jar"/>`, `<jar href="jaxp.jar"/>` and `<jar href="crimson.jar"/>`. Every request-derived value placed in the document (server name, port, session id) SHALL be escaped for XML, so special characters appear as text and cannot change the document structure.
 
-The system SHALL generate a JNLP document that starts with `<?xml version="1.0" encoding="UTF-8"?>` and a `<jnlp codebase="http://` element whose codebase is built from the request's server name and server port followed by `/admin">`. The system SHALL include an information block with `<title>Pet Store Admin Rich Client</title>`, `<vendor>J2EE BluePrints</vendor>`, `<description>Example of Java Web Start Enabled Rich Client For a J2EE application</description>` and an empty `<description kind="short"></description>`. The system SHALL include a resources block listing `<j2se version="1.4"/>`, `<j2se version="1.3"/>`, `<jar href="AdminApp.jar"/>`, `<jar href="jaxp.jar"/>` and `<jar href="crimson.jar"/>`.
+#### Scenario: Normal request
+- **GIVEN** a request to server shop.example on port 8080
+- **WHEN** the launch document is requested
+- **THEN** it starts with the XML declaration and a jnlp element with codebase http://shop.example:8080/admin and holds the information and resources blocks
 
-#### Scenario: LDG-L0-1-003 behaviour observed
-ID: SWHJ9-R-2202.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL generate a JNLP document that starts with `<?xml version="1.0" encoding="UTF-8"?>` and a `<jnlp codebase="http://` element whose codebase is built from the request's server name and server port followed by `/admin">`.
+#### Scenario: Special characters in server name
+- **GIVEN** a request whose server name contains the characters " and <
+- **WHEN** the launch document is requested
+- **THEN** those characters appear escaped and the document structure is unchanged
 
-### Requirement: Behaviour LDG-L0-1-004: include in the JNLP an application-desc with main
-ID: SWHJ9-R-2203
-Recovered from: LDG-L0-1-004
-
-The system SHALL include in the JNLP an application-desc with main class `com.sun.j2ee.blueprints.admin.client.PetStoreAdminClient` and arguments `com.sun.j2ee.blueprints.admin.client.HttpPostPetStoreProxy`, the server name, the server port and the session id, creating a session if none exists so the client attaches to the session, closed by `</application-desc>` and `</jnlp>`.
-
-#### Scenario: LDG-L0-1-004 behaviour observed
-ID: SWHJ9-R-2203.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL include in the JNLP an application-desc with main class `com.sun.j2ee.blueprints.admin.client.PetStoreAdminClient` and arguments `com.sun.j2ee.blueprints.admin.client.HttpPostPetStoreProxy`, the server name, the server port and the session id, creating a session if none exists so the client attaches to the session, closed by `</application-desc>` and `</jnlp>`.
-
-### Requirement: Behaviour LDG-L0-1-005: GIVEN a GET request WHEN the admin request
+### Requirement: Show the landing page for a GET request [SWHJ9-R-2204]
 ID: SWHJ9-R-2204
 Recovered from: LDG-L0-1-005
+WHEN the admin request processor receives a GET request, the system SHALL show the admin landing page.
 
-GIVEN a GET request WHEN the admin request processor receives it THEN the system SHALL forward to `/index.jsp`.
-
-#### Scenario: LDG-L0-1-005 behaviour observed
-ID: SWHJ9-R-2204.01
-- **GIVEN** a GET request
-- **WHEN** the admin request processor receives it
-- **THEN** the outcome stated in the requirement holds: GIVEN a GET request WHEN the admin request processor receives it THEN the system SHALL forward to `/index.jsp`.
+#### Scenario: GET request
+- **GIVEN** an administrator is signed in
+- **WHEN** a GET request is sent to the admin request processor
+- **THEN** the admin landing page is shown
 
 ### Requirement: Behaviour LDG-L0-1-007: include a web module with context root admin
 ID: SWHJ9-R-2205
@@ -1140,161 +1408,140 @@ ID: SWHJ9-R-2205.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL include a web module with context root `admin` in the application.
 
-### Requirement: Behaviour LDG-L0-12-001: run the remote admin chart information operation, called
+### Requirement: Administration operations are all or nothing [SWHJ9-R-2207]
 ID: SWHJ9-R-2207
 Recovered from: LDG-L0-12-001
+Every administration operation, whether it reads or changes data, SHALL run as one unit of work that joins the caller's transaction if one exists and otherwise starts a new one, so that its work is all or nothing.
 
-The system SHALL run the remote admin chart information operation, called with arguments (text, date, date, text), inside a transaction that joins the caller's transaction if one exists and otherwise starts a new one, so that its work is all or nothing.
+#### Scenario: Failure part way
+- **GIVEN** an administration operation fails after part of its work
+- **WHEN** the operation ends
+- **THEN** none of its changes are kept
 
-#### Scenario: LDG-L0-12-001 behaviour observed
-ID: SWHJ9-R-2207.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL run the remote admin chart information operation, called with arguments (text, date, date, text), inside a transaction that joins the caller's transaction if one exists and otherwise starts a new one, so that its work is all or nothing.
+#### Scenario: Caller already in a transaction
+- **GIVEN** the caller has a transaction open
+- **WHEN** the operation runs
+- **THEN** its work is committed or undone together with the caller's work
 
-### Requirement: Behaviour LDG-L0-13-001: expose the order-processing administration facade remote interface under
-ID: SWHJ9-R-2208
-Recovered from: LDG-L0-13-001
-
-The system SHALL expose the order-processing administration facade remote interface under the lookup name `ejb/opc/opc/OPCAdminFacadeEJBRemote`.
-
-#### Scenario: LDG-L0-13-001 behaviour observed
-ID: SWHJ9-R-2208.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL expose the order-processing administration facade remote interface under the lookup name `ejb/opc/opc/OPCAdminFacadeEJBRemote`.
-
-### Requirement: Screen LDG-L0-2-001: show the About dialog at a fixed size
+### Requirement: Fix the About dialog size [SWHJ9-R-2210]
 ID: SWHJ9-R-2210
 Recovered from: LDG-L0-2-001
+The system SHALL show the About dialog at a fixed size of `320` by `150`, which the user cannot resize, with the message text at the top of its content.
 
-The system SHALL show the About dialog at a fixed size of `320` by `150`, not resizable, with the display text label at the north of the content.
+#### Scenario: Size
+- **GIVEN** the About dialog is shown
+- **WHEN** the user looks at it
+- **THEN** it is 320 wide and 150 high
 
-#### Scenario: LDG-L0-2-001 behaviour observed
-ID: SWHJ9-R-2210.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL show the About dialog at a fixed size of `320` by `150`, not resizable, with the display text label at the north of the content.
+#### Scenario: Resize
+- **GIVEN** the About dialog is shown
+- **WHEN** the user drags its border
+- **THEN** its size does not change
 
-### Requirement: Behaviour LDG-L0-2-002: start the animation timer WHEN the About dialog
+### Requirement: Run the About animation only while visible [SWHJ9-R-2211]
 ID: SWHJ9-R-2211
 Recovered from: LDG-L0-2-002
+WHEN the About dialog is made visible, the system SHALL start its animation. WHEN it is hidden, the system SHALL stop the animation.
 
-The system SHALL start the animation timer WHEN the About dialog is made visible, otherwise stop the timer, and then set the visibility.
+#### Scenario: Shown
+- **GIVEN** the About dialog is hidden
+- **WHEN** it is shown
+- **THEN** the animation runs
 
-#### Scenario: LDG-L0-2-002 behaviour observed
-ID: SWHJ9-R-2211.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the About dialog is made visible, otherwise stop the timer, and then set the visibility.
-- **THEN** the outcome stated in the requirement holds: The system SHALL start the animation timer WHEN the About dialog is made visible, otherwise stop the timer, and then set the visibility.
+#### Scenario: Hidden
+- **GIVEN** the About dialog is shown with animation running
+- **WHEN** it is hidden
+- **THEN** the animation stops
 
-### Requirement: Screen LDG-L0-2-004: use a background gradient end color of RGB
+### Requirement: About background gradient [SWHJ9-R-2212]
 ID: SWHJ9-R-2212
 Recovered from: LDG-L0-2-004
+The system SHALL paint the About background as a gradient from white to the colour with red `120`, green `120` and blue `255`.
 
-The system SHALL use a background gradient end color of RGB `120`,`120`,`255`, starting from white.
+#### Scenario: Gradient
+- **GIVEN** the About dialog is shown
+- **WHEN** the background is drawn
+- **THEN** it blends from white to RGB (120,120,255)
 
-#### Scenario: LDG-L0-2-004 behaviour observed
-ID: SWHJ9-R-2212.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL use a background gradient end color of RGB `120`,`120`,`255`, starting from white.
-
-### Requirement: Screen LDG-L0-2-005: draw names in bold Dialog font at size
+### Requirement: About name font [SWHJ9-R-2213]
 ID: SWHJ9-R-2213
 Recovered from: LDG-L0-2-005
+The system SHALL draw the names in the About dialog in bold Dialog font at size `25`.
 
-The system SHALL draw names in bold `Dialog` font at size `25`.
+#### Scenario: Name font
+- **GIVEN** a name is shown in the About dialog
+- **WHEN** it is drawn
+- **THEN** it is in bold Dialog font at size 25
 
-#### Scenario: LDG-L0-2-005 behaviour observed
-ID: SWHJ9-R-2213.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL draw names in bold `Dialog` font at size `25`.
-
-### Requirement: Behaviour LDG-L0-2-006: tick the animation every 80 ms
+### Requirement: About animation speed [SWHJ9-R-2214]
 ID: SWHJ9-R-2214
 Recovered from: LDG-L0-2-006
+The system SHALL advance the About animation every `80` milliseconds.
 
-The system SHALL tick the animation every `80` ms.
+#### Scenario: Tick interval
+- **GIVEN** the About animation is running
+- **WHEN** time passes
+- **THEN** the animation advances once every 80 ms
 
-#### Scenario: LDG-L0-2-006 behaviour observed
-ID: SWHJ9-R-2214.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL tick the animation every `80` ms.
-
-### Requirement: Screen LDG-L0-2-013: paint the label with a white background at
+### Requirement: Paint the About message label [SWHJ9-R-2218]
 ID: SWHJ9-R-2218
 Recovered from: LDG-L0-2-013
+The system SHALL paint the About message label with a white background at 60% opacity (`0.6f`), then draw its text on top, with smoothed (antialiased) edges.
 
-The system SHALL paint the label with a white background at `0.6f` opacity, then the text, antialiased.
+#### Scenario: Label look
+- **GIVEN** the About dialog is shown
+- **WHEN** the message label is drawn
+- **THEN** a translucent white background is drawn first and the antialiased text over it
 
-#### Scenario: LDG-L0-2-013 behaviour observed
-ID: SWHJ9-R-2218.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL paint the label with a white background at `0.6f` opacity, then the text, antialiased.
-
-### Requirement: Screen LDG-L0-2-014: center the label and wrap its text as
+### Requirement: Align the About message text [SWHJ9-R-2219]
 ID: SWHJ9-R-2219
 Recovered from: LDG-L0-2-014
+The system SHALL center the About message label and show its text in black in the Dialog font.
 
-The system SHALL center the label and wrap its text as black Dialog HTML.
+#### Scenario: Text style
+- **GIVEN** the About message is shown
+- **WHEN** the label is drawn
+- **THEN** the text is centered, black and in the Dialog font
 
-#### Scenario: LDG-L0-2-014 behaviour observed
-ID: SWHJ9-R-2219.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL center the label and wrap its text as black Dialog HTML.
-
-### Requirement: Behaviour LDG-L0-2-017: format dates as MM/dd/yyyy
+### Requirement: Date format of the bar chart panel [SWHJ9-R-2222]
 ID: SWHJ9-R-2222
 Recovered from: LDG-L0-2-017
+The system SHALL show and read the dates of the bar chart panel in the format `MM/dd/yyyy`.
 
-The system SHALL format dates as `MM/dd/yyyy`.
+#### Scenario: Shown dates
+- **GIVEN** the chart start date is 1 January 2001
+- **WHEN** the bar chart panel is shown
+- **THEN** the start field shows 01/01/2001
 
-#### Scenario: LDG-L0-2-017 behaviour observed
-ID: SWHJ9-R-2222.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL format dates as `MM/dd/yyyy`.
-
-### Requirement: Behaviour LDG-L0-3-001: , GIVEN the bar chart panel receives a
+### Requirement: Bar chart panel follows action state and data [SWHJ9-R-2223]
 ID: SWHJ9-R-2223
 Recovered from: LDG-L0-3-001
+WHEN actions are disabled, the system SHALL disable the submit button of the bar chart panel. WHEN actions are enabled, it SHALL enable the button. WHEN the bar chart data changes, it SHALL redraw the bar chart.
 
-The system SHALL, GIVEN the bar chart panel receives a property change event, WHEN the event is named `DISABLE_ACTIONS` THEN disable the submit button; WHEN named `ENABLE_ACTIONS` THEN enable the submit button; WHEN named `BAR_CHART_DATA_CHANGED` THEN repaint the bar chart.
+#### Scenario: Disable
+- **GIVEN** the submit button is enabled
+- **WHEN** actions are disabled
+- **THEN** the submit button is disabled
 
-#### Scenario: LDG-L0-3-001 behaviour observed
-ID: SWHJ9-R-2223.01
-- **GIVEN** the bar chart panel receives a property change event
-- **WHEN** the event is named `DISABLE_ACTIONS`
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN the bar chart panel receives a property change event, WHEN the event is named `DISABLE_ACTIONS` THEN disable the submit button; WHEN named `ENABLE_ACTIONS` THEN enable the submit button; WHEN named `BAR_CHART_DATA_CHANGED` THEN repaint the bar chart.
+#### Scenario: Enable
+- **GIVEN** the submit button is disabled
+- **WHEN** actions are enabled
+- **THEN** the submit button is enabled
 
-### Requirement: Behaviour LDG-L0-3-004: , WHEN creating the bar chart tooltip, bind
-ID: SWHJ9-R-2224
-Recovered from: LDG-L0-3-004
+#### Scenario: Data changes
+- **GIVEN** the bar chart is shown
+- **WHEN** its data changes
+- **THEN** the chart is redrawn with the new data
 
-The system SHALL, WHEN creating the bar chart tooltip, bind the shared tooltip to the chart and return it.
-
-#### Scenario: LDG-L0-3-004 behaviour observed
-ID: SWHJ9-R-2224.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** creating the bar chart tooltip, bind the shared tooltip to the chart and return it.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN creating the bar chart tooltip, bind the shared tooltip to the chart and return it.
-
-### Requirement: Behaviour LDG-L0-3-006: , WHEN the tooltip is shown, position it
+### Requirement: Place the bar chart tooltip above the pointer [SWHJ9-R-2226]
 ID: SWHJ9-R-2226
 Recovered from: LDG-L0-3-006
+WHEN the bar chart tooltip is shown, the system SHALL place it at the horizontal position of the pointer and with its bottom edge at the vertical position of the pointer, so that it appears above the cursor.
 
-The system SHALL, WHEN the tooltip is shown, position it at the mouse x and at the mouse y minus the tooltip height (above the cursor).
-
-#### Scenario: LDG-L0-3-006 behaviour observed
-ID: SWHJ9-R-2226.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the tooltip is shown, position it at the mouse x and at the mouse y minus the tooltip height (above the cursor).
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the tooltip is shown, position it at the mouse x and at the mouse y minus the tooltip height (above the cursor).
+#### Scenario: Tooltip position
+- **GIVEN** the pointer is at x 100, y 80 and the tooltip is 20 high
+- **WHEN** the tooltip is shown
+- **THEN** it is placed at x 100 and y 60
 
 ### Requirement: Behaviour LDG-L0-3-008: use a chart palette of five RGB colors
 ID: SWHJ9-R-2228
@@ -1308,29 +1555,20 @@ ID: SWHJ9-R-2228.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL use a chart palette of five RGB colors: `(170,170,178)`, `(170,139,232)`, `(229,223,129)`, `(136,184,224)`, `(142,232,158)`.
 
-### Requirement: Behaviour LDG-L0-3-010: , WHEN a chart is created, set its
+### Requirement: Give new charts a grey background [SWHJ9-R-2230]
 ID: SWHJ9-R-2230
 Recovered from: LDG-L0-3-010
+The system SHALL give every newly created chart a background colour of RGB (196,194,195).
 
-The system SHALL, WHEN a chart is created, set its background color to RGB (`196`,`194`,`195`) and store the model.
+#### Scenario: Pie chart background
+- **GIVEN** the admin client shows the sales tab
+- **WHEN** the pie chart is displayed
+- **THEN** its background colour is RGB (196,194,195)
 
-#### Scenario: LDG-L0-3-010 behaviour observed
-ID: SWHJ9-R-2230.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a chart is created, set its background color to RGB (`196`,`194`,`195`) and store the model.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a chart is created, set its background color to RGB (`196`,`194`,`195`) and store the model.
-
-### Requirement: Behaviour LDG-L0-3-012: , WHEN a listener is added with or
-ID: SWHJ9-R-2232
-Recovered from: LDG-L0-3-012
-
-The system SHALL, WHEN a listener is added with or without a property name, register it for all properties or for the named property.
-
-#### Scenario: LDG-L0-3-012 behaviour observed
-ID: SWHJ9-R-2232.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a listener is added with or without a property name, register it for all properties or for the named property.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a listener is added with or without a property name, register it for all properties or for the named property.
+#### Scenario: Bar chart background
+- **GIVEN** the admin client shows the sales tab
+- **WHEN** the bar chart is displayed
+- **THEN** its background colour is RGB (196,194,195)
 
 ### Requirement: Behaviour LDG-L0-3-013: format order dates as MM/dd/yyyy
 ID: SWHJ9-R-2233
@@ -1356,29 +1594,35 @@ ID: SWHJ9-R-2234.01
 - **WHEN** the orders model is created, offer status choices `APPROVED`, `COMPLETED`, `DENIED` in that order.
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the orders model is created, offer status choices `APPROVED`, `COMPLETED`, `DENIED` in that order.
 
-### Requirement: Behaviour LDG-L0-3-015: type the order table columns as column 0
+### Requirement: Type the orders table columns [SWHJ9-R-2235]
 ID: SWHJ9-R-2235
 Recovered from: LDG-L0-3-015
+The system SHALL treat the five columns of the orders table as: column 0 whole number, column 1 text, column 2 date, column 3 decimal number, column 4 text. GIVEN any other column index, THEN the system SHALL treat it as a generic value and write the message `This shouldn't happen: (col). Defaulting to Object.class` to the error output.
 
-The system SHALL type the order table columns as: column 0 Integer, 1 String, 2 Date, 3 Float, 4 String. GIVEN any other column index, THEN the system SHALL use Object and print `This shouldn''t happen: (col). Defaulting to Object.class` to stderr.
+#### Scenario: Known column types
+- **GIVEN** the orders table
+- **WHEN** the type of column 0, 1, 2, 3 and 4 is asked
+- **THEN** they are whole number, text, date, decimal number and text in that order
 
-#### Scenario: LDG-L0-3-015 behaviour observed
-ID: SWHJ9-R-2235.01
-- **GIVEN** any other column index
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL type the order table columns as: column 0 Integer, 1 String, 2 Date, 3 Float, 4 String.
+#### Scenario: Unknown column
+- **GIVEN** the orders table
+- **WHEN** the type of a column index beyond the five columns is asked
+- **THEN** a generic value type is used and the message `This shouldn't happen: (col). Defaulting to Object.class` is written to the error output
 
-### Requirement: Behaviour LDG-L0-3-016: report the row count as the length of
+### Requirement: Show as many rows as there are orders [SWHJ9-R-2236]
 ID: SWHJ9-R-2236
 Recovered from: LDG-L0-3-016
+The system SHALL show in the orders table one row per order currently held, and no rows when there is no order data.
 
-The system SHALL report the row count as the length of the index mapping when present, otherwise `0`.
+#### Scenario: Rows match orders
+- **GIVEN** 3 orders are loaded
+- **WHEN** the table is shown
+- **THEN** 3 rows are shown
 
-#### Scenario: LDG-L0-3-016 behaviour observed
-ID: SWHJ9-R-2236.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL report the row count as the length of the index mapping when present, otherwise `0`.
+#### Scenario: No data
+- **GIVEN** no order data has been loaded
+- **WHEN** the table is shown
+- **THEN** 0 rows are shown
 
 ### Requirement: Behaviour LDG-L0-3-017: , in view mode, make no cell editable
 ID: SWHJ9-R-2237
@@ -1404,101 +1648,75 @@ ID: SWHJ9-R-2238.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL, in approve mode, make only column `4` (status) editable.
 
-### Requirement: Behaviour LDG-L0-3-020: return the start and end dates as copies
+### Requirement: Protect chart dates from outside changes [SWHJ9-R-2239]
 ID: SWHJ9-R-2239
 Recovered from: LDG-L0-3-020
+The system SHALL ensure that changing a start or end date obtained from a chart does not change the dates the chart holds.
 
-The system SHALL return the start and end dates as copies.
+#### Scenario: Altered copy
+- **GIVEN** a chart with start date 1/1/2001
+- **WHEN** the start date is read and the read value is changed
+- **THEN** the chart still has start date 1/1/2001
 
-#### Scenario: LDG-L0-3-020 behaviour observed
-ID: SWHJ9-R-2239.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL return the start and end dates as copies.
-
-### Requirement: Behaviour LDG-L0-3-021: have the refresh action store its chart model
-ID: SWHJ9-R-2240
-Recovered from: LDG-L0-3-021
-
-The system SHALL have the refresh action store its chart model.
-
-#### Scenario: LDG-L0-3-021 behaviour observed
-ID: SWHJ9-R-2240.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL have the refresh action store its chart model.
-
-### Requirement: Behaviour LDG-L0-3-022: , WHEN the pie model is updated, set
+### Requirement: Show new pie chart data [SWHJ9-R-2241]
 ID: SWHJ9-R-2241
 Recovered from: LDG-L0-3-022
+The system SHALL, WHEN new pie chart data is received, hold it as the sales data of the pie chart, recompute the category labels from it on next use, and tell the pie chart panel that its data changed so that the chart is redrawn.
 
-The system SHALL, WHEN the pie model is updated, set sales to the pie sales, reset keys to null and fire `PIE_CHART_DATA_CHANGED`.
+#### Scenario: Pie data replaced
+- **GIVEN** the pie chart shows old data
+- **WHEN** new pie chart data is received
+- **THEN** the pie chart is redrawn from the new data and its category labels match the new data
 
-#### Scenario: LDG-L0-3-022 behaviour observed
-ID: SWHJ9-R-2241.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the pie model is updated, set sales to the pie sales, reset keys to null and fire `PIE_CHART_DATA_CHANGED`.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the pie model is updated, set sales to the pie sales, reset keys to null and fire `PIE_CHART_DATA_CHANGED`.
-
-### Requirement: Behaviour LDG-L0-3-023: , WHEN the bar model is updated, set
+### Requirement: Show new bar chart data [SWHJ9-R-2242]
 ID: SWHJ9-R-2242
 Recovered from: LDG-L0-3-023
+The system SHALL, WHEN new bar chart data is received, hold it as the sales data of the bar chart, recompute the category labels from it on next use, and tell the bar chart panel that its data changed so that the chart is redrawn.
 
-The system SHALL, WHEN the bar model is updated, set sales to the bar sales, reset keys to null and fire `BAR_CHART_DATA_CHANGED`.
+#### Scenario: Bar data replaced
+- **GIVEN** the bar chart shows old data
+- **WHEN** new bar chart data is received
+- **THEN** the bar chart is redrawn from the new data and its category labels match the new data
 
-#### Scenario: LDG-L0-3-023 behaviour observed
-ID: SWHJ9-R-2242.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the bar model is updated, set sales to the bar sales, reset keys to null and fire `BAR_CHART_DATA_CHANGED`.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the bar model is updated, set sales to the bar sales, reset keys to null and fire `BAR_CHART_DATA_CHANGED`.
-
-### Requirement: Behaviour LDG-L0-4-002: , GIVEN the resource bundle is not yet
-ID: SWHJ9-R-2243
-Recovered from: LDG-L0-4-002
-
-The system SHALL, GIVEN the resource bundle is not yet loaded, load the bundle `resources.petstore` once and reuse it.
-
-#### Scenario: LDG-L0-4-002 behaviour observed
-ID: SWHJ9-R-2243.01
-- **GIVEN** the resource bundle is not yet loaded, load the bundle `resources.petstore` once and reuse it.
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, GIVEN the resource bundle is not yet loaded, load the bundle `resources.petstore` once and reuse it.
-
-### Requirement: Behaviour LDG-L0-4-004: terminate the application with exit code 0 WHEN
+### Requirement: Exit the application [SWHJ9-R-2244]
 ID: SWHJ9-R-2244
 Recovered from: LDG-L0-4-004
+The system SHALL, WHEN the user performs the exit action, terminate the application with exit code `0`.
 
-The system SHALL terminate the application with exit code `0` WHEN the exit action is performed.
+#### Scenario: Exit chosen
+- **GIVEN** the admin client is open
+- **WHEN** the user chooses Exit Pet Store Admin
+- **THEN** the application ends with exit code 0
 
-#### Scenario: LDG-L0-4-004 behaviour observed
-ID: SWHJ9-R-2244.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the exit action is performed.
-- **THEN** the outcome stated in the requirement holds: The system SHALL terminate the application with exit code `0` WHEN the exit action is performed.
-
-### Requirement: Behaviour LDG-L0-4-005: , WHEN the orders action is performed, later
+### Requirement: Switch the view to orders [SWHJ9-R-2245]
 ID: SWHJ9-R-2245
 Recovered from: LDG-L0-4-005
+The system SHALL, WHEN the user chooses the orders action, remove the sales tabs from view if they are shown, show the orders tabs in the centre of the window if they are not shown, and redraw the window, without blocking the user interface.
 
-The system SHALL, WHEN the orders action is performed, later on the UI thread remove the sales tabbed pane if showing, add the orders tabbed pane at the center if not showing, then revalidate and repaint.
+#### Scenario: From sales to orders
+- **GIVEN** the sales tabs are shown
+- **WHEN** the user chooses Orders
+- **THEN** the sales tabs disappear and the orders tabs appear in the centre
 
-#### Scenario: LDG-L0-4-005 behaviour observed
-ID: SWHJ9-R-2245.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the orders action is performed, later on the UI thread remove the sales tabbed pane if showing, add the orders tabbed pane at the center if not showing, then revalidate and repaint.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the orders action is performed, later on the UI thread remove the sales tabbed pane if showing, add the orders tabbed pane at the center if not showing, then revalidate and repaint.
+#### Scenario: Orders already shown
+- **GIVEN** the orders tabs are shown
+- **WHEN** the user chooses Orders
+- **THEN** the orders tabs remain shown once and the window is redrawn
 
-### Requirement: Behaviour LDG-L0-4-006: , WHEN the sales action is performed, later
+### Requirement: Switch the view to sales [SWHJ9-R-2246]
 ID: SWHJ9-R-2246
 Recovered from: LDG-L0-4-006
+The system SHALL, WHEN the user chooses the sales action, remove the orders tabs from view if they are shown, show the sales tabs in the centre of the window if they are not shown, and redraw the window, without blocking the user interface.
 
-The system SHALL, WHEN the sales action is performed, later on the UI thread remove the orders tabbed pane if showing, add the sales tabbed pane at the center if not showing, then revalidate and repaint.
+#### Scenario: From orders to sales
+- **GIVEN** the orders tabs are shown
+- **WHEN** the user chooses Sales
+- **THEN** the orders tabs disappear and the sales tabs appear in the centre
 
-#### Scenario: LDG-L0-4-006 behaviour observed
-ID: SWHJ9-R-2246.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the sales action is performed, later on the UI thread remove the orders tabbed pane if showing, add the sales tabbed pane at the center if not showing, then revalidate and repaint.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the sales action is performed, later on the UI thread remove the orders tabbed pane if showing, add the sales tabbed pane at the center if not showing, then revalidate and repaint.
+#### Scenario: Sales already shown
+- **GIVEN** the sales tabs are shown
+- **WHEN** the user chooses Sales
+- **THEN** the sales tabs remain shown once and the window is redrawn
 
 ### Requirement: Behaviour LDG-L0-4-007: define the order statuses PENDING, DENIED, APPROVED and
 ID: SWHJ9-R-2247
@@ -1512,257 +1730,160 @@ ID: SWHJ9-R-2247.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL define the order statuses `PENDING`, `DENIED`, `APPROVED` and `COMPLETED`.
 
-### Requirement: Behaviour LDG-L0-4-008: , WHEN an order is constructed, check the
+### Requirement: Create an order only with an allowed status [SWHJ9-R-2248]
 ID: SWHJ9-R-2248
 Recovered from: LDG-L0-4-008
+The system SHALL, WHEN an order is created from an id, a user id, a date, an amount and a status text, check that the status text equals one of `PENDING`, `DENIED`, `APPROVED` or `COMPLETED`, and only then keep the id, user id, date, amount and status. A status text matching none of the four SHALL be refused with an illegal-argument error and no order is created. A status with matching text SHALL be accepted however the text was produced.
 
-The system SHALL, WHEN an order is constructed, check the status and then store id, userId, date, amount and status.
+#### Scenario: Valid status
+- **GIVEN** an id, user id, date and amount
+- **WHEN** an order is created with status text APPROVED
+- **THEN** the order exists holding all five values
 
-#### Scenario: LDG-L0-4-008 behaviour observed
-ID: SWHJ9-R-2248.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** an order is constructed, check the status and then store id, userId, date, amount and status.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN an order is constructed, check the status and then store id, userId, date, amount and status.
+#### Scenario: Status text built at run time
+- **GIVEN** a status text assembled from characters equal to DENIED
+- **WHEN** an order is created with it
+- **THEN** the order is accepted
 
-### Requirement: Behaviour LDG-L0-4-012: set orders to -1 WHEN Sales is built
+#### Scenario: Unknown status
+- **GIVEN** an id, user id, date and amount
+- **WHEN** an order is created with status text SHIPPED
+- **THEN** an illegal-argument error is raised and no order is created
+
+### Requirement: Sales entry with revenue only has order count -1 [SWHJ9-R-2251]
 ID: SWHJ9-R-2251
 Recovered from: LDG-L0-4-012
+The system SHALL report an order count of `-1` for a sales entry that was created with a category and a revenue only.
 
-The system SHALL set orders to `-1` WHEN Sales is built with a revenue.
+#### Scenario: Revenue entry
+- **GIVEN** a sales entry for category Cats with revenue 10.5
+- **WHEN** its order count is read
+- **THEN** it is -1
 
-#### Scenario: LDG-L0-4-012 behaviour observed
-ID: SWHJ9-R-2251.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** Sales is built with a revenue.
-- **THEN** the outcome stated in the requirement holds: The system SHALL set orders to `-1` WHEN Sales is built with a revenue.
-
-### Requirement: Behaviour LDG-L0-4-013: set revenue to -1.0f WHEN Sales is built
+### Requirement: Sales entry with order count only has revenue -1 [SWHJ9-R-2252]
 ID: SWHJ9-R-2252
 Recovered from: LDG-L0-4-013
+The system SHALL report a revenue of `-1.0f` for a sales entry that was created with a category and an order count only.
 
-The system SHALL set revenue to `-1.0f` WHEN Sales is built with an order count.
+#### Scenario: Order-count entry
+- **GIVEN** a sales entry for category Cats with order count 5
+- **WHEN** its revenue is read
+- **THEN** it is -1.0
 
-#### Scenario: LDG-L0-4-013 behaviour observed
-ID: SWHJ9-R-2252.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** Sales is built with an order count.
-- **THEN** the outcome stated in the requirement holds: The system SHALL set revenue to `-1.0f` WHEN Sales is built with an order count.
-
-### Requirement: Behaviour LDG-L0-5-001: disable the pie chart panel's submit button WHEN
-ID: SWHJ9-R-2253
-Recovered from: LDG-L0-5-001
-
-The system SHALL disable the pie chart panel's submit button WHEN a DISABLE_ACTIONS property change occurs, enable it WHEN an ENABLE_ACTIONS property change occurs, and repaint the pie chart WHEN a PIE_CHART_DATA_CHANGED property change occurs.
-
-#### Scenario: LDG-L0-5-001 behaviour observed
-ID: SWHJ9-R-2253.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a DISABLE_ACTIONS property change occurs, enable it WHEN an ENABLE_ACTIONS property change occurs, and repaint the pie chart WHEN a PIE_CHART_DATA_CHANGED property change occurs.
-- **THEN** the outcome stated in the requirement holds: The system SHALL disable the pie chart panel's submit button WHEN a DISABLE_ACTIONS property change occurs, enable it WHEN an ENABLE_ACTIONS property change occurs, and repaint the pie chart WHEN a PIE_CHART_DATA_CHANGED property change occurs.
-
-### Requirement: Behaviour LDG-L0-5-002: , WHEN a tooltip is created for the
-ID: SWHJ9-R-2254
-Recovered from: LDG-L0-5-002
-
-The system SHALL, WHEN a tooltip is created for the pie chart, attach the shared tooltip to the chart as its component and return it.
-
-#### Scenario: LDG-L0-5-002 behaviour observed
-ID: SWHJ9-R-2254.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a tooltip is created for the pie chart, attach the shared tooltip to the chart as its component and return it.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a tooltip is created for the pie chart, attach the shared tooltip to the chart as its component and return it.
-
-### Requirement: Behaviour LDG-L0-5-004: , WHEN tooltip text is set on the
-ID: SWHJ9-R-2255
-Recovered from: LDG-L0-5-004
-
-The system SHALL, WHEN tooltip text is set on the pie chart, set the text on both the internal tooltip and the component.
-
-#### Scenario: LDG-L0-5-004 behaviour observed
-ID: SWHJ9-R-2255.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** tooltip text is set on the pie chart, set the text on both the internal tooltip and the component.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN tooltip text is set on the pie chart, set the text on both the internal tooltip and the component.
-
-### Requirement: Behaviour LDG-L0-5-005: locate the pie chart tooltip at the mouse
+### Requirement: Show the pie chart tooltip above the pointer [SWHJ9-R-2256]
 ID: SWHJ9-R-2256
 Recovered from: LDG-L0-5-005
+The system SHALL place the pie chart tooltip at the horizontal position of the pointer, with its bottom edge at the vertical position of the pointer, so that it appears above the cursor.
 
-The system SHALL locate the pie chart tooltip at the mouse x and at the mouse y minus the tooltip height, above the cursor.
+#### Scenario: Tooltip position
+- **GIVEN** the pointer is at x=100, y=80 over a slice and the tooltip is 20 high
+- **WHEN** the tooltip is shown
+- **THEN** it is placed at x=100, y=60
 
-#### Scenario: LDG-L0-5-005 behaviour observed
-ID: SWHJ9-R-2256.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL locate the pie chart tooltip at the mouse x and at the mouse y minus the tooltip height, above the cursor.
-
-### Requirement: Behaviour LDG-L0-5-007: , WHEN the status bar is created, set
+### Requirement: Show a neutral initial status message [SWHJ9-R-2258]
 ID: SWHJ9-R-2258
 Recovered from: LDG-L0-5-007
+The system SHALL, WHEN the status bar is created, show the neutral initial message `Ready` and not the debugging text `TEST`.
 
-The system SHALL, WHEN the status bar is created, set its initial text to `TEST`.
+#### Scenario: Initial status
+- **GIVEN** the admin client has just started
+- **WHEN** the status bar is first shown
+- **THEN** it shows Ready and not TEST
 
-#### Scenario: LDG-L0-5-007 behaviour observed
-ID: SWHJ9-R-2258.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the status bar is created, set its initial text to `TEST`.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the status bar is created, set its initial text to `TEST`.
-
-### Requirement: Behaviour LDG-L0-5-008: , WHEN a status bar message is set
+### Requirement: Show status bar messages [SWHJ9-R-2259]
 ID: SWHJ9-R-2259
 Recovered from: LDG-L0-5-008
+The system SHALL, WHEN a status bar message is set, show a single space ` ` if the message is null and otherwise show the message, and then redraw the status bar.
 
-The system SHALL, WHEN a status bar message is set, show a single space ` ` if the message is null and otherwise show the message, and then repaint.
+#### Scenario: Message set
+- **GIVEN** the status bar is shown
+- **WHEN** the message Updating data on the server... is set
+- **THEN** that text is shown
 
-#### Scenario: LDG-L0-5-008 behaviour observed
-ID: SWHJ9-R-2259.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a status bar message is set, show a single space ` ` if the message is null and otherwise show the message, and then repaint.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a status bar message is set, show a single space ` ` if the message is null and otherwise show the message, and then repaint.
+#### Scenario: Null message
+- **GIVEN** the status bar shows a message
+- **WHEN** the message is set to null
+- **THEN** a single space is shown
 
-### Requirement: Behaviour LDG-L0-5-011: forward value writes to the underlying model
+### Requirement: Store values written to a wrapped table [SWHJ9-R-2261]
 ID: SWHJ9-R-2261
 Recovered from: LDG-L0-5-011
+The system SHALL, WHEN a value is written to a table that wraps another table data source, store the value in that underlying source at the same row and column.
 
-The system SHALL forward value writes to the underlying model.
+#### Scenario: Write through
+- **GIVEN** a table wrapping an underlying data source
+- **WHEN** a value is written at row 2, column 4
+- **THEN** the underlying source holds that value at row 2, column 4
 
-#### Scenario: LDG-L0-5-011 behaviour observed
-ID: SWHJ9-R-2261.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL forward value writes to the underlying model.
-
-### Requirement: Behaviour LDG-L0-5-018: , WHEN the default header renderer is created
+### Requirement: Lay out sortable column headers [SWHJ9-R-2268]
 ID: SWHJ9-R-2268
 Recovered from: LDG-L0-5-018
+The system SHALL, in the default header of a sortable table, centre the label horizontally and place its text to the left of the sort arrow.
 
-The system SHALL, WHEN the default header renderer is created, center the label horizontally and position its text to the left of the icon.
+#### Scenario: Header layout
+- **GIVEN** a sorted column header with an arrow
+- **WHEN** the header is drawn
+- **THEN** the label is horizontally centred and the text is left of the arrow
 
-#### Scenario: LDG-L0-5-018 behaviour observed
-ID: SWHJ9-R-2268.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the default header renderer is created, center the label horizontally and position its text to the left of the icon.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the default header renderer is created, center the label horizontally and position its text to the left of the icon.
-
-### Requirement: Behaviour LDG-L0-6-001: start a worker thread carrying the queue's name
-ID: SWHJ9-R-2270
-Recovered from: LDG-L0-6-001
-
-The system SHALL start a worker thread carrying the queue's name when a work queue is constructed with a name.
-
-#### Scenario: LDG-L0-6-001 behaviour observed
-ID: SWHJ9-R-2270.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL start a worker thread carrying the queue's name when a work queue is constructed with a name.
-
-### Requirement: Behaviour LDG-L0-6-002: append an enqueued work item to the end
-ID: SWHJ9-R-2271
-Recovered from: LDG-L0-6-002
-
-The system SHALL append an enqueued work item to the end of the queue under the queue lock, and SHALL then wake the waiting worker thread.
-
-#### Scenario: LDG-L0-6-002 behaviour observed
-ID: SWHJ9-R-2271.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL append an enqueued work item to the end of the queue under the queue lock, and SHALL then wake the waiting worker thread.
-
-### Requirement: Behaviour LDG-L0-6-003: , when stop is called, set the stopped
+### Requirement: Stop the work queue [SWHJ9-R-2272]
 ID: SWHJ9-R-2272
 Recovered from: LDG-L0-6-003
+The system SHALL, WHEN the work queue is stopped, run no further queued items and let the waiting processing end.
 
-The system SHALL, when stop is called, set the stopped flag to `true` and wake the worker thread so it can exit.
+#### Scenario: Stop while waiting
+- **GIVEN** the queue is empty and processing is waiting
+- **WHEN** the queue is stopped
+- **THEN** the processing ends and no item runs
 
-#### Scenario: LDG-L0-6-003 behaviour observed
-ID: SWHJ9-R-2272.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when stop is called, set the stopped flag to `true` and wake the worker thread so it can exit.
+#### Scenario: Stop with items left
+- **GIVEN** items are still queued
+- **WHEN** the queue is stopped
+- **THEN** the remaining items do not run
 
-### Requirement: Behaviour LDG-L0-6-007: serve the Appl request processor at /ApplRequestProcessor with
+### Requirement: Restrict the administration request entry point [SWHJ9-R-2274]
 ID: SWHJ9-R-2274
 Recovered from: LDG-L0-6-007
+The system SHALL make the administration request entry point available only to signed-in users holding the administrator role, and SHALL refuse every other caller.
 
-The system SHALL serve the Appl request processor at `/ApplRequestProcessor` with no security constraint.
+#### Scenario: Administrator
+- **GIVEN** a signed-in user with the administrator role
+- **WHEN** the user calls the administration request entry point
+- **THEN** the request is processed
 
-#### Scenario: LDG-L0-6-007 behaviour observed
-ID: SWHJ9-R-2274.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL serve the Appl request processor at `/ApplRequestProcessor` with no security constraint.
+#### Scenario: Anonymous
+- **GIVEN** a caller who is not signed in
+- **WHEN** the caller calls the entry point
+- **THEN** the request is refused
 
-### Requirement: Screen LDG-L0-6-016: , on submit of the Launch button (Launch
+#### Scenario: Other role
+- **GIVEN** a signed-in user without the administrator role
+- **WHEN** the user calls the entry point
+- **THEN** the request is refused
+
+### Requirement: Launch and logout buttons on the landing page [SWHJ9-R-2277]
 ID: SWHJ9-R-2277
 Recovered from: LDG-L0-6-016
+The system SHALL show on the admin landing page a button labelled `Launch Rich Client` with the text `To launch the JAVA Web Start based Rich Client click here :`, which on submit sends the administration request to open the rich client order management, and a button labelled `logout` with the text `To logout of Pet Store Admin click here :`, which on submit sends the administration request to log out.
 
-The system SHALL, on submit of the Launch button (`Launch Rich Client`, text `To launch the JAVA Web Start based Rich Client click here :`), post to the admin request processor with currentScreen `manageorders`. The system SHALL, on submit of the logout button (`logout`, text `To logout of Pet Store Admin click here :`), post with currentScreen `logout`.
+#### Scenario: Launch
+- **GIVEN** the landing page is shown
+- **WHEN** the administrator submits Launch Rich Client
+- **THEN** the administration request for the order management screen is sent
 
-#### Scenario: LDG-L0-6-016 behaviour observed
-ID: SWHJ9-R-2277.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, on submit of the Launch button (`Launch Rich Client`, text `To launch the JAVA Web Start based Rich Client click here :`), post to the admin request processor with currentScreen `manageorders`.
+#### Scenario: Logout
+- **GIVEN** the landing page is shown
+- **WHEN** the administrator submits logout
+- **THEN** the administration request to log out is sent
 
-### Requirement: Behaviour LDG-L0-7-007: map the AsyncSender queue reference to the queue
-ID: SWHJ9-R-2280
-Recovered from: LDG-L0-7-007
-
-The system SHALL map the AsyncSender queue reference to the queue named `jms/opc/OrderApprovalQueue`.
-
-#### Scenario: LDG-L0-7-007 behaviour observed
-ID: SWHJ9-R-2280.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL map the AsyncSender queue reference to the queue named `jms/opc/OrderApprovalQueue`.
-
-### Requirement: Behaviour LDG-L0-7-011: GIVEN an OPC admin facade failure is raised
+### Requirement: Report admin facade failures with their message [SWHJ9-R-2281]
 ID: SWHJ9-R-2281
 Recovered from: LDG-L0-7-011
+The system SHALL, WHEN an order administration failure is raised with a message, report that failure to the caller as a failure that carries the given message.
 
-GIVEN an OPC admin facade failure is raised with a message WHEN the exception is constructed with that message THEN the system SHALL carry the given message in a checked exception.
-
-#### Scenario: LDG-L0-7-011 behaviour observed
-ID: SWHJ9-R-2281.01
-- **GIVEN** an OPC admin facade failure is raised with a message
-- **WHEN** the exception is constructed with that message
-- **THEN** the outcome stated in the requirement holds: GIVEN an OPC admin facade failure is raised with a message WHEN the exception is constructed with that message THEN the system SHALL carry the given message in a checked exception.
-
-### Requirement: Behaviour LDG-L0-7-012: WHEN the admin facade exception is constructed without
-ID: SWHJ9-R-2282
-Recovered from: LDG-L0-7-012
-
-WHEN the admin facade exception is constructed without arguments THEN the system SHALL create a checked exception with no message.
-
-#### Scenario: LDG-L0-7-012 behaviour observed
-ID: SWHJ9-R-2282.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the admin facade exception is constructed without arguments
-- **THEN** the outcome stated in the requirement holds: WHEN the admin facade exception is constructed without arguments THEN the system SHALL create a checked exception with no message.
-
-### Requirement: Behaviour LDG-L1-1-001: build each bar chart on the bar chart
-ID: SWHJ9-R-2284
-Recovered from: LDG-L1-1-001
-
-The system SHALL build each bar chart on the bar chart model it is given, delegating construction to the base chart.
-
-#### Scenario: LDG-L1-1-001 behaviour observed
-ID: SWHJ9-R-2284.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL build each bar chart on the bar chart model it is given, delegating construction to the base chart.
-
-### Requirement: Behaviour LDG-L1-1-002: create the orders view table model once, on
-ID: SWHJ9-R-2285
-Recovered from: LDG-L1-1-002
-
-The system SHALL create the orders view table model once, on first request, and return the same instance on every later request.
-
-#### Scenario: LDG-L1-1-002 behaviour observed
-ID: SWHJ9-R-2285.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create the orders view table model once, on first request, and return the same instance on every later request.
+#### Scenario: Failure with message
+- **GIVEN** an administration operation fails with the message `boom`
+- **WHEN** the caller receives the failure
+- **THEN** the failure carries the message `boom`
 
 ### Requirement: Behaviour LDG-L1-1-005: list in the approve table model only orders
 ID: SWHJ9-R-2286
@@ -1776,41 +1897,50 @@ ID: SWHJ9-R-2286.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL list in the approve table model only orders with status `PENDING`.
 
-### Requirement: Behaviour LDG-L1-1-007: return null for chart keys when sales is
+### Requirement: Provide the chart category labels [SWHJ9-R-2287]
 ID: SWHJ9-R-2287
 Recovered from: LDG-L1-1-007
+The system SHALL provide no category labels for a chart that has no sales data; otherwise it SHALL provide the category labels taken from the sales data, in the same order, and keep the same labels until new sales data replaces them.
 
-The system SHALL return null for chart keys when sales is null; otherwise it SHALL build the keys from sales on first request and cache them.
+#### Scenario: No sales
+- **GIVEN** a chart with no sales data
+- **WHEN** category labels are requested
+- **THEN** none are provided
 
-#### Scenario: LDG-L1-1-007 behaviour observed
-ID: SWHJ9-R-2287.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL return null for chart keys when sales is null; otherwise it SHALL build the keys from sales on first request and cache them.
+#### Scenario: With sales
+- **GIVEN** sales for Cats, Dogs and Fish
+- **WHEN** category labels are requested
+- **THEN** Cats, Dogs and Fish are provided
 
-### Requirement: Behaviour LDG-L1-1-008: return 0f as the orders for a category
+### Requirement: Look up the orders of a category [SWHJ9-R-2288]
 ID: SWHJ9-R-2288
 Recovered from: LDG-L1-1-008
+The system SHALL return `0f` as the orders for a category when the chart has no sales data or no entry matches the category; otherwise it SHALL return the orders of the last matching entry.
 
-The system SHALL return `0f` as the orders for a category when sales is null or no category matches; otherwise it SHALL return the orders of the last matching entry.
+#### Scenario: No match
+- **GIVEN** sales for Cats and Dogs
+- **WHEN** orders for Fish are requested
+- **THEN** 0 is returned
 
-#### Scenario: LDG-L1-1-008 behaviour observed
-ID: SWHJ9-R-2288.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL return `0f` as the orders for a category when sales is null or no category matches; otherwise it SHALL return the orders of the last matching entry.
+#### Scenario: Duplicate category
+- **GIVEN** two entries for Cats with orders 3 and 7
+- **WHEN** orders for Cats are requested
+- **THEN** 7 is returned
 
-### Requirement: Behaviour LDG-L1-1-009: return 0f as the revenue for a category
+### Requirement: Look up the revenue of a category [SWHJ9-R-2289]
 ID: SWHJ9-R-2289
 Recovered from: LDG-L1-1-009
+The system SHALL return `0f` as the revenue for a category when the chart has no sales data or no entry matches the category; otherwise it SHALL return the revenue of the last matching entry.
 
-The system SHALL return `0f` as the revenue for a category when sales is null or no category matches; otherwise it SHALL return the revenue of the last matching entry.
+#### Scenario: No match
+- **GIVEN** sales for Cats and Dogs
+- **WHEN** revenue for Fish is requested
+- **THEN** 0 is returned
 
-#### Scenario: LDG-L1-1-009 behaviour observed
-ID: SWHJ9-R-2289.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL return `0f` as the revenue for a category when sales is null or no category matches; otherwise it SHALL return the revenue of the last matching entry.
+#### Scenario: Duplicate category
+- **GIVEN** two entries for Cats with revenue 30.0 and 70.0
+- **WHEN** revenue for Cats is requested
+- **THEN** 70.0 is returned
 
 ### Requirement: Behaviour LDG-L1-2-001: begin every request document sent to the pet
 ID: SWHJ9-R-2290
@@ -1824,17 +1954,20 @@ ID: SWHJ9-R-2290.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL begin every request document sent to the pet store with the XML declaration header `<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>`.
 
-### Requirement: Behaviour LDG-L1-2-003: build the target URL as http// + host
+### Requirement: Report a failed connection setup [SWHJ9-R-2291]
 ID: SWHJ9-R-2291
 Recovered from: LDG-L1-2-003
+The system SHALL build the address of the store server's administration request endpoint from the host, the port and the session id it is given. WHEN that address or the XML document builder cannot be created, the system SHALL report the failure to the caller, log it, and not continue with an unusable connection.
 
-The system SHALL build the target URL as `http://` + host + `:` + port + `/admin/ApplRequestProcessor;jsessionid=` + session id. GIVEN a malformed URL or an XML document builder that cannot be created WHEN setup is called THEN the system SHALL print the stack trace, continue, and leave the URL or builder null without rethrowing.
+#### Scenario: Valid setup
+- **GIVEN** a host, a port and a session id
+- **WHEN** setup is done
+- **THEN** requests are directed to the administration endpoint of that host and port, within that session
 
-#### Scenario: LDG-L1-2-003 behaviour observed
-ID: SWHJ9-R-2291.01
-- **GIVEN** a malformed URL or an XML document builder that cannot be created
-- **WHEN** setup is called
-- **THEN** the outcome stated in the requirement holds: The system SHALL build the target URL as `http://` + host + `:` + port + `/admin/ApplRequestProcessor;jsessionid=` + session id.
+#### Scenario: Malformed address
+- **GIVEN** a host that yields a malformed address
+- **WHEN** setup is done
+- **THEN** the caller is told the setup failed, the cause is logged, and no request is sent
 
 ### Requirement: Behaviour LDG-L1-2-005: build each request as the XML header, then
 ID: SWHJ9-R-2292
@@ -1848,29 +1981,35 @@ ID: SWHJ9-R-2292.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL build each request as the XML header, then `<Request>` and a newline, then the body, then `</Request>` and a newline.
 
-### Requirement: Behaviour LDG-L1-2-008: parse an integer from a node and return
+### Requirement: Read a whole number from a reply [SWHJ9-R-2293]
 ID: SWHJ9-R-2293
 Recovered from: LDG-L1-2-008
+The system SHALL read a whole number from the text of a reply node and return `-1` when it cannot be read.
 
-The system SHALL parse an integer from a node and return `-1` on exception.
+#### Scenario: Valid number
+- **GIVEN** a node with text 42
+- **WHEN** it is read as a whole number
+- **THEN** 42 is returned
 
-#### Scenario: LDG-L1-2-008 behaviour observed
-ID: SWHJ9-R-2293.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL parse an integer from a node and return `-1` on exception.
+#### Scenario: Unreadable
+- **GIVEN** a node with text abc
+- **WHEN** it is read as a whole number
+- **THEN** -1 is returned
 
-### Requirement: Behaviour LDG-L1-2-009: parse a float from a node and return
+### Requirement: Read a decimal number from a reply [SWHJ9-R-2294]
 ID: SWHJ9-R-2294
 Recovered from: LDG-L1-2-009
+The system SHALL read a decimal number from the text of a reply node and return `-1.0f` when it cannot be read.
 
-The system SHALL parse a float from a node and return `-1.0f` on exception.
+#### Scenario: Valid decimal
+- **GIVEN** a node with text 12.5
+- **WHEN** it is read as a decimal
+- **THEN** 12.5 is returned
 
-#### Scenario: LDG-L1-2-009 behaviour observed
-ID: SWHJ9-R-2294.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL parse a float from a node and return `-1.0f` on exception.
+#### Scenario: Unreadable
+- **GIVEN** a node with text abc
+- **WHEN** it is read as a decimal
+- **THEN** -1.0 is returned
 
 ### Requirement: Behaviour LDG-L1-2-010: return an attribute's value if the node has
 ID: SWHJ9-R-2295
@@ -1884,17 +2023,25 @@ ID: SWHJ9-R-2295.01
 - **WHEN** that function is exercised
 - **THEN** the outcome stated in the requirement holds: The system SHALL return an attribute's value if the node has attributes and the named attribute exists; otherwise `null`.
 
-### Requirement: Behaviour LDG-L1-2-011: map the status strings PENDING, APPROVED, DENIED and
+### Requirement: Recognise an order status text [SWHJ9-R-2296]
 ID: SWHJ9-R-2296
 Recovered from: LDG-L1-2-011
+The system SHALL map the status texts `PENDING`, `APPROVED`, `DENIED` and `COMPLETED` to the corresponding order status and SHALL yield no status for any other text. WHEN the status text is missing (null), the system SHALL treat it like any other unrecognised text and yield no status, without raising an error.
 
-The system SHALL map the status strings `PENDING`, `APPROVED`, `DENIED` and `COMPLETED` to the corresponding order status constants and return null for any other value. GIVEN null input THEN a NullPointerException is thrown.
+#### Scenario: Known status text
+- **GIVEN** the status text is APPROVED
+- **WHEN** the text is converted to an order status
+- **THEN** the Approved order status is returned
 
-#### Scenario: LDG-L1-2-011 behaviour observed
-ID: SWHJ9-R-2296.01
-- **GIVEN** null input
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL map the status strings `PENDING`, `APPROVED`, `DENIED` and `COMPLETED` to the corresponding order status constants and return null for any other value.
+#### Scenario: Unknown status text
+- **GIVEN** the status text is SHIPPED
+- **WHEN** the text is converted to an order status
+- **THEN** no status is returned
+
+#### Scenario: Missing status text
+- **GIVEN** the status text is missing
+- **WHEN** the text is converted to an order status
+- **THEN** no status is returned and no error is raised
 
 ### Requirement: Behaviour LDG-L1-2-014: GIVEN a non-null value WHEN appending an element
 ID: SWHJ9-R-2297
@@ -1908,221 +2055,220 @@ ID: SWHJ9-R-2297.01
 - **WHEN** appending an element
 - **THEN** the outcome stated in the requirement holds: GIVEN a non-null value WHEN appending an element THEN the system SHALL emit `<tag>value</tag>` followed by a newline.
 
-### Requirement: Behaviour LDG-L1-3-001: return the localized string for a given key
+### Requirement: Show localized text with a fallback [SWHJ9-R-2299]
 ID: SWHJ9-R-2299
 Recovered from: LDG-L1-3-001
+The system SHALL return the localized text for a given text key. WHEN the key is missing or the lookup fails, the system SHALL log the problem and SHALL return the key itself as the text.
 
-The system SHALL return the localized string for a given key from the resource bundle. GIVEN the key is missing or any other exception occurs WHEN the lookup runs THEN the system SHALL print the stack trace, swallow the exception and return `null`.
+#### Scenario: Key found
+- **GIVEN** a text key that has a localized text
+- **WHEN** the text is requested
+- **THEN** the localized text is returned
 
-#### Scenario: LDG-L1-3-001 behaviour observed
-ID: SWHJ9-R-2299.01
-- **GIVEN** the key is missing or any other exception occurs
-- **WHEN** the lookup runs
-- **THEN** the outcome stated in the requirement holds: The system SHALL return the localized string for a given key from the resource bundle.
+#### Scenario: Key missing
+- **GIVEN** a text key without a localized text
+- **WHEN** the text is requested
+- **THEN** the problem is logged and the key itself is returned
 
-### Requirement: Behaviour LDG-L1-3-004: , WHEN the orders item state changes, set
+#### Scenario: Lookup fails
+- **GIVEN** the localized texts cannot be read
+- **WHEN** a text is requested
+- **THEN** the failure is logged and the key itself is returned, with no error shown to the user
+
+### Requirement: Keep the Orders selection state in step [SWHJ9-R-2300]
 ID: SWHJ9-R-2300
 Recovered from: LDG-L1-3-004
+The system SHALL mark the Orders choice (menu item and toolbar button) as selected WHEN it becomes selected and as not selected WHEN it becomes deselected, so that every control offering Orders shows the same state.
 
-The system SHALL, WHEN the orders item state changes, set the selection to `true` if the state is SELECTED and `false` otherwise, updating all objects sharing the item.
+#### Scenario: Orders chosen
+- **GIVEN** the Orders menu item is not selected
+- **WHEN** the user selects it
+- **THEN** the Orders toolbar button also shows as selected
 
-#### Scenario: LDG-L1-3-004 behaviour observed
-ID: SWHJ9-R-2300.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the orders item state changes, set the selection to `true` if the state is SELECTED and `false` otherwise, updating all objects sharing the item.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the orders item state changes, set the selection to `true` if the state is SELECTED and `false` otherwise, updating all objects sharing the item.
+#### Scenario: Orders deselected
+- **GIVEN** the Orders choice is selected
+- **WHEN** the sales view is chosen instead
+- **THEN** the Orders menu item and toolbar button both show as not selected
 
-### Requirement: Behaviour LDG-L1-3-005: , WHEN the sales item state changes, set
+### Requirement: Keep the Sales selection state in step [SWHJ9-R-2301]
 ID: SWHJ9-R-2301
 Recovered from: LDG-L1-3-005
+The system SHALL mark the Sales choice (menu item and toolbar button) as selected WHEN it becomes selected and as not selected WHEN it becomes deselected, so that every control offering Sales shows the same state.
 
-The system SHALL, WHEN the sales item state changes, set the selection to `true` if the state is SELECTED and `false` otherwise, updating all objects sharing the item.
+#### Scenario: Sales chosen
+- **GIVEN** the Sales menu item is not selected
+- **WHEN** the user selects it
+- **THEN** the Sales toolbar button also shows as selected
 
-#### Scenario: LDG-L1-3-005 behaviour observed
-ID: SWHJ9-R-2301.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the sales item state changes, set the selection to `true` if the state is SELECTED and `false` otherwise, updating all objects sharing the item.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the sales item state changes, set the selection to `true` if the state is SELECTED and `false` otherwise, updating all objects sharing the item.
+#### Scenario: Sales deselected
+- **GIVEN** the Sales choice is selected
+- **WHEN** the orders view is chosen instead
+- **THEN** the Sales menu item and toolbar button both show as not selected
 
-### Requirement: Behaviour LDG-L1-3-006: create a pie chart from a given model
-ID: SWHJ9-R-2302
-Recovered from: LDG-L1-3-006
-
-The system SHALL create a pie chart from a given model by passing the model to the base chart.
-
-#### Scenario: LDG-L1-3-006 behaviour observed
-ID: SWHJ9-R-2302.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create a pie chart from a given model by passing the model to the base chart.
-
-### Requirement: Behaviour LDG-L1-3-009: , WHEN an action is performed, enqueue the
+### Requirement: Run user requests without blocking the window [SWHJ9-R-2304]
 ID: SWHJ9-R-2304
 Recovered from: LDG-L1-3-009
+The system SHALL, WHEN the user performs an action that needs the server, run the request in the background so that the window stays responsive while the request is processed.
 
-The system SHALL, WHEN an action is performed, enqueue the request on the shared work queue so it runs off the event thread.
+#### Scenario: Window responsive during request
+- **GIVEN** the user has started a refresh that takes several seconds
+- **WHEN** the user moves or redraws the window
+- **THEN** the window responds normally until the result arrives
 
-#### Scenario: LDG-L1-3-009 behaviour observed
-ID: SWHJ9-R-2304.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** an action is performed, enqueue the request on the shared work queue so it runs off the event thread.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN an action is performed, enqueue the request on the shared work queue so it runs off the event thread.
-
-### Requirement: Behaviour LDG-L1-3-010: , WHEN a request completes, store the result
+### Requirement: Deliver the result of a request, or only its error [SWHJ9-R-2305]
 ID: SWHJ9-R-2305
 Recovered from: LDG-L1-3-010
+The system SHALL, WHEN a background request completes successfully, deliver its result to the part of the screen that asked for it. WHEN the request fails, the system SHALL show the error to the user and SHALL NOT deliver any result, neither the previous nor a stale value.
 
-The system SHALL, WHEN a request completes, store the result and later invoke the response on the event thread with the stored value. GIVEN the request throws an exception WHEN it runs THEN the system SHALL schedule the exception handler on the event thread and SHALL still schedule the response afterward, with the stale or previous value.
+#### Scenario: Request succeeds
+- **GIVEN** a request that returns data
+- **WHEN** it completes
+- **THEN** the screen shows the returned data
 
-#### Scenario: LDG-L1-3-010 behaviour observed
-ID: SWHJ9-R-2305.01
-- **GIVEN** the request throws an exception
-- **WHEN** a request completes, store the result and later invoke the response on the event thread with the stored value
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a request completes, store the result and later invoke the response on the event thread with the stored value.
+#### Scenario: Request fails
+- **GIVEN** a request that raises an error
+- **WHEN** it runs
+- **THEN** the error is shown and the data on screen is not replaced by a previous or stale value
 
-### Requirement: Behaviour LDG-L1-3-011: , WHEN the response runnable runs, call the
+### Requirement: Show the result when a request completes [SWHJ9-R-2306]
 ID: SWHJ9-R-2306
 Recovered from: LDG-L1-3-011
+The system SHALL, WHEN a background request completes successfully, hand the returned value to the screen so that it is shown to the user.
 
-The system SHALL, WHEN the response runnable runs, call the response with the stored value.
+#### Scenario: Returned value shown
+- **GIVEN** a request that returns a list of orders
+- **WHEN** the request completes
+- **THEN** the screen shows those orders
 
-#### Scenario: LDG-L1-3-011 behaviour observed
-ID: SWHJ9-R-2306.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the response runnable runs, call the response with the stored value.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the response runnable runs, call the response with the stored value.
-
-### Requirement: Behaviour LDG-L1-3-012: , WHEN no work queue exists, create one
-ID: SWHJ9-R-2307
-Recovered from: LDG-L1-3-012
-
-The system SHALL, WHEN no work queue exists, create one shared work queue named `ServerAction` and reuse it.
-
-#### Scenario: LDG-L1-3-012 behaviour observed
-ID: SWHJ9-R-2307.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** no work queue exists, create one shared work queue named `ServerAction` and reuse it.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN no work queue exists, create one shared work queue named `ServerAction` and reuse it.
-
-### Requirement: Behaviour LDG-L1-4-004: compare two cells so that both null gives
+### Requirement: Compare two table cells for sorting [SWHJ9-R-2311]
 ID: SWHJ9-R-2311
 Recovered from: LDG-L1-4-004
+The system SHALL compare two cells so that: both empty gives `0`; only the first empty gives `-1` (empty is less than everything); only the second empty gives `1`. Cells of any numeric column, whatever the specific numeric type, SHALL be compared by numeric value giving `-1`, `1` or `0`. Cells of a date column SHALL be compared by point in time giving `-1`, `1` or `0`.
 
-The system SHALL compare two cells so that: both null gives `0`; first null gives `-1` (null is less than everything); second null gives `1`. GIVEN a column class that is a direct subclass of Number, the system SHALL compare as double values giving `-1`, `1` or `0`. GIVEN a column class java.util.Date, the system SHALL compare by time in milliseconds giving `-1`, `1` or `0`.
+#### Scenario: Both cells empty
+- **GIVEN** two empty cells
+- **WHEN** they are compared
+- **THEN** the result is 0
 
-#### Scenario: LDG-L1-4-004 behaviour observed
-ID: SWHJ9-R-2311.01
-- **GIVEN** a column class that is a direct subclass of Number, the system SHALL compare as double values giving `-1`, `1` or `0`
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL compare two cells so that: both null gives `0`; first null gives `-1` (null is less than everything); second null gives `1`.
+#### Scenario: First cell empty
+- **GIVEN** an empty cell and a filled cell
+- **WHEN** the empty cell is compared first
+- **THEN** the result is -1
 
-### Requirement: Behaviour LDG-L1-4-006: compare two rows by each sorting column in
+#### Scenario: Second cell empty
+- **GIVEN** a filled cell and an empty cell
+- **WHEN** the filled cell is compared first
+- **THEN** the result is 1
+
+#### Scenario: Whole and decimal numbers
+- **GIVEN** a column of whole numbers and a column of decimal numbers
+- **WHEN** 5 is compared with 7 and 7.5 with 7.25
+- **THEN** the results are -1 and 1
+
+#### Scenario: Dates
+- **GIVEN** a date column
+- **WHEN** an earlier date is compared with a later date
+- **THEN** the result is -1
+
+### Requirement: Compare rows by the chosen sorting columns [SWHJ9-R-2312]
 ID: SWHJ9-R-2312
 Recovered from: LDG-L1-4-006
+The system SHALL compare two rows by each chosen sorting column in order, the first non-zero result deciding, and SHALL give `0` if all are equal. WHEN the order is descending, the system SHALL negate the result.
 
-The system SHALL compare two rows by each sorting column in order, the first non-zero result deciding, returning `0` if all are equal, and incrementing the compare counter. WHEN order is descending, the system SHALL negate the result.
+#### Scenario: Second column breaks a tie
+- **GIVEN** two rows equal in the first sorting column and different in the second
+- **WHEN** they are compared ascending
+- **THEN** the second column decides
 
-#### Scenario: LDG-L1-4-006 behaviour observed
-ID: SWHJ9-R-2312.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** order is descending, the system SHALL negate the result.
-- **THEN** the outcome stated in the requirement holds: The system SHALL compare two rows by each sorting column in order, the first non-zero result deciding, returning `0` if all are equal, and incrementing the compare counter.
+#### Scenario: All equal
+- **GIVEN** two rows equal in all sorting columns
+- **WHEN** they are compared
+- **THEN** the result is 0
 
-### Requirement: Behaviour LDG-L1-4-007: , WHEN reallocating, create a new index array
+#### Scenario: Descending
+- **GIVEN** two rows where the first is smaller
+- **WHEN** they are compared descending
+- **THEN** the result is positive
+
+### Requirement: Start a sorted view in original row order [SWHJ9-R-2313]
 ID: SWHJ9-R-2313
 Recovered from: LDG-L1-4-007
+The system SHALL, WHEN the data of a sortable table is read again, give the sorted view exactly one position for each row of the data, initially in the original row order.
 
-The system SHALL, WHEN reallocating, create a new index array sized to the model row count with identity mapping.
+#### Scenario: Rows added
+- **GIVEN** a sorted table of 3 rows
+- **WHEN** the data changes to 5 rows
+- **THEN** the view shows 5 rows, in original order until sorted again
 
-#### Scenario: LDG-L1-4-007 behaviour observed
-ID: SWHJ9-R-2313.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** reallocating, create a new index array sized to the model row count with identity mapping.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN reallocating, create a new index array sized to the model row count with identity mapping.
-
-### Requirement: Behaviour LDG-L1-4-009: , WHEN the index array length differs from
+### Requirement: Keep the sorted view in step with the data [SWHJ9-R-2314]
 ID: SWHJ9-R-2314
 Recovered from: LDG-L1-4-009
+The system SHALL, WHEN the number of rows in the sorted view differs from the number of rows in the data, rebuild the sorted view from the data before continuing, or report an explicit error. It SHALL NOT continue with a mismatched view.
 
-The system SHALL, WHEN the index array length differs from the model row count, write `Sorter not informed of a change in model.` to standard error and continue processing without raising an exception.
+#### Scenario: Data grew unnoticed
+- **GIVEN** a sorted view built for 3 rows while the data now has 4
+- **WHEN** a value is read or a sort is requested
+- **THEN** the view is rebuilt for 4 rows before the read or sort proceeds
 
-#### Scenario: LDG-L1-4-009 behaviour observed
-ID: SWHJ9-R-2314.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the index array length differs from the model row count, write `Sorter not informed of a change in model.` to standard error and continue processing without raising an exception.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the index array length differs from the model row count, write `Sorter not informed of a change in model.` to standard error and continue processing without raising an exception.
-
-### Requirement: Behaviour LDG-L1-4-010: , WHEN a sort is requested, check the
+### Requirement: Sort rows stably on request [SWHJ9-R-2315]
 ID: SWHJ9-R-2315
 Recovered from: LDG-L1-4-010
+The system SHALL, WHEN a sort is requested, first make sure the view matches the data and then order the rows so that rows that compare equal keep their previous relative order.
 
-The system SHALL, WHEN a sort is requested, check the model, reset the compare counter to `0`, and perform a stable merge sort on the indexes.
+#### Scenario: Equal rows keep order
+- **GIVEN** rows A, B, C where A and C have equal sort values
+- **WHEN** the table is sorted by that value
+- **THEN** A stays before C
 
-#### Scenario: LDG-L1-4-010 behaviour observed
-ID: SWHJ9-R-2315.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a sort is requested, check the model, reset the compare counter to `0`, and perform a stable merge sort on the indexes.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a sort is requested, check the model, reset the compare counter to `0`, and perform a stable merge sort on the indexes.
-
-### Requirement: Behaviour LDG-L1-4-012: , WHEN a range has fewer than 2
+### Requirement: Order and merge rows stably [SWHJ9-R-2316]
 ID: SWHJ9-R-2316
 Recovered from: LDG-L1-4-012
+The system SHALL leave a table with fewer than `2` rows unchanged. WHEN sorting, the system SHALL place a row from the lower part before an equal row from the upper part, so the order of equal rows is stable, and an already ordered table SHALL stay as it is.
 
-The system SHALL, WHEN a range has fewer than `2` elements, return without action. WHEN a range has `4` or more elements and the last of the first half is <= the first of the second half, the system SHALL copy the range without merging. Otherwise in the merge, the system SHALL take from the left when the right is exhausted or left <= right (stable), else from the right.
+#### Scenario: Single row
+- **GIVEN** a table with 1 row
+- **WHEN** it is sorted
+- **THEN** it is unchanged
 
-#### Scenario: LDG-L1-4-012 behaviour observed
-ID: SWHJ9-R-2316.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a range has fewer than `2` elements, return without action
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a range has fewer than `2` elements, return without action.
+#### Scenario: Already ordered
+- **GIVEN** a table whose rows are already in sort order
+- **WHEN** it is sorted
+- **THEN** the order is unchanged
 
-### Requirement: Behaviour LDG-L1-4-013: , WHEN swapping, exchange two index entries
-ID: SWHJ9-R-2317
-Recovered from: LDG-L1-4-013
+#### Scenario: Equal values
+- **GIVEN** two rows with equal sort values
+- **WHEN** sorted
+- **THEN** they keep their earlier relative order
 
-The system SHALL, WHEN swapping, exchange two index entries.
-
-#### Scenario: LDG-L1-4-013 behaviour observed
-ID: SWHJ9-R-2317.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** swapping, exchange two index entries.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN swapping, exchange two index entries.
-
-### Requirement: Behaviour LDG-L1-4-014: , WHEN a value is read, check the
+### Requirement: Read cells of a sorted table [SWHJ9-R-2318]
 ID: SWHJ9-R-2318
 Recovered from: LDG-L1-4-014
+The system SHALL, WHEN a cell value of a sorted table is read, first make sure the view matches the data and then return the value of the underlying row that the displayed row stands for.
 
-The system SHALL, WHEN a value is read, check the model then return the model value at the mapped row.
+#### Scenario: Read after sort
+- **GIVEN** a table sorted so that the underlying 3rd row is shown first
+- **WHEN** the first displayed row is read
+- **THEN** the value of the underlying 3rd row is returned
 
-#### Scenario: LDG-L1-4-014 behaviour observed
-ID: SWHJ9-R-2318.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a value is read, check the model then return the model value at the mapped row.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a value is read, check the model then return the model value at the mapped row.
-
-### Requirement: Behaviour LDG-L1-4-016: , WHEN sorting by column without a direction
+### Requirement: Sort ascending by default [SWHJ9-R-2319]
 ID: SWHJ9-R-2319
 Recovered from: LDG-L1-4-016
+The system SHALL, WHEN the table is sorted by a column without a stated direction, sort ascending.
 
-The system SHALL, WHEN sorting by column without a direction, sort ascending (`true`).
+#### Scenario: No direction given
+- **GIVEN** a table with numbers 3, 1, 2 in a column
+- **WHEN** it is sorted by that column without a direction
+- **THEN** the rows show 1, 2, 3
 
-#### Scenario: LDG-L1-4-016 behaviour observed
-ID: SWHJ9-R-2319.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** sorting by column without a direction, sort ascending (`true`).
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN sorting by column without a direction, sort ascending (`true`).
-
-### Requirement: Behaviour LDG-L1-4-017: , WHEN sorting by a column, record the
+### Requirement: Sort the table by one column [SWHJ9-R-2320]
 ID: SWHJ9-R-2320
 Recovered from: LDG-L1-4-017
+The system SHALL, WHEN the table is sorted by a column, remember that column and the direction, use only that column as the sort criterion in place of earlier ones, sort the rows and tell the table's viewers that the table changed so it is redrawn.
 
-The system SHALL, WHEN sorting by a column, record the column and direction, replace the sorting columns with only that column, sort, and notify listeners of the change.
-
-#### Scenario: LDG-L1-4-017 behaviour observed
-ID: SWHJ9-R-2320.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** sorting by a column, record the column and direction, replace the sorting columns with only that column, sort, and notify listeners of the change.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN sorting by a column, record the column and direction, replace the sorting columns with only that column, sort, and notify listeners of the change.
+#### Scenario: Replaces earlier sort
+- **GIVEN** a table sorted by Date
+- **WHEN** the user sorts by Amount descending
+- **THEN** rows are ordered by Amount descending only and the table is redrawn
 
 ### Requirement: Behaviour LDG-L10-1-001: start every XML reply of the admin rich-client
 ID: SWHJ9-R-2321
@@ -2172,149 +2318,115 @@ ID: SWHJ9-R-2324.01
 - **WHEN** the Type is any other value, reply `<Error>Unable to process request : Unknown request type - ` followed by the type and `</Error>` then `</Response>`
 - **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the Type is any other value, reply `<Error>Unable to process request : Unknown request type - ` followed by the type and `</Error>` then `</Response>`.
 
-### Requirement: Screen LDG-L2-1-005: show orders table headers id, user id, date
-ID: SWHJ9-R-2326
-Recovered from: LDG-L2-1-005
-
-The system SHALL show orders table headers id, user id, date, amount, status, taken from localized strings.
-
-#### Scenario: LDG-L2-1-005 behaviour observed
-ID: SWHJ9-R-2326.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL show orders table headers id, user id, date, amount, status, taken from localized strings.
-
-### Requirement: Behaviour LDG-L2-1-007: retrieve order data for statuses PENDING, APPROVED, DENIED
+### Requirement: Retrieve orders of all statuses in a fixed order [SWHJ9-R-2327]
 ID: SWHJ9-R-2327
 Recovered from: LDG-L2-1-007
+The system SHALL retrieve the orders for the statuses `PENDING`, `APPROVED`, `DENIED` and `COMPLETED`, in that order, and SHALL combine them into one list in that same order.
 
-The system SHALL retrieve order data for statuses `PENDING`, `APPROVED`, `DENIED`, `COMPLETED` in that order and concatenate them into one array.
+#### Scenario: Combined order
+- **GIVEN** the server holds orders of all four statuses
+- **WHEN** orders are retrieved
+- **THEN** one list is returned with the pending orders first, then approved, denied and completed
 
-#### Scenario: LDG-L2-1-007 behaviour observed
-ID: SWHJ9-R-2327.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL retrieve order data for statuses `PENDING`, `APPROVED`, `DENIED`, `COMPLETED` in that order and concatenate them into one array.
-
-### Requirement: Behaviour LDG-L2-1-008: , WHEN a server communication error occurs, show
+### Requirement: Stay open when the server cannot be reached [SWHJ9-R-2328]
 ID: SWHJ9-R-2328
 Recovered from: LDG-L2-1-008
+The system SHALL, WHEN communication with the server fails, show an error dialog with the localized server-error title and the error message, keep the application open with the user's current data intact, re-enable the actions and let the user retry.
 
-The system SHALL, WHEN a server communication error occurs, show an error dialog titled with the localized `ServerErrorDialog.title` and the error message, then exit the application with code `1`.
+#### Scenario: Server unreachable
+- **GIVEN** the server cannot be reached
+- **WHEN** the user refreshes
+- **THEN** an error dialog with the localized title and the error message is shown, the window stays open with the data unchanged
 
-#### Scenario: LDG-L2-1-008 behaviour observed
-ID: SWHJ9-R-2328.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a server communication error occurs, show an error dialog titled with the localized `ServerErrorDialog.title` and the error message, then exit the application with code `1`.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a server communication error occurs, show an error dialog titled with the localized `ServerErrorDialog.title` and the error message, then exit the application with code `1`.
+#### Scenario: Retry
+- **GIVEN** the error dialog was closed
+- **WHEN** the user refreshes again
+- **THEN** the request is sent again and the actions are enabled
 
-### Requirement: Behaviour LDG-L2-1-009: create the orders approve table model on first
-ID: SWHJ9-R-2329
-Recovered from: LDG-L2-1-009
-
-The system SHALL create the orders approve table model on first request and reuse it afterwards.
-
-#### Scenario: LDG-L2-1-009 behaviour observed
-ID: SWHJ9-R-2329.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create the orders approve table model on first request and reuse it afterwards.
-
-### Requirement: Behaviour LDG-L2-1-010: create the pie chart model on first request
-ID: SWHJ9-R-2330
-Recovered from: LDG-L2-1-010
-
-The system SHALL create the pie chart model on first request and reuse it afterwards.
-
-#### Scenario: LDG-L2-1-010 behaviour observed
-ID: SWHJ9-R-2330.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create the pie chart model on first request and reuse it afterwards.
-
-### Requirement: Behaviour LDG-L2-1-011: create the bar chart model on first request
-ID: SWHJ9-R-2331
-Recovered from: LDG-L2-1-011
-
-The system SHALL create the bar chart model on first request and reuse it afterwards.
-
-#### Scenario: LDG-L2-1-011 behaviour observed
-ID: SWHJ9-R-2331.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL create the bar chart model on first request and reuse it afterwards.
-
-### Requirement: Screen LDG-L2-1-012: give the refresh action a localized name, tooltip
+### Requirement: Show a failed approval or status change [SWHJ9-R-2332]
 ID: SWHJ9-R-2332
 Recovered from: LDG-L2-1-012
+The system SHALL, WHEN the server does not confirm an order approval or status change, show the failure to the administrator and leave the displayed order status unchanged.
 
-The system SHALL give the refresh action a localized name, tooltip and description and the icon `/resources/Refresh24.gif`.
+#### Scenario: Not confirmed
+- **GIVEN** the administrator commits an approval and the server does not confirm it
+- **WHEN** the answer arrives
+- **THEN** a failure is shown and the displayed status of the order is unchanged
 
-#### Scenario: LDG-L2-1-012 behaviour observed
-ID: SWHJ9-R-2332.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL give the refresh action a localized name, tooltip and description and the icon `/resources/Refresh24.gif`.
+#### Scenario: Confirmed
+- **GIVEN** the server confirms the change
+- **WHEN** the answer arrives
+- **THEN** the order is shown with its new status
 
-### Requirement: Behaviour LDG-L2-1-013: treat data as uncommitted WHEN any row of
+### Requirement: Warn before refreshing uncommitted decisions [SWHJ9-R-2333]
 ID: SWHJ9-R-2333
 Recovered from: LDG-L2-1-013
+The system SHALL treat order data as uncommitted WHEN any row of the approval table has a status other than `PENDING`. WHEN refresh is requested and uncommitted data exists, the system SHALL show an OK/Cancel confirmation titled `Warning` with the message `Data is not committed. Are you sure you want to refresh?`. WHEN there is no uncommitted data or the user confirms OK, the system SHALL disable the actions, show `Retrieving data from the server...` in the status bar and request the refresh. WHEN the user cancels, nothing SHALL happen.
 
-The system SHALL treat data as uncommitted WHEN any row of the approve table has a status (column `4`) other than `PENDING`. GIVEN uncommitted data exists WHEN refresh is requested THEN the system SHALL show an OK/Cancel warning confirm dialog with title `RefreshWarningDialog.title` and message `RefreshWarningDialog.message`. GIVEN no uncommitted data or the user confirms OK THEN the system SHALL disable actions, show status `Status.retrieve` in the status bar and perform the refresh request; GIVEN the user cancels THEN nothing happens.
+#### Scenario: Uncommitted and confirmed
+- **GIVEN** one approval row has status APPROVED
+- **WHEN** the user refreshes and presses OK
+- **THEN** actions are disabled, the status bar shows Retrieving data from the server... and the refresh is requested
 
-#### Scenario: LDG-L2-1-013 behaviour observed
-ID: SWHJ9-R-2333.01
-- **GIVEN** uncommitted data exists
-- **WHEN** any row of the approve table has a status (column `4`) other than `PENDING`
-- **THEN** the outcome stated in the requirement holds: The system SHALL treat data as uncommitted WHEN any row of the approve table has a status (column `4`) other than `PENDING`.
+#### Scenario: Uncommitted and cancelled
+- **GIVEN** one approval row has status DENIED
+- **WHEN** the user refreshes and presses Cancel
+- **THEN** nothing happens
 
-### Requirement: Behaviour LDG-L2-1-014: , WHEN the refresh response arrives, clear the
+#### Scenario: Nothing uncommitted
+- **GIVEN** all approval rows are PENDING
+- **WHEN** the user refreshes
+- **THEN** no warning is shown and the refresh is requested
+
+### Requirement: Show refreshed data [SWHJ9-R-2334]
 ID: SWHJ9-R-2334
 Recovered from: LDG-L2-1-014
+The system SHALL, WHEN the refreshed data arrives, clear the status bar message, replace the orders and sales data shown, update every view that is open and enable the actions.
 
-The system SHALL, WHEN the refresh response arrives, clear the status message, replace orders and sales data, update each existing model, and enable actions.
+#### Scenario: Refresh arrives
+- **GIVEN** a refresh is in progress
+- **WHEN** the data arrives
+- **THEN** the status bar message is cleared, the orders and sales views show the new data and the actions are enabled
 
-#### Scenario: LDG-L2-1-014 behaviour observed
-ID: SWHJ9-R-2334.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the refresh response arrives, clear the status message, replace orders and sales data, update each existing model, and enable actions.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the refresh response arrives, clear the status message, replace orders and sales data, update each existing model, and enable actions.
-
-### Requirement: Behaviour LDG-L2-1-015: , WHEN a chart refresh is performed, disable
+### Requirement: Refresh a chart without a warning [SWHJ9-R-2335]
 ID: SWHJ9-R-2335
 Recovered from: LDG-L2-1-015
+The system SHALL, WHEN a chart refresh is requested, disable the actions, show `Retrieving data from the server...` in the status bar and request the chart data without showing a warning.
 
-The system SHALL, WHEN a chart refresh is performed, disable actions, show status `Status.retrieve`, then run the request without a warning.
+#### Scenario: Chart refresh
+- **GIVEN** uncommitted order decisions exist
+- **WHEN** the user refreshes a chart
+- **THEN** no warning is shown, actions are disabled and the status bar shows Retrieving data from the server...
 
-#### Scenario: LDG-L2-1-015 behaviour observed
-ID: SWHJ9-R-2335.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a chart refresh is performed, disable actions, show status `Status.retrieve`, then run the request without a warning.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a chart refresh is performed, disable actions, show status `Status.retrieve`, then run the request without a warning.
-
-### Requirement: Behaviour LDG-L2-1-017: send an update request containing Type = UPDATESTATUS
+### Requirement: Send order status updates to the server [SWHJ9-R-2336]
 ID: SWHJ9-R-2336
 Recovered from: LDG-L2-1-017
+The system SHALL send an update request containing `Type` = `UPDATESTATUS`, `TotalCount`, and per order an `<Order>` element with `OrderId` and `OrderStatus` closed by `</Order>`. WHEN the server answers with a `Status` other than `SUCCESS`, or gives no usable answer, the system SHALL report the failure to the user and SHALL NOT treat the orders as updated.
 
-The system SHALL send an update request containing `Type` = `UPDATESTATUS`, `TotalCount`, and per order an `<Order>` element with `OrderId` and `OrderStatus` closed by `</Order>`. GIVEN the response `Status` is not `SUCCESS` THEN nothing happens: the failure is ignored and no exception is thrown.
+#### Scenario: Update succeeds
+- **GIVEN** two orders with new statuses
+- **WHEN** the update is sent and the server answers SUCCESS
+- **THEN** the orders are treated as updated
 
-#### Scenario: LDG-L2-1-017 behaviour observed
-ID: SWHJ9-R-2336.01
-- **GIVEN** the response `Status` is not `SUCCESS`
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL send an update request containing `Type` = `UPDATESTATUS`, `TotalCount`, and per order an `<Order>` element with `OrderId` and `OrderStatus` closed by `</Order>`.
+#### Scenario: Update refused
+- **GIVEN** two orders with new statuses
+- **WHEN** the server answers with a Status other than SUCCESS
+- **THEN** the user is told it failed and the orders are not treated as updated
 
-### Requirement: Behaviour LDG-L2-1-018: , WHEN a single order status is updated
+#### Scenario: No usable answer
+- **GIVEN** an update was sent
+- **WHEN** no usable answer arrives
+- **THEN** the user is told it failed
+
+### Requirement: Update the status of a single order [SWHJ9-R-2337]
 ID: SWHJ9-R-2337
 Recovered from: LDG-L2-1-018
+The system SHALL, WHEN the status of a single order is updated, send the same update as for a list of orders, containing that one order.
 
-The system SHALL, WHEN a single order status is updated, perform the array update with that one order.
-
-#### Scenario: LDG-L2-1-018 behaviour observed
-ID: SWHJ9-R-2337.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a single order status is updated, perform the array update with that one order.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a single order status is updated, perform the array update with that one order.
+#### Scenario: One order
+- **GIVEN** one order and a new status
+- **WHEN** its status is updated
+- **THEN** the server receives an update request with a total count of 1 and that order
 
 ### Requirement: Screen LDG-L2-2-002: render a status cell in the orders approval
 ID: SWHJ9-R-2338
@@ -2328,161 +2440,135 @@ ID: SWHJ9-R-2338.01
 - **WHEN** the status equals `APPROVED`, with a red background and the status text WHEN it equals `DENIED`, and with a yellow background and the status text WHEN it equals `PENDING`
 - **THEN** the outcome stated in the requirement holds: The system SHALL render a status cell in the orders approval table with a green background and the status text WHEN the status equals `APPROVED`, with a red background and the status text WHEN it equals `DENIED`, and with a yellow background and the status text WHEN it equals `PENDING`.
 
-### Requirement: Behaviour LDG-L2-2-003: , WHEN an order data changed event occurs
+### Requirement: Keep the approval table in step with events [SWHJ9-R-2339]
 ID: SWHJ9-R-2339
 Recovered from: LDG-L2-2-003
+The system SHALL, WHEN order data changes, redraw the approval table and keep the status column showing its choice editor and status colouring. The system SHALL disable the Approve, Deny and Commit buttons WHEN actions are disabled, and SHALL enable them WHEN actions are enabled.
 
-The system SHALL, WHEN an order data changed event occurs, notify the sorter of the table change and reset the editor and renderer of the status column titled by `OrdersTable.status`. The system SHALL disable the approve, deny and commit buttons WHEN a disable actions event occurs, and SHALL enable them WHEN an enable actions event occurs.
+#### Scenario: Data changes
+- **GIVEN** the approval table is shown
+- **WHEN** order data changes
+- **THEN** the table shows the new data and the status column still has its choice editor and colours
 
-#### Scenario: LDG-L2-2-003 behaviour observed
-ID: SWHJ9-R-2339.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** an order data changed event occurs, notify the sorter of the table change and reset the editor and renderer of the status column titled by `OrdersTable.status`
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN an order data changed event occurs, notify the sorter of the table change and reset the editor and renderer of the status column titled by `OrdersTable.status`.
+#### Scenario: Actions disabled
+- **GIVEN** the buttons are enabled
+- **WHEN** actions are disabled
+- **THEN** Approve, Deny and Commit are disabled
 
-### Requirement: Screen LDG-L2-2-004: build the orders view panel with a border
+#### Scenario: Actions enabled
+- **GIVEN** the buttons are disabled
+- **WHEN** actions are enabled
+- **THEN** Approve, Deny and Commit are enabled
+
+### Requirement: Lay out the orders view panel [SWHJ9-R-2340]
 ID: SWHJ9-R-2340
 Recovered from: LDG-L2-2-004
+The system SHALL show the orders table of the view of non-pending orders in the centre of the panel, inside a lowered soft bevel border, showing the orders that were supplied.
 
-The system SHALL build the orders view panel with a border layout, a lowered soft bevel border and the orders table in the center, using the table model supplied at construction.
+#### Scenario: Panel shown
+- **GIVEN** the orders view is opened
+- **WHEN** it is displayed
+- **THEN** the table fills the centre of the panel inside a lowered soft bevel border
 
-#### Scenario: LDG-L2-2-004 behaviour observed
-ID: SWHJ9-R-2340.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL build the orders view panel with a border layout, a lowered soft bevel border and the orders table in the center, using the table model supplied at construction.
-
-### Requirement: Behaviour LDG-L2-2-006: notify the sorter of the table change WHEN
-ID: SWHJ9-R-2341
-Recovered from: LDG-L2-2-006
-
-The system SHALL notify the sorter of the table change WHEN an order data changed event occurs in the orders view panel.
-
-#### Scenario: LDG-L2-2-006 behaviour observed
-ID: SWHJ9-R-2341.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** an order data changed event occurs in the orders view panel.
-- **THEN** the outcome stated in the requirement holds: The system SHALL notify the sorter of the table change WHEN an order data changed event occurs in the orders view panel.
-
-### Requirement: Screen LDG-L2-2-010: take the exit action name, tooltip and description
+### Requirement: Show the localized Exit action texts [SWHJ9-R-2342]
 ID: SWHJ9-R-2342
 Recovered from: LDG-L2-2-010
+The system SHALL show the Exit action with its localized name, tooltip and description.
 
-The system SHALL take the exit action name, tooltip and description from the localized values for `ExitAction.name`, `ExitAction.tooltip` and `ExitAction.description`.
+#### Scenario: Exit texts
+- **GIVEN** the client runs with a language
+- **WHEN** the File menu is opened
+- **THEN** Exit shows the localized name and tooltip
 
-#### Scenario: LDG-L2-2-010 behaviour observed
-ID: SWHJ9-R-2342.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL take the exit action name, tooltip and description from the localized values for `ExitAction.name`, `ExitAction.tooltip` and `ExitAction.description`.
-
-### Requirement: Screen LDG-L2-2-011: take the orders action name, tooltip and description
+### Requirement: Show the localized Orders action texts and icon [SWHJ9-R-2343]
 ID: SWHJ9-R-2343
 Recovered from: LDG-L2-2-011
+The system SHALL show the Orders action with its localized name, tooltip and description and with the orders icon.
 
-The system SHALL take the orders action name, tooltip and description from the localized values for `OrdersAction.name`, `OrdersAction.tooltip` and `OrdersAction.description`, with the icon `/resources/orders.gif`.
+#### Scenario: Orders texts
+- **GIVEN** the client runs
+- **WHEN** the View menu and toolbar are shown
+- **THEN** Orders shows the localized name, tooltip and the orders icon
 
-#### Scenario: LDG-L2-2-011 behaviour observed
-ID: SWHJ9-R-2343.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL take the orders action name, tooltip and description from the localized values for `OrdersAction.name`, `OrdersAction.tooltip` and `OrdersAction.description`, with the icon `/resources/orders.gif`.
-
-### Requirement: Screen LDG-L2-2-012: take the sales action name, tooltip and description
+### Requirement: Show the localized Sales action texts and icon [SWHJ9-R-2344]
 ID: SWHJ9-R-2344
 Recovered from: LDG-L2-2-012
+The system SHALL show the Sales action with its localized name, tooltip and description and with the sales icon.
 
-The system SHALL take the sales action name, tooltip and description from the localized values for `SalesAction.name`, `SalesAction.tooltip` and `SalesAction.description`, with the icon `/resources/sales.gif`.
+#### Scenario: Sales texts
+- **GIVEN** the client runs
+- **WHEN** the View menu and toolbar are shown
+- **THEN** Sales shows the localized name, tooltip and the sales icon
 
-#### Scenario: LDG-L2-2-012 behaviour observed
-ID: SWHJ9-R-2344.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL take the sales action name, tooltip and description from the localized values for `SalesAction.name`, `SalesAction.tooltip` and `SalesAction.description`, with the icon `/resources/sales.gif`.
-
-### Requirement: Screen LDG-L2-2-013: take the about action name, tooltip and description
+### Requirement: Show the localized About action texts and icon [SWHJ9-R-2345]
 ID: SWHJ9-R-2345
 Recovered from: LDG-L2-2-013
+The system SHALL show the About action with its localized name, tooltip and description and with the about icon.
 
-The system SHALL take the about action name, tooltip and description from the localized values for `AboutAction.name`, `AboutAction.tooltip` and `AboutAction.description`, with the icon `/resources/About24.gif`.
+#### Scenario: About texts
+- **GIVEN** the client runs
+- **WHEN** the toolbar is shown
+- **THEN** About shows the localized tooltip and the about icon
 
-#### Scenario: LDG-L2-2-013 behaviour observed
-ID: SWHJ9-R-2345.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL take the about action name, tooltip and description from the localized values for `AboutAction.name`, `AboutAction.tooltip` and `AboutAction.description`, with the icon `/resources/About24.gif`.
-
-### Requirement: Behaviour LDG-L3-1-002: read the bar chart tic length from the
+### Requirement: Configurable bar chart tic length [SWHJ9-R-2346]
 ID: SWHJ9-R-2346
 Recovered from: LDG-L3-1-002
+The system SHALL take the length of the tic marks on the bar chart axes from a configured whole-number value.
 
-The system SHALL read the bar chart tic length from the setting `BarChart.ticLen` as an integer.
+#### Scenario: Configured length is used
+- **GIVEN** the configured bar chart tic length is 3
+- **WHEN** the bar chart is drawn
+- **THEN** each tic mark on the axes is 3 units long
 
-#### Scenario: LDG-L3-1-002 behaviour observed
-ID: SWHJ9-R-2346.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL read the bar chart tic length from the setting `BarChart.ticLen` as an integer.
-
-### Requirement: Behaviour LDG-L3-1-003: read the bar chart empty space from the
+### Requirement: Configurable bar chart empty space [SWHJ9-R-2347]
 ID: SWHJ9-R-2347
 Recovered from: LDG-L3-1-003
+The system SHALL take the empty space around the bar chart axes and labels from a configured whole-number value.
 
-The system SHALL read the bar chart empty space from the setting `BarChart.emptySpace` as an integer.
+#### Scenario: Configured space is used
+- **GIVEN** the configured bar chart empty space is 3
+- **WHEN** the bar chart is drawn
+- **THEN** the space left around the axes and labels is 3 units
 
-#### Scenario: LDG-L3-1-003 behaviour observed
-ID: SWHJ9-R-2347.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL read the bar chart empty space from the setting `BarChart.emptySpace` as an integer.
-
-### Requirement: Behaviour LDG-L3-1-005: fetch pie chart data from the server as
+### Requirement: Fetch pie chart revenue data [SWHJ9-R-2348]
 ID: SWHJ9-R-2348
 Recovered from: LDG-L3-1-005
+The system SHALL obtain the data of the pie chart from the store server as the revenue per category for the start date, the end date and the view mode currently held by the pie chart.
 
-The system SHALL fetch pie chart data from the server as revenue for the pie model's start date, end date and view mode.
+#### Scenario: Revenue for the chosen period
+- **GIVEN** the pie chart holds a start date, an end date and a view mode
+- **WHEN** the pie chart data is fetched
+- **THEN** the request asks the store server for revenue for exactly those dates and that view mode
 
-#### Scenario: LDG-L3-1-005 behaviour observed
-ID: SWHJ9-R-2348.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL fetch pie chart data from the server as revenue for the pie model's start date, end date and view mode.
-
-### Requirement: Behaviour LDG-L3-1-006: fetch bar chart data from the server as
+### Requirement: Fetch bar chart order data [SWHJ9-R-2349]
 ID: SWHJ9-R-2349
 Recovered from: LDG-L3-1-006
+The system SHALL obtain the data of the bar chart from the store server as the order count per category for the start date, the end date and the view mode currently held by the bar chart.
 
-The system SHALL fetch bar chart data from the server as orders for the bar model's start date, end date and view mode.
+#### Scenario: Orders for the chosen period
+- **GIVEN** the bar chart holds a start date, an end date and a view mode
+- **WHEN** the bar chart data is fetched
+- **THEN** the request asks the store server for orders for exactly those dates and that view mode
 
-#### Scenario: LDG-L3-1-006 behaviour observed
-ID: SWHJ9-R-2349.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL fetch bar chart data from the server as orders for the bar model's start date, end date and view mode.
-
-### Requirement: Behaviour LDG-L3-1-007: provide a new refresh action that retrieves all
+### Requirement: Refresh all data from the server [SWHJ9-R-2350]
 ID: SWHJ9-R-2350
 Recovered from: LDG-L3-1-007
+The system SHALL offer a refresh that retrieves all data from the store server, replaces the data held for the order tables and charts, and tells every open view that the data changed.
 
-The system SHALL provide a new refresh action that retrieves all data from the server, updates the table models and notifies listeners.
+#### Scenario: Refresh updates the views
+- **GIVEN** the admin client is open
+- **WHEN** the administrator refreshes
+- **THEN** orders and sales data are retrieved from the server and the order tables and charts show the new data
 
-#### Scenario: LDG-L3-1-007 behaviour observed
-ID: SWHJ9-R-2350.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL provide a new refresh action that retrieves all data from the server, updates the table models and notifies listeners.
-
-### Requirement: Behaviour LDG-L3-1-010: WHEN the update action is performed THEN the
+### Requirement: Start of an order status update [SWHJ9-R-2351]
 ID: SWHJ9-R-2351
 Recovered from: LDG-L3-1-010
+WHEN the administrator commits order decisions, the system SHALL disable the actions, show `Updating data on the server...` in the status bar, and then send the update to the server in the background.
 
-WHEN the update action is performed THEN the system SHALL tell listeners to disable actions, show the `Status.update` text in the status bar, then queue the request.
-
-#### Scenario: LDG-L3-1-010 behaviour observed
-ID: SWHJ9-R-2351.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the update action is performed
-- **THEN** the outcome stated in the requirement holds: WHEN the update action is performed THEN the system SHALL tell listeners to disable actions, show the `Status.update` text in the status bar, then queue the request.
+#### Scenario: Update starts
+- **GIVEN** the administrator has decided on pending orders
+- **WHEN** the update is performed
+- **THEN** actions are disabled, the status bar shows `Updating data on the server...` and the update request is sent without blocking the window
 
 ### Requirement: Behaviour LDG-L3-1-011: WHEN the request runs THEN the system SHALL
 ID: SWHJ9-R-2352
@@ -2496,242 +2582,172 @@ ID: SWHJ9-R-2352.01
 - **WHEN** the request runs
 - **THEN** the outcome stated in the requirement holds: WHEN the request runs THEN the system SHALL send approved orders with status APPROVED only if any exist, then denied orders with status DENIED only if any exist, then re-fetch all order data and return it.
 
-### Requirement: Behaviour LDG-L3-1-012: WHEN the update response is received THEN the
+### Requirement: Result of an order status update [SWHJ9-R-2353]
 ID: SWHJ9-R-2353
 Recovered from: LDG-L3-1-012
+WHEN the server answers an order update, the system SHALL replace the orders held with the orders in the answer, update the non-pending orders view and the approval table if they exist, clear the status bar message and enable the actions.
 
-WHEN the update response is received THEN the system SHALL replace the orders, update the view and approve table models if they exist, clear the status bar and tell listeners to enable actions.
+#### Scenario: Answer arrives
+- **GIVEN** an update was sent and the actions are disabled
+- **WHEN** the answer with the current orders arrives
+- **THEN** the order tables show the orders of the answer, the status bar message is cleared and the actions are enabled
 
-#### Scenario: LDG-L3-1-012 behaviour observed
-ID: SWHJ9-R-2353.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the update response is received
-- **THEN** the outcome stated in the requirement holds: WHEN the update response is received THEN the system SHALL replace the orders, update the view and approve table models if they exist, clear the status bar and tell listeners to enable actions.
-
-### Requirement: Behaviour LDG-L3-1-014: WHEN dates are set on a chart model
+### Requirement: Setting chart dates reloads chart data [SWHJ9-R-2354]
 ID: SWHJ9-R-2354
 Recovered from: LDG-L3-1-014
+WHEN a start date and an end date are set for a chart, the system SHALL keep both dates and then retrieve the chart data for them from the server.
 
-WHEN dates are set on a chart model THEN the system SHALL store the start and end dates and then refresh the chart data from the server.
+#### Scenario: New dates reload data
+- **GIVEN** a chart shows data for some period
+- **WHEN** new start and end dates are set
+- **THEN** the chart holds the new dates and requests its data for them from the server
 
-#### Scenario: LDG-L3-1-014 behaviour observed
-ID: SWHJ9-R-2354.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** dates are set on a chart model
-- **THEN** the outcome stated in the requirement holds: WHEN dates are set on a chart model THEN the system SHALL store the start and end dates and then refresh the chart data from the server.
-
-### Requirement: Behaviour LDG-L4-1-001: , WHEN the start or end date text
+### Requirement: Bar chart date errors name the field [SWHJ9-R-2356]
 ID: SWHJ9-R-2356
 Recovered from: LDG-L4-1-001
+WHEN the start date text or the end date text of the bar chart cannot be read as a date, the system SHALL show an error dialog titled `Error` with the message `Dates must be in the format of MM/dd/yyyy` that also names the field that is wrong (start date or end date), and SHALL leave the chart dates and chart data unchanged. WHEN both dates can be read, the system SHALL set the bar chart dates and retrieve the data from the server.
 
-The system SHALL, WHEN the start or end date text of the bar chart cannot be parsed, show an error dialog with the localized message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and leave the chart dates unchanged. WHEN both dates parse, the system SHALL set the bar chart dates and retrieve the data from the server.
+#### Scenario: Start date unreadable
+- **GIVEN** the start date field holds text that is not a date
+- **WHEN** the user submits the bar chart dates
+- **THEN** an error dialog names the start date as wrong, and dates and data stay unchanged
 
-#### Scenario: LDG-L4-1-001 behaviour observed
-ID: SWHJ9-R-2356.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the start or end date text of the bar chart cannot be parsed, show an error dialog with the localized message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and leave the chart dates unchanged
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the start or end date text of the bar chart cannot be parsed, show an error dialog with the localized message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and leave the chart dates unchanged.
+#### Scenario: End date unreadable
+- **GIVEN** the end date field holds text that is not a date
+- **WHEN** the user submits the bar chart dates
+- **THEN** an error dialog names the end date as wrong, and dates and data stay unchanged
 
-### Requirement: Behaviour LDG-L4-1-003: , WHEN a refresh is requested, fetch orders
+#### Scenario: Both dates valid
+- **GIVEN** both fields hold dates in the form MM/dd/yyyy
+- **WHEN** the user submits
+- **THEN** the bar chart dates are set and its data is retrieved from the server
+
+### Requirement: Order of data fetches on refresh [SWHJ9-R-2358]
 ID: SWHJ9-R-2358
 Recovered from: LDG-L4-1-003
+WHEN a refresh is requested, the system SHALL fetch the orders from the server first, then the pie chart sales data, then the bar chart sales data.
 
-The system SHALL, WHEN a refresh is requested, fetch orders, then pie chart sales, then bar chart sales from the server, in that order.
+#### Scenario: Fetch order
+- **GIVEN** a refresh is requested
+- **WHEN** the system contacts the server
+- **THEN** it requests orders first, then pie chart sales, then bar chart sales, each after the previous one
 
-#### Scenario: LDG-L4-1-003 behaviour observed
-ID: SWHJ9-R-2358.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** a refresh is requested, fetch orders, then pie chart sales, then bar chart sales from the server, in that order.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN a refresh is requested, fetch orders, then pie chart sales, then bar chart sales from the server, in that order.
-
-### Requirement: Behaviour LDG-L4-1-004: , WHEN the pie chart model fetches data
-ID: SWHJ9-R-2359
-Recovered from: LDG-L4-1-004
-
-The system SHALL, WHEN the pie chart model fetches data, use the pie chart server data.
-
-#### Scenario: LDG-L4-1-004 behaviour observed
-ID: SWHJ9-R-2359.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the pie chart model fetches data, use the pie chart server data.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the pie chart model fetches data, use the pie chart server data.
-
-### Requirement: Behaviour LDG-L4-1-005: , WHEN the bar chart model fetches data
-ID: SWHJ9-R-2360
-Recovered from: LDG-L4-1-005
-
-The system SHALL, WHEN the bar chart model fetches data, use the bar chart server data.
-
-#### Scenario: LDG-L4-1-005 behaviour observed
-ID: SWHJ9-R-2360.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the bar chart model fetches data, use the bar chart server data.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the bar chart model fetches data, use the bar chart server data.
-
-### Requirement: Behaviour LDG-L4-1-009: , WHEN Commit is clicked, invoke the commit
-ID: SWHJ9-R-2361
-Recovered from: LDG-L4-1-009
-
-The system SHALL, WHEN Commit is clicked, invoke the commit of the table model.
-
-#### Scenario: LDG-L4-1-009 behaviour observed
-ID: SWHJ9-R-2361.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** Commit is clicked, invoke the commit of the table model.
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN Commit is clicked, invoke the commit of the table model.
-
-### Requirement: Behaviour LDG-L4-1-011: , WHEN the pie chart dates cannot be
+### Requirement: Pie chart date errors name the field [SWHJ9-R-2362]
 ID: SWHJ9-R-2362
 Recovered from: LDG-L4-1-011
+WHEN the start date text or the end date text of the pie chart cannot be read as a date, the system SHALL show an error dialog titled `Error` with the message `Dates must be in the format of MM/dd/yyyy` that also names the field that is wrong (start date or end date), and SHALL leave the chart dates and chart data unchanged. WHEN both dates can be read, the system SHALL set the pie chart dates and retrieve the data from the server.
 
-The system SHALL, WHEN the pie chart dates cannot be parsed, show an error dialog with message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and not update the model. WHEN the dates parse, the system SHALL set the pie chart dates and retrieve the server data.
+#### Scenario: Start date unreadable
+- **GIVEN** the pie chart start date field holds text that is not a date
+- **WHEN** the user submits
+- **THEN** an error dialog names the start date as wrong, and dates and data stay unchanged
 
-#### Scenario: LDG-L4-1-011 behaviour observed
-ID: SWHJ9-R-2362.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the pie chart dates cannot be parsed, show an error dialog with message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and not update the model
-- **THEN** the outcome stated in the requirement holds: The system SHALL, WHEN the pie chart dates cannot be parsed, show an error dialog with message `DateFormatErrorDialog.message` and title `DateFormatErrorDialog.title` and not update the model.
+#### Scenario: End date unreadable
+- **GIVEN** the pie chart end date field holds text that is not a date
+- **WHEN** the user submits
+- **THEN** an error dialog names the end date as wrong, and dates and data stay unchanged
 
-### Requirement: Behaviour LDG-L5-1-002: , when the bar chart submit button is
+#### Scenario: Both dates valid
+- **GIVEN** both fields hold dates in the form MM/dd/yyyy
+- **WHEN** the user submits
+- **THEN** the pie chart dates are set and its data is retrieved from the server
+
+### Requirement: Bar chart submit applies the dates [SWHJ9-R-2363]
 ID: SWHJ9-R-2363
 Recovered from: LDG-L5-1-002
+WHEN the user clicks the submit button of the bar chart, the system SHALL take the start date and end date from the text fields as the dates of the bar chart.
 
-The system SHALL, when the bar chart submit button is clicked, update the model dates from the text fields.
+#### Scenario: Dates taken from fields
+- **GIVEN** the user typed 01/01/2001 and 12/31/2001 into the bar chart date fields
+- **WHEN** the user clicks the submit button
+- **THEN** the bar chart uses those dates
 
-#### Scenario: LDG-L5-1-002 behaviour observed
-ID: SWHJ9-R-2363.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the bar chart submit button is clicked, update the model dates from the text fields.
-
-### Requirement: Behaviour LDG-L5-1-003: , when a chart refresh is requested, request
-ID: SWHJ9-R-2364
-Recovered from: LDG-L5-1-003
-
-The system SHALL, when a chart refresh is requested, request the chart data from the server.
-
-#### Scenario: LDG-L5-1-003 behaviour observed
-ID: SWHJ9-R-2364.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when a chart refresh is requested, request the chart data from the server.
-
-### Requirement: Screen LDG-L5-1-004: , when the orders approve panel is built
+### Requirement: Approval panel layout and status choices [SWHJ9-R-2365]
 ID: SWHJ9-R-2365
 Recovered from: LDG-L5-1-004
+The system SHALL show the orders approval panel with the orders table filling the main area and the button area below it, and SHALL offer the status choices in the order PENDING, APPROVED, DENIED.
 
-The system SHALL, when the orders approve panel is built, offer the status options in the order `PENDING`, `APPROVED`, `DENIED`, with the table in the center and the button panel in the south.
+#### Scenario: Choice order
+- **GIVEN** the approval panel is shown
+- **WHEN** the user opens the status choices of a row
+- **THEN** the choices are listed as PENDING, APPROVED, DENIED in that order
 
-#### Scenario: LDG-L5-1-004 behaviour observed
-ID: SWHJ9-R-2365.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the orders approve panel is built, offer the status options in the order `PENDING`, `APPROVED`, `DENIED`, with the table in the center and the button panel in the south.
+#### Scenario: Layout
+- **GIVEN** the approval panel is shown
+- **WHEN** the user looks at it
+- **THEN** the table fills the main area and the buttons are below it
 
-### Requirement: Screen LDG-L5-1-005: , when the pie chart panel is built
+### Requirement: Show the pie chart panel [SWHJ9-R-2366]
 ID: SWHJ9-R-2366
 Recovered from: LDG-L5-1-005
+The system SHALL show the pie chart panel with, at the top, a label made of the text `Showing total % of sales per category`, a space and the text `from`, a start date field, the label `to`, an end date field, both fields filled from the pie chart start and end dates, and a submit button labelled `Get Data`. The pie chart SHALL fill the centre.
 
-The system SHALL, when the pie chart panel is built, show a label made of the `PieChart.description` text, a space and the `Chart.from` text, a start date field, a `Chart.to` label and an end date field, both initialised from the model dates. The system SHALL add a submit button labelled `SubmitButton.text` and place the pie chart in the center.
+#### Scenario: Top area
+- **GIVEN** the pie chart has start date 1/1/2001 and end date 12/31/2002
+- **WHEN** the pie chart panel is shown
+- **THEN** the fields show those dates, the labels and the `Get Data` button appear in the top area
 
-#### Scenario: LDG-L5-1-005 behaviour observed
-ID: SWHJ9-R-2366.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the pie chart panel is built, show a label made of the `PieChart.description` text, a space and the `Chart.from` text, a start date field, a `Chart.to` label and an end date field, both initialised from the model dates.
+#### Scenario: Chart in the centre
+- **GIVEN** the pie chart panel is shown
+- **WHEN** the user looks at it
+- **THEN** the pie chart fills the centre
 
-### Requirement: Behaviour LDG-L5-1-006: , when the pie chart submit button is
+### Requirement: Pie chart submit applies the dates [SWHJ9-R-2367]
 ID: SWHJ9-R-2367
 Recovered from: LDG-L5-1-006
+WHEN the user clicks the submit button of the pie chart, the system SHALL take the start date and end date from the text fields as the dates of the pie chart.
 
-The system SHALL, when the pie chart submit button is clicked, update the model dates from the text fields.
+#### Scenario: Dates taken from fields
+- **GIVEN** the user typed 01/01/2001 and 12/31/2001 into the pie chart date fields
+- **WHEN** the user clicks the submit button
+- **THEN** the pie chart uses those dates
 
-#### Scenario: LDG-L5-1-006 behaviour observed
-ID: SWHJ9-R-2367.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the pie chart submit button is clicked, update the model dates from the text fields.
-
-### Requirement: Screen LDG-L6-1-003: , when the pie chart panel is constructed
-ID: SWHJ9-R-2370
-Recovered from: LDG-L6-1-003
-
-The system SHALL, when the pie chart panel is constructed, create a decimal format limited to `2` fraction digits, keep the given model and then build its user interface.
-
-#### Scenario: LDG-L6-1-003 behaviour observed
-ID: SWHJ9-R-2370.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the pie chart panel is constructed, create a decimal format limited to `2` fraction digits, keep the given model and then build its user interface.
-
-### Requirement: Screen LDG-L7-1-001: , when the admin client UI is created
+### Requirement: Admin client tabs and window layout [SWHJ9-R-2371]
 ID: SWHJ9-R-2371
 Recovered from: LDG-L7-1-001
+The system SHALL show in the admin client an orders area with two tabs titled `View Non-Pending Orders` and `Process Pending Orders`, and a sales area with two tabs titled `Pie Chart` and `Bar Chart`. The menu bar and toolbar SHALL be at the top, the orders area in the centre (the sales area not shown at first) and the status bar at the bottom.
 
-The system SHALL, when the admin client UI is created, show an Orders tabbed pane with two tabs titled by the texts for `OrdersViewPanel.title` and `OrdersApprovePanel.title`, and a Sales tabbed pane with two tabs titled by the texts for `PieChart.title` and `BarChart.title`. The system SHALL lay out the window in a border layout with the menu bar and toolbar at north, the orders tabbed pane at center (sales pane not initially shown) and the status bar at south.
+#### Scenario: Initial window
+- **GIVEN** the admin client has just started
+- **WHEN** the window is shown
+- **THEN** the menu bar and toolbar are at the top, the two orders tabs are in the centre, the status bar is at the bottom and the sales tabs are not shown
 
-#### Scenario: LDG-L7-1-001 behaviour observed
-ID: SWHJ9-R-2371.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the admin client UI is created, show an Orders tabbed pane with two tabs titled by the texts for `OrdersViewPanel.title` and `OrdersApprovePanel.title`, and a Sales tabbed pane with two tabs titled by the texts for `PieChart.title` and `BarChart.title`.
+#### Scenario: Sales tabs titles
+- **GIVEN** the user chose Sales
+- **WHEN** the sales area is shown
+- **THEN** its tabs are titled `Pie Chart` and `Bar Chart`
 
-### Requirement: Behaviour LDG-L7-1-005: , when the facade bean is created, look
-ID: SWHJ9-R-2374
-Recovered from: LDG-L7-1-005
-
-The system SHALL, when the facade bean is created, look up the purchase order home and process manager home, create a process manager instance and cache them. GIVEN the lookup fails or process manager creation fails THEN creation SHALL fail with an EJBException wrapping the cause.
-
-#### Scenario: LDG-L7-1-005 behaviour observed
-ID: SWHJ9-R-2374.01
-- **GIVEN** the lookup fails or process manager creation fails
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, when the facade bean is created, look up the purchase order home and process manager home, create a process manager instance and cache them.
-
-### Requirement: Behaviour LDG-L8-1-002: , on construction of the admin business delegate
-ID: SWHJ9-R-2376
-Recovered from: LDG-L8-1-002
-
-The system SHALL, on construction of the admin business delegate, look up the remote home of the OPC admin facade and create the facade instance. GIVEN the service locator lookup fails WHEN constructing THEN the system SHALL print the stack trace and raise an admin delegate error carrying the original message. GIVEN the facade create fails THEN the system SHALL print the stack trace and raise an admin delegate error with the original message. GIVEN a remote call fails THEN the system SHALL print the stack trace and raise an admin delegate error with the original message.
-
-#### Scenario: LDG-L8-1-002 behaviour observed
-ID: SWHJ9-R-2376.01
-- **GIVEN** the service locator lookup fails
-- **WHEN** constructing
-- **THEN** the outcome stated in the requirement holds: The system SHALL, on construction of the admin business delegate, look up the remote home of the OPC admin facade and create the facade instance.
-
-### Requirement: Behaviour LDG-L8-1-003: return the orders of the requested status from
-ID: SWHJ9-R-2377
-Recovered from: LDG-L8-1-003
-
-The system SHALL return the orders of the requested status from the OPC admin facade. GIVEN a remote failure WHEN requesting orders by status THEN the system SHALL raise an admin delegate error with the original message. GIVEN a facade exception THEN the system SHALL raise an admin delegate error with the original message.
-
-#### Scenario: LDG-L8-1-003 behaviour observed
-ID: SWHJ9-R-2377.01
-- **GIVEN** a remote failure
-- **WHEN** requesting orders by status
-- **THEN** the outcome stated in the requirement holds: The system SHALL return the orders of the requested status from the OPC admin facade.
-
-### Requirement: Screen LDG-L8-1-006: , on constructing the admin client, show a
+### Requirement: Admin client window on start [SWHJ9-R-2378]
 ID: SWHJ9-R-2378
 Recovered from: LDG-L8-1-006
+WHEN the admin client starts, the system SHALL show a window titled `Pet Store Administration`, sized 640 by 480, SHALL end the application when the window is closed, and SHALL retrieve the data from the server once the window is shown.
 
-The system SHALL, on constructing the admin client, show a window titled by the `PetStore.title` text, sized `640` x `480`, exiting the application on close, creating the data source, building the UI, showing it and triggering an initial refresh.
+#### Scenario: Start
+- **GIVEN** the admin client is started
+- **WHEN** the window appears
+- **THEN** it is titled `Pet Store Administration`, is 640 by 480, and a first data retrieval from the server is started
 
-#### Scenario: LDG-L8-1-006 behaviour observed
-ID: SWHJ9-R-2378.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL, on constructing the admin client, show a window titled by the `PetStore.title` text, sized `640` x `480`, exiting the application on close, creating the data source, building the UI, showing it and triggering an initial refresh.
+#### Scenario: Close
+- **GIVEN** the window is open
+- **WHEN** the user closes it
+- **THEN** the application ends
 
-### Requirement: Behaviour LDG-L9-1-004: parse a date as month/day/year split on /
+### Requirement: Validate dates as month/day/year [SWHJ9-R-2380]
 ID: SWHJ9-R-2380
 Recovered from: LDG-L9-1-004
+The system SHALL read a date entered as month/day/year and build the corresponding calendar date. WHEN a value is missing or not a valid month/day/year date, the system SHALL reject it with a clear validation error and SHALL NOT fail with an unhandled error.
 
-The system SHALL parse a date as month/day/year split on `/` and build the date with year minus `1900` and month minus `1`. GIVEN missing tokens or null input THEN unhandled exceptions SHALL be thrown.
+#### Scenario: Valid date
+- **GIVEN** the text 12/31/2002
+- **WHEN** it is read as a date
+- **THEN** the date is December 31, 2002
 
-#### Scenario: LDG-L9-1-004 behaviour observed
-ID: SWHJ9-R-2380.01
-- **GIVEN** missing tokens or null input
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL parse a date as month/day/year split on `/` and build the date with year minus `1900` and month minus `1`.
+#### Scenario: Missing part
+- **GIVEN** the text 12/31
+- **WHEN** it is read as a date
+- **THEN** a clear validation error is reported
+
+#### Scenario: No value
+- **GIVEN** no date text
+- **WHEN** it is read as a date
+- **THEN** a clear validation error is reported and nothing crashes

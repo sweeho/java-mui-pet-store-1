@@ -1,884 +1,1314 @@
 ## ADDED Requirements
 
-### Requirement: Screen /schemas/EntityCatalog.properties display (LDG-L0-9-009) [LDG-L0-9-009]
+### Requirement: Serve the entity catalog with request-based URLs [LDG-L0-9-009]
 ID: SWHJ9-R-0240
 Recovered from: LDG-L0-9-009
-The system SHALL, WHEN the cached entity catalog is null, load properties from `/schemas/EntityCatalog.properties`, rewrite values, then cache them; a load failure (IOException) is not handled and propagates from the page. WHEN a property value starts with `/` THEN the system SHALL replace it with an absolute URL resolved against the request URL. WHEN the value starts with `//` THEN the system SHALL resolve the value minus its first character against the request URL without the context path; otherwise it SHALL prefix the context path to the value. The system SHALL always write the catalog to the response in properties format with the header comment `Entity Catalog`. GIVEN the catalog is already cached THEN the system SHALL reuse it, so URLs resolved from the first request are served to all later requests.
+The system SHALL serve the entity catalog in properties format with the header comment `Entity Catalog`. WHEN a catalog value starts with `/` THEN the system SHALL replace it with an absolute URL built from the host and context of the current request; WHEN it starts with `//` THEN the system SHALL resolve the value minus its first character against the host of the current request without the context path; a value that does not start with `/` SHALL be prefixed with the context path. The URLs SHALL be built for each request and never reused from an earlier request. WHEN the catalog cannot be read THEN the system SHALL refuse the request with an error response.
 
-#### Scenario: LDG-L0-9-009 holds
-ID: SWHJ9-R-0240.01
-- **GIVEN** the `/schemas/EntityCatalog.properties` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , WHEN the cached entity catalog is null, load properties from `/schemas/EntityCatalog.properties`, rewrite values, then cache them; a load failure (IOException) is not handled and propagates from the page. WHEN a property value starts with `/` THEN the system SHALL replace it with an absolute URL resolved against the request URL. WHEN the value starts with `//` THEN the system SHALL resolve the value minus its first character against the request URL without the context path; otherwise it SHALL prefix the context path to the value. The system SHALL always write the catalog to the response in properties format with the header comment `Entity Catalog`. GIVEN the catalog is already cached THEN the system SHALL reuse it, so URLs resolved from the first request are served to all later requests.
+#### Scenario: Header comment
+- **GIVEN** the entity catalog is requested
+- **WHEN** it is served
+- **THEN** the output is in properties format and has the header comment `Entity Catalog`
 
-### Requirement: , WHEN no cached entry exists and [LDG-L0-111-006]
+#### Scenario: URLs follow the current request
+- **GIVEN** the catalog was first requested through host one.example and is then requested through host two.example
+- **WHEN** the second response is produced
+- **THEN** its absolute URLs use host two.example
+
+#### Scenario: Catalog unreadable
+- **GIVEN** the catalog source cannot be read
+- **WHEN** it is requested
+- **THEN** the request is refused with an error response
+
+### Requirement: Cache page fragments for a time [LDG-L0-111-006]
 ID: SWHJ9-R-0183
 Recovered from: LDG-L0-111-006
-The system SHALL, WHEN no cached entry exists and body content is non-null, create an entry with the content and duration, store it in the scope if the scope is `context`, `session`, `request` or `page`, and print the content to the enclosing writer regardless of scope. GIVEN a scope that is none of those, THEN nothing is cached, the body is re-evaluated each time, and its content is still printed. The system SHALL, WHEN a cached entry exists, print the cached content instead of the body. GIVEN an IOException on printing, THEN the system SHALL log `ChacheTag: Problems with writing...` (new entry) or `CacheTag: Problems with writing...` (cached entry) to stderr and swallow the error.
+The system SHALL, WHEN no cached content exists for a fragment and the fragment content is not empty, keep the content for the given duration in the requested scope (application, session, request or page) and show it. GIVEN a scope that is none of these THEN nothing is kept, the content is generated again each time and is still shown. WHEN cached content exists THEN the system SHALL show the cached content instead of generating it again. GIVEN writing cached or freshly generated content fails THEN the system SHALL record the failure in the application error log with enough detail to diagnose it, and the page SHALL continue without crashing.
 
-#### Scenario: LDG-L0-111-006 holds
-ID: SWHJ9-R-0183.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Fresh content is cached (for known scopes) and shown; cached content is shown instead of the body; write errors are logged and ignored.
-- **THEN** the system satisfies: , WHEN no cached entry exists and body content is non-null, create an entry with the content and duration, store it in the scope if the scope is `context`, `session`, `request` or `page`, and print the content to the enclosing writer regardless of scope. GIVEN a scope that is none of those, THEN nothing is cached, the body is re-evaluated each time, and its content is still printed. The system SHALL, WHEN a cached entry exists, print the cached content instead of the body. GIVEN an IOException on printing, THEN the system SHALL log `ChacheTag: Problems with writing...` (new entry) or `CacheTag: Problems with writing...` (cached entry) to stderr and swallow the error.
+#### Scenario: First request stores and shows
+- **GIVEN** no cached content exists and the scope is session
+- **WHEN** the fragment is requested
+- **THEN** the content is shown and kept for the duration
 
-### Requirement: emit an HTML checkbox input starting `<input [LDG-L0-111-011]
+#### Scenario: Later request uses cache
+- **GIVEN** cached content exists
+- **WHEN** the fragment is requested again within the duration
+- **THEN** the cached content is shown
+
+#### Scenario: Unknown scope
+- **GIVEN** the scope is not one of the four
+- **WHEN** the fragment is requested twice
+- **THEN** nothing is cached, the content is generated each time and shown
+
+#### Scenario: Write failure
+- **GIVEN** writing the content fails
+- **WHEN** the fragment is requested
+- **THEN** the failure is recorded in the error log with detail and the rest of the page is still shown
+
+### Requirement: Render a checkbox [LDG-L0-111-011]
 ID: SWHJ9-R-1016
 Recovered from: LDG-L0-111-011
-The system SHALL emit an HTML checkbox input starting `<input type="checkbox"` and ending `>`. WHEN name is not null, it SHALL add ` name="<name>"`. WHEN value is not null, it SHALL add ` value="<value>"`. WHEN checked is false, it SHALL add ` checked` (inverted: the default checked=true yields no checked attribute).
+The system SHALL render a checkbox control. WHEN a name is given, the checkbox SHALL carry that name; WHEN a value is given, it SHALL carry that value. The checkbox SHALL be shown checked when its checked setting is true and unchecked when it is false. WITHOUT a setting the checkbox SHALL be checked.
 
-#### Scenario: LDG-L0-111-011 holds
-ID: SWHJ9-R-1016.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A checkbox input is written with optional name and value; the checked attribute appears only when the checked setting is false.
-- **THEN** the system satisfies: emit an HTML checkbox input starting `<input type="checkbox"` and ending `>`. WHEN name is not null, it SHALL add ` name="<name>"`. WHEN value is not null, it SHALL add ` value="<value>"`. WHEN checked is false, it SHALL add ` checked` (inverted: the default checked=true yields no checked attribute).
+#### Scenario: Default is checked
+- **GIVEN** no checked setting is given
+- **WHEN** the checkbox is rendered
+- **THEN** it is checked
 
-### Requirement: , WHEN an option is added to [LDG-L0-113-006]
+#### Scenario: Unchecked
+- **GIVEN** the checked setting is false
+- **WHEN** the checkbox is rendered
+- **THEN** it is not checked
+
+#### Scenario: Name and value
+- **GIVEN** a name and a value are given
+- **WHEN** the checkbox is rendered
+- **THEN** it carries that name and value
+
+### Requirement: Order the options of a selection [LDG-L0-113-006]
 ID: SWHJ9-R-1018
 Recovered from: LDG-L0-113-006
-The system SHALL, WHEN an option is added to a select, store it by value in a sorted collection so options render in value order and a duplicate value overwrites the earlier option.
+WHEN options are added to a selection, the system SHALL show them in order of their value, and WHEN an option is added with a value already present, it SHALL replace the earlier option with that value.
 
-#### Scenario: LDG-L0-113-006 holds
-ID: SWHJ9-R-1018.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Select options display in value order; a repeated value replaces the earlier option.
-- **THEN** the system satisfies: , WHEN an option is added to a select, store it by value in a sorted collection so options render in value order and a duplicate value overwrites the earlier option.
+#### Scenario: Value order
+- **GIVEN** options added with values in a mixed order
+- **WHEN** the selection is shown
+- **THEN** the options appear in order of value
 
-### Requirement: , WHEN the select is editable, emit [LDG-L0-113-008]
+#### Scenario: Duplicate value
+- **GIVEN** two options added with the same value
+- **WHEN** the selection is shown
+- **THEN** only the later option appears
+
+### Requirement: Render an editable or read-only selection [LDG-L0-113-008]
 ID: SWHJ9-R-1020
 Recovered from: LDG-L0-113-008
-The system SHALL, WHEN the select is editable, emit a `<select ` element with its name and a ` size="` attribute closed by `"` only when size is greater than 0. For each option it SHALL emit `<option value="` with the value, add ` selected>` when the value equals the selected value, then the text and `</option>`, and close with `</select>`. WHEN the select is not editable, the system SHALL print only the text of the selected option with no select element. GIVEN the selected value has no matching option, THEN a null pointer error occurs.
+WHEN a selection is editable, the system SHALL show a selection list with its name, a size only when the size is greater than 0, and each option with its value and text, the option whose value equals the selected value being marked selected. WHEN the selection is not editable, the system SHALL show only the text of the selected option. WHEN there is no selected value or it matches no option, the read-only selection SHALL show nothing and SHALL NOT fail.
 
-#### Scenario: LDG-L0-113-008 holds
-ID: SWHJ9-R-1020.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Editable selects render a dropdown with the selected option marked; read-only selects show only the selected text, and fail if no option matches.
-- **THEN** the system satisfies: , WHEN the select is editable, emit a `<select ` element with its name and a ` size="` attribute closed by `"` only when size is greater than 0. For each option it SHALL emit `<option value="` with the value, add ` selected>` when the value equals the selected value, then the text and `</option>`, and close with `</select>`. WHEN the select is not editable, the system SHALL print only the text of the selected option with no select element. GIVEN the selected value has no matching option, THEN a null pointer error occurs.
+#### Scenario: Editable list
+- **GIVEN** an editable selection with a selected value matching an option
+- **WHEN** it is rendered
+- **THEN** all options are listed and the matching one is marked selected
 
-### Requirement: , GIVEN an IOException when writing output, [LDG-L0-113-009]
+#### Scenario: Read-only
+- **GIVEN** a read-only selection with a matching selected value
+- **WHEN** it is rendered
+- **THEN** only the text of that option is shown
+
+#### Scenario: No match
+- **GIVEN** a read-only selection whose selected value matches no option
+- **WHEN** it is rendered
+- **THEN** nothing is shown and no error occurs
+
+### Requirement: Name the select component in its write error [LDG-L0-113-009]
 ID: SWHJ9-R-2831
 Recovered from: LDG-L0-113-009
-The system SHALL, GIVEN an IOException when writing output, throw a tag exception with message prefixed `LinkTag: ` (not SelectTag). WHEN the end tag completes, the system SHALL always reset options, selected value, size to `0`, name, and editable to `true`. Option values and text SHALL be output without HTML escaping.
+WHEN the select component fails to write its output, the system SHALL report an error whose message is prefixed with the select component's own name, not the name of the link component.
 
-#### Scenario: LDG-L0-113-009 holds
-ID: SWHJ9-R-2831.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Write errors report a LinkTag-prefixed message; tag state is reset after use; option content is not escaped.
-- **THEN** the system satisfies: , GIVEN an IOException when writing output, throw a tag exception with message prefixed `LinkTag: ` (not SelectTag). WHEN the end tag completes, the system SHALL always reset options, selected value, size to `0`, name, and editable to `true`. Option values and text SHALL be output without HTML escaping.
+#### Scenario: Select output cannot be written
+- **GIVEN** a page with a select component and an output that cannot be written
+- **WHEN** the select component writes its output
+- **THEN** the reported error message starts with the select component's name and not the link component's name
 
-### Requirement: store the category id in lower case [LDG-L0-18-001]
+### Requirement: Choose the banner regardless of case [LDG-L0-18-001]
 ID: SWHJ9-R-0191
 Recovered from: LDG-L0-18-001
-The system SHALL store the category id in lower case when it is set, and SHALL choose the banner case-insensitively so that `Dogs` or `DOGS` match `dogs`. GIVEN a null category id WHEN it is set THEN a NullPointerException occurs.
+The system SHALL choose the banner for a category without regard to letter case, so that the category ids `Dogs` and `DOGS` select the same banner as `dogs`.
 
-#### Scenario: LDG-L0-18-001 holds
-ID: SWHJ9-R-0191.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The category id is lower-cased when set, so banner selection ignores case. A null category id causes an error.
-- **THEN** the system satisfies: store the category id in lower case when it is set, and SHALL choose the banner case-insensitively so that `Dogs` or `DOGS` match `dogs`. GIVEN a null category id WHEN it is set THEN a NullPointerException occurs.
+#### Scenario: Mixed case
+- **GIVEN** the banner for dogs exists
+- **WHEN** the banner is chosen for category Dogs
+- **THEN** the dogs banner is shown
 
-### Requirement: show banner `banner_dogs.gif` WHEN the category is [LDG-L0-18-002]
+#### Scenario: Upper case
+- **GIVEN** the banner for dogs exists
+- **WHEN** the banner is chosen for category DOGS
+- **THEN** the dogs banner is shown
+
+### Requirement: Show the banner of the category [LDG-L0-18-002]
 ID: SWHJ9-R-1029
 Recovered from: LDG-L0-18-002
-The system SHALL show banner `banner_dogs.gif` WHEN the category is `dogs`, `banner_cats.gif` WHEN `cats`, `banner_reptiles.gif` WHEN `reptiles`, `banner_birds.gif` WHEN `birds`, and `banner_fish.gif` WHEN `fish`.
+The system SHALL show the dogs banner image WHEN the category is dogs, the cats banner image WHEN cats, the reptiles banner image WHEN reptiles, the birds banner image WHEN birds, and the fish banner image WHEN fish.
 
-#### Scenario: LDG-L0-18-002 holds
-ID: SWHJ9-R-1029.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Each pet category has its own banner image.
-- **THEN** the system satisfies: show banner `banner_dogs.gif` WHEN the category is `dogs`, `banner_cats.gif` WHEN `cats`, `banner_reptiles.gif` WHEN `reptiles`, `banner_birds.gif` WHEN `birds`, and `banner_fish.gif` WHEN `fish`.
+#### Scenario: Cats banner
+- **GIVEN** The category is cats
+- **WHEN** The banner is shown
+- **THEN** The cats banner image is shown
 
-### Requirement: show banner `banner_dogs.gif` WHEN the category matches [LDG-L0-18-003]
+#### Scenario: Fish banner
+- **GIVEN** The category is fish
+- **WHEN** The banner is shown
+- **THEN** The fish banner image is shown
+
+#### Scenario: Birds banner
+- **GIVEN** The category is birds
+- **WHEN** The banner is shown
+- **THEN** The birds banner image is shown
+
+### Requirement: Show the dogs banner for unknown categories [LDG-L0-18-003]
 ID: SWHJ9-R-1030
 Recovered from: LDG-L0-18-003
-The system SHALL show banner `banner_dogs.gif` WHEN the category matches none of the known categories (the default is the empty string).
+The system SHALL show the dogs banner image WHEN the category matches none of the known categories, including when the category is empty.
 
-#### Scenario: LDG-L0-18-003 holds
-ID: SWHJ9-R-1030.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** An unknown category shows the dogs banner.
-- **THEN** the system satisfies: show banner `banner_dogs.gif` WHEN the category matches none of the known categories (the default is the empty string).
+#### Scenario: Unknown category
+- **GIVEN** The category is hamsters
+- **WHEN** The banner is shown
+- **THEN** The dogs banner image is shown
 
-### Requirement: start a new banner helper with an [LDG-L0-18-008]
+#### Scenario: Empty category
+- **GIVEN** The category is empty
+- **WHEN** The banner is shown
+- **THEN** The dogs banner image is shown
+
+### Requirement: Default banner before a category is chosen [LDG-L0-18-008]
 ID: SWHJ9-R-0192
 Recovered from: LDG-L0-18-008
-The system SHALL start a new banner helper with an empty category id `""`, so the banner shown is the default `banner_dogs.gif` until a category is set.
+The system SHALL show the dogs banner image until a category is chosen.
 
-#### Scenario: LDG-L0-18-008 holds
-ID: SWHJ9-R-0192.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A new banner helper shows the dogs banner until a category is set.
-- **THEN** the system satisfies: start a new banner helper with an empty category id `""`, so the banner shown is the default `banner_dogs.gif` until a category is set.
+#### Scenario: No category chosen
+- **GIVEN** a new banner with no category chosen
+- **WHEN** it is shown
+- **THEN** the dogs banner image is shown
 
-### Requirement: declare an encoding filter with encoding `UTF-8`. [LDG-L0-22-008]
+#### Scenario: Category chosen
+- **GIVEN** the category fish is chosen
+- **WHEN** the banner is shown
+- **THEN** the fish banner image is shown
+
+### Requirement: Read submitted text as UTF-8 [LDG-L0-22-008]
 ID: SWHJ9-R-1031
 Recovered from: LDG-L0-22-008
-The system SHALL declare an encoding filter with encoding `UTF-8`.
+The system SHALL read the text of every request it receives as UTF-8, so that non-ASCII text a user types or submits is stored, searched and shown unchanged.
 
-#### Scenario: LDG-L0-22-008 holds
-ID: SWHJ9-R-1031.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Requests are handled as UTF-8.
-- **THEN** the system satisfies: declare an encoding filter with encoding `UTF-8`.
+#### Scenario: Non-ASCII search words
+- **GIVEN** A user types the Japanese word 犬 into a search form
+- **WHEN** The form is submitted
+- **THEN** The search runs for 犬 and the page shows 犬 unchanged
 
-### Requirement: apply the encoding filter to every request [LDG-L0-22-010]
-ID: SWHJ9-R-1032
-Recovered from: LDG-L0-22-010
-The system SHALL apply the encoding filter to every request matching `/*`.
+#### Scenario: Any page
+- **GIVEN** Any page that accepts user text
+- **WHEN** A user submits Chinese text
+- **THEN** The text is read as UTF-8 and not garbled
 
-#### Scenario: LDG-L0-22-010 holds
-ID: SWHJ9-R-1032.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Encoding applies to all requests.
-- **THEN** the system satisfies: apply the encoding filter to every request matching `/*`.
-
-### Requirement: handle requests matching `*.do` with the front [LDG-L0-22-018]
-ID: SWHJ9-R-1036
-Recovered from: LDG-L0-22-018
-The system SHALL handle requests matching `*.do` with the front controller servlet.
-
-#### Scenario: LDG-L0-22-018 holds
-ID: SWHJ9-R-1036.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Action URLs are handled by the main controller.
-- **THEN** the system satisfies: handle requests matching `*.do` with the front controller servlet.
-
-### Requirement: read catalog data from the web tier [LDG-L0-22-021]
-ID: SWHJ9-R-2833
-Recovered from: LDG-L0-22-021
-The system SHALL read catalog data from the web tier directly through the container-authenticated data source `jdbc/CatalogDB` (fast lane reader). GIVEN resource reference types THEN `jdbc/CatalogDB` is a `javax.sql.DataSource` and `url/CatalogDAOSQLURL` is a `java.net.URL`.
-
-#### Scenario: LDG-L0-22-021 holds
-ID: SWHJ9-R-2833.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The storefront reads catalog data directly from the database.
-- **THEN** the system satisfies: read catalog data from the web tier directly through the container-authenticated data source `jdbc/CatalogDB` (fast lane reader). GIVEN resource reference types THEN `jdbc/CatalogDB` is a `javax.sql.DataSource` and `url/CatalogDAOSQLURL` is a `java.net.URL`.
-
-### Requirement: serve `index.jsp` for requests to the directory [LDG-L0-22-038]
+### Requirement: Serve the welcome page at the directory root [LDG-L0-22-038]
 ID: SWHJ9-R-0195
 Recovered from: LDG-L0-22-038
-The system SHALL serve `index.jsp` for requests to the directory root.
+WHEN a request arrives for the directory root of the application THEN the system SHALL show the welcome page.
 
-#### Scenario: LDG-L0-22-038 holds
-ID: SWHJ9-R-0195.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The home page is index.jsp.
-- **THEN** the system satisfies: serve `index.jsp` for requests to the directory root.
+#### Scenario: Directory root
+- **GIVEN** the application is running
+- **WHEN** a visitor requests the directory root
+- **THEN** the welcome page is shown
 
-### Requirement: Screen true display (LDG-L0-23-001) [LDG-L0-23-001]
+### Requirement: Show the advice banner for customers who want it [LDG-L0-23-001]
 ID: SWHJ9-R-1038
 Recovered from: LDG-L0-23-001
-The system SHALL, GIVEN the customer profile banner preference equals `true`, WHEN the advice banner is rendered, set the banner category to the customer's favorite category and show the banner image from the `images/` folder in a table; otherwise the system SHALL show nothing.
+GIVEN the customer's profile says the banner is wanted, the system SHALL show in the advice banner area the banner image of the customer's favorite category, placed in a table. OTHERWISE the system SHALL show nothing in that area.
 
-#### Scenario: LDG-L0-23-001 holds
-ID: SWHJ9-R-1038.01
-- **GIVEN** the `true` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , GIVEN the customer profile banner preference equals `true`, WHEN the advice banner is rendered, set the banner category to the customer's favorite category and show the banner image from the `images/` folder in a table; otherwise the system SHALL show nothing.
+#### Scenario: Preference on
+- **GIVEN** The customer profile wants the banner and the favorite category is fish
+- **WHEN** The advice banner is shown
+- **THEN** The fish banner image is shown in a table
 
-### Requirement: Screen Search display (LDG-L0-23-002) [LDG-L0-23-002]
+#### Scenario: Preference off
+- **GIVEN** The customer profile does not want the banner
+- **WHEN** The advice banner is shown
+- **THEN** Nothing is shown
+
+### Requirement: English banner [LDG-L0-23-002]
 ID: SWHJ9-R-0196
 Recovered from: LDG-L0-23-002
-The system SHALL show on the banner a search form with a keywords text box (size 8) and a `Search` button submitting to the search screen, links `Account` and `Cart`, `Sign out` WHEN j_signon is true and otherwise `Sign in`, and the logo image with alt text `Java Pet Store Demo logo` linking to the main screen.
+The system SHALL show on the banner a search form with a text box for keywords (size 8) and a `Search` button that submits to the search page, links `Account` and `Cart`, a `Sign out` link WHEN the user is signed on and otherwise a `Sign in` link, and the logo image with alt text `Java Pet Store Demo logo` linking to the main page.
 
-#### Scenario: LDG-L0-23-002 holds
-ID: SWHJ9-R-0196.01
-- **GIVEN** the `Search` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show on the banner a search form with a keywords text box (size 8) and a `Search` button submitting to the search screen, links `Account` and `Cart`, `Sign out` WHEN j_signon is true and otherwise `Sign in`, and the logo image with alt text `Java Pet Store Demo logo` linking to the main screen.
+#### Scenario: Signed-on user
+- **GIVEN** the user is signed on
+- **WHEN** the banner is shown
+- **THEN** Sign out is shown and Sign in is not
 
-### Requirement: Screen en_US display (LDG-L0-23-003) [LDG-L0-23-003]
+#### Scenario: Anonymous user
+- **GIVEN** the user is not signed on
+- **WHEN** the banner is shown
+- **THEN** Sign in is shown and Sign out is not
+
+#### Scenario: Search and links
+- **GIVEN** the banner is shown
+- **WHEN** the user types a keyword and presses Search
+- **THEN** the search page opens with those keywords; Account and Cart links are shown
+
+#### Scenario: Logo
+- **GIVEN** the banner is shown
+- **WHEN** the logo with alt text Java Pet Store Demo logo is clicked
+- **THEN** the main page opens
+
+### Requirement: Offer language change flags [LDG-L0-23-003]
 ID: SWHJ9-R-1039
 Recovered from: LDG-L0-23-003
-The system SHALL offer language change flags for locales `en_US`, `ja_JP` and `zh_CN` with texts `Change the Language to English`, `Change the Language to Japanese` and `Change the Language to Chinese`.
+The system SHALL offer a flag to change the language to English with the text `Change the Language to English`, a flag for Japanese with the text `Change the Language to Japanese` and a flag for Chinese with the text `Change the Language to Chinese`. Choosing a flag SHALL change the language to en_US, ja_JP or zh_CN respectively.
 
-#### Scenario: LDG-L0-23-003 holds
-ID: SWHJ9-R-1039.01
-- **GIVEN** the `en_US` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: offer language change flags for locales `en_US`, `ja_JP` and `zh_CN` with texts `Change the Language to English`, `Change the Language to Japanese` and `Change the Language to Chinese`.
+#### Scenario: Three flags
+- **GIVEN** A page with the banner
+- **WHEN** The banner is shown
+- **THEN** Three flags with the three texts are offered
 
-### Requirement: , on the category product listing, take [LDG-L0-24-001]
+#### Scenario: Choose Japanese
+- **GIVEN** The language is English
+- **WHEN** The user chooses the Japanese flag
+- **THEN** The pages are shown in ja_JP
+
+### Requirement: English category product listing [LDG-L0-24-001]
 ID: SWHJ9-R-0197
 Recovered from: LDG-L0-24-001
-The system SHALL, on the category product listing, take the start and count from the request when a count parameter is present, and otherwise reset start to `0` and count to `2`. The system SHALL always fix the locale to `en_US` and take the category id from the request before fetching products. GIVEN a count parameter is present WHEN start is missing THEN the system SHALL set start to empty/null, with no validation of start. GIVEN no catalog helper exists in the session WHEN the page is requested THEN the system SHALL create a new one in session scope.
+The system SHALL, on the English category product listing, use the start position and count from the request when a count is given, and otherwise start at 0 with a count of 2. The system SHALL always show the products in locale en_US for the category id from the request. The category page SHALL be cached separately for each category, start and count, so a request never shows another category's or page's content.
 
-#### Scenario: LDG-L0-24-001 holds
-ID: SWHJ9-R-0197.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The category listing reads paging values from the request, or starts at 0 with 2 items per page. It always uses the en_US locale. Start is not validated. A catalog helper is created if the session has none.
-- **THEN** the system satisfies: , on the category product listing, take the start and count from the request when a count parameter is present, and otherwise reset start to `0` and count to `2`. The system SHALL always fix the locale to `en_US` and take the category id from the request before fetching products. GIVEN a count parameter is present WHEN start is missing THEN the system SHALL set start to empty/null, with no validation of start. GIVEN no catalog helper exists in the session WHEN the page is requested THEN the system SHALL create a new one in session scope.
+#### Scenario: Count given
+- **GIVEN** a request for category DOGS with start 2 and count 4
+- **WHEN** the page is shown
+- **THEN** products from position 2 are shown, up to 4
 
-### Requirement: Screen Products for this Category display (LDG-L0-24-002) [LDG-L0-24-002]
+#### Scenario: No count
+- **GIVEN** a request for category DOGS without a count
+- **WHEN** the page is shown
+- **THEN** products from position 0 are shown, up to 2
+
+#### Scenario: Cached per category and page
+- **GIVEN** the page for DOGS start 0 count 2 was shown recently
+- **WHEN** the page for FISH start 0 count 2 and the page for DOGS start 2 count 2 are requested
+- **THEN** each shows its own content and not the cached DOGS page
+
+### Requirement: List products of a category with paging [LDG-L0-24-002]
 ID: SWHJ9-R-1040
 Recovered from: LDG-L0-24-002
-The system SHALL title the category page `Products for this Category` and list each product as a link to its product page (with product id) showing name and description. GIVEN a previous page is available WHEN the page is shown THEN the system SHALL show a `Previous` link with the previous page start and count `2`. GIVEN a next page is available WHEN the page is shown THEN the system SHALL show a `Next` link with the next page start and a count equal to the page result size.
+The system SHALL title the category page `Products for this Category` and list each product as a link to its product page showing its name and description. GIVEN a previous page is available, the system SHALL show a `Previous` link to the page that starts at the previous page start and has the requested page size. GIVEN a next page is available, the system SHALL show a `Next` link to the page that starts at the next page start and has the same requested page size. Previous and Next SHALL use the same page size.
 
-#### Scenario: LDG-L0-24-002 holds
-ID: SWHJ9-R-1040.01
-- **GIVEN** the `Products for this Category` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: title the category page `Products for this Category` and list each product as a link to its product page (with product id) showing name and description. GIVEN a previous page is available WHEN the page is shown THEN the system SHALL show a `Previous` link with the previous page start and count `2`. GIVEN a next page is available WHEN the page is shown THEN the system SHALL show a `Next` link with the next page start and a count equal to the page result size.
+#### Scenario: Products listed
+- **GIVEN** A category with products
+- **WHEN** The page is shown
+- **THEN** The title is `Products for this Category` and each product is a link with name and description
 
-### Requirement: cache the category page output in context [LDG-L0-24-003]
+#### Scenario: Previous and next page size
+- **GIVEN** The requested page size is 2 and both neighbours exist
+- **WHEN** The page is shown
+- **THEN** Both Previous and Next lead to pages of 2 products
+
+#### Scenario: No neighbours
+- **GIVEN** Only one page exists
+- **WHEN** The page is shown
+- **THEN** Neither link is shown
+
+### Requirement: Cache the category page per category and page [LDG-L0-24-003]
 ID: SWHJ9-R-2834
 Recovered from: LDG-L0-24-003
-The system SHALL cache the category page output in context scope for `300000` ms. GIVEN the cache is shared at context scope and the key is not shown to include request parameters WHEN requests differ in category id, start or count THEN the system may serve the same cached content.
+The system SHALL keep the category page output for 300000 ms, stored separately for each category id, start and count, so that a request never shows the content of another category or page.
 
-#### Scenario: LDG-L0-24-003 holds
-ID: SWHJ9-R-2834.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Category page output is cached for 300000 ms and shared across all users; requests with different category or paging may receive the same cached content.
-- **THEN** the system satisfies: cache the category page output in context scope for `300000` ms. GIVEN the cache is shared at context scope and the key is not shown to include request parameters WHEN requests differ in category id, start or count THEN the system may serve the same cached content.
+#### Scenario: Different category
+- **GIVEN** the page of category BIRDS was shown within the last 300000 ms
+- **WHEN** the page of category FISH is requested
+- **THEN** the page of category FISH is shown
 
-### Requirement: Screen The Java Pet Store Demo is display (LDG-L0-27-005) [LDG-L0-27-005]
+#### Scenario: Different page
+- **GIVEN** the page with start 0 and count 2 of a category was shown within the last 300000 ms
+- **WHEN** the page with start 2 and count 2 is requested
+- **THEN** the content of start 2 is shown
+
+#### Scenario: Same request again
+- **GIVEN** the page with a category id, start and count was shown within the last 300000 ms
+- **WHEN** the same request is made
+- **THEN** the same content is shown
+
+### Requirement: Show the footer with disclaimer [LDG-L0-27-005]
 ID: SWHJ9-R-1041
 Recovered from: LDG-L0-27-005
-The system SHALL show a footer with a disclaimer that `The Java Pet Store Demo is` a fictional sample application from the Java BluePrints for the Enterprise, linking to `http://java.sun.com/blueprints/enterprise/`. The footer SHALL link `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and show the copyright `© 2003 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+The system SHALL show a footer with the disclaimer that `The Java Pet Store Demo is` a fictional sample application from the Java BluePrints for the Enterprise, linking to http://java.sun.com/blueprints/enterprise/. The footer SHALL link `Java BluePrints for the Enterprise`, `Java Software` (http://java.sun.com) and `Sun Microsystems` (http://sun.com), and show `© 2003 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
 
-#### Scenario: LDG-L0-27-005 holds
-ID: SWHJ9-R-1041.01
-- **GIVEN** the `The Java Pet Store Demo is` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show a footer with a disclaimer that `The Java Pet Store Demo is` a fictional sample application from the Java BluePrints for the Enterprise, linking to `http://java.sun.com/blueprints/enterprise/`. The footer SHALL link `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and show the copyright `© 2003 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+#### Scenario: Disclaimer
+- **GIVEN** Any page with the footer
+- **WHEN** The footer is shown
+- **THEN** The disclaimer links to http://java.sun.com/blueprints/enterprise/
 
-### Requirement: Screen Exception UNAVAILABLE: Tracing Stack... display (LDG-L0-28-001) [LDG-L0-28-001]
+#### Scenario: Links and copyright
+- **GIVEN** Any page with the footer
+- **WHEN** The footer is shown
+- **THEN** The three links and the copyright line are shown
+
+### Requirement: Show a friendly server error page [LDG-L0-28-001]
 ID: SWHJ9-R-1042
 Recovered from: LDG-L0-28-001
-The system SHALL serve a general server error page for server errors in screens, receiving the exception. GIVEN the exception is null WHEN the page renders THEN the system SHALL substitute an exception with message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL display the title `Server Error: ` followed by the exception message, the heading `Server Error`, the exception message in red bold, the text `Oops! Your request cannot be completed. The server got the following error.`, the full stack trace, and `Please notify the administrator. Thank you.`
+The system SHALL show, when a server error occurs in a screen, an error page with the heading `Server Error` and the text `Oops! Your request cannot be completed. The server got the following error.` followed by `Please notify the administrator. Thank you.` The page SHALL NOT show the exception message or the stack trace. The system SHALL write the full details of the error to the server log.
 
-#### Scenario: LDG-L0-28-001 holds
-ID: SWHJ9-R-1042.01
-- **GIVEN** the `Exception UNAVAILABLE: Tracing Stack...` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: serve a general server error page for server errors in screens, receiving the exception. GIVEN the exception is null WHEN the page renders THEN the system SHALL substitute an exception with message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL display the title `Server Error: ` followed by the exception message, the heading `Server Error`, the exception message in red bold, the text `Oops! Your request cannot be completed. The server got the following error.`, the full stack trace, and `Please notify the administrator. Thank you.`
+#### Scenario: Error page
+- **GIVEN** A server error occurs
+- **WHEN** The user's page is replaced by the error page
+- **THEN** The user sees the friendly text and the instruction to notify the administrator
 
-### Requirement: Screen Java[tm] Pet Store Demo 1.3.2 display (LDG-L0-28-002) [LDG-L0-28-002]
+#### Scenario: No details
+- **GIVEN** A server error with a message and stack trace
+- **WHEN** The error page is shown
+- **THEN** Neither message nor stack trace is on the page
+
+#### Scenario: Logged
+- **GIVEN** A server error occurs
+- **WHEN** The error page is shown
+- **THEN** The server log holds the message and the full stack trace
+
+### Requirement: Show the welcome page [LDG-L0-28-002]
 ID: SWHJ9-R-1043
 Recovered from: LDG-L0-28-002
-The system SHALL show a welcome page titled `Java[tm] Pet Store Demo 1.3.2` with banner `Java Pet Store Demo 1.3.2`, a link `Java BluePrints for the Enterprise`, and heading `Java Pet Store Demo 1.3.2`. The page SHALL describe the demo as a sample application (`The Java Pet Store Demo is a sample application brought to `) from the Java BluePrints for the Enterprise program at `Java Software`, `Sun Microsystems`, demonstrating J2EE capabilities. The footer SHALL show `Copyright © 2003 Sun Microsystems, Inc. All Rights Reserved.`
+The system SHALL show a welcome page titled `Java[tm] Pet Store Demo 1.3.2` with the banner `Java Pet Store Demo 1.3.2`, a link `Java BluePrints for the Enterprise` and the heading `Java Pet Store Demo 1.3.2`. The page SHALL describe the demo as a sample application (`The Java Pet Store Demo is a sample application brought to `) the reader from the Java BluePrints for the Enterprise program at `Java Software`, `Sun Microsystems`, demonstrating J2EE capabilities. The footer SHALL show `Copyright © 2003 Sun Microsystems, Inc. All Rights Reserved.`
 
-#### Scenario: LDG-L0-28-002 holds
-ID: SWHJ9-R-1043.01
-- **GIVEN** the `Java[tm] Pet Store Demo 1.3.2` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show a welcome page titled `Java[tm] Pet Store Demo 1.3.2` with banner `Java Pet Store Demo 1.3.2`, a link `Java BluePrints for the Enterprise`, and heading `Java Pet Store Demo 1.3.2`. The page SHALL describe the demo as a sample application (`The Java Pet Store Demo is a sample application brought to `) from the Java BluePrints for the Enterprise program at `Java Software`, `Sun Microsystems`, demonstrating J2EE capabilities. The footer SHALL show `Copyright © 2003 Sun Microsystems, Inc. All Rights Reserved.`
+#### Scenario: Title and heading
+- **GIVEN** A visitor opens the welcome page
+- **WHEN** It is shown
+- **THEN** The title, banner and heading read as stated
 
-### Requirement: Screen enter the store display (LDG-L0-28-003) [LDG-L0-28-003]
+#### Scenario: Description and footer
+- **GIVEN** A visitor opens the welcome page
+- **WHEN** It is shown
+- **THEN** The description starting with The Java Pet Store Demo is a sample application brought to, its links and the copyright footer are shown
+
+### Requirement: Offer the start links on the welcome page [LDG-L0-28-003]
 ID: SWHJ9-R-1044
 Recovered from: LDG-L0-28-003
-The system SHALL offer on the welcome page: an `enter the store` link (after `To start using the demo, `) with forcefully=false, noting the database is automatically populated on first use; a link `repopulate the demo's database` (after `You may also forcefully `) with forcefully=true, with the warning `(Be prepared to wait for a while as the database is populated.)`; and a link to the `administrator client` (after `You can also use the `).
+The system SHALL offer on the welcome page: the text `To start using the demo, ` followed by an `enter the store` link that opens the store and populates the database automatically on first use; the text `You may also forcefully ` followed by a link `repopulate the demo's database` that repopulates the database, with the warning `(Be prepared to wait for a while as the database is populated.)`; and the text `You can also use the ` followed by a link to the `administrator client`. The administrator client link SHALL be built relative to the application's context path.
 
-#### Scenario: LDG-L0-28-003 holds
-ID: SWHJ9-R-1044.01
-- **GIVEN** the `enter the store` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: offer on the welcome page: an `enter the store` link (after `To start using the demo, `) with forcefully=false, noting the database is automatically populated on first use; a link `repopulate the demo's database` (after `You may also forcefully `) with forcefully=true, with the warning `(Be prepared to wait for a while as the database is populated.)`; and a link to the `administrator client` (after `You can also use the `).
+#### Scenario: Enter the store
+- **GIVEN** The welcome page is shown
+- **WHEN** The user follows `enter the store`
+- **THEN** The store opens and the database is populated if it was empty
 
-### Requirement: Screen en_US display (LDG-L0-28-005) [LDG-L0-28-005]
+#### Scenario: Repopulate
+- **GIVEN** The welcome page is shown
+- **WHEN** The user follows `repopulate the demo's database`
+- **THEN** The database is populated again and the warning about waiting was shown beside the link
+
+#### Scenario: Administrator link
+- **GIVEN** The application is deployed under any context path
+- **WHEN** The user follows `administrator client`
+- **THEN** The administrator client opens under that same context path
+
+### Requirement: English item page [LDG-L0-28-005]
 ID: SWHJ9-R-0198
 Recovered from: LDG-L0-28-005
-The system SHALL set the catalog locale to `en_US`, load the item by the item_id parameter, and show the attribute and product name, image, `List Price:` as currency of the list cost and `Your Price:` as currency of the unit cost, formatted using the `en_US` locale. The system SHALL show an `Add to Cart` link to the cart with action `purchase` and the item id.
+The system SHALL show the item given by the request in the user's selected locale (en_US when none is selected), with its attribute and product name, image, `List Price:` followed by the list cost and `Your Price:` followed by the unit cost, both formatted as currency for that locale. The system SHALL show an `Add to Cart` link that adds the item to the cart and carries the item id.
 
-#### Scenario: LDG-L0-28-005 holds
-ID: SWHJ9-R-0198.01
-- **GIVEN** the `en_US` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: set the catalog locale to `en_US`, load the item by the item_id parameter, and show the attribute and product name, image, `List Price:` as currency of the list cost and `Your Price:` as currency of the unit cost, formatted using the `en_US` locale. The system SHALL show an `Add to Cart` link to the cart with action `purchase` and the item id.
+#### Scenario: Default locale
+- **GIVEN** a user without a selected locale
+- **WHEN** item EST-1 is shown
+- **THEN** attribute, product name, image, List Price: and Your Price: appear formatted as en_US currency
 
-### Requirement: Screen keywords display (LDG-L0-28-006) [LDG-L0-28-006]
+#### Scenario: Selected locale
+- **GIVEN** a user who selected ja_JP
+- **WHEN** the item page is shown
+- **THEN** item details and the prices are in ja_JP
+
+#### Scenario: Add to cart
+- **GIVEN** the item page is shown
+- **WHEN** Add to Cart is clicked
+- **THEN** the item EST-1 is added to the cart
+
+### Requirement: Show the Japanese banner [LDG-L0-28-006]
 ID: SWHJ9-R-1046
 Recovered from: LDG-L0-28-006
-The system SHALL show in the Japanese banner a search form with a text field `keywords` of size 8 and submit button `検索`, and links `顧客情報` and `カート`. GIVEN j_signon is true THEN the system SHALL show a `ログアウト` link; otherwise it SHALL show a `ログイン` link.
+The system SHALL show in the Japanese banner a search form with a keywords text field of size 8 and a submit button `検索`, and links `顧客情報` and `カート`. GIVEN the user is signed on, the system SHALL show a `ログアウト` link; OTHERWISE it SHALL show a `ログイン` link.
 
-#### Scenario: LDG-L0-28-006 holds
-ID: SWHJ9-R-1046.01
-- **GIVEN** the `keywords` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show in the Japanese banner a search form with a text field `keywords` of size 8 and submit button `検索`, and links `顧客情報` and `カート`. GIVEN j_signon is true THEN the system SHALL show a `ログアウト` link; otherwise it SHALL show a `ログイン` link.
+#### Scenario: Signed on
+- **GIVEN** The user is signed on
+- **WHEN** The Japanese banner is shown
+- **THEN** A `ログアウト` link is shown and no `ログイン` link
 
-### Requirement: Screen en_US display (LDG-L0-28-007) [LDG-L0-28-007]
+#### Scenario: Not signed on
+- **GIVEN** The user is not signed on
+- **WHEN** The Japanese banner is shown
+- **THEN** A `ログイン` link is shown
+
+#### Scenario: Search form
+- **GIVEN** The Japanese banner is shown
+- **WHEN** The user looks at it
+- **THEN** A keywords field of size 8, the button `検索` and links `顧客情報` and `カート` are shown
+
+### Requirement: Language links and logo [LDG-L0-28-007]
 ID: SWHJ9-R-0199
 Recovered from: LDG-L0-28-007
-The system SHALL offer language-change links for `en_US`, `ja_JP`, `zh_CN` with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ `, `中文版的Java 宠物商店样板 `. The logo SHALL link to `main.screen` with alt text `Java ペット屋さんデモ ロゴマーク`, and the search form SHALL submit to `search.screen`.
+The system SHALL offer language-change links for en_US, ja_JP and zh_CN with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ ` and `中文版的Java 宠物商店样板 `. The logo SHALL link to the main page with alt text `Java ペット屋さんデモ ロゴマーク`, and the search form SHALL submit to the search page.
 
-#### Scenario: LDG-L0-28-007 holds
-ID: SWHJ9-R-0199.01
-- **GIVEN** the `en_US` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: offer language-change links for `en_US`, `ja_JP`, `zh_CN` with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ `, `中文版的Java 宠物商店样板 `. The logo SHALL link to `main.screen` with alt text `Java ペット屋さんデモ ロゴマーク`, and the search form SHALL submit to `search.screen`.
+#### Scenario: Language links
+- **GIVEN** the banner is shown
+- **WHEN** the alt texts of the language links are read
+- **THEN** they are the three given texts for en_US, ja_JP and zh_CN
 
-### Requirement: Screen 0 display (LDG-L0-29-005) [LDG-L0-29-005]
+#### Scenario: Language change
+- **GIVEN** the banner is shown
+- **WHEN** the ja_JP link is clicked
+- **THEN** the locale is changed to ja_JP
+
+#### Scenario: Logo and search
+- **GIVEN** the banner is shown
+- **WHEN** the logo is clicked and a search is submitted
+- **THEN** the main page and the search page open respectively
+
+### Requirement: Japanese category product listing [LDG-L0-29-005]
 ID: SWHJ9-R-0200
 Recovered from: LDG-L0-29-005
-WHEN the request parameter count is present THEN the system SHALL take start and count from the request parameters start and count, without checking that start is present. Otherwise the system SHALL use start `0` and count `2`. The system SHALL set the locale to `ja_JP`, show the title `このカテゴリの商品`, and for each product on the page show a link to the product with its name and description.
+WHEN a count is given in the request THEN the system SHALL use the requested start and count, otherwise start 0 and count 2. The system SHALL show products in locale ja_JP under the title `このカテゴリの商品`, each product as a link with its name and description. The Previous link SHALL use the same count as the current page request, as the Next link does, and its start SHALL move back by that count.
 
-#### Scenario: LDG-L0-29-005 holds
-ID: SWHJ9-R-0200.01
-- **GIVEN** the `0` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: WHEN the request parameter count is present THEN the system SHALL take start and count from the request parameters start and count, without checking that start is present. Otherwise the system SHALL use start `0` and count `2`. The system SHALL set the locale to `ja_JP`, show the title `このカテゴリの商品`, and for each product on the page show a link to the product with its name and description.
+#### Scenario: Default paging
+- **GIVEN** no count in the request
+- **WHEN** the page is shown
+- **THEN** products from position 0, up to 2, are shown with the title このカテゴリの商品
 
-### Requirement: Screen 前へ display (LDG-L0-29-006) [LDG-L0-29-006]
+#### Scenario: Requested paging
+- **GIVEN** a request with start 4 and count 4
+- **WHEN** the page is shown
+- **THEN** products from position 4, up to 4, are shown
+
+#### Scenario: Previous link
+- **GIVEN** the page shows start 4 with count 4
+- **WHEN** the Previous link is read
+- **THEN** it has start 0 and count 4
+
+#### Scenario: Product entries
+- **GIVEN** products exist
+- **WHEN** the page is shown
+- **THEN** each product appears as a link with name and description
+
+### Requirement: Japanese paging links [LDG-L0-29-006]
 ID: SWHJ9-R-0201
 Recovered from: LDG-L0-29-006
-WHEN a previous page is available THEN the system SHALL show a `前へ` link with the start of the previous page and count `2`, regardless of the requested count. WHEN a next page is available THEN the system SHALL show a `次へ` link with the start of the next page and count equal to the page size.
+WHEN a previous page is available THEN the system SHALL show a `前へ` link whose start is that of the previous page and whose count is the same as the current page request. WHEN a next page is available THEN the system SHALL show a `次へ` link with the start of the next page and a count equal to the page size.
 
-#### Scenario: LDG-L0-29-006 holds
-ID: SWHJ9-R-0201.01
-- **GIVEN** the `前へ` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: WHEN a previous page is available THEN the system SHALL show a `前へ` link with the start of the previous page and count `2`, regardless of the requested count. WHEN a next page is available THEN the system SHALL show a `次へ` link with the start of the next page and count equal to the page size.
+#### Scenario: Previous with same count
+- **GIVEN** the current request has start 4 and count 4
+- **WHEN** the page is shown
+- **THEN** 前へ has start 0 and count 4
 
-### Requirement: Screen Java ペット屋さんでもは display (LDG-L0-34-001) [LDG-L0-34-001]
+#### Scenario: Next link
+- **GIVEN** a next page exists and the page size is 2
+- **WHEN** the page is shown
+- **THEN** 次へ has the next start and count 2
+
+#### Scenario: First page
+- **GIVEN** the start is 0
+- **WHEN** the page is shown
+- **THEN** no 前へ link is shown
+
+### Requirement: Show the Japanese footer [LDG-L0-34-001]
 ID: SWHJ9-R-1047
 Recovered from: LDG-L0-34-001
-The system SHALL show in the Japanese footer the description text `Java ペット屋さんでもは` ... `をご覧ください。` stating the pet store is a sample application of Java BluePrints for the Enterprise, with a link to `http://java.sun.com/j2ee/blueprints/`, and SHALL show a link row (`Java BluePrints for the Enterprise`, `Java Software`, `Sun Microsystems`) and the copyright notice `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+The system SHALL show in the Japanese footer the description text `Java ペット屋さんでもは` ... `をご覧ください。` stating the pet store is a sample application of Java BluePrints for the Enterprise, with a link whose text and target are both http://java.sun.com/j2ee/blueprints/. It SHALL show a link row (`Java BluePrints for the Enterprise`, `Java Software`, `Sun Microsystems`) and the copyright notice `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
 
-#### Scenario: LDG-L0-34-001 holds
-ID: SWHJ9-R-1047.01
-- **GIVEN** the `Java ペット屋さんでもは` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show in the Japanese footer the description text `Java ペット屋さんでもは` ... `をご覧ください。` stating the pet store is a sample application of Java BluePrints for the Enterprise, with a link to `http://java.sun.com/j2ee/blueprints/`, and SHALL show a link row (`Java BluePrints for the Enterprise`, `Java Software`, `Sun Microsystems`) and the copyright notice `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+#### Scenario: Link text equals target
+- **GIVEN** The Japanese footer is shown
+- **WHEN** The user inspects the blueprints link
+- **THEN** Its text and its target are http://java.sun.com/j2ee/blueprints/
 
-### Requirement: Screen Exception UNAVAILABLE: Tracing Stack... display (LDG-L0-34-002) [LDG-L0-34-002]
+#### Scenario: Links and copyright
+- **GIVEN** The Japanese footer is shown
+- **WHEN** The user looks at it
+- **THEN** The three links and the copyright notice are shown
+
+### Requirement: Japanese server error page [LDG-L0-34-002]
 ID: SWHJ9-R-0202
 Recovered from: LDG-L0-34-002
-The system SHALL serve the Japanese page as the error page for server errors. GIVEN the exception is null WHEN the page is rendered THEN the system SHALL substitute a new exception with the message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL show the heading `サーバエラー`, the exception message in red bold, the text `あなたのリクエストは正常に終了しませんでした。サーバで以下のエラーが 発生しました。`, and the stack trace, and SHALL tell the user `システム管理者にお問い合わせ下さい。`. The system SHALL show the stack trace and the exception message to the end user unescaped.
+The system SHALL show the Japanese page for server errors, with the heading `サーバエラー`, the text `あなたのリクエストは正常に終了しませんでした。` and the request `システム管理者にお問い合わせ下さい。`. The system SHALL escape any message text it shows and SHALL NOT show a stack trace to the end user. The details of the error SHALL be logged for administrators only.
 
-#### Scenario: LDG-L0-34-002 holds
-ID: SWHJ9-R-0202.01
-- **GIVEN** the `Exception UNAVAILABLE: Tracing Stack...` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: serve the Japanese page as the error page for server errors. GIVEN the exception is null WHEN the page is rendered THEN the system SHALL substitute a new exception with the message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL show the heading `サーバエラー`, the exception message in red bold, the text `あなたのリクエストは正常に終了しませんでした。サーバで以下のエラーが 発生しました。`, and the stack trace, and SHALL tell the user `システム管理者にお問い合わせ下さい。`. The system SHALL show the stack trace and the exception message to the end user unescaped.
+#### Scenario: Friendly page
+- **GIVEN** a server error occurs
+- **WHEN** the error page is shown
+- **THEN** the heading, the request-failed text and the contact-administrator text are shown
 
-### Requirement: Screen ja_JP display (LDG-L0-34-003) [LDG-L0-34-003]
+#### Scenario: No stack trace
+- **GIVEN** the error has a stack trace
+- **WHEN** the error page is shown
+- **THEN** no stack trace is on the page and the details are in the error log
+
+#### Scenario: Message escaped
+- **GIVEN** the error message contains <script>
+- **WHEN** the page is shown
+- **THEN** any message text appears escaped and no script runs
+
+### Requirement: Japanese item page [LDG-L0-34-003]
 ID: SWHJ9-R-0203
 Recovered from: LDG-L0-34-003
-The system SHALL look up the item by the requested item id with locale `ja_JP` and show its attribute and product name, with the page title showing the item attribute followed by the product name, and the image from `images/` plus the item's image location. The system SHALL show list cost under `定価:` and unit cost under `今日の値段:`, both formatted as Japanese currency (`ja_JP`). The system SHALL show a link `カートに追加` that triggers the purchase action with the item id.
+The system SHALL show the item requested by item id in locale ja_JP, with the item attribute and product name, the page title showing the item attribute followed by the product name, and the item's image. The system SHALL show the list cost under `定価:` and the unit cost under `今日の値段:`, both formatted as Japanese currency. The system SHALL show a link `カートに追加` that adds the item to the cart.
 
-#### Scenario: LDG-L0-34-003 holds
-ID: SWHJ9-R-0203.01
-- **GIVEN** the `ja_JP` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: look up the item by the requested item id with locale `ja_JP` and show its attribute and product name, with the page title showing the item attribute followed by the product name, and the image from `images/` plus the item's image location. The system SHALL show list cost under `定価:` and unit cost under `今日の値段:`, both formatted as Japanese currency (`ja_JP`). The system SHALL show a link `カートに追加` that triggers the purchase action with the item id.
+#### Scenario: Item content
+- **GIVEN** item EST-1 exists in ja_JP
+- **WHEN** its page is shown
+- **THEN** attribute and product name, image and the title with attribute then product name appear
 
-### Requirement: Screen true display (LDG-L0-34-004) [LDG-L0-34-004]
+#### Scenario: Prices
+- **GIVEN** list cost 16.50 and unit cost 12.00
+- **WHEN** the page is shown
+- **THEN** 定価: and 今日の値段: show the amounts as Japanese currency
+
+#### Scenario: Add to cart
+- **GIVEN** the page is shown
+- **WHEN** カートに追加 is clicked
+- **THEN** the item is added to the cart
+
+### Requirement: Japanese favorites list [LDG-L0-34-004]
 ID: SWHJ9-R-0204
 Recovered from: LDG-L0-34-004
-GIVEN the customer profile favorites preference equals `true` WHEN the Japanese page is displayed THEN the system SHALL show the favorites list, otherwise nothing. The system SHALL load the products of the customer's favorite category starting at `0` with a count of `10` in locale `ja_JP`, so a larger category is truncated to the first `10` products. The system SHALL show the title `お気に入りのペット` and subtitle `ここであなたのお気に入りのペットを購入できます。`, and for each product a link to the product page (`product.screen?product_id=` plus the product id) labelled with the product name.
+GIVEN the customer's favorites preference is true WHEN the Japanese page is shown THEN the system SHALL show the favorites list, otherwise nothing. The list SHALL hold the products of the customer's favorite category in locale ja_JP, only the first 10, under the title `お気に入りのペット` and the subtitle `ここであなたのお気に入りのペットを購入できます。`, each product as a link to its product page labelled with the product name.
 
-#### Scenario: LDG-L0-34-004 holds
-ID: SWHJ9-R-0204.01
-- **GIVEN** the `true` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: GIVEN the customer profile favorites preference equals `true` WHEN the Japanese page is displayed THEN the system SHALL show the favorites list, otherwise nothing. The system SHALL load the products of the customer's favorite category starting at `0` with a count of `10` in locale `ja_JP`, so a larger category is truncated to the first `10` products. The system SHALL show the title `お気に入りのペット` and subtitle `ここであなたのお気に入りのペットを購入できます。`, and for each product a link to the product page (`product.screen?product_id=` plus the product id) labelled with the product name.
+#### Scenario: Preference true
+- **GIVEN** preference true and a favorite category with 12 products
+- **WHEN** the page is shown
+- **THEN** title, subtitle and links for the first 10 products are shown
 
-### Requirement: Screen count display (LDG-L0-35-001) [LDG-L0-35-001]
+#### Scenario: Preference not true
+- **GIVEN** preference is not true
+- **WHEN** the page is shown
+- **THEN** no favorites list is shown
+
+### Requirement: Show the Japanese product page [LDG-L0-35-001]
 ID: SWHJ9-R-1048
 Recovered from: LDG-L0-35-001
-The system SHALL, on the Japanese product screen, GIVEN a request with a `count` parameter, take the catalog start and count from the request parameters `start` and `count`; WHEN the request has no `count` parameter THEN the system SHALL reset start to `0` and count to `2`. The system SHALL set the locale to `ja_JP`, take the product id from the `product_id` parameter, list the items of that product, and cache the page output for `300000` ms. The system SHALL show the page title `この商品に相当するアイテム`.
+The system SHALL, on the Japanese product page, take the page start and page size from the request when a page size is given; OTHERWISE it SHALL start at 0 with page size 2. The system SHALL show the page in locale ja_JP for the product requested, list the items of that product and show the title `この商品に相当するアイテム`. The system SHALL keep the page output for 300000 ms, separately for each product, start and page size, so a visitor always sees the product and page requested.
 
-#### Scenario: LDG-L0-35-001 holds
-ID: SWHJ9-R-1048.01
-- **GIVEN** the `count` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on the Japanese product screen, GIVEN a request with a `count` parameter, take the catalog start and count from the request parameters `start` and `count`; WHEN the request has no `count` parameter THEN the system SHALL reset start to `0` and count to `2`. The system SHALL set the locale to `ja_JP`, take the product id from the `product_id` parameter, list the items of that product, and cache the page output for `300000` ms. The system SHALL show the page title `この商品に相当するアイテム`.
+#### Scenario: Defaults
+- **GIVEN** A request for a product without page size
+- **WHEN** The page is shown
+- **THEN** It starts at 0 with 2 items
 
-### Requirement: Screen カートに追加 display (LDG-L0-35-002) [LDG-L0-35-002]
+#### Scenario: Requested page
+- **GIVEN** A request for start 2 and page size 2
+- **WHEN** The page is shown
+- **THEN** Items 3 and 4 are shown
+
+#### Scenario: Different products within 5 minutes
+- **GIVEN** Product A was shown a minute ago
+- **WHEN** Product B is requested
+- **THEN** Product B's items are shown, not product A's
+
+#### Scenario: Different page within 5 minutes
+- **GIVEN** Page start 0 of a product was shown a minute ago
+- **WHEN** Page start 2 of the same product is requested
+- **THEN** The items of start 2 are shown
+
+### Requirement: List items on the Japanese product page [LDG-L0-35-002]
 ID: SWHJ9-R-1049
 Recovered from: LDG-L0-35-002
-The system SHALL, for each item in the page results, show a row with a link to the item page showing the attribute and product name, the description, the list cost as Japanese currency, and an add-to-cart link labeled `カートに追加` (action purchase). WHEN a previous page is available THEN the system SHALL show a link `前へ` to the product screen with the start of the previous page and count `2`. WHEN a next page is available THEN the system SHALL show a link `次へ` to the product screen with the start of the next page and count equal to the current page size.
+The system SHALL, for each item of the page, show a row with a link to the item showing its attribute and product name, its description, its unit cost as Japanese currency (the price the customer pays, the same price the search page shows) and an add-to-cart link `カートに追加` that adds the item to the cart. WHEN a previous page is available THEN the system SHALL show a link `前へ` to the product page with the start of the previous page and page size 2. WHEN a next page is available THEN the system SHALL show a link `次へ` to the product page with the start of the next page and a page size equal to the current page size.
 
-#### Scenario: LDG-L0-35-002 holds
-ID: SWHJ9-R-1049.01
-- **GIVEN** the `カートに追加` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , for each item in the page results, show a row with a link to the item page showing the attribute and product name, the description, the list cost as Japanese currency, and an add-to-cart link labeled `カートに追加` (action purchase). WHEN a previous page is available THEN the system SHALL show a link `前へ` to the product screen with the start of the previous page and count `2`. WHEN a next page is available THEN the system SHALL show a link `次へ` to the product screen with the start of the next page and count equal to the current page size.
+#### Scenario: Item row
+- **GIVEN** An item with list cost 12.00 and unit cost 10.00
+- **WHEN** The product page is shown
+- **THEN** The row shows 10.00 as Japanese currency, not 12.00
 
-### Requirement: store the cached page fragment under one [LDG-L0-35-003]
+#### Scenario: Previous link
+- **GIVEN** The page starts at 2
+- **WHEN** The page is shown
+- **THEN** `前へ` leads to start 0 with page size 2
+
+#### Scenario: Next link
+- **GIVEN** More items follow
+- **WHEN** The page is shown
+- **THEN** `次へ` leads to the start after the shown items with the current page size
+
+#### Scenario: Add to cart
+- **GIVEN** An item row
+- **WHEN** The user follows `カートに追加`
+- **THEN** The item is added to the cart
+
+### Requirement: Cache the product page per product and page [LDG-L0-35-003]
 ID: SWHJ9-R-2835
 Recovered from: LDG-L0-35-003
-The system SHALL store the cached page fragment under one name regardless of the product id, start or count parameters, GIVEN which cached content MAY be served for a different product or page for `300000` ms. The system SHALL copy start and count from the request without validation; WHEN no items exist THEN the system SHALL show only the title and an empty table, with no empty-result message.
+The system SHALL keep the product page output for 300000 ms, stored separately for each product id, start and count, so that each product and page is stored and served separately. WHEN no items exist, the system SHALL show only the title and an empty table, with no empty-result message.
 
-#### Scenario: LDG-L0-35-003 holds
-ID: SWHJ9-R-2835.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The cache ignores product and page, so the wrong content can show for 5 minutes. Paging values are not validated and empty results show an empty table.
-- **THEN** the system satisfies: store the cached page fragment under one name regardless of the product id, start or count parameters, GIVEN which cached content MAY be served for a different product or page for `300000` ms. The system SHALL copy start and count from the request without validation; WHEN no items exist THEN the system SHALL show only the title and an empty table, with no empty-result message.
+#### Scenario: Different product
+- **GIVEN** the page of one product was shown within the last 300000 ms
+- **WHEN** the page of another product is requested
+- **THEN** the other product's items are shown
 
-### Requirement: Screen count display (LDG-L0-35-004) [LDG-L0-35-004]
+#### Scenario: Different page
+- **GIVEN** the first page of a product was shown within the last 300000 ms
+- **WHEN** its second page is requested
+- **THEN** the items of the second page are shown
+
+#### Scenario: No items
+- **GIVEN** a product with no items
+- **WHEN** its page is shown
+- **THEN** only the title and an empty table are shown
+
+### Requirement: Show Japanese search results [LDG-L0-35-004]
 ID: SWHJ9-R-1050
 Recovered from: LDG-L0-35-004
-The system SHALL, on the Japanese search screen, WHEN the request has a `count` parameter THEN take start and count from the request; otherwise use start `0` and count `2`; use locale `ja_JP` and the search query from `keywords`. WHEN the keywords are empty or the result size is 0 THEN the system SHALL show `該当する商品は見つかりません。`. WHEN results exist THEN the system SHALL show the heading `検索の結果:` and a line with the keywords in bold followed by `をキーワードに検索した該当するアイテム`.
+The system SHALL, on the Japanese search page, take start and page size from the request when a page size is given; OTHERWISE it SHALL start at 0 with page size 2. It SHALL search in locale ja_JP with the keywords the user entered. WHEN the keywords are empty or no result is found THEN the system SHALL show `該当する商品は見つかりません。`. WHEN results exist THEN the system SHALL show the heading `検索の結果:` and a line with the keywords in bold followed by `をキーワードに検索した該当するアイテム`.
 
-#### Scenario: LDG-L0-35-004 holds
-ID: SWHJ9-R-1050.01
-- **GIVEN** the `count` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on the Japanese search screen, WHEN the request has a `count` parameter THEN take start and count from the request; otherwise use start `0` and count `2`; use locale `ja_JP` and the search query from `keywords`. WHEN the keywords are empty or the result size is 0 THEN the system SHALL show `該当する商品は見つかりません。`. WHEN results exist THEN the system SHALL show the heading `検索の結果:` and a line with the keywords in bold followed by `をキーワードに検索した該当するアイテム`.
+#### Scenario: No keywords
+- **GIVEN** Empty keywords
+- **WHEN** Search is requested
+- **THEN** `該当する商品は見つかりません。` is shown
 
-### Requirement: Screen カートに追加 display (LDG-L0-35-005) [LDG-L0-35-005]
+#### Scenario: No match
+- **GIVEN** Keywords that match nothing
+- **WHEN** Search is requested
+- **THEN** `該当する商品は見つかりません。` is shown
+
+#### Scenario: Results
+- **GIVEN** Keywords that match items
+- **WHEN** Search is requested
+- **THEN** `検索の結果:` and the bold keywords followed by `をキーワードに検索した該当するアイテム` are shown
+
+#### Scenario: Default paging
+- **GIVEN** A request without page size
+- **WHEN** Results are shown
+- **THEN** At most 2 items from start 0 are shown
+
+### Requirement: Show Japanese search results [LDG-L0-35-005]
 ID: SWHJ9-R-2836
 Recovered from: LDG-L0-35-005
-The system SHALL, for each item in the search page results, show a row with an item link showing the attribute followed by the product name, the description, the unit cost (not the list cost) as Japanese currency, and an add-to-cart link `カートに追加`. WHEN a previous page is available THEN the system SHALL show a link `前へ` to the search screen with the keywords, the previous start and count `2`. WHEN a next page is available THEN the system SHALL show a link `次へ` with the next start and count equal to the page size. The system SHALL set the page locale to `ja_JP` for currency formatting only in the branch where results exist.
+The system SHALL, for each item in the Japanese search results, show a row with a link to the item showing its attribute followed by the product name, the description, the unit cost (not the list cost) as Japanese currency, and an add-to-cart link `カートに追加`. WHEN a previous page is available, the system SHALL show a link `前へ` to the search page with the keywords, the previous start and count 2. WHEN a next page is available, the system SHALL show a link `次へ` with the keywords, the next start and a count equal to the page size. The product page and the search page SHALL show the same price for an item, the unit cost, which is the price the customer pays.
 
-#### Scenario: LDG-L0-35-005 holds
-ID: SWHJ9-R-2836.01
-- **GIVEN** the `カートに追加` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , for each item in the search page results, show a row with an item link showing the attribute followed by the product name, the description, the unit cost (not the list cost) as Japanese currency, and an add-to-cart link `カートに追加`. WHEN a previous page is available THEN the system SHALL show a link `前へ` to the search screen with the keywords, the previous start and count `2`. WHEN a next page is available THEN the system SHALL show a link `次へ` with the next start and count equal to the page size. The system SHALL set the page locale to `ja_JP` for currency formatting only in the branch where results exist.
+#### Scenario: Result row
+- **GIVEN** a search finds an item with list cost 20 and unit cost 15
+- **WHEN** the Japanese search page is shown
+- **THEN** the row shows the unit cost 15 as Japanese currency and not 20
 
-### Requirement: Screen ペット display (LDG-L0-36-001) [LDG-L0-36-001]
+#### Scenario: Previous link
+- **GIVEN** the results page starts at 4
+- **WHEN** the page is shown
+- **THEN** a link `前へ` carries the keywords, the previous start and count 2
+
+#### Scenario: Next link
+- **GIVEN** more results follow on a page of size 2
+- **WHEN** the page is shown
+- **THEN** a link `次へ` carries the keywords, the next start and count 2
+
+#### Scenario: Same price on product page
+- **GIVEN** an item with unit cost 15
+- **WHEN** the product page and the search page show it
+- **THEN** both show 15
+
+### Requirement: Show the Japanese sidebar [LDG-L0-36-001]
 ID: SWHJ9-R-1051
 Recovered from: LDG-L0-36-001
-The system SHALL show the Japanese sidebar with the heading `ペット`. GIVEN categories exist in the catalog WHEN the sidebar is rendered THEN the system SHALL list, one per line, a link to the category page for each category showing the category name, retrieving categories for locale `ja_JP` with count `5` starting at `0`.
+The system SHALL show the Japanese sidebar with the heading `ペット`. GIVEN categories exist in the catalog, it SHALL list one per line a link to the category page for each category showing the category name in locale ja_JP, for the first 5 categories starting at `0`.
 
-#### Scenario: LDG-L0-36-001 holds
-ID: SWHJ9-R-1051.01
-- **GIVEN** the `ペット` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show the Japanese sidebar with the heading `ペット`. GIVEN categories exist in the catalog WHEN the sidebar is rendered THEN the system SHALL list, one per line, a link to the category page for each category showing the category name, retrieving categories for locale `ja_JP` with count `5` starting at `0`.
+#### Scenario: Heading
+- **GIVEN** The Japanese sidebar
+- **WHEN** It is shown
+- **THEN** The heading is `ペット`
 
-### Requirement: cache the Japanese sidebar output for `300000` [LDG-L0-36-002]
+#### Scenario: Five categories
+- **GIVEN** Seven categories exist
+- **WHEN** It is shown
+- **THEN** The first 5 are listed in ja_JP, one per line, each linking to its category page
+
+### Requirement: Japanese sidebar cached for all users [LDG-L0-36-002]
 ID: SWHJ9-R-0205
 Recovered from: LDG-L0-36-002
-The system SHALL cache the Japanese sidebar output for `300000` ms. GIVEN the cache is application-wide with no per-user key WHEN any user requests the sidebar THEN the system SHALL serve the same cached sidebar to all users.
+The system SHALL keep the Japanese sidebar for 300000 ms (5 minutes) and, within that time, SHALL show the same sidebar to all users, so changes made within that time do not appear.
 
-#### Scenario: LDG-L0-36-002 holds
-ID: SWHJ9-R-0205.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The Japanese sidebar is cached for 300000 ms and the cached copy is shared by all users.
-- **THEN** the system satisfies: cache the Japanese sidebar output for `300000` ms. GIVEN the cache is application-wide with no per-user key WHEN any user requests the sidebar THEN the system SHALL serve the same cached sidebar to all users.
+#### Scenario: Shared cached sidebar
+- **GIVEN** user A has seen the sidebar
+- **WHEN** user B requests it within 300000 ms
+- **THEN** user B sees the same sidebar
 
-### Requirement: Screen title display (LDG-L0-37-001) [LDG-L0-37-001]
+#### Scenario: Expiry
+- **GIVEN** the sidebar was cached over 300000 ms ago
+- **WHEN** it is requested
+- **THEN** it is rebuilt with current categories
+
+### Requirement: Japanese page layout [LDG-L0-37-001]
 ID: SWHJ9-R-0206
 Recovered from: LDG-L0-37-001
-The system SHALL render the Japanese-locale page layout as a title, then a banner row, then a row with a sidebar column (20%), a body column (60%) and a mylist column, then an advicebanner row and a footer row, each filled from the page's template parameters (`title`, `banner`, `sidebar`, `body`, `mylist`, `advicebanner`, `footer`). The system SHALL serve the page as HTML in UTF-8 (`text/html;charset=UTF-8`).
+The system SHALL lay out the Japanese page as a title, then a banner row, then a row with a sidebar column (20% wide), a body column (60% wide) and a My List column, then an advice banner row and a footer row, and SHALL serve it as HTML in UTF-8 (`text/html;charset=UTF-8`).
 
-#### Scenario: LDG-L0-37-001 holds
-ID: SWHJ9-R-0206.01
-- **GIVEN** the `title` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: render the Japanese-locale page layout as a title, then a banner row, then a row with a sidebar column (20%), a body column (60%) and a mylist column, then an advicebanner row and a footer row, each filled from the page's template parameters (`title`, `banner`, `sidebar`, `body`, `mylist`, `advicebanner`, `footer`). The system SHALL serve the page as HTML in UTF-8 (`text/html;charset=UTF-8`).
+#### Scenario: Layout order
+- **GIVEN** a Japanese page
+- **WHEN** it is shown
+- **THEN** title, banner, then sidebar, body and My List side by side, then advice banner and footer appear
 
-### Requirement: Screen Pet Selection Map display (LDG-L0-37-002) [LDG-L0-37-002]
+#### Scenario: Column widths
+- **GIVEN** the page is shown
+- **WHEN** the layout is measured
+- **THEN** sidebar is 20% and body is 60% wide
+
+#### Scenario: Encoding
+- **GIVEN** a request for the page
+- **WHEN** the response is read
+- **THEN** content type is text/html;charset=UTF-8
+
+### Requirement: Show the pet selection map [LDG-L0-37-002]
 ID: SWHJ9-R-2837
 Recovered from: LDG-L0-37-002
-The system SHALL show a splash image with alt text `Pet Selection Map`, 350 wide by 355 high, using the image `images/splash.gif`. The system SHALL make the image a clickable map linking regions to the categories BIRDS (two regions), FISH, DOGS, REPTILES and CATS (region labels `Birds`, `Fish`, `Dogs`, `Reptiles`, `Cats`).
+The system SHALL show a splash image with the alt text `Pet Selection Map`, 350 wide by 355 high. The image SHALL be clickable with regions that lead to the page of a category: two regions for Birds and one each for Fish, Dogs, Reptiles and Cats, with the region labels `Birds`, `Fish`, `Dogs`, `Reptiles` and `Cats`.
 
-#### Scenario: LDG-L0-37-002 holds
-ID: SWHJ9-R-2837.01
-- **GIVEN** the `Pet Selection Map` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show a splash image with alt text `Pet Selection Map`, 350 wide by 355 high, using the image `images/splash.gif`. The system SHALL make the image a clickable map linking regions to the categories BIRDS (two regions), FISH, DOGS, REPTILES and CATS (region labels `Birds`, `Fish`, `Dogs`, `Reptiles`, `Cats`).
+#### Scenario: Splash image shown
+- **GIVEN** the main page
+- **WHEN** it is shown
+- **THEN** the splash image of 350 by 355 with alt text `Pet Selection Map` is shown
 
-### Requirement: display the My List panel only WHEN [LDG-L0-37-003]
+#### Scenario: Click a region
+- **GIVEN** the splash image is shown
+- **WHEN** the user clicks the Fish region
+- **THEN** the page of the FISH category is shown
+
+#### Scenario: Birds regions
+- **GIVEN** the splash image is shown
+- **WHEN** the user clicks either Birds region
+- **THEN** the page of the BIRDS category is shown
+
+### Requirement: My List panel [LDG-L0-37-003]
 ID: SWHJ9-R-0207
 Recovered from: LDG-L0-37-003
-The system SHALL display the My List panel only WHEN the customer profile's My List preference equals `true`; otherwise the system SHALL render nothing. GIVEN the panel is shown, the system SHALL fetch products for the customer's favorite category starting at `0`, with a count of `10` and locale `en_US`. GIVEN a category has more than `10` products, the system SHALL truncate the list to `10`.
+The system SHALL show the My List panel only WHEN the customer's My List preference is true, otherwise nothing. The panel SHALL list products of the customer's favorite category formatted in the customer's own locale. The number of products shown SHALL be a configurable page size (10 by default) and the panel SHALL offer a way to reach the remaining products.
 
-#### Scenario: LDG-L0-37-003 holds
-ID: SWHJ9-R-0207.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** My List appears only for customers who enabled it, and lists at most 10 products of their favorite category (English locale).
-- **THEN** the system satisfies: display the My List panel only WHEN the customer profile's My List preference equals `true`; otherwise the system SHALL render nothing. GIVEN the panel is shown, the system SHALL fetch products for the customer's favorite category starting at `0`, with a count of `10` and locale `en_US`. GIVEN a category has more than `10` products, the system SHALL truncate the list to `10`.
+#### Scenario: Panel hidden
+- **GIVEN** preference not true
+- **WHEN** a page is shown
+- **THEN** no My List panel appears
 
-### Requirement: Screen My List display (LDG-L0-37-004) [LDG-L0-37-004]
+#### Scenario: Own locale
+- **GIVEN** preference true and the customer locale ja_JP
+- **WHEN** the panel is shown
+- **THEN** the product text is in ja_JP
+
+#### Scenario: Page size and rest
+- **GIVEN** page size 10 and a category with 25 products
+- **WHEN** the panel is shown
+- **THEN** 10 products are shown and a way to reach the other 15 is offered
+
+#### Scenario: Changed page size
+- **GIVEN** page size set to 5
+- **WHEN** the panel is shown
+- **THEN** 5 products are shown
+
+### Requirement: Show the My List panel [LDG-L0-37-004]
 ID: SWHJ9-R-1052
 Recovered from: LDG-L0-37-004
-The system SHALL show the My List panel with the heading `My List`. The system SHALL show, for each product returned, a link labelled with the product name that opens that product's screen by product id.
+The system SHALL show the My List panel with the heading `My List` and, for each product listed, a link labelled with the product name that opens that product's page.
 
-#### Scenario: LDG-L0-37-004 holds
-ID: SWHJ9-R-1052.01
-- **GIVEN** the `My List` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show the My List panel with the heading `My List`. The system SHALL show, for each product returned, a link labelled with the product name that opens that product's screen by product id.
+#### Scenario: Panel links
+- **GIVEN** Two products are listed
+- **WHEN** The panel is shown
+- **THEN** Each product name is a link to that product's page
 
-### Requirement: Screen 0 display (LDG-L0-38-001) [LDG-L0-38-001]
+#### Scenario: Heading
+- **GIVEN** The panel is shown
+- **WHEN** The user looks at it
+- **THEN** The heading is `My List`
+
+### Requirement: Show the English product page [LDG-L0-38-001]
 ID: SWHJ9-R-1053
 Recovered from: LDG-L0-38-001
-The system SHALL, on the product page, take the paging start and count from the request when a count parameter is present. GIVEN no count parameter (new product listing) WHEN the page is requested THEN the system SHALL reset start to `0` and count to `2`. The system SHALL always use locale `en_US`, take the product id from the product_id parameter, list the product's items, and cache the page output for `300000` ms under the name `product_en_US`.
+The system SHALL, on the English product page, take page start and size from the request when a page size is given; OTHERWISE for a new product listing it SHALL start at 0 with page size 2. It SHALL always use locale en_US, show the items of the requested product, and keep the page output for 300000 ms separately for each product, start and page size, so each request shows its own product and page.
 
-#### Scenario: LDG-L0-38-001 holds
-ID: SWHJ9-R-1053.01
-- **GIVEN** the `0` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on the product page, take the paging start and count from the request when a count parameter is present. GIVEN no count parameter (new product listing) WHEN the page is requested THEN the system SHALL reset start to `0` and count to `2`. The system SHALL always use locale `en_US`, take the product id from the product_id parameter, list the product's items, and cache the page output for `300000` ms under the name `product_en_US`.
+#### Scenario: New listing
+- **GIVEN** A product is opened without page position
+- **WHEN** The page is shown
+- **THEN** Items start at 0 with 2 items
 
-### Requirement: Screen Items for this Product display (LDG-L0-38-002) [LDG-L0-38-002]
+#### Scenario: Another product
+- **GIVEN** Product A was shown a minute ago
+- **WHEN** Product B is requested
+- **THEN** Product B's items are shown
+
+#### Scenario: Another page
+- **GIVEN** Start 0 was shown a minute ago
+- **WHEN** Start 2 is requested
+- **THEN** The items from start 2 are shown
+
+### Requirement: Show the items of a product [LDG-L0-38-002]
 ID: SWHJ9-R-2838
 Recovered from: LDG-L0-38-002
-The system SHALL show the title `Items for this Product` on the product page. For each item in the page results the system SHALL show a link to the item page with the attribute and product name, the description, and the list cost formatted as currency, and an `Add to Cart` link with action `purchase` and the item id. The product page SHALL have no empty-result message: GIVEN no items WHEN the page is shown THEN it SHALL show the title and an empty table.
+The system SHALL show the title `Items for this Product` on the product page. For each item in the page results the system SHALL show a link to the item page with the attribute and product name, the description, the list cost formatted as currency, and an `Add to Cart` link that adds the item to the cart. GIVEN no items WHEN the page is shown THEN the system SHALL show the title and an empty table, with no empty-result message.
 
-#### Scenario: LDG-L0-38-002 holds
-ID: SWHJ9-R-2838.01
-- **GIVEN** the `Items for this Product` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show the title `Items for this Product` on the product page. For each item in the page results the system SHALL show a link to the item page with the attribute and product name, the description, and the list cost formatted as currency, and an `Add to Cart` link with action `purchase` and the item id. The product page SHALL have no empty-result message: GIVEN no items WHEN the page is shown THEN it SHALL show the title and an empty table.
+#### Scenario: Items listed
+- **GIVEN** a product with two items
+- **WHEN** the product page is shown
+- **THEN** each item has a link, description, list cost as currency and an `Add to Cart` link
 
-### Requirement: a previous page is available WHEN the [LDG-L0-38-003]
+#### Scenario: Add to cart
+- **GIVEN** an item row is shown
+- **WHEN** the user follows `Add to Cart`
+- **THEN** that item is added to the cart
+
+#### Scenario: No items
+- **GIVEN** a product without items
+- **WHEN** the page is shown
+- **THEN** the title and an empty table are shown without a message
+
+### Requirement: English product page paging and cache [LDG-L0-38-003]
 ID: SWHJ9-R-0208
 Recovered from: LDG-L0-38-003
-GIVEN a previous page is available WHEN the product page is shown THEN the system SHALL show a `Previous` link with the start of the previous page and count `2`. GIVEN a next page is available THEN the system SHALL show a `Next` link with the start of the next page and count equal to the current page size. GIVEN the product page is requested within the cache duration of `300000` ms THEN the system SHALL reuse the cached output, ignoring the start, count and product_id of the later request, and show the same page until the cache expires; the cache name is fixed at `product_en_US` with no product or page in the key.
+GIVEN a previous page is available THEN the system SHALL show a `Previous` link with the start of the previous page and count 2. GIVEN a next page is available THEN the system SHALL show a `Next` link with the start of the next page and a count equal to the current page size. The English product page SHALL be cached for 300000 ms separately for each product id, start and count, so each request shows its own product and page.
 
-#### Scenario: LDG-L0-38-003 holds
-ID: SWHJ9-R-0208.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Previous and Next links page through items. Because the cache key is fixed, for five minutes every request shows the same cached page whatever product or page was requested.
-- **THEN** the system satisfies: GIVEN a previous page is available WHEN the product page is shown THEN the system SHALL show a `Previous` link with the start of the previous page and count `2`. GIVEN a next page is available THEN the system SHALL show a `Next` link with the start of the next page and count equal to the current page size. GIVEN the product page is requested within the cache duration of `300000` ms THEN the system SHALL reuse the cached output, ignoring the start, count and product_id of the later request, and show the same page until the cache expires; the cache name is fixed at `product_en_US` with no product or page in the key.
+#### Scenario: Previous link
+- **GIVEN** a previous page exists
+- **WHEN** the page is shown
+- **THEN** Previous has the previous start and count 2
 
-### Requirement: Screen 0 display (LDG-L0-38-004) [LDG-L0-38-004]
+#### Scenario: Next link
+- **GIVEN** a next page exists
+- **WHEN** the page is shown
+- **THEN** Next has the next start and a count equal to the page size
+
+#### Scenario: Cache per product and page
+- **GIVEN** product A page 0 was shown recently
+- **WHEN** product B page 0 and product A page 2 are requested within 300000 ms
+- **THEN** each shows its own content
+
+### Requirement: English search page [LDG-L0-38-004]
 ID: SWHJ9-R-0209
 Recovered from: LDG-L0-38-004
-The system SHALL, on the search page, take the paging start and count from the request when a count parameter is present, otherwise use start `0` and count `2`. The system SHALL always use locale `en_US` (also as the format locale), take the search query from the keywords parameter and fetch the search items. GIVEN keywords is empty or the result size is 0 WHEN the page is shown THEN the system SHALL show `No results were found for your search.` and SHALL NOT show the item table or the Previous and Next links.
+The system SHALL, on the search page, use the start and count from the request when a count is given, otherwise start 0 and count 2. The system SHALL use locale en_US, search with the keywords the user entered and show the items found. GIVEN the keywords are empty or the result size is 0 THEN the system SHALL show `No results were found for your search.` and SHALL NOT show the item table or the Previous and Next links.
 
-#### Scenario: LDG-L0-38-004 holds
-ID: SWHJ9-R-0209.01
-- **GIVEN** the `0` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on the search page, take the paging start and count from the request when a count parameter is present, otherwise use start `0` and count `2`. The system SHALL always use locale `en_US` (also as the format locale), take the search query from the keywords parameter and fetch the search items. GIVEN keywords is empty or the result size is 0 WHEN the page is shown THEN the system SHALL show `No results were found for your search.` and SHALL NOT show the item table or the Previous and Next links.
+#### Scenario: No keywords
+- **GIVEN** empty keywords
+- **WHEN** the page is shown
+- **THEN** the message is shown and no table or paging links
 
-### Requirement: Screen Search Results: display (LDG-L0-38-005) [LDG-L0-38-005]
+#### Scenario: No match
+- **GIVEN** keywords that match nothing
+- **WHEN** the page is shown
+- **THEN** the message is shown and no table or paging links
+
+#### Scenario: Default paging
+- **GIVEN** no count in the request
+- **WHEN** results are shown
+- **THEN** items from position 0, up to 2, are shown
+
+### Requirement: English search results [LDG-L0-38-005]
 ID: SWHJ9-R-0210
 Recovered from: LDG-L0-38-005
-GIVEN results exist WHEN the search page is shown THEN the system SHALL show `Search Results:` and `Items matching any of:` followed by the keywords in bold. For each item the system SHALL show an item link with the attribute and product name, the description, and the unit cost as currency (not the list cost), and an `Add to Cart` link with action `purchase`.
+GIVEN results exist THEN the system SHALL show `Search Results:` and `Items matching any of:` followed by the keywords in bold. For each item it SHALL show a link to the item with attribute and product name, the description, the unit cost as currency (not the list cost) and an `Add to Cart` link that adds the item to the cart.
 
-#### Scenario: LDG-L0-38-005 holds
-ID: SWHJ9-R-0210.01
-- **GIVEN** the `Search Results:` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: GIVEN results exist WHEN the search page is shown THEN the system SHALL show `Search Results:` and `Items matching any of:` followed by the keywords in bold. For each item the system SHALL show an item link with the attribute and product name, the description, and the unit cost as currency (not the list cost), and an `Add to Cart` link with action `purchase`.
+#### Scenario: Result row
+- **GIVEN** a search matches an item
+- **WHEN** results are shown
+- **THEN** the headings, bold keywords, item link, description, unit cost and Add to Cart appear
 
-### Requirement: Screen Previous display (LDG-L0-38-006) [LDG-L0-38-006]
+#### Scenario: Price is unit cost
+- **GIVEN** list cost 16.50 and unit cost 12.00
+- **WHEN** results are shown
+- **THEN** 12.00 is displayed as currency and 16.50 is not
+
+### Requirement: Page links on the search page [LDG-L0-38-006]
 ID: SWHJ9-R-1054
 Recovered from: LDG-L0-38-006
-GIVEN a previous page is available WHEN the search page is shown THEN the system SHALL show a `Previous` link with the keywords, the start of the previous page and count `2`. GIVEN a next page is available THEN the system SHALL show a `Next` link with the keywords, the start of the next page and count equal to the page size.
+GIVEN a previous page is available, the system SHALL show on the search page a `Previous` link carrying the keywords, the start of the previous page and page size 2. GIVEN a next page is available, it SHALL show a `Next` link carrying the keywords, the start of the next page and the same fixed page size 2.
 
-#### Scenario: LDG-L0-38-006 holds
-ID: SWHJ9-R-1054.01
-- **GIVEN** the `Previous` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: GIVEN a previous page is available WHEN the search page is shown THEN the system SHALL show a `Previous` link with the keywords, the start of the previous page and count `2`. GIVEN a next page is available THEN the system SHALL show a `Next` link with the keywords, the start of the next page and count equal to the page size.
+#### Scenario: Previous
+- **GIVEN** Results at start 2
+- **WHEN** The page is shown
+- **THEN** `Previous` leads to start 0 with the same keywords and page size 2
 
-### Requirement: Screen Pets display (LDG-L0-39-001) [LDG-L0-39-001]
+#### Scenario: Next
+- **GIVEN** More results follow
+- **WHEN** The page is shown
+- **THEN** `Next` leads to the following start with the same keywords and page size 2
+
+### Requirement: Show the English sidebar [LDG-L0-39-001]
 ID: SWHJ9-R-1055
 Recovered from: LDG-L0-39-001
-The system SHALL show a sidebar with the header `Pets` and, for each category in the catalog, one line holding a link to that category's page that shows the category name.
+The system SHALL show a sidebar with the header `Pets` and, for each category in the catalog, one line holding a link to that category's page showing the category name.
 
-#### Scenario: LDG-L0-39-001 holds
-ID: SWHJ9-R-1055.01
-- **GIVEN** the `Pets` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show a sidebar with the header `Pets` and, for each category in the catalog, one line holding a link to that category's page that shows the category name.
+#### Scenario: Categories
+- **GIVEN** Three categories
+- **WHEN** The sidebar is shown
+- **THEN** The header is `Pets` and three lines each hold a link with the category name
 
-### Requirement: cache the sidebar for `300000` ms at [LDG-L0-39-002]
+### Requirement: English sidebar cached for all users [LDG-L0-39-002]
 ID: SWHJ9-R-0211
 Recovered from: LDG-L0-39-002
-The system SHALL cache the sidebar for `300000` ms at application scope under the name `sidebar_en_US`, built with catalog locale `en_US`, count `5` and start `0`. GIVEN a cache entry exists and has not expired WHEN the sidebar is requested THEN the system SHALL reuse the cached sidebar, so category changes made within `300000` ms do not appear, and SHALL create the session catalog bean if it is absent.
+The system SHALL show in the English sidebar the first 5 categories in locale en_US, and SHALL keep the sidebar for 300000 ms and show the same sidebar to all users within that time, so category changes made within 300000 ms do not appear.
 
-#### Scenario: LDG-L0-39-002 holds
-ID: SWHJ9-R-0211.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The sidebar is cached for five minutes, so category changes made in that time do not show. The English (US) catalog is used, with 5 entries starting at 0.
-- **THEN** the system satisfies: cache the sidebar for `300000` ms at application scope under the name `sidebar_en_US`, built with catalog locale `en_US`, count `5` and start `0`. GIVEN a cache entry exists and has not expired WHEN the sidebar is requested THEN the system SHALL reuse the cached sidebar, so category changes made within `300000` ms do not appear, and SHALL create the session catalog bean if it is absent.
+#### Scenario: Five categories
+- **GIVEN** 7 categories exist
+- **WHEN** the sidebar is shown
+- **THEN** 5 categories are listed
 
-### Requirement: Screen text/html;charset=UTF-8 display (LDG-L0-40-001) [LDG-L0-40-001]
+#### Scenario: Cached
+- **GIVEN** the sidebar was shown and a category is renamed
+- **WHEN** it is requested within 300000 ms
+- **THEN** the old name is still shown
+
+#### Scenario: After expiry
+- **GIVEN** 300000 ms passed
+- **WHEN** it is requested
+- **THEN** the new name is shown
+
+### Requirement: Common storefront page layout [LDG-L0-40-001]
 ID: SWHJ9-R-2839
 Recovered from: LDG-L0-40-001
-The system SHALL lay out every storefront page with the title first, then the banner across the top, then the sidebar (20% width), the body (60% width) and the mylist in one row, then the advicebanner and the footer across the bottom, each inserted from template parameters. The system SHALL take the page title from the title parameter, render the page as UTF-8 (`text/html;charset=UTF-8`) and use a white background (`#FFFFFF`).
+The system SHALL lay out every storefront page with the title first, then the banner across the top, then in one row the sidebar (20% width), the body (60% width) and the mylist, then the advicebanner and the footer across the bottom. The page title SHALL come from the screen being shown. The page SHALL be rendered as `text/html;charset=UTF-8` with a white background `#FFFFFF`.
 
-#### Scenario: LDG-L0-40-001 holds
-ID: SWHJ9-R-2839.01
-- **GIVEN** the `text/html;charset=UTF-8` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: lay out every storefront page with the title first, then the banner across the top, then the sidebar (20% width), the body (60% width) and the mylist in one row, then the advicebanner and the footer across the bottom, each inserted from template parameters. The system SHALL take the page title from the title parameter, render the page as UTF-8 (`text/html;charset=UTF-8`) and use a white background (`#FFFFFF`).
+#### Scenario: Layout order
+- **GIVEN** any storefront page
+- **WHEN** it is shown
+- **THEN** title, banner, a row of sidebar, body and mylist, then advicebanner and footer appear in that order
 
-### Requirement: Screen 检索 display (LDG-L0-40-002) [LDG-L0-40-002]
+#### Scenario: Widths
+- **GIVEN** any storefront page
+- **WHEN** it is shown
+- **THEN** the sidebar is 20% and the body 60% wide
+
+#### Scenario: Encoding and background
+- **GIVEN** any storefront page
+- **WHEN** it is delivered
+- **THEN** its type is `text/html;charset=UTF-8` and the background is `#FFFFFF`
+
+### Requirement: Chinese banner [LDG-L0-40-002]
 ID: SWHJ9-R-0212
 Recovered from: LDG-L0-40-002
-The system SHALL show in the Chinese banner a search form with a keywords text field (size 8) submitted to the search screen with a submit button labelled `检索`. The system SHALL show links labelled `顾客情报` and `购物筐`. GIVEN the user is signed on, THEN the system SHALL show a sign-off link `登录出`. GIVEN the user is not signed on, THEN the system SHALL show a sign-on link `登录进入` to the sign-on welcome screen.
+The system SHALL show in the Chinese banner a search form with a keywords text field (size 8) and a submit button labelled `检索` that submits to the search page, and links labelled `顾客情报` and `购物筐`. GIVEN the user is signed on THEN it SHALL show a sign-off link `登录出`. GIVEN the user is not signed on THEN it SHALL show a sign-on link `登录进入` to the sign-on welcome page.
 
-#### Scenario: LDG-L0-40-002 holds
-ID: SWHJ9-R-0212.01
-- **GIVEN** the `检索` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show in the Chinese banner a search form with a keywords text field (size 8) submitted to the search screen with a submit button labelled `检索`. The system SHALL show links labelled `顾客情报` and `购物筐`. GIVEN the user is signed on, THEN the system SHALL show a sign-off link `登录出`. GIVEN the user is not signed on, THEN the system SHALL show a sign-on link `登录进入` to the sign-on welcome screen.
+#### Scenario: Signed on
+- **GIVEN** the user is signed on
+- **WHEN** the banner is shown
+- **THEN** 登录出 is shown and signs the user off
 
-### Requirement: Screen Java 样板宠物商店标志 display (LDG-L0-40-003) [LDG-L0-40-003]
+#### Scenario: Not signed on
+- **GIVEN** the user is not signed on
+- **WHEN** the banner is shown
+- **THEN** 登录进入 is shown and opens the sign-on welcome page
+
+#### Scenario: Search
+- **GIVEN** the banner is shown
+- **WHEN** keywords are entered and 检索 pressed
+- **THEN** the search page opens with those keywords
+
+### Requirement: Show the logo and language flags in the banner [LDG-L0-40-003]
 ID: SWHJ9-R-2840
 Recovered from: LDG-L0-40-003
-The system SHALL show in the banner the logo image linking to the main screen with alt text `Java 样板宠物商店标志`. The system SHALL offer three language flag links for locales en_US, ja_JP and zh_CN, with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ ` and `中文版的Java 宠物商店样板 `. WHEN a flag is clicked, THEN the system SHALL change the locale by passing the locale parameter, encoding request parameters and attributes.
+The system SHALL show in the banner the logo image linking to the main page with the alt text `Java 样板宠物商店标志`. The system SHALL offer three language flag links for en_US, ja_JP and zh_CN with the alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ ` and `中文版的Java 宠物商店样板 `. WHEN a flag is clicked, the system SHALL change the user's locale to that flag's locale.
 
-#### Scenario: LDG-L0-40-003 holds
-ID: SWHJ9-R-2840.01
-- **GIVEN** the `Java 样板宠物商店标志` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show in the banner the logo image linking to the main screen with alt text `Java 样板宠物商店标志`. The system SHALL offer three language flag links for locales en_US, ja_JP and zh_CN, with alt texts `Change the Language to English`, `日本語のJava ペット屋さんデモへ ` and `中文版的Java 宠物商店样板 `. WHEN a flag is clicked, THEN the system SHALL change the locale by passing the locale parameter, encoding request parameters and attributes.
+#### Scenario: Logo
+- **GIVEN** any page with the banner
+- **WHEN** the user clicks the logo
+- **THEN** the main page is shown
 
-### Requirement: Screen 0 display (LDG-L0-41-001) [LDG-L0-41-001]
+#### Scenario: Flag changes locale
+- **GIVEN** the banner shows three flags
+- **WHEN** the user clicks the Japanese flag
+- **THEN** the locale becomes ja_JP
+
+#### Scenario: Flag texts
+- **GIVEN** the banner
+- **WHEN** it is shown
+- **THEN** the three flags carry the three alt texts
+
+### Requirement: Chinese category product listing [LDG-L0-41-001]
 ID: SWHJ9-R-0213
 Recovered from: LDG-L0-41-001
-The system SHALL, on the Chinese category page, take paging start and count from the request when a count parameter is present, copying them without validation (GIVEN a missing start or non-numeric value, WHEN the count parameter is present, THEN the value is passed unchanged to the catalog component). The system SHALL, WHEN no count parameter is present (new listing), reset start to `0` and count to `2`. The system SHALL set the locale to `zh_CN` and take the category id from the request before products are fetched.
+The system SHALL, on the Chinese category page, use the start and count from the request when a count is given, and otherwise start at 0 with count 2. The system SHALL show products in locale zh_CN for the category id from the request.
 
-#### Scenario: LDG-L0-41-001 holds
-ID: SWHJ9-R-0213.01
-- **GIVEN** the `0` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on the Chinese category page, take paging start and count from the request when a count parameter is present, copying them without validation (GIVEN a missing start or non-numeric value, WHEN the count parameter is present, THEN the value is passed unchanged to the catalog component). The system SHALL, WHEN no count parameter is present (new listing), reset start to `0` and count to `2`. The system SHALL set the locale to `zh_CN` and take the category id from the request before products are fetched.
+#### Scenario: Count given
+- **GIVEN** a request for a category with start 2 and count 4
+- **WHEN** the page is shown
+- **THEN** products from position 2, up to 4, are shown in zh_CN
 
-### Requirement: Screen 这个种类的商品 display (LDG-L0-41-002) [LDG-L0-41-002]
+#### Scenario: New listing
+- **GIVEN** a request without a count
+- **WHEN** the page is shown
+- **THEN** products from position 0, up to 2, are shown
+
+### Requirement: List the products of a category in Chinese [LDG-L0-41-002]
 ID: SWHJ9-R-2841
 Recovered from: LDG-L0-41-002
-The system SHALL show the page title `这个种类的商品`. The system SHALL list each product in the page results as a link to the product page (carrying the product id), labelled with the product name and followed by the description. The system SHALL HTML-escape product name and description on output.
+The system SHALL show the page title `这个种类的商品`. The system SHALL list each product in the page results as a link to the product page, labelled with the product name and followed by the description. The system SHALL HTML-escape the product name and description on output.
 
-#### Scenario: LDG-L0-41-002 holds
-ID: SWHJ9-R-2841.01
-- **GIVEN** the `这个种类的商品` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show the page title `这个种类的商品`. The system SHALL list each product in the page results as a link to the product page (carrying the product id), labelled with the product name and followed by the description. The system SHALL HTML-escape product name and description on output.
+#### Scenario: Product listed
+- **GIVEN** a category with a product
+- **WHEN** the page is shown
+- **THEN** the product name links to its product page, followed by its description
 
-### Requirement: Screen 前一个 display (LDG-L0-41-003) [LDG-L0-41-003]
+#### Scenario: Escaping
+- **GIVEN** a product name containing `<b>`
+- **WHEN** the page is shown
+- **THEN** the text `<b>` is shown literally and not interpreted
+
+### Requirement: Page through the Chinese category products [LDG-L0-41-003]
 ID: SWHJ9-R-2842
 Recovered from: LDG-L0-41-003
-The system SHALL, WHEN a previous page is available, show a link `前一个` carrying the category id, the start of the previous page and count `2`. The system SHALL, WHEN a next page is available, show a link `下一个` carrying the category id, the start of the next page and count equal to the current page size. GIVEN the previous link uses `2` while the next link uses the current page size, THEN the page size can change after navigating. The system SHALL keep paging state across requests in the user session.
+The system SHALL, WHEN a previous page is available, show a link `前一个` for the same category with the start of the previous page and the current page size as count. The system SHALL, WHEN a next page is available, show a link `下一个` for the same category with the start of the next page and the current page size as count. The page size SHALL stay constant while paging.
 
-#### Scenario: LDG-L0-41-003 holds
-ID: SWHJ9-R-2842.01
-- **GIVEN** the `前一个` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , WHEN a previous page is available, show a link `前一个` carrying the category id, the start of the previous page and count `2`. The system SHALL, WHEN a next page is available, show a link `下一个` carrying the category id, the start of the next page and count equal to the current page size. GIVEN the previous link uses `2` while the next link uses the current page size, THEN the page size can change after navigating. The system SHALL keep paging state across requests in the user session.
+#### Scenario: Previous keeps page size
+- **GIVEN** page size 3 and a previous page
+- **WHEN** the page is shown
+- **THEN** `前一个` carries the previous start and count 3
 
-### Requirement: Screen Java Pet Store Demo是 Java BluePrints for the Enterprise 中的一个虚构样板程序。详细情况请访问  display (LDG-L0-45-001) [LDG-L0-45-001]
+#### Scenario: Next keeps page size
+- **GIVEN** page size 3 and a next page
+- **WHEN** the page is shown
+- **THEN** `下一个` carries the next start and count 3
+
+#### Scenario: Paging back and forth
+- **GIVEN** the user follows Next then Previous
+- **WHEN** the pages are shown
+- **THEN** the page size is unchanged
+
+### Requirement: Show the Chinese footer [LDG-L0-45-001]
 ID: SWHJ9-R-1056
 Recovered from: LDG-L0-45-001
-The system SHALL show in the Chinese page footer the notice `Java Pet Store Demo是 Java BluePrints for the Enterprise 中的一个虚构样板程序。详细情况请访问 ` followed by a link whose text is `http://java.sun.com/j2ee/blueprints/`. The system SHALL also show links `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and the copyright line `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+The system SHALL show in the Chinese footer the notice `Java Pet Store Demo是 Java BluePrints for the Enterprise 中的一个虚构样板程序。详细情况请访问 ` followed by a link whose text is `http://java.sun.com/j2ee/blueprints/`. It SHALL also show links `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and the line `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
 
-#### Scenario: LDG-L0-45-001 holds
-ID: SWHJ9-R-1056.01
-- **GIVEN** the `Java Pet Store Demo是 Java BluePrints for the Enterprise 中的一个虚构样板程序。详细情况请访问 ` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show in the Chinese page footer the notice `Java Pet Store Demo是 Java BluePrints for the Enterprise 中的一个虚构样板程序。详细情况请访问 ` followed by a link whose text is `http://java.sun.com/j2ee/blueprints/`. The system SHALL also show links `Java BluePrints for the Enterprise`, `Java Software` and `Sun Microsystems`, and the copyright line `© 2002 Sun Microsystems Inc. All rights reserved. Use is subject to license terms.`
+#### Scenario: Notice and link
+- **GIVEN** The Chinese footer
+- **WHEN** It is shown
+- **THEN** The notice and the link with the address text are shown
 
-### Requirement: Screen 服务器错误 display (LDG-L0-45-002) [LDG-L0-45-002]
+#### Scenario: Links and copyright
+- **GIVEN** The Chinese footer
+- **WHEN** It is shown
+- **THEN** Three links and the copyright line are shown
+
+### Requirement: Chinese server error page [LDG-L0-45-002]
 ID: SWHJ9-R-0214
 Recovered from: LDG-L0-45-002
-The system SHALL show on the Chinese error page the heading `服务器错误`, the exception message in red, the text `你的请求无法完成！服务器端发生以下错误！`, the full stack trace, and the text `请与管理员联系，谢谢！`. GIVEN the error page is rendered and the exception is null, WHEN the page is built, THEN the system SHALL create a substitute exception with message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL output the exception message unescaped and print the stack trace into the page.
+The system SHALL show on the Chinese error page the heading `服务器错误`, the text `你的请求无法完成！` and the text `请与管理员联系，谢谢！`. The system SHALL escape any message it shows and SHALL NOT show the stack trace to end users. Details SHALL be logged for administrators only.
 
-#### Scenario: LDG-L0-45-002 holds
-ID: SWHJ9-R-0214.01
-- **GIVEN** the `服务器错误` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show on the Chinese error page the heading `服务器错误`, the exception message in red, the text `你的请求无法完成！服务器端发生以下错误！`, the full stack trace, and the text `请与管理员联系，谢谢！`. GIVEN the error page is rendered and the exception is null, WHEN the page is built, THEN the system SHALL create a substitute exception with message `Exception UNAVAILABLE: Tracing Stack...`. The system SHALL output the exception message unescaped and print the stack trace into the page.
+#### Scenario: Friendly page
+- **GIVEN** a server error occurs
+- **WHEN** the Chinese error page is shown
+- **THEN** the heading and both texts are shown
 
-### Requirement: Screen zh_CN display (LDG-L0-45-003) [LDG-L0-45-003]
+#### Scenario: No stack trace
+- **GIVEN** the error has a stack trace
+- **WHEN** the page is shown
+- **THEN** no stack trace is on the page and the details are in the error log
+
+#### Scenario: Message escaped
+- **GIVEN** a message contains <b>
+- **WHEN** the page is shown
+- **THEN** any message text appears escaped
+
+### Requirement: Show the Chinese item page [LDG-L0-45-003]
 ID: SWHJ9-R-2843
 Recovered from: LDG-L0-45-003
-The system SHALL, on every render of the Chinese item page, set the catalog locale to `zh_CN`, take the item from the item_id request parameter, and show the title as the item attribute followed by the product name, the item image, the list price labelled `价格表价格：` and the unit price labelled `给您的价格：`, both formatted as currency with locale `zh_CN`. The system SHALL show a link `加入购物筐` that adds the item to the cart with action `purchase` and the item id. GIVEN the item page is rendered, WHEN item_id is missing or the item does not exist, THEN the system SHALL perform no check.
+The system SHALL show the Chinese item page for the item given in the request in locale zh_CN, with the title as the item attribute followed by the product name, the item image, the list price labelled `价格表价格：` and the unit price labelled `给您的价格：`, both formatted as currency for zh_CN. The system SHALL show a link `加入购物筐` that adds the item to the cart. WHEN the item id is missing or the item does not exist, the system SHALL show a clear not-found message instead of a broken page.
 
-#### Scenario: LDG-L0-45-003 holds
-ID: SWHJ9-R-2843.01
-- **GIVEN** the `zh_CN` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on every render of the Chinese item page, set the catalog locale to `zh_CN`, take the item from the item_id request parameter, and show the title as the item attribute followed by the product name, the item image, the list price labelled `价格表价格：` and the unit price labelled `给您的价格：`, both formatted as currency with locale `zh_CN`. The system SHALL show a link `加入购物筐` that adds the item to the cart with action `purchase` and the item id. GIVEN the item page is rendered, WHEN item_id is missing or the item does not exist, THEN the system SHALL perform no check.
+#### Scenario: Item shown
+- **GIVEN** an existing item
+- **WHEN** its page is shown
+- **THEN** title, image, both labelled prices in zh_CN currency and `加入购物筐` are shown
 
-### Requirement: Screen true display (LDG-L0-45-004) [LDG-L0-45-004]
+#### Scenario: Add to cart
+- **GIVEN** the item page
+- **WHEN** the user follows `加入购物筐`
+- **THEN** the item is added to the cart
+
+#### Scenario: Missing item id
+- **GIVEN** a request without an item id
+- **WHEN** the page is shown
+- **THEN** a not-found message is shown
+
+#### Scenario: Unknown item
+- **GIVEN** an item id that does not exist
+- **WHEN** the page is shown
+- **THEN** a not-found message is shown
+
+### Requirement: Chinese favorites list [LDG-L0-45-004]
 ID: SWHJ9-R-0215
 Recovered from: LDG-L0-45-004
-The system SHALL show the favorites list only WHEN the customer profile list preference equals `true`, and show nothing otherwise. The list header SHALL show the title `我喜欢的商品列表` and the subtitle `在这里您可以购买您喜欢的商品`. The system SHALL load the products of the favorite category with start `0`, count `10` and locale `zh_CN`, and list each product as a link to the product screen. GIVEN the list is displayed, THEN only the first `10` products are listed, with no paging.
+The system SHALL show the favorites list only WHEN the customer's list preference is true, and nothing otherwise. The header SHALL show the title `我喜欢的商品列表` and the subtitle `在这里您可以购买您喜欢的商品`. The list SHALL hold the products of the favorite category in locale zh_CN, each as a link to its product page, and only the first 10 products, with no paging.
 
-#### Scenario: LDG-L0-45-004 holds
-ID: SWHJ9-R-0215.01
-- **GIVEN** the `true` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show the favorites list only WHEN the customer profile list preference equals `true`, and show nothing otherwise. The list header SHALL show the title `我喜欢的商品列表` and the subtitle `在这里您可以购买您喜欢的商品`. The system SHALL load the products of the favorite category with start `0`, count `10` and locale `zh_CN`, and list each product as a link to the product screen. GIVEN the list is displayed, THEN only the first `10` products are listed, with no paging.
+#### Scenario: Preference true
+- **GIVEN** preference true and a favorite category with 12 products
+- **WHEN** the page is shown
+- **THEN** title, subtitle and links for the first 10 products are shown, with no paging
 
-### Requirement: Screen 0 display (LDG-L0-46-001) [LDG-L0-46-001]
+#### Scenario: Preference not true
+- **GIVEN** preference not true
+- **WHEN** the page is shown
+- **THEN** nothing is shown
+
+### Requirement: Page the Chinese product listing [LDG-L0-46-001]
 ID: SWHJ9-R-0216
 Recovered from: LDG-L0-46-001
-The system SHALL, on the Chinese product listing page, take the start and count from the request when a count parameter is present, applying them without validation. GIVEN no count parameter WHEN the page is requested THEN the system SHALL reset start to `0` and count to `2`.
+The system SHALL, on the Chinese product listing page, use the start position and count from the request when a count is given, and otherwise start at 0 with a count of 2.
 
-#### Scenario: LDG-L0-46-001 holds
-ID: SWHJ9-R-0216.01
-- **GIVEN** the `0` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on the Chinese product listing page, take the start and count from the request when a count parameter is present, applying them without validation. GIVEN no count parameter WHEN the page is requested THEN the system SHALL reset start to `0` and count to `2`.
+#### Scenario: Count given
+- **GIVEN** a request for the Chinese product listing with start 2 and count 3
+- **WHEN** the page is requested
+- **THEN** the listing begins at position 2 and shows up to 3 items
 
-### Requirement: Screen zh_CN display (LDG-L0-46-002) [LDG-L0-46-002]
+#### Scenario: No count given
+- **GIVEN** a request for the Chinese product listing without a count
+- **WHEN** the page is requested
+- **THEN** the listing begins at position 0 and shows up to 2 items
+
+### Requirement: Show the Chinese product listing with per-request caching [LDG-L0-46-002]
 ID: SWHJ9-R-0217
 Recovered from: LDG-L0-46-002
-The system SHALL, on the Chinese product listing page, set the catalog locale to `zh_CN`, take the product id from the request product_id parameter, list the items, and show the page title `该商品对应的栏目`. The system SHALL cache the page output for `300000` ms under the single fixed name `product_zh`. GIVEN different product_id, start or count values WHEN requested within `300000` ms THEN the system SHALL serve the same cached output.
+The system SHALL, on the Chinese product listing page, show the items of the product identified in the request in locale zh_CN under the page title `该商品对应的栏目`. The system SHALL keep the page output for 300000 ms separately for each combination of product id, start, count and locale, so a request never shows the content of another product or page.
 
-#### Scenario: LDG-L0-46-002 holds
-ID: SWHJ9-R-0217.01
-- **GIVEN** the `zh_CN` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on the Chinese product listing page, set the catalog locale to `zh_CN`, take the product id from the request product_id parameter, list the items, and show the page title `该商品对应的栏目`. The system SHALL cache the page output for `300000` ms under the single fixed name `product_zh`. GIVEN different product_id, start or count values WHEN requested within `300000` ms THEN the system SHALL serve the same cached output.
+#### Scenario: Same request within cache time
+- **GIVEN** the listing of product A, start 0, count 2 was requested less than 300000 ms ago
+- **WHEN** the same listing is requested again
+- **THEN** the same content is shown
 
-### Requirement: Screen 加入购物筐 display (LDG-L0-46-003) [LDG-L0-46-003]
+#### Scenario: Different product
+- **GIVEN** the listing of product A was requested less than 300000 ms ago
+- **WHEN** the listing of product B is requested
+- **THEN** the items of product B are shown, not those of product A
+
+#### Scenario: Different page position
+- **GIVEN** the first page of product A was requested less than 300000 ms ago
+- **WHEN** the page with start 2 and count 2 of product A is requested
+- **THEN** the items at that position are shown, not the first page
+
+### Requirement: List the items of a product in Chinese with paging links [LDG-L0-46-003]
 ID: SWHJ9-R-0218
 Recovered from: LDG-L0-46-003
-The system SHALL show, for each item in the page list, a row with a link to the item (with the product name), its description, its list cost as currency in zh_CN, and an add-to-cart link `加入购物筐` (action purchase). WHEN a previous page is available THEN the system SHALL show a link `前一页` to the product listing with the request product_id, the previous page start and count `2`. WHEN a next page is available THEN the system SHALL show a link `后一页` with the next page start and count equal to the page size.
+The system SHALL show, for each item of the page, a row with a link to the item labelled with the product name, its description, its list cost as currency in zh_CN, and an add-to-cart link `加入购物筐` that adds the item to the cart. WHEN a previous page is available THEN the system SHALL show a link `前一页` to the product listing of the same product with the start of the previous page and count 2. WHEN a next page is available THEN the system SHALL show a link `后一页` with the start of the next page and a count equal to the page size.
 
-#### Scenario: LDG-L0-46-003 holds
-ID: SWHJ9-R-0218.01
-- **GIVEN** the `加入购物筐` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show, for each item in the page list, a row with a link to the item (with the product name), its description, its list cost as currency in zh_CN, and an add-to-cart link `加入购物筐` (action purchase). WHEN a previous page is available THEN the system SHALL show a link `前一页` to the product listing with the request product_id, the previous page start and count `2`. WHEN a next page is available THEN the system SHALL show a link `后一页` with the next page start and count equal to the page size.
+#### Scenario: Item row
+- **GIVEN** a product with items
+- **WHEN** the Chinese listing is shown
+- **THEN** each item has a row with its link, description, list cost in zh_CN currency and the link `加入购物筐`
 
-### Requirement: Screen 0 display (LDG-L0-46-004) [LDG-L0-46-004]
+#### Scenario: Previous page link
+- **GIVEN** the page does not start at position 0
+- **WHEN** the listing is shown
+- **THEN** the link `前一页` is shown, pointing to the previous page of the same product with count 2
+
+#### Scenario: Next page link
+- **GIVEN** more items follow the page
+- **WHEN** the listing is shown
+- **THEN** the link `后一页` is shown with the next start and a count equal to the page size
+
+#### Scenario: No further pages
+- **GIVEN** the page is the first and the last
+- **WHEN** the listing is shown
+- **THEN** neither paging link is shown
+
+### Requirement: Search on the Chinese search page [LDG-L0-46-004]
 ID: SWHJ9-R-2844
 Recovered from: LDG-L0-46-004
-The system SHALL, on the Chinese search page, take start and count from the request when a count parameter is present, otherwise use start `0` and count `2`, with locale `zh_CN` and the search query from keywords. The system SHALL execute the search with the keywords before checking the result. WHEN keywords are empty or the result size is `0` THEN the system SHALL show `没有发现您所搜索的商品！`. GIVEN a missing keywords parameter THEN the system SHALL not treat it as empty.
+The system SHALL, on the Chinese search page, use the start and count from the request when a count is given, otherwise start 0 and count 2, search in locale zh_CN with the keywords from the request and show the results. WHEN keywords are missing, empty or the search finds nothing, the system SHALL show `没有发现您所搜索的商品！`, and no search runs for missing or empty keywords.
 
-#### Scenario: LDG-L0-46-004 holds
-ID: SWHJ9-R-2844.01
-- **GIVEN** the `0` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , on the Chinese search page, take start and count from the request when a count parameter is present, otherwise use start `0` and count `2`, with locale `zh_CN` and the search query from keywords. The system SHALL execute the search with the keywords before checking the result. WHEN keywords are empty or the result size is `0` THEN the system SHALL show `没有发现您所搜索的商品！`. GIVEN a missing keywords parameter THEN the system SHALL not treat it as empty.
+#### Scenario: Missing keywords
+- **GIVEN** a search request without keywords
+- **WHEN** the page is shown
+- **THEN** `没有发现您所搜索的商品！` is shown and no search runs
 
-### Requirement: Screen 搜索的结果： display (LDG-L0-46-005) [LDG-L0-46-005]
+#### Scenario: Empty keywords
+- **GIVEN** keywords are empty
+- **WHEN** the page is shown
+- **THEN** the message is shown and no search runs
+
+#### Scenario: Nothing found
+- **GIVEN** keywords matching nothing
+- **WHEN** the page is shown
+- **THEN** the message is shown
+
+#### Scenario: Default paging
+- **GIVEN** a request with keywords and no count
+- **WHEN** the page is shown
+- **THEN** results start at 0 with count 2
+
+### Requirement: Show Chinese search results [LDG-L0-46-005]
 ID: SWHJ9-R-0219
 Recovered from: LDG-L0-46-005
-The system SHALL, WHEN results exist, show the title `搜索的结果：` and the keywords in bold followed by `所有匹配的结果：`. The system SHALL show for each result a row with the item link, its description, the unit cost as currency (not the list cost) and an add-to-cart link `加入购物筐`.
+The system SHALL, WHEN search results exist, show the title `搜索的结果：` and the keywords in bold followed by `所有匹配的结果：`. The system SHALL show for each result a row with the item link, its description, the unit cost as currency (not the list cost) and an add-to-cart link `加入购物筐` that adds the item to the cart.
 
-#### Scenario: LDG-L0-46-005 holds
-ID: SWHJ9-R-0219.01
-- **GIVEN** the `搜索的结果：` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , WHEN results exist, show the title `搜索的结果：` and the keywords in bold followed by `所有匹配的结果：`. The system SHALL show for each result a row with the item link, its description, the unit cost as currency (not the list cost) and an add-to-cart link `加入购物筐`.
+#### Scenario: Results shown
+- **GIVEN** a search for the keywords `fish` that finds two items
+- **WHEN** the Chinese search page is shown
+- **THEN** the title `搜索的结果：`, the keywords in bold followed by `所有匹配的结果：` and one row per item are shown
 
-### Requirement: Screen 前一页 display (LDG-L0-46-006) [LDG-L0-46-006]
+#### Scenario: Unit cost shown
+- **GIVEN** an item whose list cost is 20.00 and unit cost is 18.00
+- **WHEN** it appears in the results
+- **THEN** 18.00 is shown as currency and 20.00 is not
+
+### Requirement: Page links on the Chinese search page [LDG-L0-46-006]
 ID: SWHJ9-R-1057
 Recovered from: LDG-L0-46-006
-The system SHALL, WHEN a previous page is available, show a link `前一页` with the keywords, the previous start and count `2`. WHEN a next page is available THEN the system SHALL show a link `后一页` with the next start and count equal to the page size.
+WHEN a previous page is available, the system SHALL show a link `前一页` carrying the keywords, the previous start and page size 2. WHEN a next page is available, it SHALL show a link `后一页` carrying the keywords, the next start and a page size equal to the current page size.
 
-#### Scenario: LDG-L0-46-006 holds
-ID: SWHJ9-R-1057.01
-- **GIVEN** the `前一页` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: , WHEN a previous page is available, show a link `前一页` with the keywords, the previous start and count `2`. WHEN a next page is available THEN the system SHALL show a link `后一页` with the next start and count equal to the page size.
+#### Scenario: Previous
+- **GIVEN** Results at start 2
+- **WHEN** The page is shown
+- **THEN** `前一页` leads to start 0, same keywords, page size 2
 
-### Requirement: Screen 宠物 display (LDG-L0-47-001) [LDG-L0-47-001]
+#### Scenario: Next
+- **GIVEN** More results follow
+- **WHEN** The page is shown
+- **THEN** `后一页` leads to the next start with the current page size
+
+### Requirement: Show the Chinese sidebar [LDG-L0-47-001]
 ID: SWHJ9-R-2845
 Recovered from: LDG-L0-47-001
-The system SHALL show the Chinese storefront sidebar with the title `宠物` and, for each category in the catalog (locale `zh_CN`, count `5`, start `0`), a link showing the category name that leads to the category screen with the category id. The system SHALL cache the sidebar output for `300000` ms. GIVEN the sidebar is rendered uncached WHEN it renders THEN the locale, count and start settings overwrite the values held by the session-scoped catalog.
+The system SHALL show the Chinese sidebar with the title `宠物` and, for the first 5 categories of the catalog in locale zh_CN starting at 0, a link showing the category name that leads to the page of that category. The system SHALL keep the sidebar output for 300000 ms.
 
-#### Scenario: LDG-L0-47-001 holds
-ID: SWHJ9-R-2845.01
-- **GIVEN** the `宠物` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show the Chinese storefront sidebar with the title `宠物` and, for each category in the catalog (locale `zh_CN`, count `5`, start `0`), a link showing the category name that leads to the category screen with the category id. The system SHALL cache the sidebar output for `300000` ms. GIVEN the sidebar is rendered uncached WHEN it renders THEN the locale, count and start settings overwrite the values held by the session-scoped catalog.
+#### Scenario: Sidebar content
+- **GIVEN** more than 5 categories exist
+- **WHEN** the sidebar is shown
+- **THEN** the title `宠物` and 5 category links with zh_CN names are shown
 
-### Requirement: Screen text/html;charset=UTF-8 display (LDG-L0-48-001) [LDG-L0-48-001]
+#### Scenario: Link target
+- **GIVEN** the sidebar is shown
+- **WHEN** the user clicks a category
+- **THEN** that category's page is shown
+
+#### Scenario: Cached
+- **GIVEN** the sidebar was shown within 300000 ms
+- **WHEN** it is shown again
+- **THEN** the same sidebar is shown
+
+### Requirement: Chinese storefront page template [LDG-L0-48-001]
 ID: SWHJ9-R-2846
 Recovered from: LDG-L0-48-001
-The system SHALL render the zh storefront page template as UTF-8 HTML (`text/html;charset=UTF-8`) laying out title, banner (top), sidebar (`20%` width), body (`60%` width), mylist (right column), advicebanner and footer. The system SHALL use a white background `#FFFFFF` and define styles petstore, petstore_title, petstore_footer, petstore_listing and petstore_form with font family `Helvetica, Arial, sans-serif` and sizes `small` and `x-small`. The layout table SHALL be `100%` width and height, with a banner row of height `100` spanning 3 columns, and advicebanner and footer spanning all 3 columns.
+The system SHALL render the Chinese storefront page as `text/html;charset=UTF-8` with a white background `#FFFFFF`, laying out the title, the banner at the top, the sidebar (`20%` wide), the body (`60%` wide), the mylist as the right column, then the advicebanner and the footer. The layout SHALL be `100%` wide and high, the banner row `100` high spanning 3 columns, and the advicebanner and footer SHALL span all 3 columns. Page texts SHALL use the font family `Helvetica, Arial, sans-serif` in sizes `small` and `x-small`.
 
-#### Scenario: LDG-L0-48-001 holds
-ID: SWHJ9-R-2846.01
-- **GIVEN** the `text/html;charset=UTF-8` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: render the zh storefront page template as UTF-8 HTML (`text/html;charset=UTF-8`) laying out title, banner (top), sidebar (`20%` width), body (`60%` width), mylist (right column), advicebanner and footer. The system SHALL use a white background `#FFFFFF` and define styles petstore, petstore_title, petstore_footer, petstore_listing and petstore_form with font family `Helvetica, Arial, sans-serif` and sizes `small` and `x-small`. The layout table SHALL be `100%` width and height, with a banner row of height `100` spanning 3 columns, and advicebanner and footer spanning all 3 columns.
+#### Scenario: Layout
+- **GIVEN** a Chinese storefront page
+- **WHEN** it is shown
+- **THEN** the banner spans 3 columns at height 100, the sidebar is 20% and the body 60% wide, and advicebanner and footer span 3 columns
 
-### Requirement: resolve the catalog reference of the enclosing [LDG-L0-51-001]
-ID: SWHJ9-R-0223
-Recovered from: LDG-L0-51-001
-The system SHALL resolve the catalog reference of the enclosing bean to the published name `ejb/petstore/catalog/Catalog`.
+#### Scenario: Type and background
+- **GIVEN** a Chinese storefront page
+- **WHEN** it is delivered
+- **THEN** its type is `text/html;charset=UTF-8` and the background is `#FFFFFF`
 
-#### Scenario: LDG-L0-51-001 holds
-ID: SWHJ9-R-0223.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The catalog reference is bound to the published catalog name.
-- **THEN** the system satisfies: resolve the catalog reference of the enclosing bean to the published name `ejb/petstore/catalog/Catalog`.
+#### Scenario: Font
+- **GIVEN** any text on the page
+- **WHEN** it is shown
+- **THEN** it uses Helvetica, Arial or sans-serif in small or x-small
 
-### Requirement: close each non-null result set, then statement, [LDG-L0-60-016]
-ID: SWHJ9-R-1063
-Recovered from: LDG-L0-60-016
-The system SHALL close each non-null result set, then statement, then connection, in that order, and ignore any failure on close. - GIVEN a close fails WHEN closing THEN the failure is silently ignored.
-
-#### Scenario: LDG-L0-60-016 holds
-ID: SWHJ9-R-1063.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Database resources are released in order, and release errors are ignored.
-- **THEN** the system satisfies: close each non-null result set, then statement, then connection, in that order, and ignore any failure on close. - GIVEN a close fails WHEN closing THEN the failure is silently ignored.
-
-### Requirement: build a catalog SQL statement from fragments: [LDG-L0-60-017]
+### Requirement: Reject a query whose values do not match [LDG-L0-60-017]
 ID: SWHJ9-R-2848
 Recovered from: LDG-L0-60-017
-The system SHALL build a catalog SQL statement from fragments: a variable fragment is appended repeatedly while the remaining value count is greater than `0` and at least the fragment's parameter number, subtracting that number each time; a non-variable fragment is appended once and subtracts its parameter number. - GIVEN parameter values are null WHEN building THEN the count is `0`. - GIVEN the count becomes negative WHEN later variable fragments are processed THEN they append nothing, and no mismatch is reported. - GIVEN the count is greater than `0` after building WHEN finished THEN the system SHALL write `Number of values doesn't match number of parameters: ` followed by the leftover count, a slash and the number of values to standard error, and still prepare the statement. - GIVEN the mismatch message is written and parameter values are null (possible only with negative fragment parameter numbers) WHEN reading the number of values THEN a NullPointerException occurs. The system SHALL always prepare the built SQL as scroll-insensitive and read-only, bind values only when they are not null, as strings at position i+1, and propagate any SQL error to the caller.
+The system SHALL build a catalog query from fragments: a repeatable fragment is added repeatedly while the remaining value count is greater than 0 and at least the fragment's parameter count, subtracting that count each time; any other fragment is added once and subtracts its parameter count. WHEN the number of supplied values does not match the number of parameters the query needs, the system SHALL reject the request with a clear error and not run the query. Missing values SHALL be handled as an empty list, never as a crash. The system SHALL run the query read-only, bind values as text in order, and report any database error to the caller.
 
-#### Scenario: LDG-L0-60-017 holds
-ID: SWHJ9-R-2848.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The query text is assembled from fragments depending on the number of values supplied. A count mismatch is only logged. The query is always prepared read-only, values are bound as text, and database errors reach the caller.
-- **THEN** the system satisfies: build a catalog SQL statement from fragments: a variable fragment is appended repeatedly while the remaining value count is greater than `0` and at least the fragment's parameter number, subtracting that number each time; a non-variable fragment is appended once and subtracts its parameter number. - GIVEN parameter values are null WHEN building THEN the count is `0`. - GIVEN the count becomes negative WHEN later variable fragments are processed THEN they append nothing, and no mismatch is reported. - GIVEN the count is greater than `0` after building WHEN finished THEN the system SHALL write `Number of values doesn't match number of parameters: ` followed by the leftover count, a slash and the number of values to standard error, and still prepare the statement. - GIVEN the mismatch message is written and parameter values are null (possible only with negative fragment parameter numbers) WHEN reading the number of values THEN a NullPointerException occurs. The system SHALL always prepare the built SQL as scroll-insensitive and read-only, bind values only when they are not null, as strings at position i+1, and propagate any SQL error to the caller.
+#### Scenario: Values match
+- **GIVEN** a query needing 2 values and 2 supplied
+- **WHEN** the query is built
+- **THEN** it runs and returns results
 
-### Requirement: build the debug SQL text by appending [LDG-L0-61-001]
-ID: SWHJ9-R-0225
-Recovered from: LDG-L0-61-001
-The system SHALL build the debug SQL text by appending a space and each fragment text, repeating a variable-occurrence fragment while the remaining parameter value count is greater than 0 and at least the fragment's parameter number (each repeat subtracting that number; a null value array counts as 0 values), and appending a non-variable fragment once and subtracting its parameter number. The system SHALL print each `?` token as the next value wrapped in single quotes `'` without escaping embedded quotes (a null element prints `null`), print other tokens as-is, then `;` and a newline. GIVEN more `?` than values WHEN printing THEN an out-of-bounds error (or a null-pointer error if the value array is null) propagates uncaught.
+#### Scenario: Too many values
+- **GIVEN** a query needing 2 values and 3 supplied
+- **WHEN** the query is built
+- **THEN** the request is rejected with a clear error and the query does not run
 
-#### Scenario: LDG-L0-61-001 holds
-ID: SWHJ9-R-0225.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The debug SQL printout expands repeatable fragments according to the number of values, shows values in single quotes without escaping, and fails if there are more placeholders than values.
-- **THEN** the system satisfies: build the debug SQL text by appending a space and each fragment text, repeating a variable-occurrence fragment while the remaining parameter value count is greater than 0 and at least the fragment's parameter number (each repeat subtracting that number; a null value array counts as 0 values), and appending a non-variable fragment once and subtracting its parameter number. The system SHALL print each `?` token as the next value wrapped in single quotes `'` without escaping embedded quotes (a null element prints `null`), print other tokens as-is, then `;` and a newline. GIVEN more `?` than values WHEN printing THEN an out-of-bounds error (or a null-pointer error if the value array is null) propagates uncaught.
+#### Scenario: Too few values
+- **GIVEN** a query needing 2 values and 1 supplied
+- **WHEN** the query is built
+- **THEN** the request is rejected with a clear error and the query does not run
 
-### Requirement: , WHEN remaining parameter value count is [LDG-L0-61-002]
-ID: SWHJ9-R-0226
-Recovered from: LDG-L0-61-002
-The system SHALL, WHEN remaining parameter value count is greater than 0 after fragments are processed, print `Number of values doesn't match number of parameters: ` followed by remaining count, `/` and the value array length to the error stream, and continue processing without throwing.
+#### Scenario: Values missing
+- **GIVEN** a query needing no values and none supplied
+- **WHEN** the query is built
+- **THEN** it runs without a crash
 
-#### Scenario: LDG-L0-61-002 holds
-ID: SWHJ9-R-0226.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A mismatch between values and parameters is only logged to the error output; processing continues.
-- **THEN** the system satisfies: , WHEN remaining parameter value count is greater than 0 after fragments are processed, print `Number of values doesn't match number of parameters: ` followed by remaining count, `/` and the value array length to the error stream, and continue processing without throwing.
-
-### Requirement: hold a category's id, name and description [LDG-L0-61-006]
-ID: SWHJ9-R-0230
-Recovered from: LDG-L0-61-006
-The system SHALL hold a category's id, name and description as set at construction; GIVEN construction without arguments THEN all three are null.
-
-#### Scenario: LDG-L0-61-006 holds
-ID: SWHJ9-R-0230.01
-- **GIVEN** the data store of the catalog
-- **WHEN** catalog data is stored
-- **THEN** the system satisfies: hold a category's id, name and description as set at construction; GIVEN construction without arguments THEN all three are null.
-
-### Requirement: default an item description to `none`, but [LDG-L0-61-008]
+### Requirement: Default item description [LDG-L0-61-008]
 ID: SWHJ9-R-0232
 Recovered from: LDG-L0-61-008
-The system SHALL default an item description to `none`, but the item constructor always overwrites it with the supplied description, even when null.
+WHEN an item is created without a description THEN the system SHALL give it the description `none`.
 
-#### Scenario: LDG-L0-61-008 holds
-ID: SWHJ9-R-0232.01
-- **GIVEN** the data store of the catalog
-- **WHEN** catalog data is stored
-- **THEN** the system satisfies: default an item description to `none`, but the item constructor always overwrites it with the supplied description, even when null.
+#### Scenario: No description supplied
+- **GIVEN** an item is created without a description
+- **WHEN** the item is read
+- **THEN** its description is `none`
 
-### Requirement: return the item attribute of the given [LDG-L0-61-009]
-ID: SWHJ9-R-0233
-Recovered from: LDG-L0-61-009
-The system SHALL return the item attribute of the given index for indexes `1` to `5`; GIVEN any other index THEN it returns attribute 1.
-
-#### Scenario: LDG-L0-61-009 holds
-ID: SWHJ9-R-0233.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Attribute lookup by index 1–5; any other index gives the first attribute.
-- **THEN** the system satisfies: return the item attribute of the given index for indexes `1` to `5`; GIVEN any other index THEN it returns attribute 1.
-
-### Requirement: return attribute 1 WHEN an item attribute [LDG-L0-61-010]
-ID: SWHJ9-R-0234
-Recovered from: LDG-L0-61-010
-The system SHALL return attribute 1 WHEN an item attribute is requested without an index.
-
-#### Scenario: LDG-L0-61-010 holds
-ID: SWHJ9-R-0234.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Attribute without an index returns the first attribute.
-- **THEN** the system satisfies: return attribute 1 WHEN an item attribute is requested without an index.
+#### Scenario: Description supplied
+- **GIVEN** an item is created with the description `Friendly dog`
+- **WHEN** the item is read
+- **THEN** its description is `Friendly dog`
 
 ### Requirement: return an item's list price as stored [LDG-L0-61-011]
 ID: SWHJ9-R-2849
@@ -891,1380 +1321,1255 @@ ID: SWHJ9-R-2849.01
 - **WHEN** List cost is the stored list price; prices are not validated or rounded.
 - **THEN** the system satisfies: return an item's list price as stored as its list cost, and the unit cost via the unit cost accessor, without validating or rounding prices.
 
-### Requirement: provide a shared empty page holding an [LDG-L0-62-001]
+### Requirement: Return an empty page when nothing is found [LDG-L0-62-001]
 ID: SWHJ9-R-1064
 Recovered from: LDG-L0-62-001
-The system SHALL provide a shared empty page holding an empty list, start `0` and no next page (`false`).
+The system SHALL represent a result page with no results as a page with no items, start 0 and no next page (`false`).
 
-#### Scenario: LDG-L0-62-001 holds
-ID: SWHJ9-R-1064.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The empty page has no items, starts at 0 and has no next page.
-- **THEN** the system satisfies: provide a shared empty page holding an empty list, start `0` and no next page (`false`).
+#### Scenario: Nothing found
+- **GIVEN** No result exists
+- **WHEN** A page is requested
+- **THEN** The page has no items, start 0 and no next page
 
-### Requirement: keep a copy of the supplied list [LDG-L0-62-002]
-ID: SWHJ9-R-0235
-Recovered from: LDG-L0-62-002
-The system SHALL keep a copy of the supplied list when a page is constructed and record the hasNext flag that determines whether a next page is available. GIVEN a page is constructed with a null list WHEN the list is copied THEN a NullPointerException SHALL be thrown and propagate.
-
-#### Scenario: LDG-L0-62-002 holds
-ID: SWHJ9-R-0235.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A page keeps its own copy of the items and remembers whether a next page exists. A missing list causes an error.
-- **THEN** the system satisfies: keep a copy of the supplied list when a page is constructed and record the hasNext flag that determines whether a next page is available. GIVEN a page is constructed with a null list WHEN the list is copied THEN a NullPointerException SHALL be thrown and propagate.
-
-### Requirement: make a previous page available only when [LDG-L0-62-003]
+### Requirement: Previous page availability [LDG-L0-62-003]
 ID: SWHJ9-R-1065
 Recovered from: LDG-L0-62-003
-The system SHALL make a previous page available only when start is greater than `0`.
+The system SHALL make a previous page available only WHEN the page start is greater than 0.
 
-#### Scenario: LDG-L0-62-003 holds
-ID: SWHJ9-R-1065.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A previous page exists only if the page start is above 0.
-- **THEN** the system satisfies: make a previous page available only when start is greater than `0`.
+#### Scenario: First page
+- **GIVEN** Start is 0
+- **WHEN** The page is shown
+- **THEN** No previous page is offered
 
-### Requirement: compute the start of the next page [LDG-L0-62-004]
+#### Scenario: Later page
+- **GIVEN** Start is 2
+- **WHEN** The page is shown
+- **THEN** A previous page is offered
+
+### Requirement: Start of the next page [LDG-L0-62-004]
 ID: SWHJ9-R-1066
 Recovered from: LDG-L0-62-004
-The system SHALL compute the start of the next page as start plus the number of items on the page.
+The system SHALL compute the start of the next page as the start of the current page plus the number of items on the current page.
 
-#### Scenario: LDG-L0-62-004 holds
-ID: SWHJ9-R-1066.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Next page starts after the items on the current page.
-- **THEN** the system satisfies: compute the start of the next page as start plus the number of items on the page.
+#### Scenario: Next start
+- **GIVEN** A page starting at 2 with 2 items
+- **WHEN** The next page is offered
+- **THEN** It starts at 4
 
-### Requirement: compute the start of the previous page [LDG-L0-62-005]
+### Requirement: Start of the previous page [LDG-L0-62-005]
 ID: SWHJ9-R-0236
 Recovered from: LDG-L0-62-005
-The system SHALL compute the start of the previous page as start minus page size, never below `0`. GIVEN the page size is the current page's item count, not a fixed page size WHEN the last page is short THEN the previous start SHALL be computed with its smaller size, so the previous page start can be misaligned.
+The system SHALL start the previous page one full requested page size before the start of the current page, and never below 0.
 
-#### Scenario: LDG-L0-62-005 holds
-ID: SWHJ9-R-0236.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Previous page start is current start minus the current page's item count, minimum 0. A short last page can misalign it.
-- **THEN** the system satisfies: compute the start of the previous page as start minus page size, never below `0`. GIVEN the page size is the current page's item count, not a fixed page size WHEN the last page is short THEN the previous start SHALL be computed with its smaller size, so the previous page start can be misaligned.
+#### Scenario: Full pages
+- **GIVEN** a page size of 2 and a current start of 4
+- **WHEN** the previous page link is built
+- **THEN** the previous page starts at 2
 
-### Requirement: report page size as the number of [LDG-L0-62-006]
+#### Scenario: After a short last page
+- **GIVEN** a page size of 2, a current start of 4 and only 1 item on the last page
+- **WHEN** the previous page link is built
+- **THEN** the previous page starts at 2, not at 3
+
+#### Scenario: Near the beginning
+- **GIVEN** a page size of 2 and a current start of 1
+- **WHEN** the previous page link is built
+- **THEN** the previous page starts at 0
+
+### Requirement: Report the page size [LDG-L0-62-006]
 ID: SWHJ9-R-1067
 Recovered from: LDG-L0-62-006
-The system SHALL report page size as the number of items in the page.
+The system SHALL report the size of a page as the number of items it holds.
 
-#### Scenario: LDG-L0-62-006 holds
-ID: SWHJ9-R-1067.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Page size equals the item count.
-- **THEN** the system satisfies: report page size as the number of items in the page.
+#### Scenario: Size
+- **GIVEN** A page with 2 items
+- **WHEN** Its size is used
+- **THEN** It is 2
 
-### Requirement: store id, name and description when a [LDG-L0-62-007]
-ID: SWHJ9-R-1068
-Recovered from: LDG-L0-62-007
-The system SHALL store id, name and description when a product is constructed with values.
+#### Scenario: Empty
+- **GIVEN** A page with no items
+- **WHEN** Its size is used
+- **THEN** It is 0
 
-#### Scenario: LDG-L0-62-007 holds
-ID: SWHJ9-R-1068.01
-- **GIVEN** the data store of the catalog
-- **WHEN** catalog data is stored
-- **THEN** the system satisfies: store id, name and description when a product is constructed with values.
-
-### Requirement: any caller WHEN the caller invokes a [LDG-L0-63-006]
+### Requirement: Browse the catalog without a role [LDG-L0-63-006]
 ID: SWHJ9-R-1079
 Recovered from: LDG-L0-63-006
-GIVEN any caller WHEN the caller invokes a catalog method THEN the system SHALL allow the call without any role restriction.
+The system SHALL allow any caller to use the catalog without any role restriction and without signing in.
 
-#### Scenario: LDG-L0-63-006 holds
-ID: SWHJ9-R-1079.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Anyone can call every catalog operation. No role is needed.
-- **THEN** the system satisfies: GIVEN any caller WHEN the caller invokes a catalog method THEN the system SHALL allow the call without any role restriction.
+#### Scenario: Anonymous
+- **GIVEN** A visitor who is not signed in
+- **WHEN** The visitor browses categories, products and items
+- **THEN** The catalog is shown
 
-### Requirement: a single item is retrieved by id [LDG-L0-63-007]
+### Requirement: Catalog retrievals run as one unit of work [LDG-L0-63-007]
 ID: SWHJ9-R-2851
 Recovered from: LDG-L0-63-007
-WHEN a single item is retrieved by id and locale THEN the system SHALL run it within a transaction (joining an existing one or starting one). GIVEN any catalog method other than the seven listed (item, item search, product, products, category, items, categories retrieval) WHEN it is called THEN no transaction attribute is declared, so the container default applies.
+The system SHALL run each catalog retrieval (a single item, an item search, a product, the products of a category, a category, the items of a product, the categories) as one unit of work, so that it either completes as a whole or leaves nothing half done.
 
-#### Scenario: LDG-L0-63-007 holds
-ID: SWHJ9-R-2851.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Getting one item runs in a transaction. Other methods outside the seven listed ones have no declared transaction setting, so the container default applies.
-- **THEN** the system satisfies: WHEN a single item is retrieved by id and locale THEN the system SHALL run it within a transaction (joining an existing one or starting one). GIVEN any catalog method other than the seven listed (item, item search, product, products, category, items, categories retrieval) WHEN it is called THEN no transaction attribute is declared, so the container default applies.
+#### Scenario: Item retrieval completes as a whole
+- **GIVEN** an item exists for a locale
+- **WHEN** the item is retrieved by its id and locale
+- **THEN** the complete item is returned or the request fails with no partial result
 
-### Requirement: accept on `out` an optional attribute `escapeXml` [LDG-L0-90-033]
-ID: SWHJ9-R-1116
-Recovered from: LDG-L0-90-033
-The system SHALL accept on `out` an optional attribute `escapeXml` allowing a runtime expression.
+#### Scenario: Failed retrieval leaves no trace
+- **GIVEN** a retrieval fails part way
+- **WHEN** the failure is reported
+- **THEN** no partial data is returned and nothing is changed
 
-#### Scenario: LDG-L0-90-033 holds
-ID: SWHJ9-R-1116.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** out has an optional XML-escape switch.
-- **THEN** the system satisfies: accept on `out` an optional attribute `escapeXml` allowing a runtime expression.
-
-### Requirement: the tag `otherwise` as a subtag of [LDG-L0-90-034]
-ID: SWHJ9-R-1117
-Recovered from: LDG-L0-90-034
-GIVEN the tag `otherwise` as a subtag of `choose` WHEN all prior `when` conditions are false THEN the system SHALL run its body.
-
-#### Scenario: LDG-L0-90-034 holds
-ID: SWHJ9-R-1117.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** otherwise runs when no when condition matched.
-- **THEN** the system satisfies: GIVEN the tag `otherwise` as a subtag of `choose` WHEN all prior `when` conditions are false THEN the system SHALL run its body.
-
-### Requirement: require on `param` the attribute `name`, allowing [LDG-L0-90-036]
-ID: SWHJ9-R-1118
-Recovered from: LDG-L0-90-036
-The system SHALL require on `param` the attribute `name`, allowing a runtime expression.
-
-#### Scenario: LDG-L0-90-036 holds
-ID: SWHJ9-R-1118.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** param needs a name.
-- **THEN** the system satisfies: require on `param` the attribute `name`, allowing a runtime expression.
-
-### Requirement: accept on `param` an optional attribute `value` [LDG-L0-90-037]
-ID: SWHJ9-R-1119
-Recovered from: LDG-L0-90-037
-The system SHALL accept on `param` an optional attribute `value` allowing a runtime expression.
-
-#### Scenario: LDG-L0-90-037 holds
-ID: SWHJ9-R-1119.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** param has an optional value.
-- **THEN** the system satisfies: accept on `param` an optional attribute `value` allowing a runtime expression.
-
-### Requirement: provide a tag `redirect` that redirects to [LDG-L0-90-038]
-ID: SWHJ9-R-1120
-Recovered from: LDG-L0-90-038
-The system SHALL provide a tag `redirect` that redirects to a new URL.
-
-#### Scenario: LDG-L0-90-038 holds
-ID: SWHJ9-R-1120.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** redirect sends the browser to another URL.
-- **THEN** the system satisfies: provide a tag `redirect` that redirects to a new URL.
-
-### Requirement: accept on `redirect` an optional attribute `var` [LDG-L0-90-039]
-ID: SWHJ9-R-1121
-Recovered from: LDG-L0-90-039
-The system SHALL accept on `redirect` an optional attribute `var` without runtime expression.
-
-#### Scenario: LDG-L0-90-039 holds
-ID: SWHJ9-R-1121.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** redirect has an optional variable name.
-- **THEN** the system satisfies: accept on `redirect` an optional attribute `var` without runtime expression.
-
-### Requirement: accept on `redirect` an optional attribute `scope` [LDG-L0-90-040]
-ID: SWHJ9-R-1122
-Recovered from: LDG-L0-90-040
-The system SHALL accept on `redirect` an optional attribute `scope` without runtime expression.
-
-#### Scenario: LDG-L0-90-040 holds
-ID: SWHJ9-R-1122.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** redirect has an optional scope.
-- **THEN** the system satisfies: accept on `redirect` an optional attribute `scope` without runtime expression.
-
-### Requirement: accept on `redirect` an optional attribute `url` [LDG-L0-90-041]
-ID: SWHJ9-R-1123
-Recovered from: LDG-L0-90-041
-The system SHALL accept on `redirect` an optional attribute `url` allowing a runtime expression.
-
-#### Scenario: LDG-L0-90-041 holds
-ID: SWHJ9-R-1123.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** redirect has an optional URL.
-- **THEN** the system satisfies: accept on `redirect` an optional attribute `url` allowing a runtime expression.
-
-### Requirement: accept on `redirect` an optional attribute `context` [LDG-L0-90-042]
-ID: SWHJ9-R-1124
-Recovered from: LDG-L0-90-042
-The system SHALL accept on `redirect` an optional attribute `context` allowing a runtime expression.
-
-#### Scenario: LDG-L0-90-042 holds
-ID: SWHJ9-R-1124.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** redirect has an optional context.
-- **THEN** the system satisfies: accept on `redirect` an optional attribute `context` allowing a runtime expression.
-
-### Requirement: provide a tag `remove` that removes a [LDG-L0-90-043]
+### Requirement: Remove a scoped variable [LDG-L0-90-043]
 ID: SWHJ9-R-1125
 Recovered from: LDG-L0-90-043
-The system SHALL provide a tag `remove` that removes a scoped variable, from a particular scope if specified; its body is empty.
+The system SHALL let a page author remove a named variable from a scope. WHEN a scope is specified THEN the variable SHALL be removed from that scope only.
 
-#### Scenario: LDG-L0-90-043 holds
-ID: SWHJ9-R-1125.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** remove deletes a page variable.
-- **THEN** the system satisfies: provide a tag `remove` that removes a scoped variable, from a particular scope if specified; its body is empty.
+#### Scenario: Remove from the named scope
+- **GIVEN** a variable named cart exists in the session scope and in the request scope
+- **WHEN** a page removes cart and names the session scope
+- **THEN** cart no longer exists in the session scope and still exists in the request scope
 
-### Requirement: require on `remove` the attribute `var`, without [LDG-L0-90-044]
+### Requirement: Require a variable name to remove [LDG-L0-90-044]
 ID: SWHJ9-R-1126
 Recovered from: LDG-L0-90-044
-The system SHALL require on `remove` the attribute `var`, without runtime expression.
+The system SHALL refuse a removal that gives no variable name.
 
-#### Scenario: LDG-L0-90-044 holds
-ID: SWHJ9-R-1126.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** remove needs a variable name.
-- **THEN** the system satisfies: require on `remove` the attribute `var`, without runtime expression.
+#### Scenario: Removal without a name
+- **GIVEN** a page asks to remove a variable
+- **WHEN** no variable name is given
+- **THEN** the page is refused as invalid and nothing is removed
 
-### Requirement: accept on `remove` an optional attribute `scope` [LDG-L0-90-045]
+### Requirement: Allow naming the scope when removing [LDG-L0-90-045]
 ID: SWHJ9-R-1127
 Recovered from: LDG-L0-90-045
-The system SHALL accept on `remove` an optional attribute `scope` without runtime expression.
+The system SHALL accept a removal that names a scope and SHALL also accept one that names none.
 
-#### Scenario: LDG-L0-90-045 holds
-ID: SWHJ9-R-1127.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** remove has an optional scope.
-- **THEN** the system satisfies: accept on `remove` an optional attribute `scope` without runtime expression.
+#### Scenario: Scope named
+- **GIVEN** a variable exists in the session scope
+- **WHEN** a page removes it naming the session scope
+- **THEN** the removal is accepted and the variable is gone from that scope
 
-### Requirement: provide a tag `set` that sets the [LDG-L0-91-001]
+#### Scenario: Scope omitted
+- **GIVEN** a page removes a variable
+- **WHEN** no scope is named
+- **THEN** the page is not refused for that reason
+
+### Requirement: Set the result of an expression in a scope [LDG-L0-91-001]
 ID: SWHJ9-R-1128
 Recovered from: LDG-L0-91-001
-The system SHALL provide a tag `set` that sets the result of an expression evaluation in a scope, with its body processed as JSP.
+The system SHALL let a page author evaluate an expression and store its result in a scope.
 
-#### Scenario: LDG-L0-91-001 holds
-ID: SWHJ9-R-1128.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The set tag stores the result of an expression in a chosen scope; its body is processed as page content.
-- **THEN** the system satisfies: provide a tag `set` that sets the result of an expression evaluation in a scope, with its body processed as JSP.
+#### Scenario: Store a result
+- **GIVEN** a page evaluates an expression whose result is 5 and stores it in the request scope under a name
+- **WHEN** the page later reads that name from the request scope
+- **THEN** it reads 5
 
-### Requirement: treat the `var` attribute of the set [LDG-L0-91-002]
+### Requirement: Allow setting a value without a variable name [LDG-L0-91-002]
 ID: SWHJ9-R-1129
 Recovered from: LDG-L0-91-002
-The system SHALL treat the `var` attribute of the set tag as optional and SHALL NOT accept runtime expressions for it.
+The system SHALL accept a set action that gives no variable name.
 
-#### Scenario: LDG-L0-91-002 holds
-ID: SWHJ9-R-1129.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On set, var is optional and takes a fixed value only.
-- **THEN** the system satisfies: treat the `var` attribute of the set tag as optional and SHALL NOT accept runtime expressions for it.
+#### Scenario: No variable name
+- **GIVEN** a page sets a value and names no variable
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing variable name
 
-### Requirement: treat the `value` attribute of the set [LDG-L0-91-003]
+### Requirement: Allow setting without a value [LDG-L0-91-003]
 ID: SWHJ9-R-1130
 Recovered from: LDG-L0-91-003
-The system SHALL treat the `value` attribute of the set tag as optional and SHALL accept runtime expressions for it.
+The system SHALL accept a set action that gives no value.
 
-#### Scenario: LDG-L0-91-003 holds
-ID: SWHJ9-R-1130.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On set, value is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat the `value` attribute of the set tag as optional and SHALL accept runtime expressions for it.
+#### Scenario: No value
+- **GIVEN** a page sets something and gives no value
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing value
 
-### Requirement: treat the `target` attribute of the set [LDG-L0-91-004]
+### Requirement: Allow setting without a target [LDG-L0-91-004]
 ID: SWHJ9-R-1131
 Recovered from: LDG-L0-91-004
-The system SHALL treat the `target` attribute of the set tag as optional and SHALL accept runtime expressions for it.
+The system SHALL accept a set action that names no target object.
 
-#### Scenario: LDG-L0-91-004 holds
-ID: SWHJ9-R-1131.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On set, target is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat the `target` attribute of the set tag as optional and SHALL accept runtime expressions for it.
+#### Scenario: No target
+- **GIVEN** a page sets a value in a scope and names no target object
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing target
 
-### Requirement: treat the `property` attribute of the set [LDG-L0-91-005]
+### Requirement: Allow setting without a property name [LDG-L0-91-005]
 ID: SWHJ9-R-1132
 Recovered from: LDG-L0-91-005
-The system SHALL treat the `property` attribute of the set tag as optional and SHALL accept runtime expressions for it.
+The system SHALL accept a set action that names no property.
 
-#### Scenario: LDG-L0-91-005 holds
-ID: SWHJ9-R-1132.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On set, property is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat the `property` attribute of the set tag as optional and SHALL accept runtime expressions for it.
+#### Scenario: No property
+- **GIVEN** a page sets a value and names no property
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing property
 
-### Requirement: treat the `scope` attribute of the set [LDG-L0-91-006]
+### Requirement: Allow setting without naming a scope [LDG-L0-91-006]
 ID: SWHJ9-R-1133
 Recovered from: LDG-L0-91-006
-The system SHALL treat the `scope` attribute of the set tag as optional and SHALL NOT accept runtime expressions for it.
+The system SHALL accept a set action that names no scope.
 
-#### Scenario: LDG-L0-91-006 holds
-ID: SWHJ9-R-1133.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On set, scope is optional and takes a fixed value only.
-- **THEN** the system satisfies: treat the `scope` attribute of the set tag as optional and SHALL NOT accept runtime expressions for it.
+#### Scenario: No scope
+- **GIVEN** a page sets a value and names no scope
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing scope
 
-### Requirement: provide a tag `url` that creates a [LDG-L0-91-007]
+### Requirement: Create a URL with query parameters [LDG-L0-91-007]
 ID: SWHJ9-R-1134
 Recovered from: LDG-L0-91-007
-The system SHALL provide a tag `url` that creates a URL with optional query parameters, with its body processed as JSP.
+The system SHALL let a page author create a URL, optionally with query parameters.
 
-#### Scenario: LDG-L0-91-007 holds
-ID: SWHJ9-R-1134.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The url tag builds a URL with optional query parameters; its body is processed as page content.
-- **THEN** the system satisfies: provide a tag `url` that creates a URL with optional query parameters, with its body processed as JSP.
+#### Scenario: URL with parameters
+- **GIVEN** a page creates a URL for a path and supplies parameters color=red
+- **WHEN** the page is shown
+- **THEN** the URL ends with a query string containing color=red
 
-### Requirement: treat the `var` attribute of the url [LDG-L0-91-008]
+#### Scenario: URL without parameters
+- **GIVEN** a page creates a URL for a path with no parameters
+- **WHEN** the page is shown
+- **THEN** the URL has no query string
+
+### Requirement: Allow creating a URL without a variable name [LDG-L0-91-008]
 ID: SWHJ9-R-1135
 Recovered from: LDG-L0-91-008
-The system SHALL treat the `var` attribute of the url tag as optional and SHALL NOT accept runtime expressions for it.
+The system SHALL accept a create-URL action that gives no variable name.
 
-#### Scenario: LDG-L0-91-008 holds
-ID: SWHJ9-R-1135.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On url, var is optional and takes a fixed value only.
-- **THEN** the system satisfies: treat the `var` attribute of the url tag as optional and SHALL NOT accept runtime expressions for it.
+#### Scenario: No variable name
+- **GIVEN** a page creates a URL and names no variable
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing variable name
 
-### Requirement: treat the `scope` attribute of the url [LDG-L0-91-009]
+### Requirement: Allow creating a URL without naming a scope [LDG-L0-91-009]
 ID: SWHJ9-R-1136
 Recovered from: LDG-L0-91-009
-The system SHALL treat the `scope` attribute of the url tag as optional and SHALL NOT accept runtime expressions for it.
+The system SHALL accept a create-URL action that names no scope.
 
-#### Scenario: LDG-L0-91-009 holds
-ID: SWHJ9-R-1136.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On url, scope is optional and takes a fixed value only.
-- **THEN** the system satisfies: treat the `scope` attribute of the url tag as optional and SHALL NOT accept runtime expressions for it.
+#### Scenario: No scope
+- **GIVEN** a page creates a URL and names no scope
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing scope
 
-### Requirement: treat the `value` attribute of the url [LDG-L0-91-010]
+### Requirement: Allow creating a URL without a value [LDG-L0-91-010]
 ID: SWHJ9-R-1137
 Recovered from: LDG-L0-91-010
-The system SHALL treat the `value` attribute of the url tag as optional and SHALL accept runtime expressions for it.
+The system SHALL accept a create-URL action that gives no value.
 
-#### Scenario: LDG-L0-91-010 holds
-ID: SWHJ9-R-1137.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On url, value is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat the `value` attribute of the url tag as optional and SHALL accept runtime expressions for it.
+#### Scenario: No value
+- **GIVEN** a page creates a URL and gives no value
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing value
 
-### Requirement: treat the `context` attribute of the url [LDG-L0-91-011]
+### Requirement: Allow creating a URL without a context [LDG-L0-91-011]
 ID: SWHJ9-R-1138
 Recovered from: LDG-L0-91-011
-The system SHALL treat the `context` attribute of the url tag as optional and SHALL accept runtime expressions for it.
+The system SHALL accept a create-URL action that names no application context.
 
-#### Scenario: LDG-L0-91-011 holds
-ID: SWHJ9-R-1138.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On url, context is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat the `context` attribute of the url tag as optional and SHALL accept runtime expressions for it.
+#### Scenario: No context
+- **GIVEN** a page creates a URL and names no context
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing context
 
-### Requirement: treat the `test` attribute of the when [LDG-L0-91-013]
+### Requirement: Require a true or false condition on a conditional branch [LDG-L0-91-013]
 ID: SWHJ9-R-1139
 Recovered from: LDG-L0-91-013
-The system SHALL treat the `test` attribute of the when tag as required, of type `boolean`, and SHALL accept runtime expressions for it.
+The system SHALL require every conditional branch of a page to carry a condition that evaluates to true or false, and SHALL refuse a branch that has none.
 
-#### Scenario: LDG-L0-91-013 holds
-ID: SWHJ9-R-1139.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** On when, test is mandatory, is true/false, and may be computed at runtime.
-- **THEN** the system satisfies: treat the `test` attribute of the when tag as required, of type `boolean`, and SHALL accept runtime expressions for it.
+#### Scenario: Condition given
+- **GIVEN** a branch whose condition is computed as true
+- **WHEN** the page is shown
+- **THEN** the branch content is shown
 
-### Requirement: provide a tag `set` that sets the [LDG-L0-93-001]
+#### Scenario: Condition missing
+- **GIVEN** a branch with no condition
+- **WHEN** the page is processed
+- **THEN** it is refused as invalid
+
+### Requirement: Store an expression result in a scope [LDG-L0-93-001]
 ID: SWHJ9-R-1140
 Recovered from: LDG-L0-93-001
-The system SHALL provide a tag `set` that sets the result of an expression evaluation in a scope, with a body interpreted as JSP.
+The system SHALL let a page author evaluate an expression and store its result in a scope.
 
-#### Scenario: LDG-L0-93-001 holds
-ID: SWHJ9-R-1140.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The set tag stores the result of an expression in a scope; its body is JSP.
-- **THEN** the system satisfies: provide a tag `set` that sets the result of an expression evaluation in a scope, with a body interpreted as JSP.
+#### Scenario: Store in session scope
+- **GIVEN** a page evaluates an expression whose result is 7 and stores it in the session scope under a name
+- **WHEN** a later page in the same session reads that name
+- **THEN** it reads 7
 
-### Requirement: accept on tag `set` the optional attributes [LDG-L0-93-002]
+### Requirement: Accept every input of a set action as optional [LDG-L0-93-002]
 ID: SWHJ9-R-1141
 Recovered from: LDG-L0-93-002
-The system SHALL accept on tag `set` the optional attributes `var`, `value`, `target`, `property` and `scope`, none of them required and none accepting runtime expressions.
+The system SHALL accept a set action that omits any of the variable name, the value, the target, the property and the scope.
 
-#### Scenario: LDG-L0-93-002 holds
-ID: SWHJ9-R-1141.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The set tag takes optional attributes var, value, target, property and scope; none is mandatory and none accepts runtime expressions.
-- **THEN** the system satisfies: accept on tag `set` the optional attributes `var`, `value`, `target`, `property` and `scope`, none of them required and none accepting runtime expressions.
+#### Scenario: Only a value
+- **GIVEN** a page sets a value and omits variable name, target, property and scope
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the omitted inputs
 
-### Requirement: provide a tag `url` that prints or [LDG-L0-93-003]
+#### Scenario: All inputs
+- **GIVEN** a page gives variable name, value, target, property and scope
+- **WHEN** the page is shown
+- **THEN** the page is not refused
+
+### Requirement: Print or expose a URL with query parameters [LDG-L0-93-003]
 ID: SWHJ9-R-1142
 Recovered from: LDG-L0-93-003
-The system SHALL provide a tag `url` that prints or exposes a URL with optional query parameters supplied via c:param, with a body interpreted as JSP.
+The system SHALL let a page author build a URL with optional query parameters, each parameter supplied as a name and value, and either show the URL in the page or keep it for later use in the page.
 
-#### Scenario: LDG-L0-93-003 holds
-ID: SWHJ9-R-1142.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The url tag prints or exposes a URL, optionally with query parameters; its body is JSP.
-- **THEN** the system satisfies: provide a tag `url` that prints or exposes a URL with optional query parameters supplied via c:param, with a body interpreted as JSP.
+#### Scenario: Show URL
+- **GIVEN** a page builds a URL for a path with parameter color=red and keeps no variable
+- **WHEN** the page is shown
+- **THEN** the URL with query string color=red appears in the page
 
-### Requirement: accept on tag `url` the optional attributes [LDG-L0-93-004]
+#### Scenario: Keep URL
+- **GIVEN** a page builds a URL and stores it under a name
+- **WHEN** the page later reads that name
+- **THEN** it reads the built URL and the URL is not printed at the build point
+
+### Requirement: Accept every input of a create-URL action as optional [LDG-L0-93-004]
 ID: SWHJ9-R-1143
 Recovered from: LDG-L0-93-004
-The system SHALL accept on tag `url` the optional attributes `var`, `scope`, `value` and `context`, none of them required and none accepting runtime expressions.
+The system SHALL accept a create-URL action that omits any of the variable name, the scope, the value and the context.
 
-#### Scenario: LDG-L0-93-004 holds
-ID: SWHJ9-R-1143.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The url tag takes optional attributes var, scope, value and context; none is mandatory and none accepts runtime expressions.
-- **THEN** the system satisfies: accept on tag `url` the optional attributes `var`, `scope`, `value` and `context`, none of them required and none accepting runtime expressions.
+#### Scenario: All omitted
+- **GIVEN** a page creates a URL and omits variable name, scope, value and context
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the omitted inputs
 
-### Requirement: tag `when` is used as a subtag [LDG-L0-93-005]
+### Requirement: Show a conditional branch when its condition is true [LDG-L0-93-005]
 ID: SWHJ9-R-1144
 Recovered from: LDG-L0-93-005
-GIVEN tag `when` is used as a subtag of choose, WHEN its condition evaluates to `true` THEN the system SHALL include its body, which is interpreted as JSP.
+WHEN a page offers several conditional branches and the condition of a branch evaluates to true THEN the system SHALL include the content of that branch.
 
-#### Scenario: LDG-L0-93-005 holds
-ID: SWHJ9-R-1144.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Inside a choose, a when block shows its content only if its condition is true.
-- **THEN** the system satisfies: GIVEN tag `when` is used as a subtag of choose, WHEN its condition evaluates to `true` THEN the system SHALL include its body, which is interpreted as JSP.
+#### Scenario: True condition
+- **GIVEN** a branch whose condition is true
+- **WHEN** the page is shown
+- **THEN** the content of the branch is included
 
-### Requirement: require attribute `test` on tag `when`, and [LDG-L0-93-006]
+#### Scenario: False condition
+- **GIVEN** a branch whose condition is false
+- **WHEN** the page is shown
+- **THEN** the content of the branch is not included
+
+### Requirement: Require a condition on a conditional branch [LDG-L0-93-006]
 ID: SWHJ9-R-1145
 Recovered from: LDG-L0-93-006
-The system SHALL require attribute `test` on tag `when`, and the attribute SHALL NOT accept runtime expressions.
+The system SHALL refuse a conditional branch of a page that has no condition.
 
-#### Scenario: LDG-L0-93-006 holds
-ID: SWHJ9-R-1145.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The when tag must have a test attribute, which cannot be a runtime expression.
-- **THEN** the system satisfies: require attribute `test` on tag `when`, and the attribute SHALL NOT accept runtime expressions.
+#### Scenario: Missing condition
+- **GIVEN** a conditional branch with no condition
+- **WHEN** the page is processed
+- **THEN** it is refused as invalid
 
-### Requirement: provide a tag `requestEncoding` that sets the [LDG-L0-94-001]
+### Requirement: Set the request character encoding from a page [LDG-L0-94-001]
 ID: SWHJ9-R-1146
 Recovered from: LDG-L0-94-001
-The system SHALL provide a tag `requestEncoding` that sets the request character encoding, with body content `empty`.
+The system SHALL let a page author set the character encoding used to read the request.
 
-#### Scenario: LDG-L0-94-001 holds
-ID: SWHJ9-R-1146.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag sets the character encoding of the request and takes no body.
-- **THEN** the system satisfies: provide a tag `requestEncoding` that sets the request character encoding, with body content `empty`.
+#### Scenario: Encoding set
+- **GIVEN** a page sets the request encoding to UTF-8
+- **WHEN** a request with non-ASCII text is read
+- **THEN** the text is read unchanged
 
-### Requirement: treat attribute `value` of tag `requestEncoding` as [LDG-L0-94-002]
+### Requirement: Allow setting request encoding without a value [LDG-L0-94-002]
 ID: SWHJ9-R-1147
 Recovered from: LDG-L0-94-002
-The system SHALL treat attribute `value` of tag `requestEncoding` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL accept a set-request-encoding action that gives no value.
 
-#### Scenario: LDG-L0-94-002 holds
-ID: SWHJ9-R-1147.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The value attribute of requestEncoding is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `value` of tag `requestEncoding` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: No value
+- **GIVEN** a page sets the request encoding and gives no value
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing value
 
-### Requirement: provide a tag `setLocale` that stores the [LDG-L0-94-003]
+### Requirement: Store the given locale as the page locale [LDG-L0-94-003]
 ID: SWHJ9-R-1148
 Recovered from: LDG-L0-94-003
-The system SHALL provide a tag `setLocale` that stores the given locale in the locale configuration variable, with body content `empty`.
+The system SHALL let a page author store a given locale as the locale used for later formatting in the page.
 
-#### Scenario: LDG-L0-94-003 holds
-ID: SWHJ9-R-1148.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag stores the given locale in the locale configuration setting and takes no body.
-- **THEN** the system satisfies: provide a tag `setLocale` that stores the given locale in the locale configuration variable, with body content `empty`.
+#### Scenario: Locale stored
+- **GIVEN** a page stores the locale ja_JP
+- **WHEN** an amount is formatted later in the page
+- **THEN** it is formatted for ja_JP
 
-### Requirement: treat attribute `value` of tag `setLocale` as [LDG-L0-94-004]
+### Requirement: Require a locale value when storing a locale [LDG-L0-94-004]
 ID: SWHJ9-R-1149
 Recovered from: LDG-L0-94-004
-The system SHALL treat attribute `value` of tag `setLocale` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+WHEN a page author stores a locale for later formatting with `setLocale`, the system SHALL require the locale `value`, which MAY be computed when the page is rendered, and SHALL refuse the action when it is missing.
 
-#### Scenario: LDG-L0-94-004 holds
-ID: SWHJ9-R-1149.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setLocale requires a value, which may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `value` of tag `setLocale` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Value given
+- **GIVEN** a page with `setLocale` and a value
+- **WHEN** it is rendered
+- **THEN** the locale is stored for later formatting
 
-### Requirement: treat attribute `variant` of tag `setLocale` as [LDG-L0-94-005]
+#### Scenario: Value computed
+- **GIVEN** the value is computed at rendering
+- **WHEN** the page is rendered
+- **THEN** the computed locale is stored
+
+#### Scenario: Value missing
+- **GIVEN** `setLocale` without a value
+- **WHEN** the page is processed
+- **THEN** it is refused
+
+### Requirement: Locale variant is optional when storing a locale [LDG-L0-94-005]
 ID: SWHJ9-R-1150
 Recovered from: LDG-L0-94-005
-The system SHALL treat attribute `variant` of tag `setLocale` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+WHEN a page author stores a locale with the action `setLocale`, the system SHALL accept the action with or without a `variant`, and SHALL accept a `variant` whose value is computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-005 holds
-ID: SWHJ9-R-1150.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setLocale's variant is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `variant` of tag `setLocale` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Variant omitted
+- **GIVEN** a page that stores a locale with a language and a country and no variant
+- **WHEN** the page is rendered
+- **THEN** the page renders without error and the locale is stored
 
-### Requirement: treat attribute `scope` of tag `setLocale` as [LDG-L0-94-006]
+#### Scenario: Variant computed
+- **GIVEN** a page that stores a locale with a variant taken from a value computed at render time
+- **WHEN** the page is rendered
+- **THEN** the stored locale carries that computed variant
+
+### Requirement: Allow storing a locale without naming a scope [LDG-L0-94-006]
 ID: SWHJ9-R-1151
 Recovered from: LDG-L0-94-006
-The system SHALL treat attribute `scope` of tag `setLocale` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL accept a store-locale action that names no scope.
 
-#### Scenario: LDG-L0-94-006 holds
-ID: SWHJ9-R-1151.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setLocale's scope is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `scope` of tag `setLocale` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: No scope
+- **GIVEN** a page stores a locale and names no scope
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing scope
 
-### Requirement: provide a tag `timeZone` that specifies the [LDG-L0-94-007]
+### Requirement: Apply a time zone to the formatting inside an action body [LDG-L0-94-007]
 ID: SWHJ9-R-1152
 Recovered from: LDG-L0-94-007
-The system SHALL provide a tag `timeZone` that specifies the time zone for nested formatting and parsing actions, with body content `JSP`.
+The system SHALL provide the action `timeZone`, which sets the time zone used by every date and time formatting and parsing action placed inside its body, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-94-007 holds
-ID: SWHJ9-R-1152.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag sets the time zone for the formatting and parsing actions nested in it.
-- **THEN** the system satisfies: provide a tag `timeZone` that specifies the time zone for nested formatting and parsing actions, with body content `JSP`.
+#### Scenario: Formatting inside the body
+- **GIVEN** a date formatted inside a `timeZone` body with a given time zone
+- **WHEN** the page is rendered
+- **THEN** the date is shown in that time zone
 
-### Requirement: treat attribute `value` of tag `timeZone` as [LDG-L0-94-008]
+#### Scenario: Formatting outside the body
+- **GIVEN** a date formatted after the end of the `timeZone` body
+- **WHEN** the page is rendered
+- **THEN** the date is not shown in the time zone given for the body
+
+### Requirement: The time zone value is required for the time zone action [LDG-L0-94-008]
 ID: SWHJ9-R-1153
 Recovered from: LDG-L0-94-008
-The system SHALL treat attribute `value` of tag `timeZone` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL require the `value` of the action `timeZone`, SHALL refuse a use of the action that gives none, and SHALL accept a value computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-008 holds
-ID: SWHJ9-R-1153.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** timeZone requires a value, which may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `value` of tag `timeZone` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Value missing
+- **GIVEN** a page that uses `timeZone` with no `value`
+- **WHEN** the page is processed
+- **THEN** the page is refused
 
-### Requirement: provide a tag `setTimeZone` that stores the [LDG-L0-94-009]
+#### Scenario: Value computed
+- **GIVEN** a page that uses `timeZone` with a `value` computed at render time
+- **WHEN** the page is rendered
+- **THEN** the computed time zone is applied
+
+### Requirement: Store a time zone for later formatting [LDG-L0-94-009]
 ID: SWHJ9-R-1154
 Recovered from: LDG-L0-94-009
-The system SHALL provide a tag `setTimeZone` that stores the given time zone in the time zone configuration variable, with body content `empty`.
+The system SHALL provide the action `setTimeZone`, which stores the given time zone as the time zone for later date and time formatting and parsing in the page, and which takes no body content.
 
-#### Scenario: LDG-L0-94-009 holds
-ID: SWHJ9-R-1154.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag stores the given time zone in the time zone configuration setting and takes no body.
-- **THEN** the system satisfies: provide a tag `setTimeZone` that stores the given time zone in the time zone configuration variable, with body content `empty`.
+#### Scenario: Later formatting uses the stored zone
+- **GIVEN** a page that uses `setTimeZone` and then formats a date
+- **WHEN** the page is rendered
+- **THEN** the date is shown in the stored time zone
 
-### Requirement: treat attribute `value` of tag `setTimeZone` as [LDG-L0-94-010]
+#### Scenario: Body given
+- **GIVEN** a page that puts content inside a `setTimeZone` use
+- **WHEN** the page is processed
+- **THEN** the page is refused
+
+### Requirement: The time zone value is required for storing a time zone [LDG-L0-94-010]
 ID: SWHJ9-R-1155
 Recovered from: LDG-L0-94-010
-The system SHALL treat attribute `value` of tag `setTimeZone` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL require the `value` of the action `setTimeZone`, SHALL refuse a use that gives none, and SHALL accept a value computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-010 holds
-ID: SWHJ9-R-1155.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setTimeZone requires a value, which may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `value` of tag `setTimeZone` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Value missing
+- **GIVEN** a page that uses `setTimeZone` with no `value`
+- **WHEN** the page is processed
+- **THEN** the page is refused
 
-### Requirement: treat attribute `var` of tag `setTimeZone` as [LDG-L0-94-011]
+#### Scenario: Value computed
+- **GIVEN** a page that uses `setTimeZone` with a `value` computed at render time
+- **WHEN** the page is rendered
+- **THEN** the computed time zone is stored
+
+### Requirement: Allow storing a time zone without a variable name [LDG-L0-94-011]
 ID: SWHJ9-R-1156
 Recovered from: LDG-L0-94-011
-The system SHALL treat attribute `var` of tag `setTimeZone` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL accept a store-time-zone action that gives no variable name.
 
-#### Scenario: LDG-L0-94-011 holds
-ID: SWHJ9-R-1156.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setTimeZone's var is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `var` of tag `setTimeZone` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: No variable name
+- **GIVEN** a page stores a time zone and names no variable
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing variable name
 
-### Requirement: treat attribute `scope` of tag `setTimeZone` as [LDG-L0-94-012]
+### Requirement: Allow storing a time zone without naming a scope [LDG-L0-94-012]
 ID: SWHJ9-R-1157
 Recovered from: LDG-L0-94-012
-The system SHALL treat attribute `scope` of tag `setTimeZone` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL accept a store-time-zone action that names no scope.
 
-#### Scenario: LDG-L0-94-012 holds
-ID: SWHJ9-R-1157.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setTimeZone's scope is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `scope` of tag `setTimeZone` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: No scope
+- **GIVEN** a page stores a time zone and names no scope
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing scope
 
-### Requirement: provide a tag `bundle` that loads a [LDG-L0-94-013]
+### Requirement: Load a resource bundle for the content of an action body [LDG-L0-94-013]
 ID: SWHJ9-R-1158
 Recovered from: LDG-L0-94-013
-The system SHALL provide a tag `bundle` that loads a resource bundle for its tag body, with body content `JSP`.
+The system SHALL provide the action `bundle`, which loads a resource bundle of localized texts for the localized messages placed inside its body, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-94-013 holds
-ID: SWHJ9-R-1158.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag loads a resource bundle for the content inside it.
-- **THEN** the system satisfies: provide a tag `bundle` that loads a resource bundle for its tag body, with body content `JSP`.
+#### Scenario: Message inside the body
+- **GIVEN** a localized message with a key present in the loaded bundle, placed inside a `bundle` body
+- **WHEN** the page is rendered
+- **THEN** the text of that key from the bundle is shown
 
-### Requirement: treat attribute `basename` of tag `bundle` as [LDG-L0-94-014]
+#### Scenario: Message outside the body
+- **GIVEN** a localized message placed after the end of the `bundle` body
+- **WHEN** the page is rendered
+- **THEN** the bundle of the body is not used for it
+
+### Requirement: The bundle base name is required [LDG-L0-94-014]
 ID: SWHJ9-R-1159
 Recovered from: LDG-L0-94-014
-The system SHALL treat attribute `basename` of tag `bundle` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL require the `basename` of the action `bundle`, SHALL refuse a use that gives none, and SHALL accept a base name computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-014 holds
-ID: SWHJ9-R-1159.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** bundle requires a basename, which may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `basename` of tag `bundle` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Base name missing
+- **GIVEN** a page that uses `bundle` with no `basename`
+- **WHEN** the page is processed
+- **THEN** the page is refused
 
-### Requirement: treat attribute `prefix` of tag `bundle` as [LDG-L0-94-015]
+#### Scenario: Base name computed
+- **GIVEN** a page that uses `bundle` with a `basename` computed at render time
+- **WHEN** the page is rendered
+- **THEN** the bundle of that name is loaded
+
+### Requirement: The bundle prefix is optional [LDG-L0-94-015]
 ID: SWHJ9-R-1160
 Recovered from: LDG-L0-94-015
-The system SHALL treat attribute `prefix` of tag `bundle` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL accept the action `bundle` with or without a `prefix`, and SHALL accept a `prefix` computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-015 holds
-ID: SWHJ9-R-1160.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** bundle's prefix is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `prefix` of tag `bundle` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Prefix omitted
+- **GIVEN** a page that uses `bundle` with a `basename` and no `prefix`
+- **WHEN** the page is rendered
+- **THEN** the page renders without error
 
-### Requirement: provide a tag `setBundle` that loads a [LDG-L0-94-016]
+#### Scenario: Prefix computed
+- **GIVEN** a page that uses `bundle` with a `prefix` computed at render time
+- **WHEN** the page is rendered
+- **THEN** the page renders without error and the computed prefix is accepted
+
+### Requirement: Load a resource bundle and keep it for later messages [LDG-L0-94-016]
 ID: SWHJ9-R-1161
 Recovered from: LDG-L0-94-016
-The system SHALL provide a tag `setBundle` that loads a resource bundle and stores it in the named scoped variable or the bundle configuration variable, with body content `empty`.
+The system SHALL provide the action `setBundle`, which loads a resource bundle of localized texts and keeps it under the variable name the page author gives, or as the page's default bundle when no name is given, and which takes no body content.
 
-#### Scenario: LDG-L0-94-016 holds
-ID: SWHJ9-R-1161.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag loads a resource bundle and stores it in a named variable or the bundle configuration setting; it takes no body.
-- **THEN** the system satisfies: provide a tag `setBundle` that loads a resource bundle and stores it in the named scoped variable or the bundle configuration variable, with body content `empty`.
+#### Scenario: Named variable
+- **GIVEN** a page that loads a bundle and gives a variable name
+- **WHEN** a localized message later names that variable as its bundle
+- **THEN** the message text comes from the loaded bundle
 
-### Requirement: treat attribute `basename` of tag `setBundle` as [LDG-L0-94-017]
+#### Scenario: No variable name
+- **GIVEN** a page that loads a bundle without a variable name
+- **WHEN** a localized message later names no bundle
+- **THEN** the message text comes from the loaded bundle
+
+#### Scenario: Body given
+- **GIVEN** a page that puts content inside a `setBundle` use
+- **WHEN** the page is processed
+- **THEN** the page is refused
+
+### Requirement: The base name is required when loading a bundle for later use [LDG-L0-94-017]
 ID: SWHJ9-R-1162
 Recovered from: LDG-L0-94-017
-The system SHALL treat attribute `basename` of tag `setBundle` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL require the `basename` of the action `setBundle`, SHALL refuse a use that gives none, and SHALL accept a base name computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-017 holds
-ID: SWHJ9-R-1162.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setBundle requires a basename, which may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `basename` of tag `setBundle` as required (`required=true`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Base name missing
+- **GIVEN** a page that uses `setBundle` with no `basename`
+- **WHEN** the page is processed
+- **THEN** the page is refused
 
-### Requirement: treat attribute `var` of tag `setBundle` as [LDG-L0-94-018]
+#### Scenario: Base name computed
+- **GIVEN** a page that uses `setBundle` with a `basename` computed at render time
+- **WHEN** the page is rendered
+- **THEN** the bundle of that name is loaded
+
+### Requirement: Allow loading a bundle without a variable name [LDG-L0-94-018]
 ID: SWHJ9-R-1163
 Recovered from: LDG-L0-94-018
-The system SHALL treat attribute `var` of tag `setBundle` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL accept a load-bundle action that gives no variable name.
 
-#### Scenario: LDG-L0-94-018 holds
-ID: SWHJ9-R-1163.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setBundle's var is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `var` of tag `setBundle` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: No variable name
+- **GIVEN** a page loads a resource bundle and names no variable
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing variable name
 
-### Requirement: treat attribute `scope` of tag `setBundle` as [LDG-L0-94-019]
+### Requirement: Allow loading a bundle without naming a scope [LDG-L0-94-019]
 ID: SWHJ9-R-1164
 Recovered from: LDG-L0-94-019
-The system SHALL treat attribute `scope` of tag `setBundle` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL accept a load-bundle action that names no scope.
 
-#### Scenario: LDG-L0-94-019 holds
-ID: SWHJ9-R-1164.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setBundle's scope is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `scope` of tag `setBundle` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: No scope
+- **GIVEN** a page loads a resource bundle and names no scope
+- **WHEN** the page is shown
+- **THEN** the page is not refused for the missing scope
 
-### Requirement: provide a tag `message` that maps a [LDG-L0-94-020]
+### Requirement: Show a localized message with argument replacement [LDG-L0-94-020]
 ID: SWHJ9-R-1165
 Recovered from: LDG-L0-94-020
-The system SHALL provide a tag `message` that maps a key to a localized message and performs parametric replacement, with body content `JSP`.
+The system SHALL provide the action `message`, which maps a message key to a localized text and replaces its parameters with the arguments given, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-94-020 holds
-ID: SWHJ9-R-1165.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag looks up a localized message by key and substitutes parameters into it.
-- **THEN** the system satisfies: provide a tag `message` that maps a key to a localized message and performs parametric replacement, with body content `JSP`.
+#### Scenario: Key mapped
+- **GIVEN** a bundle holding a text for a key
+- **WHEN** a page uses `message` with that key
+- **THEN** the localized text is shown
 
-### Requirement: treat attribute `key` of tag `message` as [LDG-L0-94-021]
+#### Scenario: Parameters replaced
+- **GIVEN** a text with a parameter place and one argument given
+- **WHEN** the page is rendered
+- **THEN** the argument appears in place of the parameter
+
+### Requirement: The message key attribute is optional [LDG-L0-94-021]
 ID: SWHJ9-R-1166
 Recovered from: LDG-L0-94-021
-The system SHALL treat attribute `key` of tag `message` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL accept the action `message` with or without a `key`, and SHALL accept a `key` computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-021 holds
-ID: SWHJ9-R-1166.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** message's key is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `key` of tag `message` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Key omitted
+- **GIVEN** a page that uses `message` with no `key`
+- **WHEN** the page is processed
+- **THEN** the page is accepted
 
-### Requirement: treat attribute `bundle` of tag `message` as [LDG-L0-94-022]
+#### Scenario: Key computed
+- **GIVEN** a page that uses `message` with a `key` computed at render time
+- **WHEN** the page is rendered
+- **THEN** the text of the computed key is shown
+
+### Requirement: The message bundle attribute is optional [LDG-L0-94-022]
 ID: SWHJ9-R-1167
 Recovered from: LDG-L0-94-022
-The system SHALL treat attribute `bundle` of tag `message` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL accept the action `message` with or without a `bundle`, and SHALL accept a `bundle` computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-022 holds
-ID: SWHJ9-R-1167.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** message's bundle is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `bundle` of tag `message` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Bundle omitted
+- **GIVEN** a page that uses `message` with no `bundle`
+- **WHEN** the page is processed
+- **THEN** the page is accepted
 
-### Requirement: treat attribute `var` of tag `message` as [LDG-L0-94-023]
+#### Scenario: Bundle computed
+- **GIVEN** a page that uses `message` with a `bundle` computed at render time
+- **WHEN** the page is rendered
+- **THEN** the text is taken from that bundle
+
+### Requirement: Optionally keep a localized message under a variable name [LDG-L0-94-023]
 ID: SWHJ9-R-1168
 Recovered from: LDG-L0-94-023
-The system SHALL treat attribute `var` of tag `message` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL let a page author give a variable name under which a localized message is kept for later use in the page, and SHALL accept a localized-message action that gives no variable name.
 
-#### Scenario: LDG-L0-94-023 holds
-ID: SWHJ9-R-1168.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** message's var is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `var` of tag `message` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: Message kept under a variable name
+- **GIVEN** a page author asks for a localized message and names a variable
+- **WHEN** the page is rendered
+- **THEN** the message is available under that variable name for later use in the page
 
-### Requirement: treat attribute `scope` of tag `message` as [LDG-L0-94-024]
+#### Scenario: Message without a variable name
+- **GIVEN** a page author asks for a localized message and names no variable
+- **WHEN** the page is rendered
+- **THEN** the page renders without error
+
+### Requirement: Optionally choose where a localized message variable is kept [LDG-L0-94-024]
 ID: SWHJ9-R-1169
 Recovered from: LDG-L0-94-024
-The system SHALL treat attribute `scope` of tag `message` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL let a page author name the scope in which a variable holding a localized message is kept, and SHALL accept a localized-message action that names no scope.
 
-#### Scenario: LDG-L0-94-024 holds
-ID: SWHJ9-R-1169.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** message's scope is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `scope` of tag `message` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: Scope named
+- **GIVEN** a page author keeps a localized message in a variable and names a scope
+- **WHEN** the page is rendered
+- **THEN** the variable is kept in that scope
 
-### Requirement: provide a tag `param` that supplies an [LDG-L0-94-025]
+#### Scenario: No scope named
+- **GIVEN** a page author keeps a localized message in a variable and names no scope
+- **WHEN** the page is rendered
+- **THEN** the page renders without error
+
+### Requirement: Supply an argument to a localized message [LDG-L0-94-025]
 ID: SWHJ9-R-1170
 Recovered from: LDG-L0-94-025
-The system SHALL provide a tag `param` that supplies an argument for parametric replacement to a containing `message` tag, with body content `JSP`.
+The system SHALL provide the action `param`, which supplies one argument for parameter replacement to the `message` action that contains it, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-94-025 holds
-ID: SWHJ9-R-1170.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag passes an argument to the message tag that contains it.
-- **THEN** the system satisfies: provide a tag `param` that supplies an argument for parametric replacement to a containing `message` tag, with body content `JSP`.
+#### Scenario: Argument used
+- **GIVEN** a `message` whose text has a parameter place and a `param` inside it
+- **WHEN** the page is rendered
+- **THEN** the argument of `param` appears in place of the parameter
 
-### Requirement: treat attribute `value` of tag `param` as [LDG-L0-94-026]
+### Requirement: The message argument value is optional [LDG-L0-94-026]
 ID: SWHJ9-R-1171
 Recovered from: LDG-L0-94-026
-The system SHALL treat attribute `value` of tag `param` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL accept the action `param` with or without a `value`, and SHALL accept a `value` computed when the page is rendered.
 
-#### Scenario: LDG-L0-94-026 holds
-ID: SWHJ9-R-1171.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** param's value is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `value` of tag `param` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Value omitted
+- **GIVEN** a page that uses `param` with no `value`
+- **WHEN** the page is processed
+- **THEN** the page is accepted
 
-### Requirement: provide a tag `formatNumber` that formats a [LDG-L0-94-027]
+#### Scenario: Value computed
+- **GIVEN** a page that uses `param` with a `value` computed at render time
+- **WHEN** the page is rendered
+- **THEN** the computed value is used as the argument
+
+### Requirement: Format a number as number, currency or percentage [LDG-L0-94-027]
 ID: SWHJ9-R-1172
 Recovered from: LDG-L0-94-027
-The system SHALL provide a tag `formatNumber` that formats a numeric value as a number, currency, or percentage, with body content `JSP`.
+The system SHALL provide the action `formatNumber`, which shows a numeric value formatted as a plain number, as a currency amount or as a percentage, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-94-027 holds
-ID: SWHJ9-R-1172.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag formats a number as a plain number, a currency amount or a percentage.
-- **THEN** the system satisfies: provide a tag `formatNumber` that formats a numeric value as a number, currency, or percentage, with body content `JSP`.
+#### Scenario: Currency
+- **GIVEN** a value 12.5 and the kind currency in a locale with a currency symbol
+- **WHEN** the page is rendered
+- **THEN** the value is shown as a currency amount in that locale
 
-### Requirement: treat attribute `value` of tag `formatNumber` as [LDG-L0-94-028]
-ID: SWHJ9-R-1173
-Recovered from: LDG-L0-94-028
-The system SHALL treat attribute `value` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Percentage
+- **GIVEN** a value 0.25 and the kind percentage
+- **WHEN** the page is rendered
+- **THEN** the value is shown as a percentage
 
-#### Scenario: LDG-L0-94-028 holds
-ID: SWHJ9-R-1173.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's value is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `value` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `type` of tag `formatNumber` as [LDG-L0-94-029]
-ID: SWHJ9-R-1174
-Recovered from: LDG-L0-94-029
-The system SHALL treat attribute `type` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-029 holds
-ID: SWHJ9-R-1174.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's type is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `type` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `pattern` of tag `formatNumber` as [LDG-L0-94-030]
-ID: SWHJ9-R-1175
-Recovered from: LDG-L0-94-030
-The system SHALL treat attribute `pattern` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-030 holds
-ID: SWHJ9-R-1175.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's pattern is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `pattern` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `currencyCode` of tag `formatNumber` as [LDG-L0-94-031]
-ID: SWHJ9-R-1176
-Recovered from: LDG-L0-94-031
-The system SHALL treat attribute `currencyCode` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-031 holds
-ID: SWHJ9-R-1176.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's currencyCode is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `currencyCode` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `currencySymbol` of tag `formatNumber` as [LDG-L0-94-032]
-ID: SWHJ9-R-1177
-Recovered from: LDG-L0-94-032
-The system SHALL treat attribute `currencySymbol` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-032 holds
-ID: SWHJ9-R-1177.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's currencySymbol is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `currencySymbol` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `groupingUsed` of tag `formatNumber` as [LDG-L0-94-033]
-ID: SWHJ9-R-1178
-Recovered from: LDG-L0-94-033
-The system SHALL treat attribute `groupingUsed` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-033 holds
-ID: SWHJ9-R-1178.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's groupingUsed is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `groupingUsed` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `maxIntegerDigits` of tag `formatNumber` as [LDG-L0-94-034]
-ID: SWHJ9-R-1179
-Recovered from: LDG-L0-94-034
-The system SHALL treat attribute `maxIntegerDigits` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-034 holds
-ID: SWHJ9-R-1179.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's maxIntegerDigits is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `maxIntegerDigits` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `minIntegerDigits` of tag `formatNumber` as [LDG-L0-94-035]
-ID: SWHJ9-R-1180
-Recovered from: LDG-L0-94-035
-The system SHALL treat attribute `minIntegerDigits` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-035 holds
-ID: SWHJ9-R-1180.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's minIntegerDigits is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `minIntegerDigits` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `maxFractionDigits` of tag `formatNumber` as [LDG-L0-94-036]
-ID: SWHJ9-R-1181
-Recovered from: LDG-L0-94-036
-The system SHALL treat attribute `maxFractionDigits` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-036 holds
-ID: SWHJ9-R-1181.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's maxFractionDigits is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `maxFractionDigits` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `minFractionDigits` of tag `formatNumber` as [LDG-L0-94-037]
-ID: SWHJ9-R-1182
-Recovered from: LDG-L0-94-037
-The system SHALL treat attribute `minFractionDigits` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-#### Scenario: LDG-L0-94-037 holds
-ID: SWHJ9-R-1182.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's minFractionDigits is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `minFractionDigits` of tag `formatNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
-
-### Requirement: treat attribute `var` of tag `formatNumber` as [LDG-L0-94-038]
-ID: SWHJ9-R-1183
-Recovered from: LDG-L0-94-038
-The system SHALL treat attribute `var` of tag `formatNumber` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
-
-#### Scenario: LDG-L0-94-038 holds
-ID: SWHJ9-R-1183.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's var is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `var` of tag `formatNumber` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
-
-### Requirement: treat attribute `scope` of tag `formatNumber` as [LDG-L0-94-039]
-ID: SWHJ9-R-1184
-Recovered from: LDG-L0-94-039
-The system SHALL treat attribute `scope` of tag `formatNumber` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
-
-#### Scenario: LDG-L0-94-039 holds
-ID: SWHJ9-R-1184.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber's scope is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `scope` of tag `formatNumber` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
-
-### Requirement: provide a tag `parseNumber` that parses the [LDG-L0-94-040]
+### Requirement: Parse a number, currency or percentage from text [LDG-L0-94-040]
 ID: SWHJ9-R-1185
 Recovered from: LDG-L0-94-040
-The system SHALL provide a tag `parseNumber` that parses the string representation of a number, currency, or percentage, with body content `JSP`.
+The system SHALL provide the action `parseNumber`, which reads the text form of a number, a currency amount or a percentage as a numeric value, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-94-040 holds
-ID: SWHJ9-R-1185.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag parses text into a number, currency amount or percentage.
-- **THEN** the system satisfies: provide a tag `parseNumber` that parses the string representation of a number, currency, or percentage, with body content `JSP`.
+#### Scenario: Number text
+- **GIVEN** the text 1,234.5 read as a number in a locale that uses that notation
+- **WHEN** the page is rendered
+- **THEN** the numeric value 1234.5 results
 
-### Requirement: treat attribute `value` of tag `parseNumber` as [LDG-L0-94-041]
+#### Scenario: Percentage text
+- **GIVEN** the text 25% read as a percentage
+- **WHEN** the page is rendered
+- **THEN** the numeric value 0.25 results
+
+### Requirement: Accept number parsing without a given text [LDG-L0-94-041]
 ID: SWHJ9-R-1186
 Recovered from: LDG-L0-94-041
-The system SHALL treat attribute `value` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL let a page author give the text to parse as a number, currency or percentage, and SHALL accept a number-parsing action that gives no text in that place.
 
-#### Scenario: LDG-L0-94-041 holds
-ID: SWHJ9-R-1186.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parseNumber's value is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `value` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Text given
+- **GIVEN** a page author gives the text 1,234.5 to parse
+- **WHEN** the page is rendered
+- **THEN** the text is parsed as a number
 
-### Requirement: treat attribute `type` of tag `parseNumber` as [LDG-L0-94-042]
+#### Scenario: No text given
+- **GIVEN** a page author gives no text to parse
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
+
+### Requirement: Accept number parsing without a given kind [LDG-L0-94-042]
 ID: SWHJ9-R-1187
 Recovered from: LDG-L0-94-042
-The system SHALL treat attribute `type` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL let a page author choose whether text is parsed as a number, a currency amount or a percentage, and SHALL accept a number-parsing action that makes no such choice.
 
-#### Scenario: LDG-L0-94-042 holds
-ID: SWHJ9-R-1187.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parseNumber's type is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `type` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Kind chosen
+- **GIVEN** a page author chooses percentage for the text 15%
+- **WHEN** the page is rendered
+- **THEN** the text is parsed as a percentage
 
-### Requirement: treat attribute `pattern` of tag `parseNumber` as [LDG-L0-94-043]
+#### Scenario: No kind chosen
+- **GIVEN** a page author chooses no kind
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
+
+### Requirement: Accept number parsing without a pattern [LDG-L0-94-043]
 ID: SWHJ9-R-1188
 Recovered from: LDG-L0-94-043
-The system SHALL treat attribute `pattern` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL let a page author give a pattern that describes the text to parse, and SHALL accept a number-parsing action that gives no pattern.
 
-#### Scenario: LDG-L0-94-043 holds
-ID: SWHJ9-R-1188.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parseNumber's pattern is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `pattern` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Pattern given
+- **GIVEN** a page author gives a pattern with the text to parse
+- **WHEN** the page is rendered
+- **THEN** the text is parsed according to that pattern
 
-### Requirement: treat attribute `parseLocale` of tag `parseNumber` as [LDG-L0-94-044]
+#### Scenario: No pattern given
+- **GIVEN** a page author gives no pattern
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
+
+### Requirement: Accept number parsing without a given locale [LDG-L0-94-044]
 ID: SWHJ9-R-1189
 Recovered from: LDG-L0-94-044
-The system SHALL treat attribute `parseLocale` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL let a page author name the locale whose conventions are used to parse a number, and SHALL accept a number-parsing action that names no locale.
 
-#### Scenario: LDG-L0-94-044 holds
-ID: SWHJ9-R-1189.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parseNumber's parseLocale is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `parseLocale` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Locale named
+- **GIVEN** a page author names a locale and gives text in that locale's number format
+- **WHEN** the page is rendered
+- **THEN** the text is parsed with that locale's conventions
 
-### Requirement: treat attribute `integerOnly` of tag `parseNumber` as [LDG-L0-94-045]
+#### Scenario: No locale named
+- **GIVEN** a page author names no locale
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
+
+### Requirement: Accept number parsing without an integer-only choice [LDG-L0-94-045]
 ID: SWHJ9-R-1190
 Recovered from: LDG-L0-94-045
-The system SHALL treat attribute `integerOnly` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+The system SHALL let a page author choose whether only the integer part of a number is parsed, and SHALL accept a number-parsing action that makes no such choice.
 
-#### Scenario: LDG-L0-94-045 holds
-ID: SWHJ9-R-1190.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parseNumber's integerOnly is optional and may be computed at runtime.
-- **THEN** the system satisfies: treat attribute `integerOnly` of tag `parseNumber` as optional (`required=false`) and accept runtime expressions (`rtexprvalue=true`).
+#### Scenario: Integer-only chosen
+- **GIVEN** a page author chooses integer-only for the text 12.7
+- **WHEN** the page is rendered
+- **THEN** only the integer part is parsed
 
-### Requirement: treat attribute `var` of tag `parseNumber` as [LDG-L0-94-046]
+#### Scenario: No choice made
+- **GIVEN** a page author makes no integer-only choice
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
+
+### Requirement: Accept number parsing without a variable name [LDG-L0-94-046]
 ID: SWHJ9-R-1191
 Recovered from: LDG-L0-94-046
-The system SHALL treat attribute `var` of tag `parseNumber` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL let a page author name a variable that keeps the parsed number, and SHALL accept a number-parsing action that names no variable.
 
-#### Scenario: LDG-L0-94-046 holds
-ID: SWHJ9-R-1191.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parseNumber's var is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `var` of tag `parseNumber` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: Variable named
+- **GIVEN** a page author names a variable for the parsed number
+- **WHEN** the page is rendered
+- **THEN** the parsed number is available under that name
 
-### Requirement: treat attribute `scope` of tag `parseNumber` as [LDG-L0-94-047]
+#### Scenario: No variable named
+- **GIVEN** a page author names no variable
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
+
+### Requirement: Accept number parsing without a scope [LDG-L0-94-047]
 ID: SWHJ9-R-1192
 Recovered from: LDG-L0-94-047
-The system SHALL treat attribute `scope` of tag `parseNumber` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+The system SHALL let a page author name the scope in which the parsed number is kept, and SHALL accept a number-parsing action that names no scope.
 
-#### Scenario: LDG-L0-94-047 holds
-ID: SWHJ9-R-1192.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parseNumber's scope is optional and must be a fixed value.
-- **THEN** the system satisfies: treat attribute `scope` of tag `parseNumber` as optional (`required=false`) and not a runtime expression (`rtexprvalue=false`).
+#### Scenario: Scope named
+- **GIVEN** a page author keeps the parsed number in a variable and names a scope
+- **WHEN** the page is rendered
+- **THEN** the variable is kept in that scope
 
-### Requirement: require the `value` attribute of `formatDate` and [LDG-L0-95-002]
+#### Scenario: No scope named
+- **GIVEN** a page author names no scope
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
+
+### Requirement: Require a value when formatting a date [LDG-L0-95-002]
 ID: SWHJ9-R-1193
 Recovered from: LDG-L0-95-002
-The system SHALL require the `value` attribute of `formatDate` and accept runtime expressions for it.
+The system SHALL require a page author to give the date or time value when formatting a date, and SHALL refuse a date-formatting action that gives none.
 
-#### Scenario: LDG-L0-95-002 holds
-ID: SWHJ9-R-1193.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatDate must be given a value; it can be computed at runtime.
-- **THEN** the system satisfies: require the `value` attribute of `formatDate` and accept runtime expressions for it.
+#### Scenario: Value given
+- **GIVEN** a page author gives a date value to format
+- **WHEN** the page is rendered
+- **THEN** the formatted date is shown
 
-### Requirement: treat the `type` attribute of `formatDate` as [LDG-L0-95-003]
+#### Scenario: Value missing
+- **GIVEN** a page author gives no date value
+- **WHEN** the page is processed
+- **THEN** the date-formatting action is refused
+
+### Requirement: Accept date formatting without a given kind [LDG-L0-95-003]
 ID: SWHJ9-R-1194
 Recovered from: LDG-L0-95-003
-The system SHALL treat the `type` attribute of `formatDate` as optional and accept runtime expressions for it.
+The system SHALL let a page author choose whether a date, a time or both are shown when formatting a date, and SHALL accept a date-formatting action that makes no such choice.
 
-#### Scenario: LDG-L0-95-003 holds
-ID: SWHJ9-R-1194.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatDate type is optional and can be computed at runtime.
-- **THEN** the system satisfies: treat the `type` attribute of `formatDate` as optional and accept runtime expressions for it.
+#### Scenario: Kind chosen
+- **GIVEN** a page author chooses to show the date only
+- **WHEN** the page is rendered
+- **THEN** only the date part is shown
 
-### Requirement: treat the `dateStyle` attribute of `formatDate` as [LDG-L0-95-004]
+#### Scenario: No kind chosen
+- **GIVEN** a page author makes no choice
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
+
+### Requirement: Accept date formatting without a given date style [LDG-L0-95-004]
 ID: SWHJ9-R-1195
 Recovered from: LDG-L0-95-004
-The system SHALL treat the `dateStyle` attribute of `formatDate` as optional and accept runtime expressions for it.
+The system SHALL let a page author choose the style (for example short or long) in which a date is shown, and SHALL accept a date-formatting action that chooses no style.
 
-#### Scenario: LDG-L0-95-004 holds
-ID: SWHJ9-R-1195.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatDate dateStyle is optional and can be computed at runtime.
-- **THEN** the system satisfies: treat the `dateStyle` attribute of `formatDate` as optional and accept runtime expressions for it.
+#### Scenario: Style chosen
+- **GIVEN** a page author chooses a date style
+- **WHEN** the page is rendered
+- **THEN** the date is shown in that style
 
-### Requirement: require attribute `value` of `setLocale`. [LDG-L0-96-004]
-ID: SWHJ9-R-1210
-Recovered from: LDG-L0-96-004
-The system SHALL require attribute `value` of `setLocale`.
+#### Scenario: No style chosen
+- **GIVEN** a page author chooses no date style
+- **WHEN** the page is rendered
+- **THEN** the action is accepted and the page does not fail
 
-#### Scenario: LDG-L0-96-004 holds
-ID: SWHJ9-R-1210.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setLocale requires value.
-- **THEN** the system satisfies: require attribute `value` of `setLocale`.
-
-### Requirement: treat attribute `variant` of `setLocale` as optional. [LDG-L0-96-005]
+### Requirement: The locale variant may be omitted [LDG-L0-96-005]
 ID: SWHJ9-R-1211
 Recovered from: LDG-L0-96-005
-The system SHALL treat attribute `variant` of `setLocale` as optional.
+The system SHALL accept the action `setLocale` with no `variant`.
 
-#### Scenario: LDG-L0-96-005 holds
-ID: SWHJ9-R-1211.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setLocale variant is optional.
-- **THEN** the system satisfies: treat attribute `variant` of `setLocale` as optional.
+#### Scenario: No variant
+- **GIVEN** a page that stores a locale with a language and a country and no variant
+- **WHEN** the page is rendered
+- **THEN** the page renders without error and the locale is stored
 
-### Requirement: provide a tag `timeZone` that specifies the [LDG-L0-96-007]
+### Requirement: Set the time zone for formatting inside an action body [LDG-L0-96-007]
 ID: SWHJ9-R-1213
 Recovered from: LDG-L0-96-007
-The system SHALL provide a tag `timeZone` that specifies the time zone for nested time formatting and parsing actions, with body content `JSP`.
+The system SHALL provide the action `timeZone`, which sets the time zone used by the date and time formatting and parsing actions inside its body, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-96-007 holds
-ID: SWHJ9-R-1213.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** timeZone sets the time zone for nested actions.
-- **THEN** the system satisfies: provide a tag `timeZone` that specifies the time zone for nested time formatting and parsing actions, with body content `JSP`.
+#### Scenario: Date inside the body
+- **GIVEN** a date formatted inside a `timeZone` body
+- **WHEN** the page is rendered
+- **THEN** the date is shown in the time zone given to `timeZone`
 
-### Requirement: require attribute `value` of `timeZone`. [LDG-L0-96-008]
+### Requirement: The time zone action requires a value [LDG-L0-96-008]
 ID: SWHJ9-R-1214
 Recovered from: LDG-L0-96-008
-The system SHALL require attribute `value` of `timeZone`.
+The system SHALL refuse a use of the action `timeZone` that gives no `value`.
 
-#### Scenario: LDG-L0-96-008 holds
-ID: SWHJ9-R-1214.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** timeZone requires value.
-- **THEN** the system satisfies: require attribute `value` of `timeZone`.
+#### Scenario: Value missing
+- **GIVEN** a page that uses `timeZone` with no `value`
+- **WHEN** the page is processed
+- **THEN** the page is refused
 
-### Requirement: provide a tag `setTimeZone` that stores the [LDG-L0-96-009]
+#### Scenario: Value given
+- **GIVEN** a page that uses `timeZone` with a `value`
+- **WHEN** the page is processed
+- **THEN** the page is accepted
+
+### Requirement: Store the time zone with an action that has no body [LDG-L0-96-009]
 ID: SWHJ9-R-1215
 Recovered from: LDG-L0-96-009
-The system SHALL provide a tag `setTimeZone` that stores the time zone in the time zone configuration variable, with an `empty` body.
+The system SHALL provide the action `setTimeZone`, which stores the given time zone as the time zone for later date and time formatting and parsing in the page, and which takes no body content.
 
-#### Scenario: LDG-L0-96-009 holds
-ID: SWHJ9-R-1215.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setTimeZone stores the time zone and has no body.
-- **THEN** the system satisfies: provide a tag `setTimeZone` that stores the time zone in the time zone configuration variable, with an `empty` body.
+#### Scenario: Stored zone used
+- **GIVEN** a page that uses `setTimeZone` and then formats a date
+- **WHEN** the page is rendered
+- **THEN** the date is shown in the stored time zone
 
-### Requirement: require attribute `value` of `setTimeZone`. [LDG-L0-96-010]
+#### Scenario: Body given
+- **GIVEN** a page that puts content inside a `setTimeZone` use
+- **WHEN** the page is processed
+- **THEN** the page is refused
+
+### Requirement: The store-time-zone action requires a value [LDG-L0-96-010]
 ID: SWHJ9-R-1216
 Recovered from: LDG-L0-96-010
-The system SHALL require attribute `value` of `setTimeZone`.
+The system SHALL refuse a use of the action `setTimeZone` that gives no `value`.
 
-#### Scenario: LDG-L0-96-010 holds
-ID: SWHJ9-R-1216.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setTimeZone requires value.
-- **THEN** the system satisfies: require attribute `value` of `setTimeZone`.
+#### Scenario: Value missing
+- **GIVEN** a page that uses `setTimeZone` with no `value`
+- **WHEN** the page is processed
+- **THEN** the page is refused
 
-### Requirement: provide a tag `bundle` that loads a [LDG-L0-96-013]
-ID: SWHJ9-R-1219
-Recovered from: LDG-L0-96-013
-The system SHALL provide a tag `bundle` that loads a resource bundle for its body, with body content `JSP`.
+#### Scenario: Value given
+- **GIVEN** a page that uses `setTimeZone` with a `value`
+- **WHEN** the page is processed
+- **THEN** the page is accepted
 
-#### Scenario: LDG-L0-96-013 holds
-ID: SWHJ9-R-1219.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** bundle loads a resource bundle for its body.
-- **THEN** the system satisfies: provide a tag `bundle` that loads a resource bundle for its body, with body content `JSP`.
-
-### Requirement: require attribute `basename` of `bundle`. [LDG-L0-96-014]
-ID: SWHJ9-R-1220
-Recovered from: LDG-L0-96-014
-The system SHALL require attribute `basename` of `bundle`.
-
-#### Scenario: LDG-L0-96-014 holds
-ID: SWHJ9-R-1220.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** bundle requires basename.
-- **THEN** the system satisfies: require attribute `basename` of `bundle`.
-
-### Requirement: treat attribute `prefix` of `bundle` as optional. [LDG-L0-96-015]
-ID: SWHJ9-R-1221
-Recovered from: LDG-L0-96-015
-The system SHALL treat attribute `prefix` of `bundle` as optional.
-
-#### Scenario: LDG-L0-96-015 holds
-ID: SWHJ9-R-1221.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** bundle prefix is optional.
-- **THEN** the system satisfies: treat attribute `prefix` of `bundle` as optional.
-
-### Requirement: provide a tag `setBundle` that loads a [LDG-L0-96-016]
+### Requirement: Load a bundle and keep it, with an action that has no body [LDG-L0-96-016]
 ID: SWHJ9-R-1222
 Recovered from: LDG-L0-96-016
-The system SHALL provide a tag `setBundle` that loads a resource bundle and stores it in the named scoped variable or the bundle configuration variable, with an `empty` body.
+The system SHALL provide the action `setBundle`, which loads a resource bundle of localized texts and keeps it under the variable name the page author gives, or as the page's default bundle when no name is given, and which takes no body content.
 
-#### Scenario: LDG-L0-96-016 holds
-ID: SWHJ9-R-1222.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setBundle loads a bundle and stores it in a variable or the configuration variable.
-- **THEN** the system satisfies: provide a tag `setBundle` that loads a resource bundle and stores it in the named scoped variable or the bundle configuration variable, with an `empty` body.
+#### Scenario: Named bundle used
+- **GIVEN** a page that loads a bundle under a given variable name
+- **WHEN** a localized message later names that variable as its bundle
+- **THEN** the text comes from the loaded bundle
 
-### Requirement: require attribute `basename` of `setBundle`. [LDG-L0-96-017]
+#### Scenario: Body given
+- **GIVEN** a page that puts content inside a `setBundle` use
+- **WHEN** the page is processed
+- **THEN** the page is refused
+
+### Requirement: The load-bundle action requires a base name [LDG-L0-96-017]
 ID: SWHJ9-R-1223
 Recovered from: LDG-L0-96-017
-The system SHALL require attribute `basename` of `setBundle`.
+The system SHALL refuse a use of the action `setBundle` that gives no `basename`.
 
-#### Scenario: LDG-L0-96-017 holds
-ID: SWHJ9-R-1223.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** setBundle requires basename.
-- **THEN** the system satisfies: require attribute `basename` of `setBundle`.
+#### Scenario: Base name missing
+- **GIVEN** a page that uses `setBundle` with no `basename`
+- **WHEN** the page is processed
+- **THEN** the page is refused
 
-### Requirement: provide a tag `message` that maps a [LDG-L0-96-020]
+#### Scenario: Base name given
+- **GIVEN** a page that uses `setBundle` with a `basename`
+- **WHEN** the page is processed
+- **THEN** the page is accepted
+
+### Requirement: Show a localized message with argument replacement [LDG-L0-96-020]
 ID: SWHJ9-R-1226
 Recovered from: LDG-L0-96-020
-The system SHALL provide a tag `message` that maps a key to a localized message and performs parametric replacement, with body content `JSP`.
+The system SHALL provide the action `message`, which maps a message key to a localized text and replaces its parameters with the arguments given, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-96-020 holds
-ID: SWHJ9-R-1226.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** message looks up a localized message and substitutes parameters.
-- **THEN** the system satisfies: provide a tag `message` that maps a key to a localized message and performs parametric replacement, with body content `JSP`.
+#### Scenario: Key mapped
+- **GIVEN** a bundle holding a text for a key
+- **WHEN** a page uses `message` with that key
+- **THEN** the localized text is shown
 
-### Requirement: treat attribute `key` of `message` as optional. [LDG-L0-96-021]
-ID: SWHJ9-R-1227
-Recovered from: LDG-L0-96-021
-The system SHALL treat attribute `key` of `message` as optional.
+#### Scenario: Argument replaces parameter
+- **GIVEN** a text with one parameter place and one argument given
+- **WHEN** the page is rendered
+- **THEN** the argument appears in place of the parameter
 
-#### Scenario: LDG-L0-96-021 holds
-ID: SWHJ9-R-1227.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** message key is optional.
-- **THEN** the system satisfies: treat attribute `key` of `message` as optional.
-
-### Requirement: treat attribute `bundle` of `message` as optional. [LDG-L0-96-022]
-ID: SWHJ9-R-1228
-Recovered from: LDG-L0-96-022
-The system SHALL treat attribute `bundle` of `message` as optional.
-
-#### Scenario: LDG-L0-96-022 holds
-ID: SWHJ9-R-1228.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** message bundle is optional.
-- **THEN** the system satisfies: treat attribute `bundle` of `message` as optional.
-
-### Requirement: provide a tag `param` that supplies an [LDG-L0-96-025]
+### Requirement: Supply an argument to a localized message [LDG-L0-96-025]
 ID: SWHJ9-R-1231
 Recovered from: LDG-L0-96-025
-The system SHALL provide a tag `param` that supplies an argument for parametric replacement to a containing `message` tag, with body content `JSP`.
+The system SHALL provide the action `param`, which supplies one argument for parameter replacement to the `message` action that contains it, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-96-025 holds
-ID: SWHJ9-R-1231.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** param supplies an argument to the enclosing message tag.
-- **THEN** the system satisfies: provide a tag `param` that supplies an argument for parametric replacement to a containing `message` tag, with body content `JSP`.
+#### Scenario: Argument used
+- **GIVEN** a `message` whose text has a parameter place and a `param` inside it
+- **WHEN** the page is rendered
+- **THEN** the argument of `param` appears in place of the parameter
 
-### Requirement: treat attribute `value` of `param` as optional. [LDG-L0-96-026]
-ID: SWHJ9-R-1232
-Recovered from: LDG-L0-96-026
-The system SHALL treat attribute `value` of `param` as optional.
-
-#### Scenario: LDG-L0-96-026 holds
-ID: SWHJ9-R-1232.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** param value is optional.
-- **THEN** the system satisfies: treat attribute `value` of `param` as optional.
-
-### Requirement: provide a tag `formatNumber` that formats a [LDG-L0-96-027]
+### Requirement: Format a number as number, currency or percentage [LDG-L0-96-027]
 ID: SWHJ9-R-1233
 Recovered from: LDG-L0-96-027
-The system SHALL provide a tag `formatNumber` that formats a numeric value as a number, currency, or percentage, with body content `JSP`.
+The system SHALL provide the action `formatNumber`, which shows a numeric value formatted as a plain number, as a currency amount or as a percentage, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-96-027 holds
-ID: SWHJ9-R-1233.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** formatNumber formats numbers, currency or percentages.
-- **THEN** the system satisfies: provide a tag `formatNumber` that formats a numeric value as a number, currency, or percentage, with body content `JSP`.
+#### Scenario: Currency
+- **GIVEN** a value 12.5 and the kind currency
+- **WHEN** the page is rendered
+- **THEN** the value is shown as a currency amount in the locale in use
 
-### Requirement: treat attributes `value`, `type`, `pattern`, `currencyCode`, `currencySymbol`, [LDG-L0-96-028]
+#### Scenario: Percentage
+- **GIVEN** a value 0.25 and the kind percentage
+- **WHEN** the page is rendered
+- **THEN** the value is shown as a percentage
+
+### Requirement: Optional number formatting settings [LDG-L0-96-028]
 ID: SWHJ9-R-1234
 Recovered from: LDG-L0-96-028
-The system SHALL treat attributes `value`, `type`, `pattern`, `currencyCode`, `currencySymbol`, `groupingUsed`, `maxIntegerDigits`, `minIntegerDigits`, `maxFractionDigits`, `minFractionDigits`, `var` and `scope` of `formatNumber` as optional.
+The system SHALL let a page author format a number while giving none, some or all of: the value, the kind (number, currency or percentage), a pattern, a currency code, a currency symbol, whether digit grouping is used, the maximum and minimum integer digits, the maximum and minimum fraction digits, a variable name and a scope. The system SHALL NOT refuse the action because any of them is missing.
 
-#### Scenario: LDG-L0-96-028 holds
-ID: SWHJ9-R-1234.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** All formatNumber attributes are optional.
-- **THEN** the system satisfies: treat attributes `value`, `type`, `pattern`, `currencyCode`, `currencySymbol`, `groupingUsed`, `maxIntegerDigits`, `minIntegerDigits`, `maxFractionDigits`, `minFractionDigits`, `var` and `scope` of `formatNumber` as optional.
+#### Scenario: Format with no optional settings
+- **GIVEN** a page that formats a number and gives only the number
+- **WHEN** the page is shown
+- **THEN** the number is shown formatted and no error occurs
 
-### Requirement: provide a tag `parseNumber` that parses the [LDG-L0-96-029]
+#### Scenario: Format with several settings
+- **GIVEN** a page that formats a number as currency with a currency code and 2 minimum fraction digits
+- **WHEN** the page is shown
+- **THEN** the amount is shown as currency with at least 2 fraction digits
+
+### Requirement: Parse a number, currency or percentage from text [LDG-L0-96-029]
 ID: SWHJ9-R-1235
 Recovered from: LDG-L0-96-029
-The system SHALL provide a tag `parseNumber` that parses the string representation of a number, currency, or percentage, with body content `JSP`.
+The system SHALL provide the action `parseNumber`, which reads the text form of a number, a currency amount or a percentage as a numeric value, and whose body may contain page content that is rendered.
 
-#### Scenario: LDG-L0-96-029 holds
-ID: SWHJ9-R-1235.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parseNumber parses numbers, currency or percentages from text.
-- **THEN** the system satisfies: provide a tag `parseNumber` that parses the string representation of a number, currency, or percentage, with body content `JSP`.
+#### Scenario: Number text
+- **GIVEN** the text 1,234.5 read as a number in a locale that uses that notation
+- **WHEN** the page is rendered
+- **THEN** the numeric value 1234.5 results
 
-### Requirement: let tag `parse` parse XML supplied through [LDG-L0-99-016]
+#### Scenario: Percentage text
+- **GIVEN** the text 25% read as a percentage
+- **WHEN** the page is rendered
+- **THEN** the numeric value 0.25 results
+
+### Requirement: Parse XML with the parse tag [LDG-L0-99-016]
 ID: SWHJ9-R-0264
 Recovered from: LDG-L0-99-016
-The system SHALL let tag `parse` parse XML supplied through the `xml` attribute (runtime expression allowed) or the body; the description mentions a 'source' attribute but no attribute named `source` is declared; body content is JSP. The system SHALL check attribute use with the tag extra info class for parse.
+The system SHALL provide a page tag `parse` that parses XML supplied through its attribute `xml` (a runtime expression is allowed) or through its body, which is interpreted as page content. The tag SHALL accept the attributes `systemId` and `filter`. The system SHALL refuse a use of the tag whose attributes are not valid.
 
-#### Scenario: LDG-L0-99-016 holds
-ID: SWHJ9-R-0264.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** parse reads XML from the xml attribute or body; attribute combinations are validated.
-- **THEN** the system satisfies: let tag `parse` parse XML supplied through the `xml` attribute (runtime expression allowed) or the body; the description mentions a 'source' attribute but no attribute named `source` is declared; body content is JSP. The system SHALL check attribute use with the tag extra info class for parse.
+#### Scenario: XML in attribute
+- **GIVEN** a page uses `parse` with the attribute `xml` holding a document
+- **WHEN** the page is rendered
+- **THEN** the document is parsed
 
-### Requirement: load the template servlet at startup in [LDG-L0-106-003]
+#### Scenario: XML in body
+- **GIVEN** a page uses `parse` with a document as body and no `xml` attribute
+- **WHEN** the page is rendered
+- **THEN** the document is parsed
+
+#### Scenario: Invalid attribute use
+- **GIVEN** a page uses `parse` with both the `xml` attribute and a body
+- **WHEN** the page is compiled
+- **THEN** the use is refused
+
+### Requirement: Support the languages offered in the language chooser [LDG-L0-106-003]
 ID: SWHJ9-R-1001
 Recovered from: LDG-L0-106-003
-The system SHALL load the template servlet at startup in order `2` with locales `en_US`, default locale `en_US`, cache of previous screen attributes `false` and cache of previous screen parameters `false`.
+The set of languages the screen display supports SHALL match the languages offered in the language chooser: `en_US`, `ja_JP` and `zh_CN`. The default language SHALL be `en_US`. The system SHALL NOT remember the previous screen's attributes or parameters unless that is switched on, and it is off by default.
 
-#### Scenario: LDG-L0-106-003 holds
-ID: SWHJ9-R-1001.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The template handler loads at startup with en_US locale and no caching of previous screen attributes or parameters.
-- **THEN** the system satisfies: load the template servlet at startup in order `2` with locales `en_US`, default locale `en_US`, cache of previous screen attributes `false` and cache of previous screen parameters `false`.
+#### Scenario: Every offered language works
+- **GIVEN** the chooser offers `en_US`, `ja_JP` and `zh_CN`
+- **WHEN** a user picks each language
+- **THEN** screens are shown in that language
 
-### Requirement: a request URL matches `*.screen` THEN the [LDG-L0-106-004]
-ID: SWHJ9-R-1002
-Recovered from: LDG-L0-106-004
-WHEN a request URL matches `*.screen` THEN the system SHALL handle it with the template handler.
+#### Scenario: Default language
+- **GIVEN** a user who chose no language
+- **WHEN** a screen is shown
+- **THEN** it is shown in `en_US`
 
-#### Scenario: LDG-L0-106-004 holds
-ID: SWHJ9-R-1002.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Screen requests are handled by the template handler.
-- **THEN** the system satisfies: WHEN a request URL matches `*.screen` THEN the system SHALL handle it with the template handler.
+#### Scenario: No remembering by default
+- **GIVEN** default settings
+- **WHEN** a user views a screen
+- **THEN** the previous screen's attributes and parameters are not stored
 
-### Requirement: a request URL matches `*.do` THEN the [LDG-L0-106-005]
+### Requirement: Handle requests ending in .do [LDG-L0-106-005]
 ID: SWHJ9-R-1003
 Recovered from: LDG-L0-106-005
-WHEN a request URL matches `*.do` THEN the system SHALL handle it with the main controller.
+WHEN a request is made to an address ending in `.do`, the system SHALL process it as an application action and show the resulting page.
 
-#### Scenario: LDG-L0-106-005 holds
-ID: SWHJ9-R-1003.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Action requests are handled by the main controller.
-- **THEN** the system satisfies: WHEN a request URL matches `*.do` THEN the system SHALL handle it with the main controller.
+#### Scenario: Action address
+- **GIVEN** an address ending in `.do`
+- **WHEN** it is requested
+- **THEN** the action is processed and the resulting page is shown
 
-### Requirement: Screen BluePrints Web Application Framework (WAF) display (LDG-L0-106-010) [LDG-L0-106-010]
+### Requirement: Show the framework banner [LDG-L0-106-010]
 ID: SWHJ9-R-1004
 Recovered from: LDG-L0-106-010
-The system SHALL display the banner `BluePrints Web Application Framework (WAF)` in white on blue.
+The system SHALL display the banner text `BluePrints Web Application Framework (WAF)` in white on a blue background.
 
-#### Scenario: LDG-L0-106-010 holds
-ID: SWHJ9-R-1004.01
-- **GIVEN** the `BluePrints Web Application Framework (WAF)` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: display the banner `BluePrints Web Application Framework (WAF)` in white on blue.
+#### Scenario: Banner colours
+- **GIVEN** a page with the banner
+- **WHEN** it is shown
+- **THEN** the text `BluePrints Web Application Framework (WAF)` is white on blue
 
-### Requirement: Screen Project Monkey - BluePrints 1.3 provides additional best Practices for your J2EE Development display (LDG-L0-106-011) [LDG-L0-106-011]
+### Requirement: Show the framework welcome body [LDG-L0-106-011]
 ID: SWHJ9-R-1005
 Recovered from: LDG-L0-106-011
-The system SHALL show on the body page a monkey image, the text `Project Monkey - BluePrints 1.3 provides additional best Practices for your J2EE Development`, a link `The Web Application Framework` to the waf screen and a link `The BluePrints Web Site` to `http://java.sun.com/j2ee/blueprints`.
+The system SHALL show on the body of the page a monkey image, the text `Project Monkey - BluePrints 1.3 provides additional best Practices for your J2EE Development`, a link `The Web Application Framework` to the page about the Web Application Framework, and a link `The BluePrints Web Site` to `http://java.sun.com/j2ee/blueprints`.
 
-#### Scenario: LDG-L0-106-011 holds
-ID: SWHJ9-R-1005.01
-- **GIVEN** the `Project Monkey - BluePrints 1.3 provides additional best Practices for your J2EE Development` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show on the body page a monkey image, the text `Project Monkey - BluePrints 1.3 provides additional best Practices for your J2EE Development`, a link `The Web Application Framework` to the waf screen and a link `The BluePrints Web Site` to `http://java.sun.com/j2ee/blueprints`.
+#### Scenario: Body content
+- **GIVEN** the body is shown
+- **WHEN** a user looks at it
+- **THEN** the monkey image, the text and both links are present
 
-### Requirement: Screen Actions display (LDG-L0-106-013) [LDG-L0-106-013]
+#### Scenario: Framework link
+- **GIVEN** the body is shown
+- **WHEN** the user follows `The Web Application Framework`
+- **THEN** the page about the Web Application Framework opens
+
+#### Scenario: Web site link
+- **GIVEN** the body is shown
+- **WHEN** the user follows `The BluePrints Web Site`
+- **THEN** the external BluePrints web site opens
+
+### Requirement: Change the language page [LDG-L0-106-013]
 ID: SWHJ9-R-0169
 Recovered from: LDG-L0-106-013
-The system SHALL show a page titled `Actions` explaining that the action changes the user locale, with a form submitting to the change-locale action, a select labelled `Set Locale to:` and a button `Change Locale`. The select SHALL offer `US English`=`en_US`, `German`=`de_DE`, `Japanese`=`ja_JP`, `Simplified Chinese`=`zh_CN`. GIVEN the page is shown THEN no option SHALL be preselected and `US English` is shown first. WHEN the form is submitted THEN the request SHALL be sent with GET.
+The system SHALL show a page titled `Actions` explaining that the action changes the user locale, with a form containing a select labelled `Set Locale to:` and a button `Change Locale`. The select SHALL offer `US English` (en_US), `German` (de_DE), `Japanese` (ja_JP) and `Simplified Chinese` (zh_CN), with `US English` first and no option preselected. WHEN the form is submitted THEN the chosen locale SHALL be sent as a GET request.
 
-#### Scenario: LDG-L0-106-013 holds
-ID: SWHJ9-R-0169.01
-- **GIVEN** the `Actions` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show a page titled `Actions` explaining that the action changes the user locale, with a form submitting to the change-locale action, a select labelled `Set Locale to:` and a button `Change Locale`. The select SHALL offer `US English`=`en_US`, `German`=`de_DE`, `Japanese`=`ja_JP`, `Simplified Chinese`=`zh_CN`. GIVEN the page is shown THEN no option SHALL be preselected and `US English` is shown first. WHEN the form is submitted THEN the request SHALL be sent with GET.
+#### Scenario: Page content
+- **GIVEN** a visitor
+- **WHEN** the page is opened
+- **THEN** the title Actions, the label Set Locale to: and the button Change Locale are shown
 
-### Requirement: a request arrives for the application root [LDG-L0-106-014]
+#### Scenario: Options and order
+- **GIVEN** the page is shown
+- **WHEN** the select is opened
+- **THEN** US English, German, Japanese and Simplified Chinese are listed in this order with no option selected
+
+#### Scenario: Submit uses GET
+- **GIVEN** Japanese is selected
+- **WHEN** Change Locale is pressed
+- **THEN** a GET request carrying the locale ja_JP is sent
+
+### Requirement: Serve the welcome page at the root [LDG-L0-106-014]
 ID: SWHJ9-R-0170
 Recovered from: LDG-L0-106-014
-WHEN a request arrives for the application root with no file named THEN the system SHALL serve the welcome page `index.jsp`.
+WHEN a request arrives for the application root with no page named THEN the system SHALL show the welcome page.
 
-#### Scenario: LDG-L0-106-014 holds
-ID: SWHJ9-R-0170.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The root URL serves index.jsp.
-- **THEN** the system satisfies: WHEN a request arrives for the application root with no file named THEN the system SHALL serve the welcome page `index.jsp`.
+#### Scenario: Root request
+- **GIVEN** the application is running
+- **WHEN** a visitor requests the application root
+- **THEN** the welcome page is shown
 
-### Requirement: Screen Client State Tag display (LDG-L0-107-003) [LDG-L0-107-003]
+### Requirement: Client State Tag documentation page [LDG-L0-107-003]
 ID: SWHJ9-R-0172
 Recovered from: LDG-L0-107-003
-The system SHALL show a documentation page `Client State Tag` explaining that state is cached in the HTML page as Base64-encoded (`encoded in Base64 format`) serializable request attributes, restored by the flow handler; that `Currenlty it is not recommended to use this tag with confidential data`; and that it scales since state is on the client but needs HTML clients and extra bandwidth. WHEN the user clicks submit THEN the system SHALL POST the hidden parameters param1=`apple`, param2=`orange`, param3=`pear`, and the submit button is also named param1, so param1 is sent twice (`apple` and `Go to the Test Page`).
+The system SHALL show a documentation page `Client State Tag` explaining that state is cached in the HTML page as Base64-encoded (`encoded in Base64 format`) serializable request attributes and restored by the flow handler; that `Currenlty it is not recommended to use this tag with confidential data`; and that it scales because state is on the client but needs HTML clients and extra bandwidth. The page SHALL offer a submit button. WHEN the user clicks it THEN the system SHALL send a POST carrying the three hidden values `apple`, `orange` and `pear` as three separately named state values, and the submit button SHALL have a name different from those three, so each state value is sent exactly once.
 
-#### Scenario: LDG-L0-107-003 holds
-ID: SWHJ9-R-0172.01
-- **GIVEN** the `Client State Tag` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: show a documentation page `Client State Tag` explaining that state is cached in the HTML page as Base64-encoded (`encoded in Base64 format`) serializable request attributes, restored by the flow handler; that `Currenlty it is not recommended to use this tag with confidential data`; and that it scales since state is on the client but needs HTML clients and extra bandwidth. WHEN the user clicks submit THEN the system SHALL POST the hidden parameters param1=`apple`, param2=`orange`, param3=`pear`, and the submit button is also named param1, so param1 is sent twice (`apple` and `Go to the Test Page`).
+#### Scenario: Documentation text
+- **GIVEN** a visitor
+- **WHEN** the page is opened
+- **THEN** the explanation of the Base64-encoded state, the warning about confidential data, the scalability remark and the HTML client and bandwidth remark are shown
 
-### Requirement: Screen Client Cache Link Tag display (LDG-L0-107-004) [LDG-L0-107-004]
+#### Scenario: Each state value sent once
+- **GIVEN** the page is shown
+- **WHEN** the user clicks the submit button
+- **THEN** a POST is sent in which apple, orange and pear each appear exactly once and the button value appears under its own name
+
+### Requirement: Client Cache Link Tag demo page [LDG-L0-107-004]
 ID: SWHJ9-R-0173
 Recovered from: LDG-L0-107-004
-The system SHALL render the heading `Client Cache Link Tag`; the first two links share id `mytest`, the button uses id `mytest2`, and the Japanese flag link and button both use alt `Change the Locale to Japanese` (target `changeclientchachelinklocale.do`). GIVEN request attribute `mycollection` is null (first visit) WHEN the page renders THEN the system SHALL create a list containing `Entry 0`, store it as `mycollection` and store `count` = 0 in the request.
+The system SHALL render a page with the heading `Client Cache Link Tag`, two text links, one button, and a Japanese flag link and a Japanese flag button that both have the alt text `Change the Locale to Japanese` and change the locale to Japanese. GIVEN this is the first visit of the page in a request WHEN the page renders THEN the system SHALL create a list containing `Entry 0` and a count of 0 and keep both for the rest of that request.
 
-#### Scenario: LDG-L0-107-004 holds
-ID: SWHJ9-R-0173.01
-- **GIVEN** the `Client Cache Link Tag` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: render the heading `Client Cache Link Tag`; the first two links share id `mytest`, the button uses id `mytest2`, and the Japanese flag link and button both use alt `Change the Locale to Japanese` (target `changeclientchachelinklocale.do`). GIVEN request attribute `mycollection` is null (first visit) WHEN the page renders THEN the system SHALL create a list containing `Entry 0`, store it as `mycollection` and store `count` = 0 in the request.
+#### Scenario: Page content
+- **GIVEN** a visitor
+- **WHEN** the page is opened
+- **THEN** the heading, the two links, the button and the Japanese flag link and button with alt text Change the Locale to Japanese are shown
 
-### Requirement: Screen mycollection display (LDG-L0-107-005) [LDG-L0-107-005]
+#### Scenario: First visit creates the list
+- **GIVEN** no list has yet been created for the request
+- **WHEN** the page renders
+- **THEN** a list containing Entry 0 exists with a count of 0
+
+### Requirement: Client Cache Link Tag repeat visit [LDG-L0-107-005]
 ID: SWHJ9-R-0174
 Recovered from: LDG-L0-107-005
-GIVEN `mycollection` is already present WHEN the page renders THEN the system SHALL read `count` from the request, print the collection followed by the literal `<br/<br/>` (malformed) and then the red text `We have seen the results already ` and ` times`. GIVEN the `count` attribute is absent THEN the page SHALL fail with a NullPointerException.
+GIVEN the list from the first visit already exists WHEN the page renders THEN the system SHALL print the list, then a valid line break, then the red text `We have seen the results already ` followed by the count and ` times`. GIVEN no count value is present THEN the system SHALL treat the count as 0 and SHALL NOT fail.
 
-#### Scenario: LDG-L0-107-005 holds
-ID: SWHJ9-R-0174.01
-- **GIVEN** the `mycollection` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: GIVEN `mycollection` is already present WHEN the page renders THEN the system SHALL read `count` from the request, print the collection followed by the literal `<br/<br/>` (malformed) and then the red text `We have seen the results already ` and ` times`. GIVEN the `count` attribute is absent THEN the page SHALL fail with a NullPointerException.
+#### Scenario: Repeat visit message
+- **GIVEN** the list exists and the count is 3
+- **WHEN** the page renders
+- **THEN** the list, a valid line break and the red text We have seen the results already 3 times are shown
 
-### Requirement: Screen blueprints-interest@java.sun.com display (LDG-L0-107-006) [LDG-L0-107-006]
+#### Scenario: Missing count
+- **GIVEN** the list exists and no count value is present
+- **WHEN** the page renders
+- **THEN** the page is shown with the count 0 and no error
+
+### Requirement: Footer contact link opens an email [LDG-L0-107-006]
 ID: SWHJ9-R-0175
 Recovered from: LDG-L0-107-006
-The system SHALL render the footer contact link with href `blueprints-interest@java.sun.com` without `mailto:`, so it behaves as a relative link rather than an email link.
+The system SHALL show a footer link `Blueprints Team` that, when followed, opens a new email addressed to blueprints-interest@java.sun.com.
 
-#### Scenario: LDG-L0-107-006 holds
-ID: SWHJ9-R-0175.01
-- **GIVEN** the `blueprints-interest@java.sun.com` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: render the footer contact link with href `blueprints-interest@java.sun.com` without `mailto:`, so it behaves as a relative link rather than an email link.
+#### Scenario: Contact link
+- **GIVEN** any page with the footer
+- **WHEN** the user follows the Blueprints Team link
+- **THEN** a new email to blueprints-interest@java.sun.com is opened and no page navigation to a relative address occurs
 
-### Requirement: Screen Web Application Framework display (LDG-L0-108-002) [LDG-L0-108-002]
+### Requirement: Show the Web Application Framework home page [LDG-L0-108-002]
 ID: SWHJ9-R-1009
 Recovered from: LDG-L0-108-002
-The system SHALL display a home page headed `Web Application Framework` with welcome text describing the WAF (tag libraries, templating servlet, front controller, EJB controller) and links (`here`) to the book `Designing Enterprise Applications with the Java 2 Platform, Enterprise Edition, Second Edition`. It SHALL offer a link `Learn More about the WAF` to the waf screen.
+The system SHALL display a home page headed `Web Application Framework` with welcome text describing the framework (tag libraries, templating servlet, front controller, EJB controller) and links labelled `here` to the book `Designing Enterprise Applications with the Java 2 Platform, Enterprise Edition, Second Edition`. It SHALL offer a link `Learn More about the WAF` to the page about the Web Application Framework.
 
-#### Scenario: LDG-L0-108-002 holds
-ID: SWHJ9-R-1009.01
-- **GIVEN** the `Web Application Framework` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: display a home page headed `Web Application Framework` with welcome text describing the WAF (tag libraries, templating servlet, front controller, EJB controller) and links (`here`) to the book `Designing Enterprise Applications with the Java 2 Platform, Enterprise Edition, Second Edition`. It SHALL offer a link `Learn More about the WAF` to the waf screen.
+#### Scenario: Home page content
+- **GIVEN** a user opens the home page
+- **WHEN** it is shown
+- **THEN** the heading, the welcome text and the `here` links to the book are present
 
-### Requirement: Screen Input Tag display (LDG-L0-108-003) [LDG-L0-108-003]
+#### Scenario: Learn more
+- **GIVEN** the home page is shown
+- **WHEN** the user follows `Learn More about the WAF`
+- **THEN** the page about the Web Application Framework opens
+
+### Requirement: Input Tag documentation page [LDG-L0-108-003]
 ID: SWHJ9-R-0176
 Recovered from: LDG-L0-108-003
-The system SHALL provide a documentation page titled `Input Tag` stating the tag provides form input with validation and must be used as a sub-tag of the form tag, with a Name/Purpose table preceded by `It has five parameters:`. GIVEN the table lists six parameters (ccsClass, name, type, size, maxlength, validation), THEN the page still says `It has five parameters:`. The page SHALL document the style-sheet parameter as `ccsClass` while its example uses `cssClass`. WHEN validation is set to validation, THEN text must be entered into the field, enforced by generated JavaScript performed by the parent form tag. The page SHALL describe the value sub tag that sets application data into the field, with an example.
+The system SHALL provide a documentation page titled `Input Tag` stating that the tag provides form input with validation and must be used inside the form tag. The page SHALL show a Name/Purpose table of the tag parameters, preceded by a sentence that states the correct number of parameters in the table (six: `cssClass`, name, type, size, maxlength, validation), and SHALL call the style-sheet parameter `cssClass` in both the table and the example. The page SHALL state that when validation is set to validation, text must be entered into the field, enforced by generated JavaScript performed by the parent form tag, and SHALL describe the value sub tag that sets application data into the field, with an example.
 
-#### Scenario: LDG-L0-108-003 holds
-ID: SWHJ9-R-0176.01
-- **GIVEN** the `Input Tag` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: provide a documentation page titled `Input Tag` stating the tag provides form input with validation and must be used as a sub-tag of the form tag, with a Name/Purpose table preceded by `It has five parameters:`. GIVEN the table lists six parameters (ccsClass, name, type, size, maxlength, validation), THEN the page still says `It has five parameters:`. The page SHALL document the style-sheet parameter as `ccsClass` while its example uses `cssClass`. WHEN validation is set to validation, THEN text must be entered into the field, enforced by generated JavaScript performed by the parent form tag. The page SHALL describe the value sub tag that sets application data into the field, with an example.
+#### Scenario: Count matches table
+- **GIVEN** the page is shown
+- **WHEN** the introductory sentence and the table are compared
+- **THEN** the sentence says six and the table lists six parameters
 
-### Requirement: look up the DAO class name via [LDG-L1-7-009]
-ID: SWHJ9-R-0299
-Recovered from: LDG-L1-7-009
-The system SHALL look up the DAO class name via JNDI and instantiate it. WHEN a NamingException occurs during the lookup THEN the system SHALL throw a catalog system error with message `CatalogDAOFactory.getDAO: NamingException while getting DAO type : \n` followed by the exception's message. WHEN any other exception occurs (class not found, instantiation, cast) THEN the system SHALL throw a catalog system error with message `CatalogDAOFactory.getDAO: Exception while getting DAO type : \n` followed by the exception's message.
+#### Scenario: Consistent style-sheet name
+- **GIVEN** the page is shown
+- **WHEN** the table and the example are read
+- **THEN** both use cssClass and nowhere is it spelled ccsClass
 
-#### Scenario: LDG-L1-7-009 holds
-ID: SWHJ9-R-0299.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The catalog data access type is looked up from configuration; failures raise a catalog system error with the stated messages.
-- **THEN** the system satisfies: look up the DAO class name via JNDI and instantiate it. WHEN a NamingException occurs during the lookup THEN the system SHALL throw a catalog system error with message `CatalogDAOFactory.getDAO: NamingException while getting DAO type : \n` followed by the exception's message. WHEN any other exception occurs (class not found, instantiation, cast) THEN the system SHALL throw a catalog system error with message `CatalogDAOFactory.getDAO: Exception while getting DAO type : \n` followed by the exception's message.
+#### Scenario: Validation and value sub tag
+- **GIVEN** the page is shown
+- **WHEN** the page is read
+- **THEN** it explains the validation rule and describes the value sub tag with an example
 
-### Requirement: build a prepared statement WHEN a statement [LDG-L1-7-010]
-ID: SWHJ9-R-1250
-Recovered from: LDG-L1-7-010
-The system SHALL build a prepared statement WHEN a statement exists for the key, and otherwise SHALL return null.
-
-#### Scenario: LDG-L1-7-010 holds
-ID: SWHJ9-R-1250.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A SQL statement is prepared if defined for the key, else nothing.
-- **THEN** the system satisfies: build a prepared statement WHEN a statement exists for the key, and otherwise SHALL return null.
-
-### Requirement: , WHEN the DAO statements element is [LDG-L1-7-014]
+### Requirement: Match SQL statements to the database [LDG-L1-7-014]
 ID: SWHJ9-R-0300
 Recovered from: LDG-L1-7-014
-The system SHALL, WHEN the DAO statements element is reached and the entry is not yet found, mark the entry as found. GIVEN the database attribute is absent THEN a NullPointerException SHALL occur. WHEN the entry is found, no operation is current and the element is a SQL statement, the system SHALL set the operation from the method attribute and clear the fragments.
+The system SHALL, when loading SQL statements, use a statements element only if its `database` attribute matches the database in use. A statements element without a `database` attribute SHALL be treated as not matching and a clear message SHALL be reported. For a matching element, each SQL statement SHALL be registered under the name given by its `method` attribute with its fragments.
 
-#### Scenario: LDG-L1-7-014 holds
-ID: SWHJ9-R-0300.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Statements are read only for the matching database entry; a missing database attribute fails.
-- **THEN** the system satisfies: , WHEN the DAO statements element is reached and the entry is not yet found, mark the entry as found. GIVEN the database attribute is absent THEN a NullPointerException SHALL occur. WHEN the entry is found, no operation is current and the element is a SQL statement, the system SHALL set the operation from the method attribute and clear the fragments.
+#### Scenario: Matching database
+- **GIVEN** statements for the database in use
+- **WHEN** statements are loaded
+- **THEN** they are registered by method name
+
+#### Scenario: Attribute missing
+- **GIVEN** a statements element without database
+- **WHEN** statements are loaded
+- **THEN** it is ignored and a clear message is reported, with no crash
 
 ### Requirement: , WHEN inside a statement and a [LDG-L1-7-015]
 ID: SWHJ9-R-2860
@@ -2277,82 +2582,95 @@ ID: SWHJ9-R-2860.01
 - **WHEN** Each SQL fragment gets an optional parameter number and variable flag.
 - **THEN** the system satisfies: , WHEN inside a statement and a SQL fragment element starts, create a new fragment, parse the parameter number if the attribute is present (ignoring an invalid number), set variableOccurrence true if occurrence equals variable, and reset the text buffer. GIVEN the parameter number is absent or invalid THEN the fragment SHALL keep the default parameter number and be non-variable unless occurrence equals variable.
 
-### Requirement: , WHEN the parser reports a recoverable [LDG-L1-7-020]
+### Requirement: Refuse an invalid SQL statements file [LDG-L1-7-020]
 ID: SWHJ9-R-1257
 Recovered from: LDG-L1-7-020
-The system SHALL, WHEN the parser reports a recoverable error while loading the SQL statements XML, write the message to standard error prefixed with `[Error]: ` and continue parsing without throwing.
+WHEN the file defining the catalog queries has a validity error, the system SHALL report the error through the normal error log and SHALL refuse to load the statements.
 
-#### Scenario: LDG-L1-7-020 holds
-ID: SWHJ9-R-1257.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Recoverable XML errors are logged only.
-- **THEN** the system satisfies: , WHEN the parser reports a recoverable error while loading the SQL statements XML, write the message to standard error prefixed with `[Error]: ` and continue parsing without throwing.
+#### Scenario: Invalid statements file
+- **GIVEN** a statements file with a validity error
+- **WHEN** the catalog data access starts
+- **THEN** the error is written to the error log and no statements are loaded
 
-### Requirement: return no locale for a null locale [LDG-L1-14-010]
+#### Scenario: Valid statements file
+- **GIVEN** a valid statements file
+- **WHEN** the catalog data access starts
+- **THEN** the statements are loaded
+
+### Requirement: Convert a locale string to a locale [LDG-L1-14-010]
 ID: SWHJ9-R-0287
 Recovered from: LDG-L1-14-010
-The system SHALL return no locale for a null locale string. The system SHALL return the JVM default locale for `default` ignoring case. GIVEN no underscore THEN the system SHALL return no locale. GIVEN exactly one underscore THEN the system SHALL build a locale from the language and the country after the underscore, which may be empty (e.g. `en_`). GIVEN two or more underscores THEN the country stays null and the locale constructor throws a NullPointerException that is not caught.
+The system SHALL treat no locale string as no locale, and the string `default` (ignoring case) as the default locale of the system. A string without underscore SHALL give no locale. Otherwise the system SHALL split the string at underscores into language, country and an optional variant and return the matching locale without error, so that `en_US_POSIX` gives language en, country US and variant POSIX, and `en_` gives language en with an empty country.
 
-#### Scenario: LDG-L1-14-010 holds
-ID: SWHJ9-R-0287.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Locale strings parse as language_country; `default` gives the system default; strings with no underscore give nothing; strings with two or more underscores fail.
-- **THEN** the system satisfies: return no locale for a null locale string. The system SHALL return the JVM default locale for `default` ignoring case. GIVEN no underscore THEN the system SHALL return no locale. GIVEN exactly one underscore THEN the system SHALL build a locale from the language and the country after the underscore, which may be empty (e.g. `en_`). GIVEN two or more underscores THEN the country stays null and the locale constructor throws a NullPointerException that is not caught.
+#### Scenario: Language and country
+- **GIVEN** the string `en_US`
+- **WHEN** it is converted
+- **THEN** the locale has language en and country US
 
-### Requirement: a locale string has two or more [LDG-L1-14-011]
-ID: SWHJ9-R-0288
-Recovered from: LDG-L1-14-011
-GIVEN a locale string has two or more underscores THEN the system SHALL search the second underscore into the country index, leave the variant index at `-1` and never parse a variant.
+#### Scenario: With variant
+- **GIVEN** the string `en_US_POSIX`
+- **WHEN** it is converted
+- **THEN** the locale has language en, country US and variant POSIX and no error occurs
 
-#### Scenario: LDG-L1-14-011 holds
-ID: SWHJ9-R-0288.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Locale variants are never parsed.
-- **THEN** the system satisfies: GIVEN a locale string has two or more underscores THEN the system SHALL search the second underscore into the country index, leave the variant index at `-1` and never parse a variant.
+#### Scenario: Trailing underscore
+- **GIVEN** the string `en_`
+- **WHEN** it is converted
+- **THEN** the locale has language en and an empty country
 
-### Requirement: , on a change-locale event, store the [LDG-L1-14-012]
+#### Scenario: Default
+- **GIVEN** the string `DEFAULT`
+- **WHEN** it is converted
+- **THEN** the default locale of the system is returned
+
+#### Scenario: No underscore
+- **GIVEN** the string `en`
+- **WHEN** it is converted
+- **THEN** no locale is returned
+
+### Requirement: Remember the locale on a change-locale event [LDG-L1-14-012]
 ID: SWHJ9-R-1243
 Recovered from: LDG-L1-14-012
-The system SHALL, on a change-locale event, store the event's locale under attribute `locale` in the state machine and return no response.
+WHEN a change-locale event occurs, the system SHALL remember the locale carried by the event as the user's current locale and SHALL send no response of its own for that event.
 
-#### Scenario: LDG-L1-14-012 holds
-ID: SWHJ9-R-1243.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Changing locale saves the chosen locale in the session state.
-- **THEN** the system satisfies: , on a change-locale event, store the event's locale under attribute `locale` in the state machine and return no response.
+#### Scenario: Locale remembered
+- **GIVEN** a user whose locale is en_US
+- **WHEN** a change-locale event carrying ja_JP is processed
+- **THEN** later screens for that user are shown for ja_JP and the event itself produces no response
 
-### Requirement: return null WHEN the target text is [LDG-L1-16-001]
+### Requirement: Convert Japanese-encoded text and report unsupported encoding [LDG-L1-16-001]
 ID: SWHJ9-R-1244
 Recovered from: LDG-L1-16-001
-The system SHALL return null WHEN the target text is null. The system SHALL, WHEN the target text is not null, trim it, write each character's low byte to a byte buffer, and decode the bytes with charset `JISAutoDetect` into a Unicode string. GIVEN the encoding is unsupported, THEN the system SHALL ignore the exception and return null.
+The system SHALL return nothing WHEN the text to convert is missing. WHEN the text is present, the system SHALL remove surrounding whitespace, treat each character as one byte and decode those bytes as automatically detected Japanese encoded text, returning the resulting text. WHEN the Japanese encoding is not supported, the system SHALL report an error and SHALL NOT silently return an empty result.
 
-#### Scenario: LDG-L1-16-001 holds
-ID: SWHJ9-R-1244.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Japanese-encoded text is converted to proper Unicode text; null input gives null, and unsupported encoding gives null.
-- **THEN** the system satisfies: return null WHEN the target text is null. The system SHALL, WHEN the target text is not null, trim it, write each character's low byte to a byte buffer, and decode the bytes with charset `JISAutoDetect` into a Unicode string. GIVEN the encoding is unsupported, THEN the system SHALL ignore the exception and return null.
+#### Scenario: Missing text
+- **GIVEN** no text
+- **WHEN** conversion is requested
+- **THEN** nothing is returned
 
-### Requirement: format a currency amount so that the [LDG-L1-16-002]
-ID: SWHJ9-R-2859
-Recovered from: LDG-L1-16-002
-The system SHALL format a currency amount so that the supplied pattern determines the fraction digits and decimal separator display; the precision and always-show-separator settings are overridden by the pattern. GIVEN the locale currency format is not a decimal format, THEN the system SHALL propagate the ClassCastException or IllegalArgumentException to the caller.
+#### Scenario: Supported encoding
+- **GIVEN** text with surrounding spaces whose bytes are valid Japanese encoded text
+- **WHEN** conversion is requested
+- **THEN** the decoded text without the surrounding spaces is returned
 
-#### Scenario: LDG-L1-16-002 holds
-ID: SWHJ9-R-2859.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Currency formatting with a pattern: the pattern decides decimals and separator display, overriding precision.
-- **THEN** the system satisfies: format a currency amount so that the supplied pattern determines the fraction digits and decimal separator display; the precision and always-show-separator settings are overridden by the pattern. GIVEN the locale currency format is not a decimal format, THEN the system SHALL propagate the ClassCastException or IllegalArgumentException to the caller.
+#### Scenario: Unsupported encoding
+- **GIVEN** a platform that does not support the Japanese encoding
+- **WHEN** conversion is requested
+- **THEN** an error is reported and no empty result is returned
 
-### Requirement: format a number so that the supplied [LDG-L1-16-003]
+### Requirement: Format a number with a pattern [LDG-L1-16-003]
 ID: SWHJ9-R-0289
 Recovered from: LDG-L1-16-003
-The system SHALL format a number so that the supplied pattern decides the fraction digits and separator display, overriding the precision and always-show-separator settings. GIVEN a ClassCastException or IllegalArgumentException occurs, THEN the system SHALL propagate it to the caller.
+The system SHALL, WHEN a number is formatted with a pattern, let the pattern decide the fraction digits and whether the decimal separator is always shown, overriding any given precision and separator setting. WHEN the locale's format cannot take a pattern THEN the system SHALL report the error to the caller.
 
-#### Scenario: LDG-L1-16-003 holds
-ID: SWHJ9-R-0289.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Number formatting with a pattern: the pattern overrides precision and separator settings.
-- **THEN** the system satisfies: format a number so that the supplied pattern decides the fraction digits and separator display, overriding the precision and always-show-separator settings. GIVEN a ClassCastException or IllegalArgumentException occurs, THEN the system SHALL propagate it to the caller.
+#### Scenario: Pattern overrides precision
+- **GIVEN** the value 3.14159, a precision of 4 and the pattern `0.00`
+- **WHEN** it is formatted
+- **THEN** the result shows 3.14
+
+#### Scenario: Unsupported format
+- **GIVEN** a locale whose format cannot take a pattern
+- **WHEN** a number is formatted with a pattern
+- **THEN** an error is reported to the caller
 
 ### Requirement: format an amount as locale currency with [LDG-L1-16-004]
 ID: SWHJ9-R-0026
@@ -2365,874 +2683,1140 @@ ID: SWHJ9-R-0026.01
 - **WHEN** Currency amounts show exactly the requested number of decimals.
 - **THEN** the system satisfies: format an amount as locale currency with exactly the given precision of fraction digits (minimum equals maximum).
 
-### Requirement: format an amount as a locale number [LDG-L1-16-005]
+### Requirement: Format an amount as a number with given precision [LDG-L1-16-005]
 ID: SWHJ9-R-1245
 Recovered from: LDG-L1-16-005
-The system SHALL format an amount as a locale number with exactly the given precision of fraction digits.
+The system SHALL format an amount as a number following the conventions of a given locale, showing exactly the given number of fraction digits.
 
-#### Scenario: LDG-L1-16-005 holds
-ID: SWHJ9-R-1245.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Numbers show exactly the requested number of decimals.
-- **THEN** the system satisfies: format an amount as a locale number with exactly the given precision of fraction digits.
+#### Scenario: Two fraction digits
+- **GIVEN** the amount 1234.5 and locale en_US
+- **WHEN** it is formatted with precision 2
+- **THEN** the result is 1,234.50
 
-### Requirement: , WHEN the keyword string is not [LDG-L1-16-006]
+#### Scenario: Zero fraction digits
+- **GIVEN** the amount 7.4 and locale en_US
+- **WHEN** it is formatted with precision 0
+- **THEN** the result is 7
+
+### Requirement: Split search text into keywords using default language rules [LDG-L1-16-006]
 ID: SWHJ9-R-1246
 Recovered from: LDG-L1-16-006
-The system SHALL, WHEN the keyword string is not null, split it into words using the default-locale word boundary rules, keep only segments that are non-blank after trimming, and return them as a list. The system SHALL return null WHEN the keyword string is null or any error occurs while parsing, and on an error SHALL log `Error while parsing search string`.
+WHEN search text is given, the system SHALL split it into words using the word-boundary rules of the system's default locale, discard parts that are blank, and return the remaining words as a list. The system SHALL return nothing WHEN the text is missing or when splitting fails, and on failure SHALL log `Error while parsing search string`.
 
-#### Scenario: LDG-L1-16-006 holds
-ID: SWHJ9-R-1246.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Search text is split into words, ignoring blanks; null or failure gives no result.
-- **THEN** the system satisfies: , WHEN the keyword string is not null, split it into words using the default-locale word boundary rules, keep only segments that are non-blank after trimming, and return them as a list. The system SHALL return null WHEN the keyword string is null or any error occurs while parsing, and on an error SHALL log `Error while parsing search string`.
+#### Scenario: Words split
+- **GIVEN** the text `big dog`
+- **WHEN** it is split
+- **THEN** the list holds `big` and `dog` and no blank entries
 
-### Requirement: , WHEN the keyword string is not [LDG-L1-16-007]
+#### Scenario: Missing text
+- **GIVEN** no text
+- **WHEN** it is split
+- **THEN** nothing is returned
+
+#### Scenario: Splitting fails
+- **GIVEN** an error occurs while splitting
+- **WHEN** it is split
+- **THEN** nothing is returned and `Error while parsing search string` is logged
+
+### Requirement: Split search text into keywords using a given locale [LDG-L1-16-007]
 ID: SWHJ9-R-1247
 Recovered from: LDG-L1-16-007
-The system SHALL, WHEN the keyword string is not null, split it into words using the word boundary rules of the given locale, keep only non-blank segments, and return them as a list. The system SHALL return null WHEN the keyword string is null or any error occurs, logging `Error while parsing search string`.
+WHEN search text is given, the system SHALL split it into words using the word-boundary rules of a given locale, discard blank parts and return the remaining words as a list. The system SHALL return nothing WHEN the text is missing or when splitting fails, and on failure SHALL log `Error while parsing search string`.
 
-#### Scenario: LDG-L1-16-007 holds
-ID: SWHJ9-R-1247.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Search text is split into words per the given locale, ignoring blanks; null or failure gives no result.
-- **THEN** the system satisfies: , WHEN the keyword string is not null, split it into words using the word boundary rules of the given locale, keep only non-blank segments, and return them as a list. The system SHALL return null WHEN the keyword string is null or any error occurs, logging `Error while parsing search string`.
+#### Scenario: Words split for a locale
+- **GIVEN** the text `big dog` and locale en_US
+- **WHEN** it is split
+- **THEN** the list holds `big` and `dog`
 
-### Requirement: return null WHEN the locale string is [LDG-L1-16-008]
-ID: SWHJ9-R-1248
-Recovered from: LDG-L1-16-008
-The system SHALL return null WHEN the locale string is null. The system SHALL return the JVM default locale WHEN the locale string equals `default` ignoring case. The system SHALL return null WHEN the locale string contains no underscore.
+#### Scenario: Missing text
+- **GIVEN** no text and a locale
+- **WHEN** it is split
+- **THEN** nothing is returned
 
-#### Scenario: LDG-L1-16-008 holds
-ID: SWHJ9-R-1248.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Locale text is converted to a locale: null gives null, 'default' gives the system locale, text without underscore gives null.
-- **THEN** the system satisfies: return null WHEN the locale string is null. The system SHALL return the JVM default locale WHEN the locale string equals `default` ignoring case. The system SHALL return null WHEN the locale string contains no underscore.
+#### Scenario: Splitting fails
+- **GIVEN** an error occurs while splitting
+- **WHEN** it is split
+- **THEN** nothing is returned and `Error while parsing search string` is logged
 
-### Requirement: , WHEN the locale string has exactly [LDG-L1-16-009]
+### Requirement: Locale from language_country_variant strings [LDG-L1-16-009]
 ID: SWHJ9-R-0290
 Recovered from: LDG-L1-16-009
-The system SHALL, WHEN the locale string has exactly one underscore, return a locale with the text before it as language and the text after it as country. GIVEN a trailing underscore such as `en_`, THEN the country SHALL be the empty string. GIVEN two or more underscores, THEN country and variant remain null, the locale construction with a null country fails with a NullPointerException, propagated to the caller, and no usable locale is returned.
+WHEN a locale string has one underscore THEN the system SHALL return a locale with the text before it as language and the text after it as country, which is empty for a trailing underscore such as `en_`. WHEN it has two underscores THEN the system SHALL return a locale with that language, country and variant.
 
-#### Scenario: LDG-L1-16-009 holds
-ID: SWHJ9-R-0290.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Locale text like en_US gives a language and country; with two or more underscores it fails.
-- **THEN** the system satisfies: , WHEN the locale string has exactly one underscore, return a locale with the text before it as language and the text after it as country. GIVEN a trailing underscore such as `en_`, THEN the country SHALL be the empty string. GIVEN two or more underscores, THEN country and variant remain null, the locale construction with a null country fails with a NullPointerException, propagated to the caller, and no usable locale is returned.
+#### Scenario: One underscore
+- **GIVEN** the string `ja_JP`
+- **WHEN** it is converted
+- **THEN** language ja and country JP
 
-### Requirement: , WHEN the body text is not [LDG-L1-16-010]
+#### Scenario: Trailing underscore
+- **GIVEN** the string `en_`
+- **WHEN** it is converted
+- **THEN** language en and an empty country
+
+#### Scenario: Two underscores
+- **GIVEN** the string `en_US_POSIX`
+- **WHEN** it is converted
+- **THEN** language en, country US and variant POSIX
+
+### Requirement: Checkbox checked from supplied value [LDG-L1-16-010]
 ID: SWHJ9-R-0291
 Recovered from: LDG-L1-16-010
-The system SHALL, WHEN the body text is not null and its trimmed lowercase value is not `true`, set the enclosing checkbox checked to true; otherwise (body is `true` or null) set checked to false. The body SHALL be cleared and not re-evaluated. GIVEN no enclosing checkbox tag exists, THEN a NullPointerException SHALL occur when setting checked.
+The system SHALL mark the checkbox checked WHEN the supplied value equals `true` ignoring case and surrounding spaces, and unchecked otherwise.
 
-#### Scenario: LDG-L1-16-010 holds
-ID: SWHJ9-R-0291.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The checked tag marks the parent checkbox checked unless its body is 'true' or empty.
-- **THEN** the system satisfies: , WHEN the body text is not null and its trimmed lowercase value is not `true`, set the enclosing checkbox checked to true; otherwise (body is `true` or null) set checked to false. The body SHALL be cleared and not re-evaluated. GIVEN no enclosing checkbox tag exists, THEN a NullPointerException SHALL occur when setting checked.
+#### Scenario: True value
+- **GIVEN** the value ` TRUE `
+- **WHEN** the checkbox is rendered
+- **THEN** it is checked
 
-### Requirement: , at the start of the insert [LDG-L1-18-001]
+#### Scenario: Other value
+- **GIVEN** the value `yes`
+- **WHEN** the checkbox is rendered
+- **THEN** it is unchecked
+
+#### Scenario: No value
+- **GIVEN** no value is supplied
+- **WHEN** the checkbox is rendered
+- **THEN** it is unchecked
+
+### Requirement: Flush output before inserting a screen part [LDG-L1-18-001]
 ID: SWHJ9-R-0293
 Recovered from: LDG-L1-18-001
-The system SHALL, at the start of the insert tag, flush the page output first and ignore any failure of that flush, then skip the tag body. GIVEN a NullPointerException is raised while reading the current screen from the request WHEN the tag starts THEN the system SHALL fail the tag with the message `Error extracting Screen from session: ` followed by the exception. GIVEN the current screen attribute is null THEN the system SHALL NOT treat it as an error.
+The system SHALL, when a screen part is inserted into a page, first send the page content produced so far, ignoring any failure of that, and then skip the tag body. WHEN the current screen cannot be determined because of an error THEN the system SHALL fail the insertion with the message `Error extracting Screen from session: ` followed by the error. A missing current screen SHALL NOT be treated as an error.
 
-#### Scenario: LDG-L1-18-001 holds
-ID: SWHJ9-R-0293.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** When the insert tag starts, the page output is flushed (flush failures are ignored) and the body is skipped. If reading the current screen fails with a null-pointer error, the tag fails with 'Error extracting Screen from session: ' plus the error; a missing screen is not an error.
-- **THEN** the system satisfies: , at the start of the insert tag, flush the page output first and ignore any failure of that flush, then skip the tag body. GIVEN a NullPointerException is raised while reading the current screen from the request WHEN the tag starts THEN the system SHALL fail the tag with the message `Error extracting Screen from session: ` followed by the exception. GIVEN the current screen attribute is null THEN the system SHALL NOT treat it as an error.
+#### Scenario: Content sent first
+- **GIVEN** a page with content before an insert
+- **WHEN** the insert is reached
+- **THEN** the earlier content has been sent and the insert body is skipped
 
-### Requirement: look up the named parameter on the [LDG-L1-18-002]
+#### Scenario: Error determining screen
+- **GIVEN** the current screen cannot be read because of an error
+- **WHEN** the insert is reached
+- **THEN** it fails with a message starting `Error extracting Screen from session: `
+
+#### Scenario: No current screen
+- **GIVEN** there is no current screen
+- **WHEN** the insert is reached
+- **THEN** no error is raised for that reason
+
+### Requirement: Handle a missing screen parameter in an insert [LDG-L1-18-002]
 ID: SWHJ9-R-0294
 Recovered from: LDG-L1-18-002
-The system SHALL look up the named parameter on the current screen WHEN both the screen and the parameter name are non-null, and set direct-include mode from the found parameter's direct flag. GIVEN either the screen or the parameter name is null WHEN the tag starts THEN the system SHALL print `InsertTag: screenManager is null` to standard error, even though the message names only the screen manager. GIVEN the lookup returns nothing THEN the parameter reference SHALL be null. GIVEN a reused tag instance WHEN the screen or parameter name is null THEN the system SHALL NOT reset the previous parameter reference and direct-include mode, so values from the earlier use persist.
+The system SHALL look up the named parameter of the current screen when an insert is reached and, when it is found, include it according to the parameter's direct flag. WHEN the current screen or the parameter is missing THEN the system SHALL log the problem with detail and show an error response or a clear placeholder instead of silently rendering an incomplete page. The state of an insert SHALL be reset for each use, so a value from an earlier use never carries over.
 
-#### Scenario: LDG-L1-18-002 holds
-ID: SWHJ9-R-0294.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The tag looks up the named parameter on the current screen and takes its direct-include setting. If the screen or name is missing it prints 'InsertTag: screenManager is null' to the error output. A failed lookup gives no parameter. Because tags are pooled, values from a previous use are not cleared when the screen or name is missing.
-- **THEN** the system satisfies: look up the named parameter on the current screen WHEN both the screen and the parameter name are non-null, and set direct-include mode from the found parameter's direct flag. GIVEN either the screen or the parameter name is null WHEN the tag starts THEN the system SHALL print `InsertTag: screenManager is null` to standard error, even though the message names only the screen manager. GIVEN the lookup returns nothing THEN the parameter reference SHALL be null. GIVEN a reused tag instance WHEN the screen or parameter name is null THEN the system SHALL NOT reset the previous parameter reference and direct-include mode, so values from the earlier use persist.
+#### Scenario: Parameter found
+- **GIVEN** the current screen has the named parameter
+- **WHEN** the insert is reached
+- **THEN** the parameter is used according to its direct flag
 
-### Requirement: a parameter was found and is direct [LDG-L1-18-003]
+#### Scenario: Parameter missing
+- **GIVEN** the current screen has no such parameter
+- **WHEN** the insert is reached
+- **THEN** the problem is logged with detail and an error response or clear placeholder is shown
+
+#### Scenario: No state carried over
+- **GIVEN** an earlier insert used a direct parameter
+- **WHEN** a later insert has no screen
+- **THEN** the earlier parameter is not used
+
+### Requirement: Include a screen parameter in the page [LDG-L1-18-003]
 ID: SWHJ9-R-0295
 Recovered from: LDG-L1-18-003
-GIVEN a parameter was found and is direct WHEN the tag ends THEN the system SHALL print the parameter value literally to the page output. GIVEN a parameter was found, is not direct and has a non-null value WHEN the tag ends THEN the system SHALL include the resource at the value path via request dispatch. GIVEN a parameter was found, is not direct and its value is null THEN the system SHALL include and print nothing.
+WHEN a screen parameter is found and is direct THEN the system SHALL write its value literally into the page. WHEN it is not direct and has a value THEN the system SHALL include in the page the content of the resource at that value. WHEN it is not direct and has no value THEN the system SHALL include nothing.
 
-#### Scenario: LDG-L1-18-003 holds
-ID: SWHJ9-R-0295.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** At tag end, a direct parameter's value is written as-is; a non-direct parameter's value is treated as a path and that resource is included; a null value produces no output.
-- **THEN** the system satisfies: GIVEN a parameter was found and is direct WHEN the tag ends THEN the system SHALL print the parameter value literally to the page output. GIVEN a parameter was found, is not direct and has a non-null value WHEN the tag ends THEN the system SHALL include the resource at the value path via request dispatch. GIVEN a parameter was found, is not direct and its value is null THEN the system SHALL include and print nothing.
+#### Scenario: Direct
+- **GIVEN** a direct parameter with value `Hello`
+- **WHEN** the page is rendered
+- **THEN** `Hello` appears literally
 
-### Requirement: any exception occurs while ending the tag [LDG-L1-18-004]
+#### Scenario: Resource
+- **GIVEN** a non-direct parameter whose value is the path of a page part
+- **WHEN** the page is rendered
+- **THEN** the content of that part appears
+
+#### Scenario: Empty
+- **GIVEN** a non-direct parameter without value
+- **WHEN** the page is rendered
+- **THEN** nothing is added
+
+### Requirement: Defined error for a failed include [LDG-L1-18-004]
 ID: SWHJ9-R-0296
 Recovered from: LDG-L1-18-004
-GIVEN any exception occurs while ending the tag THEN the system SHALL log it to standard error with the prefix `InsertTag:doEndTag caught: ` and SHALL continue evaluating the page.
+WHEN including a screen part fails THEN the system SHALL log the failure with detail and show an error response or a clear placeholder rather than silently rendering an incomplete page.
 
-#### Scenario: LDG-L1-18-004 holds
-ID: SWHJ9-R-0296.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Any error at tag end is logged to the error output and swallowed; the page always continues.
-- **THEN** the system satisfies: GIVEN any exception occurs while ending the tag THEN the system SHALL log it to standard error with the prefix `InsertTag:doEndTag caught: ` and SHALL continue evaluating the page.
+#### Scenario: Include fails
+- **GIVEN** a screen part that cannot be included
+- **WHEN** the page is rendered
+- **THEN** the failure is logged with detail and an error response or clear placeholder is shown
 
-### Requirement: , on start-up, read the `default_locale` setting [LDG-L16-1-001]
+### Requirement: Fall back to English when the default language is invalid [LDG-L16-1-001]
 ID: SWHJ9-R-2862
 Recovered from: LDG-L16-1-001
-The system SHALL, on start-up, read the `default_locale` setting and convert it to the default locale. GIVEN `default_locale` is absent or invalid WHEN the conversion runs THEN the system SHALL use the conversion result as is without validation, which may be null, and sessions SHALL then receive a null locale attribute.
+The system SHALL, on start-up, read the default language setting `default_locale` and use it as the default locale. WHEN the setting is missing or invalid, the system SHALL fall back to English (en_US) and report the problem at start-up, so every session has a valid language.
 
-#### Scenario: LDG-L16-1-001 holds
-ID: SWHJ9-R-2862.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** At start-up the default language/locale comes from the configured default_locale setting. It is not validated; a missing or invalid value can leave sessions with no locale.
-- **THEN** the system satisfies: , on start-up, read the `default_locale` setting and convert it to the default locale. GIVEN `default_locale` is absent or invalid WHEN the conversion runs THEN the system SHALL use the conversion result as is without validation, which may be null, and sessions SHALL then receive a null locale attribute.
+#### Scenario: Valid setting
+- **GIVEN** `default_locale` is `ja_JP`
+- **WHEN** the system starts
+- **THEN** new sessions use ja_JP
 
-### Requirement: , on start-up, resolve the mappings from [LDG-L16-1-002]
+#### Scenario: Missing setting
+- **GIVEN** `default_locale` is absent
+- **WHEN** the system starts
+- **THEN** new sessions use en_US and the problem is reported at start-up
+
+#### Scenario: Invalid setting
+- **GIVEN** `default_locale` is not a valid locale
+- **WHEN** the system starts
+- **THEN** new sessions use en_US and the problem is reported
+
+### Requirement: Load request mappings at start-up [LDG-L16-1-002]
 ID: SWHJ9-R-0301
 Recovered from: LDG-L16-1-002
-The system SHALL, on start-up, resolve the mappings from `/WEB-INF/mappings.xml`, load the request and event mappings, store them in the application context, then obtain the screen flow manager and request processor. GIVEN the URL is malformed WHEN start-up runs THEN the system SHALL print the message `MainServlet: initializing ScreenFlowManager malformed URL exception: ` plus the exception to standard error and continue with a null URL. GIVEN the resource is missing WHEN start-up runs THEN an uncaught NullPointerException SHALL occur.
+The system SHALL, on start-up, load the request and event mappings and the screen flow. WHEN the mappings cannot be located or read THEN the system SHALL report a clear error and refuse to start.
 
-#### Scenario: LDG-L16-1-002 holds
-ID: SWHJ9-R-0301.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** At start-up the application loads its request and event mappings from the mappings file. A malformed location is logged and start-up continues; a missing file causes a start-up failure.
-- **THEN** the system satisfies: , on start-up, resolve the mappings from `/WEB-INF/mappings.xml`, load the request and event mappings, store them in the application context, then obtain the screen flow manager and request processor. GIVEN the URL is malformed WHEN start-up runs THEN the system SHALL print the message `MainServlet: initializing ScreenFlowManager malformed URL exception: ` plus the exception to standard error and continue with a null URL. GIVEN the resource is missing WHEN start-up runs THEN an uncaught NullPointerException SHALL occur.
+#### Scenario: Mappings present
+- **GIVEN** readable mappings
+- **WHEN** the system starts
+- **THEN** it starts and uses them
 
-### Requirement: handle GET and POST requests with the [LDG-L16-1-003]
+#### Scenario: Mappings missing
+- **GIVEN** the mappings cannot be found
+- **WHEN** the system starts
+- **THEN** a clear error is reported and start-up is refused
+
+### Requirement: Same handling for GET and POST requests [LDG-L16-1-003]
 ID: SWHJ9-R-1258
 Recovered from: LDG-L16-1-003
-The system SHALL handle GET and POST requests with the same request processing.
+The system SHALL handle a request sent with GET and the same request sent with POST identically, producing the same result.
 
-#### Scenario: LDG-L16-1-003 holds
-ID: SWHJ9-R-1258.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** GET and POST requests are handled identically.
-- **THEN** the system satisfies: handle GET and POST requests with the same request processing.
+#### Scenario: Same result for both methods
+- **GIVEN** a request with certain parameters
+- **WHEN** it is sent once with GET and once with POST
+- **THEN** both requests produce the same response
 
-### Requirement: the session has no locale attribute WHEN [LDG-L16-1-004]
+### Requirement: Default the session language, then process and show [LDG-L16-1-004]
 ID: SWHJ9-R-1259
 Recovered from: LDG-L16-1-004
-GIVEN the session has no locale attribute WHEN a request arrives THEN the system SHALL set the session locale to the default locale. The system SHALL process the request first and then forward to the next screen.
+WHEN a request arrives in a session that has no chosen language, the system SHALL set the session's language to the default language. The system SHALL then process the request and only afterwards move on to show the next screen.
 
-#### Scenario: LDG-L16-1-004 holds
-ID: SWHJ9-R-1259.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Sessions without a locale get the default locale. Each request is processed, then the next screen is shown.
-- **THEN** the system satisfies: GIVEN the session has no locale attribute WHEN a request arrives THEN the system SHALL set the session locale to the default locale. The system SHALL process the request first and then forward to the next screen.
+#### Scenario: No language chosen
+- **GIVEN** a session without a chosen language
+- **WHEN** a request arrives
+- **THEN** the session language becomes the default language before the next screen is shown
 
-### Requirement: any Throwable occurs during processing or forwarding [LDG-L16-1-005]
+#### Scenario: Language already chosen
+- **GIVEN** a session with language ja_JP
+- **WHEN** a request arrives
+- **THEN** the session language stays ja_JP
+
+#### Scenario: Order of steps
+- **GIVEN** any request
+- **WHEN** it is handled
+- **THEN** the request is processed first and the next screen is shown afterwards
+
+### Requirement: Show the error page for any failure [LDG-L16-1-005]
 ID: SWHJ9-R-2863
 Recovered from: LDG-L16-1-005
-GIVEN any Throwable occurs during processing or forwarding WHEN handled THEN the system SHALL look up the exception screen and store the exception in the request under `javax.servlet.jsp.jspException`. GIVEN no exception screen is mapped WHEN this occurs THEN the system SHALL print the stack trace and throw a ServletException with message `MainServlet: unknown exception: ` plus the exception class name. GIVEN an exception screen is mapped WHEN this occurs THEN the system SHALL forward to the exception screen without printing the stack trace; the exception SHALL be stored before the forward and a failure of the forward itself SHALL NOT be caught.
+The system SHALL, WHEN any failure occurs while processing or forwarding a request, show the error page mapped for that failure, making the failure available to that page, without showing the stack trace to the user. WHEN no error page is mapped, the system SHALL write the stack trace to the log and refuse the request with the error `MainServlet: unknown exception: ` followed by the failure's type name. A failure of showing the error page itself SHALL NOT be hidden.
 
-#### Scenario: LDG-L16-1-005 holds
-ID: SWHJ9-R-2863.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Any error during a request leads to the mapped error screen with the error attached. If none is mapped, the stack trace is printed and a server error is raised.
-- **THEN** the system satisfies: GIVEN any Throwable occurs during processing or forwarding WHEN handled THEN the system SHALL look up the exception screen and store the exception in the request under `javax.servlet.jsp.jspException`. GIVEN no exception screen is mapped WHEN this occurs THEN the system SHALL print the stack trace and throw a ServletException with message `MainServlet: unknown exception: ` plus the exception class name. GIVEN an exception screen is mapped WHEN this occurs THEN the system SHALL forward to the exception screen without printing the stack trace; the exception SHALL be stored before the forward and a failure of the forward itself SHALL NOT be caught.
+#### Scenario: Mapped failure
+- **GIVEN** an error page is mapped for the failure
+- **WHEN** the failure occurs
+- **THEN** the error page is shown and no stack trace is printed
 
-### Requirement: the mappings are loaded and contain the [LDG-L16-1-008]
-ID: SWHJ9-R-0302
-Recovered from: LDG-L16-1-008
-GIVEN the mappings are loaded and contain the URL pattern WHEN looked up THEN the system SHALL return the mapping, otherwise null. The lookup SHALL have no effect on request handling because it is never called within the servlet.
+#### Scenario: Unmapped failure
+- **GIVEN** no error page is mapped
+- **WHEN** the failure occurs
+- **THEN** the stack trace is logged and the request is refused with `MainServlet: unknown exception: ` and the type name
 
-#### Scenario: LDG-L16-1-008 holds
-ID: SWHJ9-R-0302.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A mapping lookup returns the mapping if present, else nothing; it is unused in request handling.
-- **THEN** the system satisfies: GIVEN the mappings are loaded and contain the URL pattern WHEN looked up THEN the system SHALL return the mapping, otherwise null. The lookup SHALL have no effect on request handling because it is never called within the servlet.
+#### Scenario: Error page fails
+- **GIVEN** showing the mapped error page fails
+- **WHEN** that failure occurs
+- **THEN** the failure is reported and not hidden
 
-### Requirement: look up a category's name and description [LDG-L2-6-001]
-ID: SWHJ9-R-1267
-Recovered from: LDG-L2-6-001
-The system SHALL look up a category's name and description by joining category to its locale-specific details on the category id, filtered by the requested locale and category id.
-
-#### Scenario: LDG-L2-6-001 holds
-ID: SWHJ9-R-1267.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Category lookup returns the name and description of one category in the requested locale.
-- **THEN** the system satisfies: look up a category's name and description by joining category to its locale-specific details on the category id, filtered by the requested locale and category id.
-
-### Requirement: list categories (id, name, description) for a [LDG-L2-6-002]
-ID: SWHJ9-R-1268
-Recovered from: LDG-L2-6-002
-The system SHALL list categories (id, name, description) for a locale ordered by name.
-
-#### Scenario: LDG-L2-6-002 holds
-ID: SWHJ9-R-1268.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Category lists are sorted by name.
-- **THEN** the system satisfies: list categories (id, name, description) for a locale ordered by name.
-
-### Requirement: look up a product's name and description [LDG-L2-6-003]
-ID: SWHJ9-R-1269
-Recovered from: LDG-L2-6-003
-The system SHALL look up a product's name and description by joining product to its locale-specific details, filtered by the requested locale and product id.
-
-#### Scenario: LDG-L2-6-003 holds
-ID: SWHJ9-R-1269.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Product lookup returns name and description in the requested locale.
-- **THEN** the system satisfies: look up a product's name and description by joining product to its locale-specific details, filtered by the requested locale and product id.
-
-### Requirement: list the products of a category (product [LDG-L2-6-004]
-ID: SWHJ9-R-1270
-Recovered from: LDG-L2-6-004
-The system SHALL list the products of a category (product id, name, description) for a locale ordered by name.
-
-#### Scenario: LDG-L2-6-004 holds
-ID: SWHJ9-R-1270.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Products in a category are sorted by name.
-- **THEN** the system satisfies: list the products of a category (product id, name, description) for a locale ordered by name.
-
-### Requirement: look up an item by joining item, [LDG-L2-6-005]
-ID: SWHJ9-R-1271
-Recovered from: LDG-L2-6-005
-The system SHALL look up an item by joining item, item details, product details and product with matching locale, returning category id, product id, name, image, description, attributes 1 to 5, list price and unit cost, filtered by locale and item id.
-
-#### Scenario: LDG-L2-6-005 holds
-ID: SWHJ9-R-1271.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Item lookup returns the full item detail in the requested locale.
-- **THEN** the system satisfies: look up an item by joining item, item details, product details and product with matching locale, returning category id, product id, name, image, description, attributes 1 to 5, list price and unit cost, filtered by locale and item id.
-
-### Requirement: list the items of a product (category [LDG-L2-6-006]
+### Requirement: List the items of a product in a stable order [LDG-L2-6-006]
 ID: SWHJ9-R-1272
 Recovered from: LDG-L2-6-006
-The system SHALL list the items of a product (category id, name, item id, image, description, attributes 1 to 5, list price, unit cost) filtered by locale and product id, with no ordering.
+The system SHALL list the items of a product for a given locale and product id, each with category id, name, item id, image, description, attributes 1 to 5, list price and unit cost, ordered by item name and then by item id.
 
-#### Scenario: LDG-L2-6-006 holds
-ID: SWHJ9-R-1272.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Items of a product are listed unsorted.
-- **THEN** the system satisfies: list the items of a product (category id, name, item id, image, description, attributes 1 to 5, list price, unit cost) filtered by locale and product id, with no ordering.
+#### Scenario: Ordered by name
+- **GIVEN** a product with items named `Bulldog` and `Alsatian` in locale en_US
+- **WHEN** its items are listed
+- **THEN** `Alsatian` comes before `Bulldog`
 
-### Requirement: search items filtered by locale, matching case-insensitively [LDG-L2-6-007]
-ID: SWHJ9-R-1273
-Recovered from: LDG-L2-6-007
-The system SHALL search items filtered by locale, matching case-insensitively with like on name, category id or item description, with two like placeholders per field.
+#### Scenario: Same name ordered by id
+- **GIVEN** two items of the product with the same name
+- **WHEN** its items are listed
+- **THEN** the item with the lower item id comes first
 
-#### Scenario: LDG-L2-6-007 holds
-ID: SWHJ9-R-1273.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Item search matches keywords against name, category and description regardless of case.
-- **THEN** the system satisfies: search items filtered by locale, matching case-insensitively with like on name, category id or item description, with two like placeholders per field.
-
-### Requirement: , GIVEN the service locator fails looking [LDG-L2-6-008]
+### Requirement: Fail when the catalog database cannot be reached [LDG-L2-6-008]
 ID: SWHJ9-R-1274
 Recovered from: LDG-L2-6-008
-The system SHALL, GIVEN the service locator fails looking up the catalog data source, WHEN the lookup runs, THEN raise a catalog system error with message prefix `NamingException while looking up DB context : ` followed by the locator message.
+WHEN the catalog database connection cannot be found, the system SHALL fail the catalog request with a catalog system error whose message starts with `NamingException while looking up DB context : ` followed by the reason given by the lookup.
 
-#### Scenario: LDG-L2-6-008 holds
-ID: SWHJ9-R-1274.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A failed data source lookup raises a catalog system error.
-- **THEN** the system satisfies: , GIVEN the service locator fails looking up the catalog data source, WHEN the lookup runs, THEN raise a catalog system error with message prefix `NamingException while looking up DB context : ` followed by the locator message.
+#### Scenario: Database not found
+- **GIVEN** the catalog database connection cannot be found
+- **WHEN** a catalog request is made
+- **THEN** it fails with a message starting `NamingException while looking up DB context : ` followed by the reason
 
-### Requirement: return a category with the given id, [LDG-L2-6-009]
+### Requirement: Get a category by id and always release database resources [LDG-L2-6-009]
 ID: SWHJ9-R-1275
 Recovered from: LDG-L2-6-009
-The system SHALL return a category with the given id, name and description WHEN the query returns a row, and return null otherwise. GIVEN a SQL error WHEN fetching a category THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+The system SHALL return the category with the given id, with its name and description for the given locale, WHEN it exists, and nothing otherwise. WHEN a database error occurs, the system SHALL fail with a catalog system error whose message starts with `SQLException: `. Every catalog query SHALL release its database result, statement and connection whether the query succeeds or fails, and SHALL still report the same catalog error to the caller.
 
-#### Scenario: LDG-L2-6-009 holds
-ID: SWHJ9-R-1275.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Category fetch returns the category or nothing; database errors raise a system error.
-- **THEN** the system satisfies: return a category with the given id, name and description WHEN the query returns a row, and return null otherwise. GIVEN a SQL error WHEN fetching a category THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+#### Scenario: Category found
+- **GIVEN** category `DOGS` exists with a name in en_US
+- **WHEN** it is requested for en_US
+- **THEN** the category with id `DOGS`, its name and description is returned
 
-### Requirement: build a page of categories starting at [LDG-L2-6-010]
+#### Scenario: Category not found
+- **GIVEN** no category with the requested id
+- **WHEN** it is requested
+- **THEN** nothing is returned
+
+#### Scenario: Database error
+- **GIVEN** the database fails during the query
+- **WHEN** a category is requested
+- **THEN** the request fails with a message starting `SQLException: ` and all database resources are released
+
+### Requirement: Page of categories [LDG-L2-6-010]
 ID: SWHJ9-R-0312
 Recovered from: LDG-L2-6-010
-The system SHALL build a page of categories starting at start (id trimmed) WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting rows while another row exists and --count > 0, always taking at least one row even if count <= 0, and flag whether another row followed. GIVEN a SQL error WHEN fetching categories THEN the system SHALL print the stack trace and raise a catalog system error with message prefix `SQLException: `. GIVEN a SQL error in any getter THEN connection, statement and result set are closed only on the success path and are not closed on error.
+The system SHALL return a page of categories (ids trimmed) starting at the requested start, when start is 0 or more and a row exists there, and otherwise an empty page. WHEN the count is zero or less THEN the page SHALL be empty. Otherwise it SHALL hold up to count categories and state whether more follow. WHEN a database error occurs THEN the system SHALL raise a catalog system error with message prefix `SQLException: ` and release all database resources.
 
-#### Scenario: LDG-L2-6-010 holds
-ID: SWHJ9-R-0312.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Category paging with a next-page flag; errors raise a system error and leak resources.
-- **THEN** the system satisfies: build a page of categories starting at start (id trimmed) WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting rows while another row exists and --count > 0, always taking at least one row even if count <= 0, and flag whether another row followed. GIVEN a SQL error WHEN fetching categories THEN the system SHALL print the stack trace and raise a catalog system error with message prefix `SQLException: `. GIVEN a SQL error in any getter THEN connection, statement and result set are closed only on the success path and are not closed on error.
+#### Scenario: Page
+- **GIVEN** 5 categories, start 0, count 2
+- **WHEN** requested
+- **THEN** 2 categories and a flag that more follow
 
-### Requirement: return a product with id, name and [LDG-L2-6-011]
+#### Scenario: Zero count
+- **GIVEN** count 0
+- **WHEN** requested
+- **THEN** an empty page
+
+#### Scenario: Database error
+- **GIVEN** the database fails
+- **WHEN** requested
+- **THEN** a catalog system error starting `SQLException: ` is raised
+
+### Requirement: Get a product by id [LDG-L2-6-011]
 ID: SWHJ9-R-1276
 Recovered from: LDG-L2-6-011
-The system SHALL return a product with id, name and description WHEN the query returns a row, otherwise null. GIVEN a SQL error WHEN fetching a product THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+The system SHALL return the product with the given id, with its name and description for the given locale, WHEN it exists, and nothing otherwise. WHEN a database error occurs, the system SHALL fail with a catalog system error whose message starts with `SQLException: `.
 
-#### Scenario: LDG-L2-6-011 holds
-ID: SWHJ9-R-1276.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Product fetch returns the product or nothing; database errors raise a system error.
-- **THEN** the system satisfies: return a product with id, name and description WHEN the query returns a row, otherwise null. GIVEN a SQL error WHEN fetching a product THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+#### Scenario: Product found
+- **GIVEN** a product with the requested id and locale
+- **WHEN** it is requested
+- **THEN** its id, name and description are returned
 
-### Requirement: build a page of products with id, [LDG-L2-6-012]
+#### Scenario: Product not found
+- **GIVEN** no such product
+- **WHEN** it is requested
+- **THEN** nothing is returned
+
+#### Scenario: Database error
+- **GIVEN** the database fails during the query
+- **WHEN** a product is requested
+- **THEN** the request fails with a message starting `SQLException: `
+
+### Requirement: Page of products, empty when count is zero or less [LDG-L2-6-012]
 ID: SWHJ9-R-1277
 Recovered from: LDG-L2-6-012
-The system SHALL build a page of products with id, name and description all trimmed WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting while a next row exists and --count > 0, and report whether more rows follow. GIVEN a SQL error WHEN fetching products THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+WHEN the start is 0 or more and a product exists at the start position, the system SHALL return a page of products with trimmed id, name and description, holding at most the requested count of products, and SHALL state whether more products follow. Otherwise the system SHALL return an empty page. WHEN the requested count is zero or less, the page of categories, products or items SHALL be empty and no row SHALL be returned. WHEN a database error occurs, the system SHALL fail with a catalog system error whose message starts with `SQLException: `.
 
-#### Scenario: LDG-L2-6-012 holds
-ID: SWHJ9-R-1277.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Product paging with next-page flag; database errors raise a system error.
-- **THEN** the system satisfies: build a page of products with id, name and description all trimmed WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting while a next row exists and --count > 0, and report whether more rows follow. GIVEN a SQL error WHEN fetching products THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+#### Scenario: Page with more following
+- **GIVEN** 5 products and a request for start 0, count 2
+- **WHEN** the page is requested
+- **THEN** 2 products are returned and more are reported to follow
 
-### Requirement: , WHEN the query returns a row, [LDG-L2-6-013]
+#### Scenario: Zero count
+- **GIVEN** products exist
+- **WHEN** a page with count 0 is requested
+- **THEN** the page is empty
+
+#### Scenario: Start beyond the end
+- **GIVEN** 3 products
+- **WHEN** start 5 is requested
+- **THEN** the page is empty
+
+#### Scenario: Database error
+- **GIVEN** the database fails
+- **WHEN** a page is requested
+- **THEN** the request fails with a message starting `SQLException: `
+
+### Requirement: Look up one item [LDG-L2-6-013]
 ID: SWHJ9-R-0313
 Recovered from: LDG-L2-6-013
-The system SHALL, WHEN the query returns a row, build an item with category id trimmed, product id trimmed, name untrimmed, the supplied item id, image trimmed, description and attributes 1 to 5 untrimmed, and list price and unit cost read as doubles; otherwise return null. GIVEN a SQL error WHEN fetching an item THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+The system SHALL, WHEN the item exists, return it with trimmed category id, product id and image, untrimmed name, description and attributes 1 to 5, the given item id, and list price and unit cost as decimal numbers; otherwise it SHALL return nothing. WHEN a database error occurs THEN it SHALL raise a catalog system error with message prefix `SQLException: `.
 
-#### Scenario: LDG-L2-6-013 holds
-ID: SWHJ9-R-0313.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Item fetch returns the item or nothing; database errors raise a system error.
-- **THEN** the system satisfies: , WHEN the query returns a row, build an item with category id trimmed, product id trimmed, name untrimmed, the supplied item id, image trimmed, description and attributes 1 to 5 untrimmed, and list price and unit cost read as doubles; otherwise return null. GIVEN a SQL error WHEN fetching an item THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+#### Scenario: Found
+- **GIVEN** an existing item
+- **WHEN** looked up
+- **THEN** the item data is returned with the trimming described
 
-### Requirement: build a page of items using the [LDG-L2-6-014]
+#### Scenario: Not found
+- **GIVEN** an unknown item id
+- **WHEN** looked up
+- **THEN** nothing is returned
+
+#### Scenario: Database error
+- **GIVEN** the database fails
+- **WHEN** looked up
+- **THEN** a catalog system error starting `SQLException: ` is raised
+
+### Requirement: Page of items of a product [LDG-L2-6-014]
 ID: SWHJ9-R-0314
 Recovered from: LDG-L2-6-014
-The system SHALL build a page of items using the given product id WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting while a next row exists and --count > 0, and report whether more rows follow. Each item SHALL have the supplied product id, trimmed category id, untrimmed name, trimmed item id and trimmed image. GIVEN a SQL error WHEN fetching items THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+The system SHALL return a page of the items of the given product (product id as given, trimmed category id, item id and image, untrimmed name) starting at the start, when start is 0 or more and a row exists there, otherwise an empty page. WHEN the count is zero or less THEN the page SHALL be empty; otherwise up to count items and whether more follow. WHEN a database error occurs THEN it SHALL raise a catalog system error with message prefix `SQLException: `.
 
-#### Scenario: LDG-L2-6-014 holds
-ID: SWHJ9-R-0314.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Item paging with next-page flag; database errors raise a system error.
-- **THEN** the system satisfies: build a page of items using the given product id WHEN start >= 0 and row start+1 exists, otherwise return the empty page. The system SHALL keep collecting while a next row exists and --count > 0, and report whether more rows follow. Each item SHALL have the supplied product id, trimmed category id, untrimmed name, trimmed item id and trimmed image. GIVEN a SQL error WHEN fetching items THEN the system SHALL raise a catalog system error with message prefix `SQLException: `.
+#### Scenario: Page
+- **GIVEN** 5 items, start 2, count 2
+- **WHEN** requested
+- **THEN** items 3 and 4 and a flag that more follow
 
-### Requirement: , WHEN the generic catalog access starts, [LDG-L2-6-015]
+#### Scenario: Zero count
+- **GIVEN** count 0
+- **WHEN** requested
+- **THEN** an empty page
+
+#### Scenario: Database error
+- **GIVEN** the database fails
+- **WHEN** requested
+- **THEN** a catalog system error starting `SQLException: ` is raised
+
+### Requirement: Report failure to start catalog data access [LDG-L2-6-015]
 ID: SWHJ9-R-0315
 Recovered from: LDG-L2-6-015
-The system SHALL, WHEN the generic catalog access starts, look up the SQL URL and database name and load SQL statements from the URL stream with a validating, namespace-aware parser, tracing `DAO SQL statements used: ` when tracing is on. GIVEN any exception during startup THEN the system SHALL print the error and raise a catalog system error carrying its message.
+The system SHALL, when catalog data access starts, load the SQL statements from their configured location, rejecting an invalid statements file. WHEN anything fails during start THEN the system SHALL print the error and raise a catalog system error carrying its message.
 
-#### Scenario: LDG-L2-6-015 holds
-ID: SWHJ9-R-0315.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Statements are loaded from configured XML at startup; failure raises a system error.
-- **THEN** the system satisfies: , WHEN the generic catalog access starts, look up the SQL URL and database name and load SQL statements from the URL stream with a validating, namespace-aware parser, tracing `DAO SQL statements used: ` when tracing is on. GIVEN any exception during startup THEN the system SHALL print the error and raise a catalog system error carrying its message.
+#### Scenario: Start fails
+- **GIVEN** the statements cannot be loaded
+- **WHEN** catalog data access starts
+- **THEN** the error is printed and a catalog system error with its message is raised
 
-### Requirement: , WHEN created with a file name, [LDG-L2-6-016]
+### Requirement: Load catalog statements from a file [LDG-L2-6-016]
 ID: SWHJ9-R-2864
 Recovered from: LDG-L2-6-016
-The system SHALL, WHEN created with a file name, load SQL statements from that file for the database, tracing when tracing is on. GIVEN an exception THEN the system SHALL print the stack trace, also print the message to standard error, and raise a catalog system error.
+The system SHALL, WHEN catalog data access is created with a statements file name and a database, load the SQL statements of that file for that database, and show a trace of the loading when tracing is on. WHEN loading fails, the system SHALL print the stack trace and the message to the error output and raise a catalog system error.
 
-#### Scenario: LDG-L2-6-016 holds
-ID: SWHJ9-R-2864.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Statements load from a named file; failure is reported and raises a system error.
-- **THEN** the system satisfies: , WHEN created with a file name, load SQL statements from that file for the database, tracing when tracing is on. GIVEN an exception THEN the system SHALL print the stack trace, also print the message to standard error, and raise a catalog system error.
+#### Scenario: Load succeeds
+- **GIVEN** a valid statements file and database
+- **WHEN** data access is created
+- **THEN** the statements for that database are available
 
-### Requirement: hold the customer's selected locale in the [LDG-L2-9-001]
-ID: SWHJ9-R-1279
-Recovered from: LDG-L2-9-001
-The system SHALL hold the customer's selected locale in the session under the attribute key `com.sun.j2ee.blueprints.waf.LOCALE`.
+#### Scenario: Tracing on
+- **GIVEN** tracing is on
+- **WHEN** statements are loaded
+- **THEN** a trace of the loading is written
 
-#### Scenario: LDG-L2-9-001 holds
-ID: SWHJ9-R-1279.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The chosen language is remembered in the user's session under a fixed key.
-- **THEN** the system satisfies: hold the customer's selected locale in the session under the attribute key `com.sun.j2ee.blueprints.waf.LOCALE`.
+#### Scenario: Load fails
+- **GIVEN** the file cannot be read
+- **WHEN** data access is created
+- **THEN** the stack trace and message are printed to the error output and a catalog system error is raised
 
-### Requirement: , before parsing the locale, create a [LDG-L2-9-002]
+### Requirement: Change the user's language on request [LDG-L2-9-002]
 ID: SWHJ9-R-0316
 Recovered from: LDG-L2-9-002
-The system SHALL, before parsing the locale, create a session if none exists and read the request parameter `locale`. GIVEN the `locale` parameter converts to a non-null locale WHEN the change is requested THEN the system SHALL store the locale in the session and return a change-locale event carrying it. GIVEN the locale converts to null WHEN the change is requested THEN the system SHALL fail with an action error with message `ChangeLocaleAction: Unable to change language to ` followed by the locale string.
+WHEN a user asks to change the language and the requested locale value can be turned into a locale, the system SHALL remember that locale for the user's session and confirm the change. WHEN the requested value cannot be turned into a locale, the system SHALL refuse the request with the error message `ChangeLocaleAction: Unable to change language to ` followed by the requested value. The system SHALL start a session for the user if none exists before handling the request.
 
-#### Scenario: LDG-L2-9-002 holds
-ID: SWHJ9-R-0316.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Changing language reads the locale parameter, saves a valid locale in the session, and fails with an error message if the locale is invalid.
-- **THEN** the system satisfies: , before parsing the locale, create a session if none exists and read the request parameter `locale`. GIVEN the `locale` parameter converts to a non-null locale WHEN the change is requested THEN the system SHALL store the locale in the session and return a change-locale event carrying it. GIVEN the locale converts to null WHEN the change is requested THEN the system SHALL fail with an action error with message `ChangeLocaleAction: Unable to change language to ` followed by the locale string.
+#### Scenario: Valid locale is remembered
+- **GIVEN** a user without a session
+- **WHEN** the user asks to change the language to `ja_JP`
+- **THEN** a session exists, the user's locale is `ja_JP` and the change is confirmed
 
-### Requirement: on initialisation load URL mappings from the [LDG-L2-9-004]
-ID: SWHJ9-R-0318
-Recovered from: LDG-L2-9-004
-The system SHALL on initialisation load URL mappings from the servlet context attribute (not the XML), then load screen flow data from `/WEB-INF/mappings.xml` and take the default screen and exception mappings. GIVEN a malformed URL WHEN loading THEN the system SHALL log it to stderr and proceed with a null URL. GIVEN the mappings resource is missing WHEN loading THEN the system SHALL fail with an unhandled NullPointerException.
+#### Scenario: Unusable locale is refused
+- **GIVEN** a user with a session
+- **WHEN** the user asks to change the language to a value that cannot be turned into a locale
+- **THEN** the request is refused with the message `ChangeLocaleAction: Unable to change language to ` followed by that value and the stored locale is unchanged
 
-#### Scenario: LDG-L2-9-004 holds
-ID: SWHJ9-R-0318.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** At startup, screen flow is loaded from the mappings file; a malformed URL is logged and ignored, a missing file causes a failure.
-- **THEN** the system satisfies: on initialisation load URL mappings from the servlet context attribute (not the XML), then load screen flow data from `/WEB-INF/mappings.xml` and take the default screen and exception mappings. GIVEN a malformed URL WHEN loading THEN the system SHALL log it to stderr and proceed with a null URL. GIVEN the mappings resource is missing WHEN loading THEN the system SHALL fail with an unhandled NullPointerException.
-
-### Requirement: take the screen name as the substring [LDG-L2-9-007]
+### Requirement: Show the screen for a requested address [LDG-L2-9-007]
 ID: SWHJ9-R-0319
 Recovered from: LDG-L2-9-007
-The system SHALL take the screen name as the substring after the last `/` of the request URI (the whole URI if none); the default screen is never used. GIVEN a mapping exists and does not use a flow handler WHEN forwarding THEN the current screen SHALL be the mapping's screen. GIVEN the mapping uses a flow handler WHEN forwarding THEN the system SHALL load and instantiate the handler, run start, process flow and end, take the result screen from the mapping and, if null, use the flow result; on exception it SHALL log `ScreenFlowManager caught loading handler: ` to stderr, swallow it and leave the current screen as the empty string. GIVEN the current screen is null WHEN forwarding THEN the system SHALL log to stderr and throw a RuntimeException `Screen not found for ` plus the selected name. WHEN otherwise THEN the system SHALL forward the request to `/` plus the current screen.
+The system SHALL take the screen name from the part of the request address after the last slash (the whole address when it has no slash). WHEN a screen is defined for that name, the system SHALL show that screen; WHEN the name has a flow defined, the system SHALL run the flow and show the screen the definition names, or, when the definition names none, the screen the flow result names. WHEN no screen can be determined, the system SHALL refuse the request with the error `Screen not found for ` followed by the selected name. WHEN the flow fails to load or run, the system SHALL log the error and report a clear failure for that request, and SHALL NOT show the application root with an empty screen.
 
-#### Scenario: LDG-L2-9-007 holds
-ID: SWHJ9-R-0319.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The next screen is chosen from the last part of the URL, via the mapping or a flow handler, and the request is forwarded there; a null screen is an error.
-- **THEN** the system satisfies: take the screen name as the substring after the last `/` of the request URI (the whole URI if none); the default screen is never used. GIVEN a mapping exists and does not use a flow handler WHEN forwarding THEN the current screen SHALL be the mapping's screen. GIVEN the mapping uses a flow handler WHEN forwarding THEN the system SHALL load and instantiate the handler, run start, process flow and end, take the result screen from the mapping and, if null, use the flow result; on exception it SHALL log `ScreenFlowManager caught loading handler: ` to stderr, swallow it and leave the current screen as the empty string. GIVEN the current screen is null WHEN forwarding THEN the system SHALL log to stderr and throw a RuntimeException `Screen not found for ` plus the selected name. WHEN otherwise THEN the system SHALL forward the request to `/` plus the current screen.
+#### Scenario: Plain screen is shown
+- **GIVEN** a screen is defined for the name of the search page
+- **WHEN** a user requests an address whose last part is that name
+- **THEN** that screen is shown
 
-### Requirement: no URL mapping exists for the screen [LDG-L2-9-008]
+#### Scenario: Flow decides the screen
+- **GIVEN** a screen name with a flow whose definition names no screen and whose result names a screen
+- **WHEN** a user requests that address
+- **THEN** the screen named by the flow result is shown
+
+#### Scenario: No screen can be determined
+- **GIVEN** a screen name whose definition and flow name no screen
+- **WHEN** a user requests that address
+- **THEN** the request fails with the error `Screen not found for ` followed by the name
+
+#### Scenario: Flow failure is reported
+- **GIVEN** a screen name whose flow fails to load
+- **WHEN** a user requests that address
+- **THEN** the error is logged and the user receives a clear failure, not the root page
+
+### Requirement: Send unmapped screen names to the application root [LDG-L2-9-008]
 ID: SWHJ9-R-0320
 Recovered from: LDG-L2-9-008
-GIVEN no URL mapping exists for the screen name WHEN forwarding THEN the system SHALL leave the current screen as the empty string and forward the request to `/` with no error.
+WHEN a user requests a screen name for which no address mapping exists, the system SHALL send the request to the application root without reporting an error.
 
-#### Scenario: LDG-L2-9-008 holds
-ID: SWHJ9-R-0320.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** An unmapped screen name forwards to the root without error.
-- **THEN** the system satisfies: GIVEN no URL mapping exists for the screen name WHEN forwarding THEN the system SHALL leave the current screen as the empty string and forward the request to `/` with no error.
+#### Scenario: Unmapped name goes to root
+- **GIVEN** no mapping exists for a screen name
+- **WHEN** a user requests an address ending in that name
+- **THEN** the request is sent to the application root and no error is shown
 
-### Requirement: , for a throwable, return `/` plus [LDG-L2-9-009]
+### Requirement: Find the error page for a failure [LDG-L2-9-009]
 ID: SWHJ9-R-2865
 Recovered from: LDG-L2-9-009
-The system SHALL, for a throwable, return `/` plus the screen of the first mapped exception class assignable from the throwable's class, and null if none match. GIVEN an exception class cannot be loaded WHEN checking THEN the system SHALL log it to stderr and skip it. WHEN each exception class is checked THEN the system SHALL log `Checking exception: ` and, on a match, `ScreenFlowManager: found exception for ... matches` to stderr.
+The system SHALL, for a failure, return `/` followed by the error page of the first mapped failure type that the failure's type is or derives from, and nothing when none match. WHEN a mapped failure type cannot be loaded, the system SHALL log it to the error output and skip it. WHEN each type is checked, the system SHALL log `Checking exception: ` and, on a match, a message that a mapped failure type matches, to the error output.
 
-#### Scenario: LDG-L2-9-009 holds
-ID: SWHJ9-R-2865.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Errors are mapped to the first matching error screen, with diagnostics logged.
-- **THEN** the system satisfies: , for a throwable, return `/` plus the screen of the first mapped exception class assignable from the throwable's class, and null if none match. GIVEN an exception class cannot be loaded WHEN checking THEN the system SHALL log it to stderr and skip it. WHEN each exception class is checked THEN the system SHALL log `Checking exception: ` and, on a match, `ScreenFlowManager: found exception for ... matches` to stderr.
+#### Scenario: Match
+- **GIVEN** failure type X mapped to page P
+- **WHEN** a failure of type X occurs
+- **THEN** `/` followed by P is returned
 
-### Requirement: return the normalized root element WHEN the [LDG-L2-10-004]
+#### Scenario: No match
+- **GIVEN** no mapped type matches
+- **WHEN** the lookup runs
+- **THEN** nothing is returned
+
+#### Scenario: Unloadable type
+- **GIVEN** a mapped type cannot be loaded
+- **WHEN** the lookup runs
+- **THEN** it is logged and skipped and later types are still checked
+
+#### Scenario: Logging
+- **GIVEN** a lookup runs
+- **WHEN** each type is checked
+- **THEN** `Checking exception: ` is logged and, on a match, a found-match message
+
+### Requirement: Report unreadable screen flow XML [LDG-L2-10-004]
 ID: SWHJ9-R-0304
 Recovered from: LDG-L2-10-004
-The system SHALL return the normalized root element WHEN the XML at the URL parses successfully. GIVEN any exception while opening or parsing WHEN it is a parse exception THEN the system SHALL print to stderr `ScreenFlowXmlDAO ** Parsing error`, `, line ` N, `, uri ` X in one line, then `ScreenFlowXmlDAO error: ` followed by the message, and return null. GIVEN any other exception THEN the system SHALL print `ScreenFlowXmlDAO error: ` followed by the exception and return null.
+The system SHALL return the screen flow definition WHEN the XML parses. WHEN it cannot be opened or parsed THEN the system SHALL log the error with line number and location when known and report the failure to the caller, and SHALL NOT return an empty result.
 
-#### Scenario: LDG-L2-10-004 holds
-ID: SWHJ9-R-0304.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A screen definitions file is parsed and its root returned. On failure an error is printed and nothing is returned.
-- **THEN** the system satisfies: return the normalized root element WHEN the XML at the URL parses successfully. GIVEN any exception while opening or parsing WHEN it is a parse exception THEN the system SHALL print to stderr `ScreenFlowXmlDAO ** Parsing error`, `, line ` N, `, uri ` X in one line, then `ScreenFlowXmlDAO error: ` followed by the message, and return null. GIVEN any other exception THEN the system SHALL print `ScreenFlowXmlDAO error: ` followed by the exception and return null.
+#### Scenario: Valid XML
+- **GIVEN** well-formed screen flow XML
+- **WHEN** it is loaded
+- **THEN** the definition is returned
 
-### Requirement: map a language to its url WHEN [LDG-L2-10-006]
+#### Scenario: Parse error
+- **GIVEN** XML with an error at line 7
+- **WHEN** it is loaded
+- **THEN** the log shows the error with line 7 and the location and the caller is told of the failure
+
+### Requirement: Ignore duplicate screen definition languages [LDG-L2-10-006]
 ID: SWHJ9-R-0305
 Recovered from: LDG-L2-10-006
-The system SHALL map a language to its url WHEN language and url are non-null and the language is not already mapped. Absent attributes yield an empty string and are accepted. GIVEN a language already mapped, or a null language or url, THEN the system SHALL log `*** Non Fatal errror: ScreenDefinitions for language ` followed by the language and ` defined more than once in screen definitions file`, and ignore the duplicate.
+The system SHALL map each language to its screen definitions location once. An absent attribute SHALL count as an empty string. WHEN a language is already mapped THEN the system SHALL log `*** Non Fatal errror: ScreenDefinitions for language ` followed by the language and ` defined more than once in screen definitions file`, and keep the first.
 
-#### Scenario: LDG-L2-10-006 holds
-ID: SWHJ9-R-0305.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Each language maps to one screen definitions url. A duplicate is logged and ignored.
-- **THEN** the system satisfies: map a language to its url WHEN language and url are non-null and the language is not already mapped. Absent attributes yield an empty string and are accepted. GIVEN a language already mapped, or a null language or url, THEN the system SHALL log `*** Non Fatal errror: ScreenDefinitions for language ` followed by the language and ` defined more than once in screen definitions file`, and ignore the duplicate.
+#### Scenario: Duplicate language
+- **GIVEN** two definitions for ja_JP
+- **WHEN** the definitions are loaded
+- **THEN** the message is logged and the first is kept
 
-### Requirement: , WHEN the default-template value is null, [LDG-L2-10-007]
+### Requirement: Load screens and reject missing default template [LDG-L2-10-007]
 ID: SWHJ9-R-0306
 Recovered from: LDG-L2-10-007
-The system SHALL, WHEN the default-template value is null, log `*** ScreenDefinitionDAO error: ` followed by ` Default Template not Defined.` and return null. This check is effectively unreachable because an absent value gives an empty string. The system SHALL load templates first, then add each screen element with its name, template attribute and parameters WHEN the name is not already defined. GIVEN a duplicate screen name THEN the system SHALL log `*** Non Fatal errror: Screen ` followed by the name and ` defined more than once in screen definitions file` and keep the first. GIVEN a screen with no template or name attribute THEN the system SHALL use empty strings with no validation.
+The system SHALL, when loading screen definitions, load the templates first and then add each screen with its name, template and parameters, keeping the first of screens with the same name and logging `*** Non Fatal errror: Screen ` followed by the name and ` defined more than once in screen definitions file`. A screen without template or name SHALL get an empty string for it. WHEN the default template is absent or empty THEN the system SHALL log `Default Template not Defined` and reject the definitions.
 
-#### Scenario: LDG-L2-10-007 holds
-ID: SWHJ9-R-0306.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Screens are built with their template and parameters. Duplicate screens are logged and the first is kept. Missing names or templates are not validated.
-- **THEN** the system satisfies: , WHEN the default-template value is null, log `*** ScreenDefinitionDAO error: ` followed by ` Default Template not Defined.` and return null. This check is effectively unreachable because an absent value gives an empty string. The system SHALL load templates first, then add each screen element with its name, template attribute and parameters WHEN the name is not already defined. GIVEN a duplicate screen name THEN the system SHALL log `*** Non Fatal errror: Screen ` followed by the name and ` defined more than once in screen definitions file` and keep the first. GIVEN a screen with no template or name attribute THEN the system SHALL use empty strings with no validation.
+#### Scenario: Default template missing
+- **GIVEN** definitions without a default template
+- **WHEN** they are loaded
+- **THEN** `Default Template not Defined` is logged and the definitions are rejected
 
-### Requirement: add each template element whose name is [LDG-L2-10-008]
+#### Scenario: Duplicate screen
+- **GIVEN** two screens named `main`
+- **WHEN** they are loaded
+- **THEN** the duplicate message is logged and the first is kept
+
+### Requirement: Load screen templates [LDG-L2-10-008]
 ID: SWHJ9-R-0307
 Recovered from: LDG-L2-10-008
-The system SHALL add each template element whose name is not already defined, with the name from its name attribute (empty string if absent) and the url from its url subtag (empty string if none). GIVEN a duplicate template name THEN the system SHALL log `*** Non Fatal errror: Template ` followed by the name and ` defined more than once in screen definitions file` and ignore the duplicate.
+The system SHALL add each template with its name (empty string if absent) and its url (empty string if none). WHEN a template name is already defined THEN the system SHALL log `*** Non Fatal errror: Template ` followed by the name and ` defined more than once in screen definitions file` and ignore the duplicate.
 
-#### Scenario: LDG-L2-10-008 holds
-ID: SWHJ9-R-0307.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Templates are registered by name with a url. Duplicates are logged and ignored.
-- **THEN** the system satisfies: add each template element whose name is not already defined, with the name from its name attribute (empty string if absent) and the url from its url subtag (empty string if none). GIVEN a duplicate template name THEN the system SHALL log `*** Non Fatal errror: Template ` followed by the name and ` defined more than once in screen definitions file` and ignore the duplicate.
+#### Scenario: Duplicate template
+- **GIVEN** two templates named `main`
+- **WHEN** loaded
+- **THEN** the message is logged and the first is kept
 
-### Requirement: add a parameter for each child named [LDG-L2-10-009]
+#### Scenario: Missing url
+- **GIVEN** a template without url
+- **WHEN** loaded
+- **THEN** its url is an empty string
+
+### Requirement: Load screen parameters [LDG-L2-10-009]
 ID: SWHJ9-R-0308
 Recovered from: LDG-L2-10-009
-The system SHALL add a parameter for each child named parameter that is an element with a key not yet seen. GIVEN a duplicate key THEN the system SHALL log `*** Non Fatal errror: Parameter ` followed by the key and ` is defined more than once`, and keep the first. The system SHALL set the direct flag to true WHEN the direct attribute equals `true`, and otherwise to false.
+The system SHALL add each screen parameter with a key not seen before in that screen. WHEN a key repeats THEN the system SHALL log `*** Non Fatal errror: Parameter ` followed by the key and ` is defined more than once` and keep the first. A parameter SHALL be direct WHEN its direct attribute equals `true`, and otherwise not.
 
-#### Scenario: LDG-L2-10-009 holds
-ID: SWHJ9-R-0308.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Parameters are registered by key. Duplicates are logged and the first is kept. A parameter is direct only when its direct attribute is true.
-- **THEN** the system satisfies: add a parameter for each child named parameter that is an element with a key not yet seen. GIVEN a duplicate key THEN the system SHALL log `*** Non Fatal errror: Parameter ` followed by the key and ` is defined more than once`, and keep the first. The system SHALL set the direct flag to true WHEN the direct attribute equals `true`, and otherwise to false.
+#### Scenario: Duplicate key
+- **GIVEN** two parameters with key `body`
+- **WHEN** loaded
+- **THEN** the message is logged and the first is kept
 
-### Requirement: return the value of the first child [LDG-L2-10-010]
+#### Scenario: Direct flag
+- **GIVEN** a parameter with direct `true` and one without
+- **WHEN** loaded
+- **THEN** the first is direct and the second is not
+
+### Requirement: Empty element value in screen definitions [LDG-L2-10-010]
 ID: SWHJ9-R-0309
 Recovered from: LDG-L2-10-010
-The system SHALL return the value of the first child of a matching child WHEN that value is non-null, and otherwise an empty string. GIVEN a matching child with no first child THEN the system SHALL fail with a NullPointerException.
+WHEN an element of the screen definitions has content THEN its value SHALL be that content, and when it has no content its value SHALL be an empty string, without failure.
 
-#### Scenario: LDG-L2-10-010 holds
-ID: SWHJ9-R-0309.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A subtag's text is read, or an empty string if none. A matching child with no content causes an error.
-- **THEN** the system satisfies: return the value of the first child of a matching child WHEN that value is non-null, and otherwise an empty string. GIVEN a matching child with no first child THEN the system SHALL fail with a NullPointerException.
+#### Scenario: With content
+- **GIVEN** an element with text
+- **WHEN** read
+- **THEN** the text is returned
 
-### Requirement: return the first text of a matching [LDG-L2-10-012]
+#### Scenario: Empty element
+- **GIVEN** an element without content
+- **WHEN** read
+- **THEN** an empty string is returned
+
+### Requirement: Empty subtag value in screen definitions [LDG-L2-10-012]
 ID: SWHJ9-R-0310
 Recovered from: LDG-L2-10-012
-The system SHALL return the first text of a matching subtag whose first child has a non-null value, and otherwise an empty string. GIVEN a matching subtag with no first child THEN the system SHALL fail with a NullPointerException.
+WHEN a matching subtag has text THEN its first text SHALL be returned, and when it has no content an empty string SHALL be returned, without failure.
 
-#### Scenario: LDG-L2-10-012 holds
-ID: SWHJ9-R-0310.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A subtag's text is read, or an empty string if none. A matching subtag with no content causes an error.
-- **THEN** the system satisfies: return the first text of a matching subtag whose first child has a non-null value, and otherwise an empty string. GIVEN a matching subtag with no first child THEN the system SHALL fail with a NullPointerException.
+#### Scenario: With text
+- **GIVEN** a subtag with text
+- **WHEN** read
+- **THEN** the text is returned
 
-### Requirement: return the value of the first child [LDG-L2-10-013]
+#### Scenario: Empty subtag
+- **GIVEN** a subtag without content
+- **WHEN** read
+- **THEN** an empty string is returned
+
+### Requirement: Reject empty default template [LDG-L2-10-013]
 ID: SWHJ9-R-0311
 Recovered from: LDG-L2-10-013
-The system SHALL return the value of the first child of the element with the tag name WHEN that value is non-null, and otherwise an empty string. GIVEN a default-template element that is empty or absent THEN the system SHALL use the empty string as the default template.
+The system SHALL read the value of a named element as its content, or an empty string when it has none. WHEN the default template is absent or empty THEN the system SHALL log `Default Template not Defined` and reject the screen definitions.
 
-#### Scenario: LDG-L2-10-013 holds
-ID: SWHJ9-R-0311.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A tag's text is read, or an empty string if none. An empty or missing default template becomes an empty string.
-- **THEN** the system satisfies: return the value of the first child of the element with the tag name WHEN that value is non-null, and otherwise an empty string. GIVEN a default-template element that is empty or absent THEN the system SHALL use the empty string as the default template.
+#### Scenario: Empty default template
+- **GIVEN** an empty default template element
+- **WHEN** definitions are loaded
+- **THEN** `Default Template not Defined` is logged and the definitions are rejected
 
-### Requirement: split a catalog search query on whitespace [LDG-L3-4-001]
+### Requirement: Search items by keywords, case-insensitively on any database [LDG-L3-4-001]
 ID: SWHJ9-R-1288
 Recovered from: LDG-L3-4-001
-The system SHALL split a catalog search query on whitespace into a set of keywords so that duplicate tokens collapse. GIVEN the query yields no keywords WHEN searching THEN the system SHALL return the empty page without querying. The system SHALL bind the locale string as the first parameter, then the lower-cased keywords each wrapped in `%` three times in sequence, once per section, giving a case-insensitive contains match.
+The system SHALL split a catalog search query on whitespace into distinct keywords, so that repeated words count once. WHEN there are no keywords, the system SHALL return an empty page without querying the database. Otherwise the system SHALL return the items of the requested locale whose name, category id or description contains any keyword, ignoring letter case, so that the same query returns the same results whichever database is used.
 
-#### Scenario: LDG-L3-4-001 holds
-ID: SWHJ9-R-1288.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Search words are split on spaces, duplicates ignored. No words gives an empty result with no database query. Matching is case-insensitive and finds words contained anywhere in the text.
-- **THEN** the system satisfies: split a catalog search query on whitespace into a set of keywords so that duplicate tokens collapse. GIVEN the query yields no keywords WHEN searching THEN the system SHALL return the empty page without querying. The system SHALL bind the locale string as the first parameter, then the lower-cased keywords each wrapped in `%` three times in sequence, once per section, giving a case-insensitive contains match.
+#### Scenario: Case-insensitive match
+- **GIVEN** an item named `Bulldog` in en_US
+- **WHEN** the query `BULL` is searched
+- **THEN** the item is found
 
-### Requirement: build the search SQL from fragments 0, [LDG-L3-4-002]
-ID: SWHJ9-R-0329
-Recovered from: LDG-L3-4-002
-The system SHALL build the search SQL from fragments 0, 1, (2 repeated keywords-1 times), 3, (4 repeated keywords-1 times), 5, (6 repeated keywords-1 times), 7, where fragments 1, 3, 5 and 7 appear once. The keyword-count greater-than-zero test is always true once keywords exist, so the branch is redundant. The system SHALL execute the statement with a scroll-insensitive read-only result set.
+#### Scenario: Duplicate words
+- **GIVEN** the query `dog dog`
+- **WHEN** it is searched
+- **THEN** the result equals that of the query `dog`
 
-#### Scenario: LDG-L3-4-002 holds
-ID: SWHJ9-R-0329.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The search query is assembled from fixed pieces, repeated per extra keyword, and read as a scrollable read-only result.
-- **THEN** the system satisfies: build the search SQL from fragments 0, 1, (2 repeated keywords-1 times), 3, (4 repeated keywords-1 times), 5, (6 repeated keywords-1 times), 7, where fragments 1, 3, 5 and 7 appear once. The keyword-count greater-than-zero test is always true once keywords exist, so the branch is redundant. The system SHALL execute the statement with a scroll-insensitive read-only result set.
+#### Scenario: No keywords
+- **GIVEN** a query of only spaces
+- **WHEN** it is searched
+- **THEN** an empty page is returned
 
-### Requirement: start >= 0 and the row at [LDG-L3-4-003]
+### Requirement: Return a page of search results [LDG-L3-4-003]
 ID: SWHJ9-R-0330
 Recovered from: LDG-L3-4-003
-GIVEN start >= 0 and the row at start+1 exists WHEN searching THEN the system SHALL return a page of items with trimmed fields, with start and hasNext, reading at least one row and continuing while more rows exist and the remaining count after decrement is above 0, so a count <= 0 still returns one item; hasNext reflects whether a further row exists, and is false if count is exhausted exactly at the final row. OTHERWISE the system SHALL return the empty page. The result set, statement and connection SHALL be closed only on the success path.
+WHEN items are searched and the start position is 0 or more and a result exists at that position, the system SHALL return a page holding the matching items with their text fields trimmed, the start position, and whether a further result exists. The page SHALL hold at most the requested number of items, and exactly that many when enough results exist. WHEN the requested number of items is zero or less, or the start is negative, or no result exists at the start, the system SHALL return an empty page.
 
-#### Scenario: LDG-L3-4-003 holds
-ID: SWHJ9-R-0330.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A search returns a page of items from the start position; at least one item is returned even if the requested count is zero or negative. Otherwise it returns an empty page.
-- **THEN** the system satisfies: GIVEN start >= 0 and the row at start+1 exists WHEN searching THEN the system SHALL return a page of items with trimmed fields, with start and hasNext, reading at least one row and continuing while more rows exist and the remaining count after decrement is above 0, so a count <= 0 still returns one item; hasNext reflects whether a further row exists, and is false if count is exhausted exactly at the final row. OTHERWISE the system SHALL return the empty page. The result set, statement and connection SHALL be closed only on the success path.
+#### Scenario: Page of requested size
+- **GIVEN** five matching items
+- **WHEN** a page of 2 items is requested from start 0
+- **THEN** 2 items are returned and a further result is reported
 
-### Requirement: a SQLException occurs during search THEN the [LDG-L3-4-004]
-ID: SWHJ9-R-0331
-Recovered from: LDG-L3-4-004
-WHEN a SQLException occurs during search THEN the system SHALL throw a catalog system exception with message `SQLException: ` followed by the SQL exception message. The connection, statement and result set SHALL NOT be closed on error; they are closed only on success.
+#### Scenario: Last page ends exactly
+- **GIVEN** five matching items
+- **WHEN** a page of 2 items is requested from start 3
+- **THEN** 2 items are returned and no further result is reported
 
-#### Scenario: LDG-L3-4-004 holds
-ID: SWHJ9-R-0331.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A database error during search is reported with the prefix `SQLException: `; resources are not released on failure.
-- **THEN** the system satisfies: WHEN a SQLException occurs during search THEN the system SHALL throw a catalog system exception with message `SQLException: ` followed by the SQL exception message. The connection, statement and result set SHALL NOT be closed on error; they are closed only on success.
+#### Scenario: Zero count
+- **GIVEN** matching items exist
+- **WHEN** a page of 0 items is requested
+- **THEN** the page is empty
 
-### Requirement: the category query returns a first row [LDG-L3-4-005]
+#### Scenario: Start beyond results
+- **GIVEN** five matching items
+- **WHEN** a page is requested from start 9
+- **THEN** the page is empty
+
+### Requirement: Get a category with database error reporting [LDG-L3-4-005]
 ID: SWHJ9-R-1289
 Recovered from: LDG-L3-4-005
-GIVEN the category query returns a first row WHEN getting a category THEN the system SHALL return a category with the given id and the name and description from the row; OTHERWISE it SHALL return null. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+The system SHALL return the category with the given id and its name and description WHEN the query finds it, and nothing otherwise. WHEN a database error occurs, the system SHALL fail with a catalog system error whose message is `SQLException: ` followed by the database message.
 
-#### Scenario: LDG-L3-4-005 holds
-ID: SWHJ9-R-1289.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A category is returned with its name and description, or nothing if not found. Database errors are reported with the prefix `SQLException: `.
-- **THEN** the system satisfies: GIVEN the category query returns a first row WHEN getting a category THEN the system SHALL return a category with the given id and the name and description from the row; OTHERWISE it SHALL return null. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+#### Scenario: Found
+- **GIVEN** an existing category
+- **WHEN** it is requested
+- **THEN** the category with its id, name and description is returned
 
-### Requirement: start >= 0 and row start+1 exists [LDG-L3-4-006]
-ID: SWHJ9-R-0332
-Recovered from: LDG-L3-4-006
-GIVEN start >= 0 and row start+1 exists WHEN listing categories THEN the system SHALL return a page of categories (id trimmed, name, description) up to count with hasNext; OTHERWISE an empty page. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message. The connection, statement and result set SHALL always be closed when work finishes or fails.
+#### Scenario: Missing
+- **GIVEN** no such category
+- **WHEN** it is requested
+- **THEN** nothing is returned
 
-#### Scenario: LDG-L3-4-006 holds
-ID: SWHJ9-R-0332.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Categories are listed in pages; database errors are reported with prefix `SQLException: `; resources are always released.
-- **THEN** the system satisfies: GIVEN start >= 0 and row start+1 exists WHEN listing categories THEN the system SHALL return a page of categories (id trimmed, name, description) up to count with hasNext; OTHERWISE an empty page. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message. The connection, statement and result set SHALL always be closed when work finishes or fails.
+#### Scenario: Database error
+- **GIVEN** the database reports `boom`
+- **WHEN** it is requested
+- **THEN** the request fails with `SQLException: boom`
 
-### Requirement: the product query returns a first row [LDG-L3-4-007]
+### Requirement: Get a product with database error reporting [LDG-L3-4-007]
 ID: SWHJ9-R-1290
 Recovered from: LDG-L3-4-007
-GIVEN the product query returns a first row WHEN getting a product THEN the system SHALL return a product with the given id, name and description; OTHERWISE null. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+The system SHALL return the product with the given id, its name and description WHEN the query finds it, and nothing otherwise. WHEN a database error occurs, the system SHALL fail with a catalog system error whose message is `SQLException: ` followed by the database message.
 
-#### Scenario: LDG-L3-4-007 holds
-ID: SWHJ9-R-1290.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A product is returned with name and description, or nothing if not found; database errors are reported.
-- **THEN** the system satisfies: GIVEN the product query returns a first row WHEN getting a product THEN the system SHALL return a product with the given id, name and description; OTHERWISE null. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+#### Scenario: Found
+- **GIVEN** an existing product
+- **WHEN** it is requested
+- **THEN** its id, name and description are returned
 
-### Requirement: start >= 0 and row start+1 exists [LDG-L3-4-008]
+#### Scenario: Missing
+- **GIVEN** no such product
+- **WHEN** it is requested
+- **THEN** nothing is returned
+
+#### Scenario: Database error
+- **GIVEN** the database reports `boom`
+- **WHEN** it is requested
+- **THEN** the request fails with `SQLException: boom`
+
+### Requirement: List the products of a category page by page [LDG-L3-4-008]
 ID: SWHJ9-R-1291
 Recovered from: LDG-L3-4-008
-GIVEN start >= 0 and row start+1 exists WHEN listing products of a category THEN the system SHALL return a page of products (id trimmed, name, description) up to count with hasNext; OTHERWISE an empty page. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+WHEN the start is 0 or more and a product exists at the start position, the system SHALL return a page of the products of the category with trimmed id, name and description, at most the requested count, and SHALL state whether more follow. Otherwise the system SHALL return an empty page. WHEN a database error occurs, the system SHALL fail with a catalog system error whose message is `SQLException: ` followed by the database message.
 
-#### Scenario: LDG-L3-4-008 holds
-ID: SWHJ9-R-1291.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Products are listed in pages; database errors are reported.
-- **THEN** the system satisfies: GIVEN start >= 0 and row start+1 exists WHEN listing products of a category THEN the system SHALL return a page of products (id trimmed, name, description) up to count with hasNext; OTHERWISE an empty page. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+#### Scenario: First page
+- **GIVEN** a category with 3 products
+- **WHEN** start 0 and count 2 are requested
+- **THEN** 2 products are returned and more are reported to follow
 
-### Requirement: the item query returns a first row [LDG-L3-4-009]
+#### Scenario: Beyond the end
+- **GIVEN** a category with 3 products
+- **WHEN** start 3 is requested
+- **THEN** the page is empty
+
+#### Scenario: Database error
+- **GIVEN** the database reports `boom`
+- **WHEN** a page is requested
+- **THEN** the request fails with `SQLException: boom`
+
+### Requirement: Get an item with database error reporting [LDG-L3-4-009]
 ID: SWHJ9-R-1292
 Recovered from: LDG-L3-4-009
-GIVEN the item query returns a first row WHEN getting an item THEN the system SHALL return an item built from the row with the supplied item id; OTHERWISE null. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+The system SHALL return the item with the supplied item id and its details WHEN the query finds it, and nothing otherwise. WHEN a database error occurs, the system SHALL fail with a catalog system error whose message is `SQLException: ` followed by the database message.
 
-#### Scenario: LDG-L3-4-009 holds
-ID: SWHJ9-R-1292.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** An item is returned or nothing if not found; database errors are reported.
-- **THEN** the system satisfies: GIVEN the item query returns a first row WHEN getting an item THEN the system SHALL return an item built from the row with the supplied item id; OTHERWISE null. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+#### Scenario: Found
+- **GIVEN** an existing item
+- **WHEN** it is requested with its item id
+- **THEN** the item with its details and that item id is returned
 
-### Requirement: start >= 0 and row start+1 exists [LDG-L3-4-010]
-ID: SWHJ9-R-0333
-Recovered from: LDG-L3-4-010
-GIVEN start >= 0 and row start+1 exists WHEN listing items of a product THEN the system SHALL return a page of items up to count with hasNext; OTHERWISE an empty page. Each item's product id SHALL be the supplied product id, not read from the row. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+#### Scenario: Missing
+- **GIVEN** no such item
+- **WHEN** it is requested
+- **THEN** nothing is returned
 
-#### Scenario: LDG-L3-4-010 holds
-ID: SWHJ9-R-0333.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Items of a product are listed in pages, each carrying the requested product id; database errors are reported.
-- **THEN** the system satisfies: GIVEN start >= 0 and row start+1 exists WHEN listing items of a product THEN the system SHALL return a page of items up to count with hasNext; OTHERWISE an empty page. Each item's product id SHALL be the supplied product id, not read from the row. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` plus the SQL message.
+#### Scenario: Database error
+- **GIVEN** the database reports `boom`
+- **WHEN** it is requested
+- **THEN** the request fails with `SQLException: boom`
 
-### Requirement: split the search query on whitespace into [LDG-L3-4-011]
+### Requirement: Search items by whitespace-separated keywords [LDG-L3-4-011]
 ID: SWHJ9-R-0334
 Recovered from: LDG-L3-4-011
-The system SHALL split the search query on whitespace into a set of keywords and, GIVEN none are found, return the empty page. The system SHALL bind parameter 0 as the locale string and each keyword wrapped in `%`, not lower-cased, in three consecutive slots per keyword (k1,k1,k1,k2,k2,k2), unlike the Cloudscape variant which binds the whole keyword list three times in sequence.
+The system SHALL split the search query on whitespace into keywords. WHEN no keywords are found, the system SHALL return an empty page. Otherwise the system SHALL match each keyword as a part of the text, ignoring letter case, in whichever database is used, so that the same query returns the same results.
 
-#### Scenario: LDG-L3-4-011 holds
-ID: SWHJ9-R-0334.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Search words are split on spaces; none gives an empty page. Each word is matched as contained text in three places, without lower-casing.
-- **THEN** the system satisfies: split the search query on whitespace into a set of keywords and, GIVEN none are found, return the empty page. The system SHALL bind parameter 0 as the locale string and each keyword wrapped in `%`, not lower-cased, in three consecutive slots per keyword (k1,k1,k1,k2,k2,k2), unlike the Cloudscape variant which binds the whole keyword list three times in sequence.
+#### Scenario: Empty query
+- **GIVEN** a query containing only spaces
+- **WHEN** items are searched
+- **THEN** an empty page is returned
 
-### Requirement: start >= 0 and row start+1 exists [LDG-L3-4-012]
+#### Scenario: Case does not matter
+- **GIVEN** an item whose name contains a word in capital letters
+- **WHEN** items are searched for that word in lower case
+- **THEN** the item is found
+
+#### Scenario: Any keyword matches
+- **GIVEN** one item matching only the first of two keywords
+- **WHEN** items are searched for both keywords
+- **THEN** that item is found
+
+### Requirement: Return a page of matching items [LDG-L3-4-012]
 ID: SWHJ9-R-0335
 Recovered from: LDG-L3-4-012
-GIVEN start >= 0 and row start+1 exists WHEN searching items THEN the system SHALL return a page of matching items up to count with hasNext, always returning at least one row even when count is 0 or negative, stopping after count items otherwise; OTHERWISE an empty page. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` followed by the SQL exception message, and the connection, statement and result set SHALL be closed afterwards.
+WHEN items matching a search are listed and the start is 0 or more and a result exists there, the system SHALL return a page of at most the requested number of items, exactly that many when enough results exist, and state whether more follow. WHEN the requested number of items is zero or less, or the start is negative, or no result exists at the start, the system SHALL return an empty page. WHEN a database error occurs, the system SHALL report it with the message `SQLException: ` followed by the database message and release all database resources.
 
-#### Scenario: LDG-L3-4-012 holds
-ID: SWHJ9-R-0335.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Search results are paged, with at least one row when the start exists; database errors are reported with prefix `SQLException: ` and resources are released.
-- **THEN** the system satisfies: GIVEN start >= 0 and row start+1 exists WHEN searching items THEN the system SHALL return a page of matching items up to count with hasNext, always returning at least one row even when count is 0 or negative, stopping after count items otherwise; OTHERWISE an empty page. The statement SHALL be printed when TRACE is on. WHEN a SQLException occurs THEN the system SHALL throw a catalog system exception with message `SQLException: ` followed by the SQL exception message, and the connection, statement and result set SHALL be closed afterwards.
+#### Scenario: Positive count
+- **GIVEN** four matching items
+- **WHEN** a page of 3 items is requested from start 0
+- **THEN** 3 items are returned and more are reported to follow
 
-### Requirement: , WHEN the catalog SQL tool is [LDG-L3-5-001]
+#### Scenario: Count zero
+- **GIVEN** matching items exist
+- **WHEN** a page of 0 items is requested
+- **THEN** the page is empty
+
+#### Scenario: Database error
+- **GIVEN** the database fails
+- **WHEN** a search page is requested
+- **THEN** the error message starts with `SQLException: ` and resources are released
+
+### Requirement: Catalog SQL tool prints statements and validates its arguments [LDG-L3-5-001]
 ID: SWHJ9-R-1293
 Recovered from: LDG-L3-5-001
-The system SHALL, WHEN the catalog SQL tool is started with at most `2` command-line arguments, build the catalog data access from the first argument (file name) and second argument (database type) and print the SQL statements. It SHALL print the get-category, get-categories, get-product, get-products, get-item and get-items statements with sample parameters `FR_fr`, `Chien`, `Caniche`, `Medor`. It SHALL then print, for each keyword (`Chien`, `Chat`, `Poisson`), the search-items statement with locale `FR_fr` followed by the keyword twice, and then exit with `0`.
+WHEN the catalog SQL tool is started with exactly 2 arguments, a file name and a database type, it SHALL print the statements for getting a category, categories, a product, products, an item and items using fixed sample values (a French locale and the sample names of a category, a product and an item), then print the item search statement for that locale with each of three sample keywords, and exit with 0. WHEN the number of arguments is not exactly 2, the tool SHALL print the usage message `[file-name] [database-type]` and exit with 1. The tool SHALL exit with 2 only for a genuine runtime error.
 
-#### Scenario: LDG-L3-5-001 holds
-ID: SWHJ9-R-1293.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The catalog SQL print tool prints all catalog queries with sample French-locale values and a search query per keyword, then exits successfully.
-- **THEN** the system satisfies: , WHEN the catalog SQL tool is started with at most `2` command-line arguments, build the catalog data access from the first argument (file name) and second argument (database type) and print the SQL statements. It SHALL print the get-category, get-categories, get-product, get-products, get-item and get-items statements with sample parameters `FR_fr`, `Chien`, `Caniche`, `Medor`. It SHALL then print, for each keyword (`Chien`, `Chat`, `Poisson`), the search-items statement with locale `FR_fr` followed by the keyword twice, and then exit with `0`.
+#### Scenario: Two arguments
+- **GIVEN** a valid statements file and database type
+- **WHEN** the tool is started with both
+- **THEN** the statements are printed with the sample values and the three sample keywords, and it exits with 0
 
-### Requirement: , WHEN any exception occurs, print the [LDG-L3-5-002]
+#### Scenario: One argument
+- **GIVEN** only a file name
+- **WHEN** the tool is started
+- **THEN** it prints `[file-name] [database-type]` and exits with 1
+
+#### Scenario: No arguments
+- **GIVEN** no arguments
+- **WHEN** the tool is started
+- **THEN** it prints `[file-name] [database-type]` and exits with 1
+
+#### Scenario: Runtime error
+- **GIVEN** a statements file that cannot be read
+- **WHEN** the tool is started with 2 arguments
+- **THEN** it exits with 2
+
+### Requirement: Catalog SQL tool arguments and exit codes [LDG-L3-5-002]
 ID: SWHJ9-R-2827
 Recovered from: LDG-L3-5-002
-The system SHALL, WHEN any exception occurs, print the stack trace and exception to error output and exit with `2`. GIVEN fewer than 2 arguments (0 or 1), WHEN the second or first argument is accessed THEN the resulting index error SHALL be caught, the stack trace printed and exit be `2`, not the usage message. WHEN more than 2 arguments are given THEN the system SHALL print `Usage: ` + class name + ` [file-name] [databas-type]` to error output and exit with `1`. The search-items parameters SHALL be an array of size 1 + 2*keywords: index 0 `FR_fr`, then each keyword (`Chien`, `Chat`, `Poisson`) at positions 2i+1 and 2i+2.
+The catalog SQL tool SHALL accept exactly 2 arguments, a file name and a database type. WHEN the number of arguments is not exactly 2, it SHALL print the usage message `[file-name] [database-type]` to the error output and exit with 1. WHEN a genuine runtime error occurs, it SHALL print the stack trace and the error to the error output and exit with 2. The tool SHALL print the item search statement for a French locale once for each of the three sample keywords `Chien`, `Chat` and `Poisson`.
 
-#### Scenario: LDG-L3-5-002 holds
-ID: SWHJ9-R-2827.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Errors exit with 2; too many arguments print usage and exit 1; too few arguments cause an error exit 2 rather than usage. Search parameters are locale then each keyword twice.
-- **THEN** the system satisfies: , WHEN any exception occurs, print the stack trace and exception to error output and exit with `2`. GIVEN fewer than 2 arguments (0 or 1), WHEN the second or first argument is accessed THEN the resulting index error SHALL be caught, the stack trace printed and exit be `2`, not the usage message. WHEN more than 2 arguments are given THEN the system SHALL print `Usage: ` + class name + ` [file-name] [databas-type]` to error output and exit with `1`. The search-items parameters SHALL be an array of size 1 + 2*keywords: index 0 `FR_fr`, then each keyword (`Chien`, `Chat`, `Poisson`) at positions 2i+1 and 2i+2.
+#### Scenario: No arguments
+- **GIVEN** the tool is started without arguments
+- **WHEN** it runs
+- **THEN** it prints the usage message to the error output and exits with 1
 
-### Requirement: treat a request whose screen name is [LDG-L3-11-001]
-ID: SWHJ9-R-1283
-Recovered from: LDG-L3-11-001
-The system SHALL treat a request whose screen name is `PREVIOUS` as a request to redisplay the previous screen.
+#### Scenario: One argument
+- **GIVEN** the tool is started with one argument
+- **WHEN** it runs
+- **THEN** it prints the usage message and exits with 1
 
-#### Scenario: LDG-L3-11-001 holds
-ID: SWHJ9-R-1283.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A request for the pseudo screen PREVIOUS redisplays the previous screen.
-- **THEN** the system satisfies: treat a request whose screen name is `PREVIOUS` as a request to redisplay the previous screen.
+#### Scenario: Three arguments
+- **GIVEN** the tool is started with three arguments
+- **WHEN** it runs
+- **THEN** it prints the usage message and exits with 1
 
-### Requirement: handle POST and GET requests identically with [LDG-L3-11-005]
-ID: SWHJ9-R-1287
-Recovered from: LDG-L3-11-005
-The system SHALL handle POST and GET requests identically with the same processing.
+#### Scenario: Runtime error
+- **GIVEN** the tool is started with 2 arguments and the file cannot be read
+- **WHEN** it runs
+- **THEN** it prints the stack trace and error to the error output and exits with 2
 
-#### Scenario: LDG-L3-11-005 holds
-ID: SWHJ9-R-1287.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** POST and GET behave the same.
-- **THEN** the system satisfies: handle POST and GET requests identically with the same processing.
+#### Scenario: Search statements for sample keywords
+- **GIVEN** the tool is started with a valid file name and database type
+- **WHEN** it runs
+- **THEN** it prints one item search statement for a French locale for each of Chien, Chat and Poisson
 
-### Requirement: remove the current-URL attribute from the session [LDG-L3-11-006]
+### Requirement: Choose locale and screen for each request [LDG-L3-11-006]
 ID: SWHJ9-R-2866
 Recovered from: LDG-L3-11-006
-The system SHALL remove the current-URL attribute from the session at the start of each request. The system SHALL use request parameter `locale` in preference to the session locale, and SHALL use the default locale WHEN none is given or no screens are loaded for the resolved locale. The system SHALL derive the screen from the request URI and create a session if absent.
+The system SHALL forget the remembered current address of the user's session at the start of each request. The system SHALL use the locale given in the request in preference to the session locale, and SHALL use the default locale when none is given or no screens are loaded for the resolved locale. The system SHALL derive the screen from the request address and create a session if none exists.
 
-#### Scenario: LDG-L3-11-006 holds
-ID: SWHJ9-R-2866.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Each request clears the stored current URL, picks the locale (parameter, then session, then default) and derives the screen from the URI.
-- **THEN** the system satisfies: remove the current-URL attribute from the session at the start of each request. The system SHALL use request parameter `locale` in preference to the session locale, and SHALL use the default locale WHEN none is given or no screens are loaded for the resolved locale. The system SHALL derive the screen from the request URI and create a session if absent.
+#### Scenario: Locale in request
+- **GIVEN** the session locale is en_US
+- **WHEN** a request gives ja_JP
+- **THEN** the screen is shown in ja_JP
 
-### Requirement: take the screen name as the text [LDG-L3-11-007]
+#### Scenario: No locale
+- **GIVEN** no locale in the request or session
+- **WHEN** a request is made
+- **THEN** the default locale is used
+
+#### Scenario: No session
+- **GIVEN** a request without a session
+- **WHEN** it is processed
+- **THEN** a session is created
+
+### Requirement: Work out the requested screen from the address [LDG-L3-11-007]
 ID: SWHJ9-R-0324
 Recovered from: LDG-L3-11-007
-The system SHALL take the screen name as the text between the last `/` and the last `.` of the request URI. GIVEN the URI has no such dot, WHEN processed, THEN the screen name is null and a NullPointerException is thrown unhandled. WHEN the screen name equals `PREVIOUS`, the system SHALL take the screen name from the session's previous-screen value with the part from the last `.` removed, only if a dot exists at index greater than 0; otherwise the name remains `PREVIOUS`. GIVEN no previous screen is stored, THEN a NullPointerException occurs.
+The system SHALL take the screen name from the text between the last slash and the last dot of the request address. WHEN the screen name is `PREVIOUS`, the system SHALL take the name from the previously shown screen remembered for the user's session, with the extension (the part from the last dot) removed, only when a dot exists after the first character; otherwise the name stays `PREVIOUS`. WHEN the address has no extension, or `PREVIOUS` is requested while no previous screen is remembered, the system SHALL treat the request as an unknown screen, without failing, and show the screen-not-found message for it.
 
-#### Scenario: LDG-L3-11-007 holds
-ID: SWHJ9-R-0324.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The screen name comes from the URI; PREVIOUS is replaced by the stored previous screen. Missing pieces cause unhandled errors.
-- **THEN** the system satisfies: take the screen name as the text between the last `/` and the last `.` of the request URI. GIVEN the URI has no such dot, WHEN processed, THEN the screen name is null and a NullPointerException is thrown unhandled. WHEN the screen name equals `PREVIOUS`, the system SHALL take the screen name from the session's previous-screen value with the part from the last `.` removed, only if a dot exists at index greater than 0; otherwise the name remains `PREVIOUS`. GIVEN no previous screen is stored, THEN a NullPointerException occurs.
+#### Scenario: Name between slash and dot
+- **GIVEN** a request address whose last part is a name followed by an extension
+- **WHEN** the request is handled
+- **THEN** the screen name is the text before the extension
 
-### Requirement: , WHEN PREVIOUS is requested and parameter [LDG-L3-11-008]
+#### Scenario: Previous screen requested
+- **GIVEN** a previous screen with an extension is remembered for the session
+- **WHEN** a user requests `PREVIOUS`
+- **THEN** that screen, without its extension, is shown again
+
+#### Scenario: No extension
+- **GIVEN** a request address whose last part has no extension
+- **WHEN** the request is handled
+- **THEN** the request is treated as an unknown screen and no failure occurs
+
+#### Scenario: Previous requested with nothing remembered
+- **GIVEN** no previous screen is remembered
+- **WHEN** a user requests `PREVIOUS`
+- **THEN** the request is treated as an unknown screen and no failure occurs
+
+### Requirement: Restore saved data when the previous screen is shown [LDG-L3-11-008]
 ID: SWHJ9-R-0325
 Recovered from: LDG-L3-11-008
-The system SHALL, WHEN PREVIOUS is requested and parameter caching is enabled, put the saved parameters into the request parameter map; GIVEN no saved map, THEN a NullPointerException occurs, and an UnsupportedOperationException is possible on a locked map. The system SHALL, WHEN PREVIOUS is requested and attribute caching is enabled, set the saved attributes on the request overwriting same-named ones; GIVEN none saved, THEN a NullPointerException occurs.
+WHEN the previous screen is requested and the system is set to remember request parameters, the system SHALL make the saved parameters available to the page through a separate copy or request attribute and SHALL NOT modify the original request parameters. WHEN the previous screen is requested and the system is set to remember request attributes, the system SHALL set the saved attributes on the request, replacing any attribute of the same name. WHEN nothing was saved, the request SHALL continue without them and without failing.
 
-#### Scenario: LDG-L3-11-008 holds
-ID: SWHJ9-R-0325.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Redisplaying the previous screen restores its cached parameters and attributes.
-- **THEN** the system satisfies: , WHEN PREVIOUS is requested and parameter caching is enabled, put the saved parameters into the request parameter map; GIVEN no saved map, THEN a NullPointerException occurs, and an UnsupportedOperationException is possible on a locked map. The system SHALL, WHEN PREVIOUS is requested and attribute caching is enabled, set the saved attributes on the request overwriting same-named ones; GIVEN none saved, THEN a NullPointerException occurs.
+#### Scenario: Saved parameters offered as a copy
+- **GIVEN** parameter remembering is on and parameters were saved
+- **WHEN** the previous screen is requested
+- **THEN** the page can read the saved parameters and the original request parameters are unchanged
 
-### Requirement: , WHEN a non-PREVIOUS request arrives, save [LDG-L3-11-009]
+#### Scenario: Saved attributes override
+- **GIVEN** attribute remembering is on and a saved attribute shares a name with a current one
+- **WHEN** the previous screen is requested
+- **THEN** the saved attribute value is the one on the request
+
+#### Scenario: Nothing saved
+- **GIVEN** nothing was saved
+- **WHEN** the previous screen is requested
+- **THEN** the screen is shown normally without an error
+
+### Requirement: Remember the screen last shown [LDG-L3-11-009]
 ID: SWHJ9-R-0326
 Recovered from: LDG-L3-11-009
-The system SHALL, WHEN a non-PREVIOUS request arrives, save the previous screen (screen name plus extension) regardless of caching flags, and copy parameters only when parameter caching is enabled. The system SHALL save request attributes in the session as previous attributes WHEN a normal screen is requested and attribute caching is enabled.
+WHEN a user requests a screen other than the previous screen, the system SHALL remember the requested screen name with its extension as the previous screen for the user's session, always. The system SHALL also remember the request parameters only when remembering parameters is switched on, and the request attributes only when remembering attributes is switched on.
 
-#### Scenario: LDG-L3-11-009 holds
-ID: SWHJ9-R-0326.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Normal requests remember the screen, and optionally its parameters and attributes.
-- **THEN** the system satisfies: , WHEN a non-PREVIOUS request arrives, save the previous screen (screen name plus extension) regardless of caching flags, and copy parameters only when parameter caching is enabled. The system SHALL save request attributes in the session as previous attributes WHEN a normal screen is requested and attribute caching is enabled.
+#### Scenario: Previous screen always saved
+- **GIVEN** both remembering settings are off
+- **WHEN** a user requests a screen named with an extension
+- **THEN** that name with its extension is remembered as the previous screen
 
-### Requirement: , WHEN the screen is null in [LDG-L3-11-010]
+#### Scenario: Parameters saved only when on
+- **GIVEN** parameter remembering is on
+- **WHEN** a user requests a screen with parameters
+- **THEN** the parameters are remembered; with it off they are not
+
+#### Scenario: Attributes saved only when on
+- **GIVEN** attribute remembering is on
+- **WHEN** a user requests a normal screen
+- **THEN** the request attributes are remembered; with it off they are not
+
+### Requirement: Fall back to the default language and report unknown screens [LDG-L3-11-010]
 ID: SWHJ9-R-0327
 Recovered from: LDG-L3-11-010
-The system SHALL, WHEN the screen is null in the locale definitions, fall back to the default locale screens and log `Screen not Found loading default from `; GIVEN the default locale has no definitions loaded, THEN a NullPointerException occurs. The system SHALL set the current screen attribute whenever a screen is found, forward only if the template is non-null, and output nothing (empty response) if the template is null. The system SHALL, WHEN the screen is not found even in the default locale, respond with content type `text/html;charset=8859_1` and text `<font size=+4>Error:</font><br>Definition for screen <name> not found`.
+WHEN a screen is not defined for the user's language, the system SHALL use the screen of the default language and log `Screen not Found loading default from `. WHEN the default language has no screen definitions loaded, the system SHALL log the configuration problem and show the same screen-not-found message as for any unknown screen. WHEN the screen is not defined even in the default language, the system SHALL answer with content type `text/html;charset=8859_1` and the text `<font size=+4>Error:</font><br>Definition for screen <name> not found`, with the screen name in place of `<name>`. WHEN a screen is found but names no template, the system SHALL answer with an empty response.
 
-#### Scenario: LDG-L3-11-010 holds
-ID: SWHJ9-R-0327.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Unknown screens fall back to default locale; if still missing an error page is shown; a screen without template gives an empty response.
-- **THEN** the system satisfies: , WHEN the screen is null in the locale definitions, fall back to the default locale screens and log `Screen not Found loading default from `; GIVEN the default locale has no definitions loaded, THEN a NullPointerException occurs. The system SHALL set the current screen attribute whenever a screen is found, forward only if the template is non-null, and output nothing (empty response) if the template is null. The system SHALL, WHEN the screen is not found even in the default locale, respond with content type `text/html;charset=8859_1` and text `<font size=+4>Error:</font><br>Definition for screen <name> not found`.
+#### Scenario: Fall back to default language
+- **GIVEN** a screen defined only for the default language
+- **WHEN** a user in another language requests it
+- **THEN** the default-language screen is shown and the fallback is logged
 
-### Requirement: perform the forward to the template inside [LDG-L3-11-011]
+#### Scenario: Unknown screen
+- **GIVEN** a screen defined in no language
+- **WHEN** it is requested
+- **THEN** the response has content type `text/html;charset=8859_1` and the text `<font size=+4>Error:</font><br>Definition for screen <name> not found`
+
+#### Scenario: Default language not loaded
+- **GIVEN** the default language has no screen definitions
+- **WHEN** an unknown screen is requested
+- **THEN** the not-found message is shown and the configuration problem is logged
+
+#### Scenario: No template
+- **GIVEN** a screen without a template
+- **WHEN** it is requested
+- **THEN** the response is empty
+
+### Requirement: Show screens within a transaction [LDG-L3-11-011]
 ID: SWHJ9-R-0328
 Recovered from: LDG-L3-11-011
-The system SHALL perform the forward to the template inside a user transaction; GIVEN it cannot be started, THEN the stack trace is printed and the forward proceeds without a transaction. The system SHALL commit the started transaction after the forward, even if the forward threw, and only print commit failures. GIVEN the forward throws, THEN the exception propagates after the commit attempt and the transaction is committed, not rolled back.
+The system SHALL show each screen within a transaction. WHEN the transaction cannot be started or cannot be committed, the system SHALL log the failure and answer with an error response. WHEN rendering the screen fails, the system SHALL roll the transaction back, not commit it, and report the failure.
 
-#### Scenario: LDG-L3-11-011 holds
-ID: SWHJ9-R-0328.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Page forwarding runs in a transaction that is always committed, never rolled back.
-- **THEN** the system satisfies: perform the forward to the template inside a user transaction; GIVEN it cannot be started, THEN the stack trace is printed and the forward proceeds without a transaction. The system SHALL commit the started transaction after the forward, even if the forward threw, and only print commit failures. GIVEN the forward throws, THEN the exception propagates after the commit attempt and the transaction is committed, not rolled back.
+#### Scenario: Successful render commits
+- **GIVEN** a screen renders without error
+- **WHEN** a user requests it
+- **THEN** the work is committed and the screen is shown
 
-### Requirement: , WHEN a locale string is set, [LDG-L5-4-003]
-ID: SWHJ9-R-1306
-Recovered from: LDG-L5-4-003
-The system SHALL, WHEN a locale string is set, convert it to a locale using the locale parser.
+#### Scenario: Render failure rolls back
+- **GIVEN** rendering the screen fails
+- **WHEN** a user requests it
+- **THEN** the transaction is rolled back and the user gets an error response
 
-#### Scenario: LDG-L5-4-003 holds
-ID: SWHJ9-R-1306.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Locale text is converted to a locale.
-- **THEN** the system satisfies: , WHEN a locale string is set, convert it to a locale using the locale parser.
+#### Scenario: Transaction cannot start
+- **GIVEN** no transaction can be started
+- **WHEN** a user requests a screen
+- **THEN** the failure is logged and the user gets an error response
 
-### Requirement: , WHEN a count string is set, [LDG-L5-4-004]
+### Requirement: Use a default page size when none is valid [LDG-L5-4-004]
 ID: SWHJ9-R-1307
 Recovered from: LDG-L5-4-004
-The system SHALL, WHEN a count string is set, parse it as an integer, with default count `2`. GIVEN a null or non-numeric string, THEN an unchecked exception is raised and not handled.
+WHEN the requested page size is missing or not a positive whole number, the system SHALL use the default page size of 2 and still show the page, without an error. WHEN it is a positive whole number, the system SHALL use it.
 
-#### Scenario: LDG-L5-4-004 holds
-ID: SWHJ9-R-1307.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Count is parsed as a number, default 2; bad input raises an unhandled error.
-- **THEN** the system satisfies: , WHEN a count string is set, parse it as an integer, with default count `2`. GIVEN a null or non-numeric string, THEN an unchecked exception is raised and not handled.
+#### Scenario: Page size missing
+- **GIVEN** a catalog page request without a page size
+- **WHEN** the page is requested
+- **THEN** the page is shown with 2 entries per page and no error
 
-### Requirement: , WHEN a start string is set [LDG-L5-4-005]
+#### Scenario: Page size not a number
+- **GIVEN** a catalog page request with the page size `abc`
+- **WHEN** the page is requested
+- **THEN** the page is shown with 2 entries per page and no error
+
+#### Scenario: Page size zero or negative
+- **GIVEN** a catalog page request with the page size 0 or -3
+- **WHEN** the page is requested
+- **THEN** the page is shown with 2 entries per page and no error
+
+#### Scenario: Valid page size
+- **GIVEN** a catalog page request with the page size 4
+- **WHEN** the page is requested
+- **THEN** the page holds up to 4 entries
+
+### Requirement: Start from the first result when the start is invalid [LDG-L5-4-005]
 ID: SWHJ9-R-1308
 Recovered from: LDG-L5-4-005
-The system SHALL, WHEN a start string is set and not null, parse it as an integer; WHEN it is null, reset start to `0`. GIVEN a non-numeric string, THEN an unchecked exception is raised.
+WHEN the requested start position is missing, negative or not a whole number, the system SHALL start from the first result and still show the page, without an error. WHEN it is a whole number of 0 or more, the system SHALL start there.
 
-#### Scenario: LDG-L5-4-005 holds
-ID: SWHJ9-R-1308.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Start is parsed as a number, or reset to 0 when null; non-numeric input raises an error.
-- **THEN** the system satisfies: , WHEN a start string is set and not null, parse it as an integer; WHEN it is null, reset start to `0`. GIVEN a non-numeric string, THEN an unchecked exception is raised.
+#### Scenario: Start missing
+- **GIVEN** a catalog page request without a start position
+- **WHEN** the page is requested
+- **THEN** the page starts at the first result and no error is shown
 
-### Requirement: , WHEN a search is requested (bean-set [LDG-L5-4-006]
+#### Scenario: Start not a number
+- **GIVEN** a catalog page request with the start position `xyz`
+- **WHEN** the page is requested
+- **THEN** the page starts at the first result and no error is shown
+
+#### Scenario: Start negative
+- **GIVEN** a catalog page request with the start position -5
+- **WHEN** the page is requested
+- **THEN** the page starts at the first result and no error is shown
+
+#### Scenario: Valid start
+- **GIVEN** a catalog with at least 5 results and a request with the start position 2
+- **WHEN** the page is requested
+- **THEN** the page starts at the third result
+
+### Requirement: Search items by keywords and locale [LDG-L5-4-006]
 ID: SWHJ9-R-1309
 Recovered from: LDG-L5-4-006
-The system SHALL, WHEN a search is requested (bean-set or explicit parameters), search via the data access object in fast-lane mode (obtained lazily from the factory when not held), otherwise via the catalog EJB; the explicit-parameter form SHALL convert the locale string first.
+The system SHALL, WHEN a search is requested with keywords, a start, a count and a locale, return the matching items of that locale as a page. WHEN the locale is given as text, the system SHALL convert it to a locale first. The result SHALL be the same however the catalog data is read.
 
-#### Scenario: LDG-L5-4-006 holds
-ID: SWHJ9-R-1309.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Searches use direct data access or the catalog EJB depending on mode.
-- **THEN** the system satisfies: , WHEN a search is requested (bean-set or explicit parameters), search via the data access object in fast-lane mode (obtained lazily from the factory when not held), otherwise via the catalog EJB; the explicit-parameter form SHALL convert the locale string first.
+#### Scenario: Search with locale given as text
+- **GIVEN** items exist whose text contains `Chien` in locale fr_FR
+- **WHEN** a search for `Chien` is requested with the locale text `fr_FR`
+- **THEN** the matching items of locale fr_FR are returned
 
-### Requirement: , WHEN categories are requested, use the [LDG-L5-4-008]
+#### Scenario: Search with locale already a locale
+- **GIVEN** the same items
+- **WHEN** the search is requested with a locale value
+- **THEN** the same items are returned
+
+### Requirement: List categories for a locale [LDG-L5-4-008]
 ID: SWHJ9-R-1311
 Recovered from: LDG-L5-4-008
-The system SHALL, WHEN categories are requested, use the data access object (lazily created) in fast-lane mode, otherwise the catalog EJB; the no-argument form SHALL use the bean-set start, count and locale.
+The system SHALL, WHEN categories are requested, return a page of categories for the given start, count and locale. WHEN none of these are given, the system SHALL use the start, count and locale that were set earlier for the request, otherwise start 0, count 2 and no locale.
 
-#### Scenario: LDG-L5-4-008 holds
-ID: SWHJ9-R-1311.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Category listing uses direct access or the EJB by mode.
-- **THEN** the system satisfies: , WHEN categories are requested, use the data access object (lazily created) in fast-lane mode, otherwise the catalog EJB; the no-argument form SHALL use the bean-set start, count and locale.
+#### Scenario: Categories with explicit values
+- **GIVEN** five categories exist
+- **WHEN** categories are requested with start 1, count 2 and locale en_US
+- **THEN** the second and third categories are returned with an indication that more follow
 
-### Requirement: , WHEN products of a category are [LDG-L5-4-009]
+#### Scenario: Categories with values set earlier
+- **GIVEN** start 0, count 2 and locale en_US were set for the request
+- **WHEN** categories are requested without values
+- **THEN** the first two categories of locale en_US are returned
+
+### Requirement: List products of a category for a locale [LDG-L5-4-009]
 ID: SWHJ9-R-1312
 Recovered from: LDG-L5-4-009
-The system SHALL, WHEN products of a category are requested, use the data access object (lazily created) in fast-lane mode, otherwise the catalog EJB; the no-argument form SHALL use the bean-set category id, start, count and locale.
+The system SHALL, WHEN the products of a category are requested, return a page of the products of that category for the given start, count and locale. WHEN these values are not given, the system SHALL use the category id, start, count and locale that were set earlier for the request.
 
-#### Scenario: LDG-L5-4-009 holds
-ID: SWHJ9-R-1312.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Product listing uses direct access or the EJB by mode.
-- **THEN** the system satisfies: , WHEN products of a category are requested, use the data access object (lazily created) in fast-lane mode, otherwise the catalog EJB; the no-argument form SHALL use the bean-set category id, start, count and locale.
+#### Scenario: Products with explicit values
+- **GIVEN** a category with 3 products exists
+- **WHEN** its products are requested with start 0, count 2 and locale en_US
+- **THEN** the first two products are returned with an indication that more follow
 
-### Requirement: , WHEN items of a product are [LDG-L5-4-010]
+#### Scenario: Products with values set earlier
+- **GIVEN** a category id, start, count and locale were set for the request
+- **WHEN** products are requested without values
+- **THEN** the page for those set values is returned
+
+### Requirement: List items of a product for a locale [LDG-L5-4-010]
 ID: SWHJ9-R-1313
 Recovered from: LDG-L5-4-010
-The system SHALL, WHEN items of a product are requested, use the data access object (lazily created) in fast-lane mode, otherwise the catalog EJB; the no-argument form SHALL use the bean-set product id, start, count and locale.
+The system SHALL, WHEN the items of a product are requested, return a page of the items of that product for the given start, count and locale. WHEN these values are not given, the system SHALL use the product id, start, count and locale that were set earlier for the request.
 
-#### Scenario: LDG-L5-4-010 holds
-ID: SWHJ9-R-1313.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Item listing uses direct access or the EJB by mode.
-- **THEN** the system satisfies: , WHEN items of a product are requested, use the data access object (lazily created) in fast-lane mode, otherwise the catalog EJB; the no-argument form SHALL use the bean-set product id, start, count and locale.
+#### Scenario: Items with explicit values
+- **GIVEN** a product with 3 items exists
+- **WHEN** its items are requested with start 0, count 2 and locale en_US
+- **THEN** the first two items are returned with an indication that more follow
 
-### Requirement: , WHEN a single item is requested, [LDG-L5-4-011]
+#### Scenario: Items with values set earlier
+- **GIVEN** a product id, start, count and locale were set for the request
+- **WHEN** items are requested without values
+- **THEN** the page for those set values is returned
+
+### Requirement: Show a single item for a locale [LDG-L5-4-011]
 ID: SWHJ9-R-1314
 Recovered from: LDG-L5-4-011
-The system SHALL, WHEN a single item is requested, use the data access object (lazily created) in fast-lane mode, otherwise the catalog EJB; overloads SHALL take the bean-set item id and locale, a Locale, or a locale string.
+The system SHALL, WHEN a single item is requested, return the item for the given item id and locale. The locale MAY be given as a locale or as text, which the system SHALL convert; WHEN item id and locale are not given, the system SHALL use those set earlier for the request.
 
-#### Scenario: LDG-L5-4-011 holds
-ID: SWHJ9-R-1314.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Single item lookup uses direct access or the EJB by mode.
-- **THEN** the system satisfies: , WHEN a single item is requested, use the data access object (lazily created) in fast-lane mode, otherwise the catalog EJB; overloads SHALL take the bean-set item id and locale, a Locale, or a locale string.
+#### Scenario: Locale given as text
+- **GIVEN** an item exists in locale ja_JP
+- **WHEN** the item is requested with its id and the locale text `ja_JP`
+- **THEN** the item with its Japanese details is returned
 
-### Requirement: , WHEN a locale string is null, [LDG-L5-4-013]
+#### Scenario: Values set earlier
+- **GIVEN** an item id and locale were set for the request
+- **WHEN** the item is requested without values
+- **THEN** the item for those values is returned
+
+### Requirement: Turn a language code into a locale [LDG-L5-4-013]
 ID: SWHJ9-R-0337
 Recovered from: LDG-L5-4-013
-The system SHALL, WHEN a locale string is null, give a null locale; `default` (case-insensitive) give the JVM default locale; a string without `_` give a null locale; a single-underscore string give a locale of language and country. GIVEN a string with two or more underscores, country stays null and variant is never set, so the locale constructor throws NullPointerException uncaught. The branch returning a null locale when length is not greater than the underscore index never executes. WHEN setLocale gets an unrecognised string (null, no underscore), the locale SHALL be set to null and passed to catalog calls without error.
+The system SHALL accept language codes made of a language, a country and an optional variant separated by underscores. A code `default` (any letter case) SHALL give the system's default locale. WHEN the code is missing, empty of structure, or not recognised, the system SHALL use the default language and SHALL NOT fail. A code with one underscore SHALL give language and country; a code with two underscores SHALL give language, country and variant.
 
-#### Scenario: LDG-L5-4-013 holds
-ID: SWHJ9-R-0337.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Locale parsing rules and their gaps.
-- **THEN** the system satisfies: , WHEN a locale string is null, give a null locale; `default` (case-insensitive) give the JVM default locale; a string without `_` give a null locale; a single-underscore string give a locale of language and country. GIVEN a string with two or more underscores, country stays null and variant is never set, so the locale constructor throws NullPointerException uncaught. The branch returning a null locale when length is not greater than the underscore index never executes. WHEN setLocale gets an unrecognised string (null, no underscore), the locale SHALL be set to null and passed to catalog calls without error.
+#### Scenario: Language and country
+- **GIVEN** the code `ja_JP`
+- **WHEN** it is turned into a locale
+- **THEN** the language is `ja` and the country `JP`
 
-### Requirement: , WHEN the helper is created with [LDG-L5-4-014]
+#### Scenario: Variant
+- **GIVEN** the code `en_US_POSIX`
+- **WHEN** it is turned into a locale
+- **THEN** language `en`, country `US` and variant `POSIX` are used and nothing fails
+
+#### Scenario: Missing code
+- **GIVEN** no code
+- **WHEN** it is turned into a locale
+- **THEN** the default language is used
+
+#### Scenario: Unrecognised code
+- **GIVEN** the code `xx`
+- **WHEN** it is turned into a locale
+- **THEN** the default language is used without an error
+
+### Requirement: Default catalog request values [LDG-L5-4-014]
 ID: SWHJ9-R-0338
 Recovered from: LDG-L5-4-014
-The system SHALL, WHEN the helper is created with no values set, default search query, category id, product id and item id to empty, start to `0`, count to `2`, and locale to null.
+WHEN a catalog request is made with no values given, the system SHALL use an empty search query, empty category id, product id and item id, start 0, a count of 2, and no locale.
 
-#### Scenario: LDG-L5-4-014 holds
-ID: SWHJ9-R-0338.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Default helper values.
-- **THEN** the system satisfies: , WHEN the helper is created with no values set, default search query, category id, product id and item id to empty, start to `0`, count to `2`, and locale to null.
+#### Scenario: Nothing given
+- **GIVEN** a catalog request with no values
+- **WHEN** it is processed
+- **THEN** the search query and ids are empty, start is 0, count is 2 and no locale is set
 
-### Requirement: , WHEN a change locale event occurs, [LDG-L9-1-009]
+### Requirement: Remember a changed locale for the user and the cart [LDG-L9-1-009]
 ID: SWHJ9-R-1315
 Recovered from: LDG-L9-1-009
-The system SHALL, WHEN a change locale event occurs, store the locale in the state machine and set the locale on the shopping cart.
+The system SHALL, WHEN a user changes the locale, remember the chosen locale for the user and apply it to the user's shopping cart.
 
-#### Scenario: LDG-L9-1-009 holds
-ID: SWHJ9-R-1315.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Changing locale remembers it in the session state and on the cart.
-- **THEN** the system satisfies: , WHEN a change locale event occurs, store the locale in the state machine and set the locale on the shopping cart.
+#### Scenario: Locale change reaches cart
+- **GIVEN** a user with a shopping cart
+- **WHEN** the user changes the locale to ja_JP
+- **THEN** later pages are shown in ja_JP and the cart uses ja_JP
 
 ### Requirement: list categories for a requested locale with [PS-CATALOGB-REQU-0001]
 ID: SWHJ9-R-1316
@@ -3278,27 +3862,45 @@ ID: SWHJ9-R-1319.01
 - **WHEN** A single product can be shown with name and description in the shopper's language.
 - **THEN** the system satisfies: return one product's `name` and `descn` for a given locale and `productid`.
 
-### Requirement: return one item for a given locale [PS-CATALOGB-REQU-0005]
+### Requirement: Show one item for a locale [PS-CATALOGB-REQU-0005]
 ID: SWHJ9-R-0027
 Recovered from: PS-CATALOGB-REQU-0005
-The system SHALL return one item for a given locale and `itemid` with `catid`, `productid`, product `name`, `image`, `descn`, `attr1` to `attr5`, `listprice` and `unitcost`, taking the product name from the product details of the same locale as the item details.
+The system SHALL return one item for a given locale and item id with its category id, product id, product name, image location, description, attributes 1 to 5, list price and unit cost. The product name SHALL be the name of the product in the same locale as the item details.
 
-#### Scenario: PS-CATALOGB-REQU-0005 holds
-ID: SWHJ9-R-0027.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A single item is shown with its picture, description, attributes and price in the shopper's language.
-- **THEN** the system satisfies: return one item for a given locale and `itemid` with `catid`, `productid`, product `name`, `image`, `descn`, `attr1` to `attr5`, `listprice` and `unitcost`, taking the product name from the product details of the same locale as the item details.
+#### Scenario: Item returned with product name
+- **GIVEN** item EST-1 has en_US item details and its product has en_US name Angelfish
+- **WHEN** the item is requested for locale en_US
+- **THEN** the result holds category id, product id, name Angelfish, image, description, attributes, list price and unit cost
 
-### Requirement: list the items of a product for [PS-CATALOGB-REQU-0006]
+#### Scenario: Name follows the locale
+- **GIVEN** the product has name Angelfish in en_US and a different name in ja_JP
+- **WHEN** the item is requested for locale ja_JP
+- **THEN** the product name is the ja_JP name
+
+#### Scenario: Unknown item
+- **GIVEN** no item with the id exists
+- **WHEN** it is requested
+- **THEN** no item is returned
+
+### Requirement: List the items of a product in a stable order [PS-CATALOGB-REQU-0006]
 ID: SWHJ9-R-0028
 Recovered from: PS-CATALOGB-REQU-0006
-The system SHALL list the items of a product for a given locale and `productid` with `catid`, `name`, `itemid`, `image`, `descn`, `attr1` to `attr5`, `listprice` and `unitcost`; no ordering is specified.
+The system SHALL list the items of a product for a given locale and product id, each with category id, product name, item id, image location, description, attributes 1 to 5, list price and unit cost, in a stable and documented order: by item id ascending.
 
-#### Scenario: PS-CATALOGB-REQU-0006 holds
-ID: SWHJ9-R-0028.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Shoppers see the items of a product, with price and attributes, in their language.
-- **THEN** the system satisfies: list the items of a product for a given locale and `productid` with `catid`, `name`, `itemid`, `image`, `descn`, `attr1` to `attr5`, `listprice` and `unitcost`; no ordering is specified.
+#### Scenario: Items sorted by item id
+- **GIVEN** a product has items EST-3, EST-1 and EST-2
+- **WHEN** its items are listed for a locale
+- **THEN** they are returned in the order EST-1, EST-2, EST-3
+
+#### Scenario: Same order on repeat
+- **GIVEN** the same product
+- **WHEN** the items are listed twice
+- **THEN** both lists are in identical order
+
+#### Scenario: Fields present
+- **GIVEN** a product with one item
+- **WHEN** its items are listed
+- **THEN** the entry holds category id, name, item id, image, description, attributes 1 to 5, list price and unit cost
 
 ### Requirement: search items for a given locale by [PS-CATALOGB-BUSI-0001]
 ID: SWHJ9-R-0339
@@ -3311,245 +3913,342 @@ ID: SWHJ9-R-0339.01
 - **WHEN** A search finds items whose product name, category or description contains any of the typed words, in the shopper's language.
 - **THEN** the system satisfies: search items for a given locale by matching, case-insensitively with `like`, each search term against the product `name`, the `catid` and the item `descn`; a term matches when any of the three matches, and the terms are combined with `or`.
 
-### Requirement: Screen main display (PS-CATALOGB-SCRE-0001) [PS-CATALOGB-SCRE-0001]
+### Requirement: Show the welcome page [PS-CATALOGB-SCRE-0001]
 ID: SWHJ9-R-0341
 Recovered from: PS-CATALOGB-SCRE-0001
-The system SHALL provide a screen `main` titled `Welcome to the BluePrints Petstore` in `en_US`, `ようこそ` in `ja_JP` and `欢迎您` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist, advicebanner.
+The system SHALL provide the welcome page titled `Welcome to the BluePrints Petstore` in `en_US`, `ようこそ` in `ja_JP` and `欢迎您` in `zh_CN`. It SHALL be composed of a banner, a sidebar, a body, a footer, a my-list area and an advice banner, in the common page layout.
 
-#### Scenario: PS-CATALOGB-SCRE-0001 holds
-ID: SWHJ9-R-0341.01
-- **GIVEN** the `main` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: provide a screen `main` titled `Welcome to the BluePrints Petstore` in `en_US`, `ようこそ` in `ja_JP` and `欢迎您` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist, advicebanner.
+#### Scenario: English title
+- **GIVEN** the user's locale is `en_US`
+- **WHEN** the welcome page is shown
+- **THEN** the title is `Welcome to the BluePrints Petstore`
 
-### Requirement: Screen category display (PS-CATALOGB-SCRE-0002) [PS-CATALOGB-SCRE-0002]
+#### Scenario: Japanese title
+- **GIVEN** the user's locale is `ja_JP`
+- **WHEN** the welcome page is shown
+- **THEN** the title is `ようこそ`
+
+#### Scenario: Chinese title
+- **GIVEN** the user's locale is `zh_CN`
+- **WHEN** the welcome page is shown
+- **THEN** the title is `欢迎您` and all six areas are present
+
+### Requirement: Show the category page [PS-CATALOGB-SCRE-0002]
 ID: SWHJ9-R-0342
 Recovered from: PS-CATALOGB-SCRE-0002
-The system SHALL provide a screen `category` titled `Items` in `en_US`, `カテゴリ` in `ja_JP` and `宠物种类` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+The system SHALL provide the category page titled `Items` in `en_US`, `カテゴリ` in `ja_JP` and `宠物种类` in `zh_CN`. It SHALL be composed of a banner, a sidebar, a body, a footer and a my-list area.
 
-#### Scenario: PS-CATALOGB-SCRE-0002 holds
-ID: SWHJ9-R-0342.01
-- **GIVEN** the `category` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: provide a screen `category` titled `Items` in `en_US`, `カテゴリ` in `ja_JP` and `宠物种类` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+#### Scenario: English title
+- **GIVEN** the user's locale is `en_US`
+- **WHEN** the category page is shown
+- **THEN** the title is `Items`
 
-### Requirement: Screen product display (PS-CATALOGB-SCRE-0003) [PS-CATALOGB-SCRE-0003]
+#### Scenario: Japanese title
+- **GIVEN** the user's locale is `ja_JP`
+- **WHEN** the category page is shown
+- **THEN** the title is `カテゴリ`
+
+#### Scenario: Chinese title
+- **GIVEN** the user's locale is `zh_CN`
+- **WHEN** the category page is shown
+- **THEN** the title is `宠物种类` and the five areas are present
+
+### Requirement: Show the product page [PS-CATALOGB-SCRE-0003]
 ID: SWHJ9-R-0343
 Recovered from: PS-CATALOGB-SCRE-0003
-The system SHALL provide a screen `product` titled `Product` in `en_US`, `商品に相当するアイテム` in `ja_JP` and `产品系列` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+The system SHALL provide the product page titled `Product` in `en_US`, `商品に相当するアイテム` in `ja_JP` and `产品系列` in `zh_CN`. It SHALL be composed of a banner, a sidebar, a body, a footer and a my-list area.
 
-#### Scenario: PS-CATALOGB-SCRE-0003 holds
-ID: SWHJ9-R-0343.01
-- **GIVEN** the `product` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: provide a screen `product` titled `Product` in `en_US`, `商品に相当するアイテム` in `ja_JP` and `产品系列` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+#### Scenario: English title
+- **GIVEN** the user's locale is `en_US`
+- **WHEN** the product page is shown
+- **THEN** the title is `Product`
 
-### Requirement: Screen item display (PS-CATALOGB-SCRE-0004) [PS-CATALOGB-SCRE-0004]
+#### Scenario: Japanese title
+- **GIVEN** the user's locale is `ja_JP`
+- **WHEN** the product page is shown
+- **THEN** the title is `商品に相当するアイテム`
+
+#### Scenario: Chinese title
+- **GIVEN** the user's locale is `zh_CN`
+- **WHEN** the product page is shown
+- **THEN** the title is `产品系列` and the five areas are present
+
+### Requirement: Show the item page [PS-CATALOGB-SCRE-0004]
 ID: SWHJ9-R-0344
 Recovered from: PS-CATALOGB-SCRE-0004
-The system SHALL provide a screen `item` titled `Item` in `en_US`, `アイテム` in `ja_JP` and `详细产品` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+The system SHALL provide the item page titled `Item` in `en_US`, `アイテム` in `ja_JP` and `详细产品` in `zh_CN`. It SHALL be composed of a banner, a sidebar, a body, a footer and a my-list area.
 
-#### Scenario: PS-CATALOGB-SCRE-0004 holds
-ID: SWHJ9-R-0344.01
-- **GIVEN** the `item` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: provide a screen `item` titled `Item` in `en_US`, `アイテム` in `ja_JP` and `详细产品` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+#### Scenario: English title
+- **GIVEN** the user's locale is `en_US`
+- **WHEN** the item page is shown
+- **THEN** the title is `Item`
 
-### Requirement: Screen search display (PS-CATALOGB-SCRE-0005) [PS-CATALOGB-SCRE-0005]
+#### Scenario: Japanese title
+- **GIVEN** the user's locale is `ja_JP`
+- **WHEN** the item page is shown
+- **THEN** the title is `アイテム`
+
+#### Scenario: Chinese title
+- **GIVEN** the user's locale is `zh_CN`
+- **WHEN** the item page is shown
+- **THEN** the title is `详细产品` and the five areas are present
+
+### Requirement: Show the search page [PS-CATALOGB-SCRE-0005]
 ID: SWHJ9-R-0345
 Recovered from: PS-CATALOGB-SCRE-0005
-The system SHALL provide a screen `search` titled `Search` in `en_US`, `検索` in `ja_JP` and `检索` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+The system SHALL provide the search page titled `Search` in `en_US`, `検索` in `ja_JP` and `检索` in `zh_CN`. It SHALL be composed of a banner, a sidebar, a body, a footer and a my-list area.
 
-#### Scenario: PS-CATALOGB-SCRE-0005 holds
-ID: SWHJ9-R-0345.01
-- **GIVEN** the `search` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: provide a screen `search` titled `Search` in `en_US`, `検索` in `ja_JP` and `检索` in `zh_CN`, composed of banner, sidebar, body and footer plus mylist.
+#### Scenario: English title
+- **GIVEN** the user's locale is `en_US`
+- **WHEN** the search page is shown
+- **THEN** the title is `Search`
 
-### Requirement: Screen general_error display (PS-CATALOGB-SCRE-0006) [PS-CATALOGB-SCRE-0006]
+#### Scenario: Japanese title
+- **GIVEN** the user's locale is `ja_JP`
+- **WHEN** the search page is shown
+- **THEN** the title is `検索`
+
+#### Scenario: Chinese title
+- **GIVEN** the user's locale is `zh_CN`
+- **WHEN** the search page is shown
+- **THEN** the title is `检索` and the five areas are present
+
+### Requirement: Show the general error page [PS-CATALOGB-SCRE-0006]
 ID: SWHJ9-R-0346
 Recovered from: PS-CATALOGB-SCRE-0006
-The system SHALL provide a screen `general_error` titled `General Error` in `en_US`, `General Error` in `ja_JP` and `一般错误` in `zh_CN`, composed of banner, sidebar, body and footer.
+The system SHALL provide the general error page titled `General Error` in `en_US`, `General Error` in `ja_JP` and `一般错误` in `zh_CN`. It SHALL be composed of a banner, a sidebar, a body and a footer.
 
-#### Scenario: PS-CATALOGB-SCRE-0006 holds
-ID: SWHJ9-R-0346.01
-- **GIVEN** the `general_error` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: provide a screen `general_error` titled `General Error` in `en_US`, `General Error` in `ja_JP` and `一般错误` in `zh_CN`, composed of banner, sidebar, body and footer.
+#### Scenario: English title
+- **GIVEN** the user's locale is `en_US`
+- **WHEN** the general error page is shown
+- **THEN** the title is `General Error`
 
-### Requirement: render every screen with the template `/template.jsp` [PS-CATALOGB-REQU-0007]
+#### Scenario: Japanese title
+- **GIVEN** the user's locale is `ja_JP`
+- **WHEN** the general error page is shown
+- **THEN** the title is `General Error`
+
+#### Scenario: Chinese title
+- **GIVEN** the user's locale is `zh_CN`
+- **WHEN** the general error page is shown
+- **THEN** the title is `一般错误` and the four areas are present
+
+### Requirement: Render every screen in the common page layout by default [PS-CATALOGB-REQU-0007]
 ID: SWHJ9-R-0340
 Recovered from: PS-CATALOGB-REQU-0007
-The system SHALL render every screen with the template `/template.jsp` unless a screen names another.
+The system SHALL render every screen in the common page layout unless the definition of that screen names a different layout.
 
-#### Scenario: PS-CATALOGB-REQU-0007 holds
-ID: SWHJ9-R-0340.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** All pages share one common page layout.
-- **THEN** the system satisfies: render every screen with the template `/template.jsp` unless a screen names another.
+#### Scenario: Screen names no layout
+- **GIVEN** a screen whose definition names no layout
+- **WHEN** the screen is requested
+- **THEN** the page is shown in the common page layout
 
-### Requirement: the request `changelocale.do` is made THEN the [PS-CATALOGB-WORK-0001]
-ID: SWHJ9-R-0347
-Recovered from: PS-CATALOGB-WORK-0001
-WHEN the request `changelocale.do` is made THEN the system SHALL process a change-locale event and then use the client-state flow handler to choose the next screen.
+#### Scenario: Screen names its own layout
+- **GIVEN** a screen whose definition names another layout
+- **WHEN** the screen is requested
+- **THEN** the page is shown in that other layout and not in the common one
 
-#### Scenario: PS-CATALOGB-WORK-0001 holds
-ID: SWHJ9-R-0347.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The shopper can switch language and return to where they were.
-- **THEN** the system satisfies: WHEN the request `changelocale.do` is made THEN the system SHALL process a change-locale event and then use the client-state flow handler to choose the next screen.
-
-### Requirement: a general failure occurs WHEN the failure [PS-CATALOGB-BUSI-0002]
+### Requirement: Show the general error page on a general failure [PS-CATALOGB-BUSI-0002]
 ID: SWHJ9-R-2828
 Recovered from: PS-CATALOGB-BUSI-0002
-GIVEN a general failure occurs WHEN the failure is raised THEN the system SHALL show the screen `error`.
+The system SHALL, WHEN a general failure occurs while handling a request, show the general error page.
 
-#### Scenario: PS-CATALOGB-BUSI-0002 holds
-ID: SWHJ9-R-2828.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** If a general failure occurs, the shopper is shown the matching error page.
-- **THEN** the system satisfies: GIVEN a general failure occurs WHEN the failure is raised THEN the system SHALL show the screen `error`.
+#### Scenario: General failure
+- **GIVEN** a request during which a general failure occurs
+- **WHEN** the failure is raised
+- **THEN** the general error page is shown
 
-### Requirement: Screen HELP display (WAF-SCR-SCREEN-0013) [WAF-SCR-SCREEN-0013]
+### Requirement: Show the help page [WAF-SCR-SCREEN-0013]
 ID: SWHJ9-R-0358
 Recovered from: WAF-SCR-SCREEN-0013
-The system SHALL provide the screen `HELP` with the page title `Help`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide a help page with the page title `Help`, composed of a banner, a top index, a body, a footer and a developer annotation panel.
 
-#### Scenario: WAF-SCR-SCREEN-0013 holds
-ID: SWHJ9-R-0358.01
-- **GIVEN** the `HELP` screen is part of the storefront
-- **WHEN** the screen is requested and displayed
-- **THEN** the system satisfies: provide the screen `HELP` with the page title `Help`, composed from the template parts banner, top index, body, footer and a developer annotation panel.
+#### Scenario: Help page content
+- **GIVEN** a user
+- **WHEN** the help page is shown
+- **THEN** the title is `Help` and the banner, top index, body, footer and developer annotation panel are present
 
-### Requirement: render every storefront screen in one common [WAF-TPL-REQ-0001]
-ID: SWHJ9-R-0359
-Recovered from: WAF-TPL-REQ-0001
-The system SHALL render every storefront screen in one common page template, composed from the screen's named parts.
-
-#### Scenario: WAF-TPL-REQ-0001 holds
-ID: SWHJ9-R-0359.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** All storefront pages share one common page layout.
-- **THEN** the system satisfies: render every storefront screen in one common page template, composed from the screen's named parts.
-
-### Requirement: show the screens `MAIN`, `SEARCH`, `CATEGORY`, `PRODUCT`, [WAF-NAV-REQ-0002]
+### Requirement: Reach storefront screens at fixed addresses without sign-in [WAF-NAV-REQ-0002]
 ID: SWHJ9-R-0350
 Recovered from: WAF-NAV-REQ-0002
-The system SHALL show the screens `MAIN`, `SEARCH`, `CATEGORY`, `PRODUCT`, `CATALOG`, `ERROR`, `HELP` and `PRODUCT_DETAILS` at the addresses `/main`, `/search`, `/category`, `/product`, `/catalog`, `/error`, `/help` and `/productdetails` respectively, without requiring sign-in.
+The system SHALL show the main screen at `/main`, search at `/search`, category at `/category`, product at `/product`, catalog at `/catalog`, error at `/error`, help at `/help` and product details at `/productdetails`, and SHALL NOT require the user to sign in for any of them.
 
-#### Scenario: WAF-NAV-REQ-0002 holds
-ID: SWHJ9-R-0350.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Shoppers can open the main, search, category, product, catalog, error, help and product detail pages without signing in.
-- **THEN** the system satisfies: show the screens `MAIN`, `SEARCH`, `CATEGORY`, `PRODUCT`, `CATALOG`, `ERROR`, `HELP` and `PRODUCT_DETAILS` at the addresses `/main`, `/search`, `/category`, `/product`, `/catalog`, `/error`, `/help` and `/productdetails` respectively, without requiring sign-in.
+#### Scenario: Address shows its screen
+- **GIVEN** a user who is not signed in
+- **WHEN** the user requests `/help`
+- **THEN** the help screen is shown
 
-### Requirement: a request at `/language` WHEN it is [WAF-LNG-WF-0001]
+#### Scenario: No sign-in
+- **GIVEN** a user who is not signed in
+- **WHEN** the user requests `/productdetails`
+- **THEN** the product details screen is shown without asking for sign-in
+
+### Requirement: Show the main screen at the language address [WAF-LNG-WF-0001]
 ID: SWHJ9-R-0348
 Recovered from: WAF-LNG-WF-0001
-GIVEN a request at `/language` WHEN it is processed THEN the system SHALL run a language handler and show the screen `MAIN`.
+WHEN a user requests the address `/language`, the system SHALL show the main screen.
 
-#### Scenario: WAF-LNG-WF-0001 holds
-ID: SWHJ9-R-0348.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** Choosing a language returns the shopper to the main page.
-- **THEN** the system satisfies: GIVEN a request at `/language` WHEN it is processed THEN the system SHALL run a language handler and show the screen `MAIN`.
+#### Scenario: Language address
+- **GIVEN** a user
+- **WHEN** the user requests `/language`
+- **THEN** the main screen is shown
 
-### Requirement: offer the storefront screens in `en_US` and [WAF-LOC-REQ-0001]
+### Requirement: Offer the storefront in English and Japanese [WAF-LOC-REQ-0001]
 ID: SWHJ9-R-0349
 Recovered from: WAF-LOC-REQ-0001
-The system SHALL offer the storefront screens in `en_US` and `ja_JP`, each from its own screen definition file.
+The system SHALL offer the storefront screens in the locales `en_US` and `ja_JP`, with the screen texts of each locale kept separate from the other.
 
-#### Scenario: WAF-LOC-REQ-0001 holds
-ID: SWHJ9-R-0349.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The shop is available in English (US) and Japanese.
-- **THEN** the system satisfies: offer the storefront screens in `en_US` and `ja_JP`, each from its own screen definition file.
+#### Scenario: English storefront
+- **GIVEN** the user's locale is `en_US`
+- **WHEN** a storefront screen is shown
+- **THEN** its texts are the English ones
 
-### Requirement: a request at `changelocale.do` WHEN it is [WAF-LOC-WF-0002]
+#### Scenario: Japanese storefront
+- **GIVEN** the user's locale is `ja_JP`
+- **WHEN** a storefront screen is shown
+- **THEN** its texts are the Japanese ones
+
+### Requirement: Change the locale from a request [WAF-LOC-WF-0002]
 ID: SWHJ9-R-2880
 Recovered from: WAF-LOC-WF-0002
-GIVEN a request at `changelocale.do` WHEN it is processed THEN the system SHALL change the locale and show `locale_change_success.screen`; and a request at `changeclientchachelinklocale.do` SHALL use the same action and a client-state flow handler.
+WHEN a request is made at `changelocale.do`, the system SHALL change the user's locale and show the locale change confirmation page. A request at `changeclientchachelinklocale.do` SHALL do the same and choose the next page from the state carried by the client.
 
-#### Scenario: WAF-LOC-WF-0002 holds
-ID: SWHJ9-R-2880.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** A locale-change request changes the shop language and shows a confirmation page.
-- **THEN** the system satisfies: GIVEN a request at `changelocale.do` WHEN it is processed THEN the system SHALL change the locale and show `locale_change_success.screen`; and a request at `changeclientchachelinklocale.do` SHALL use the same action and a client-state flow handler.
+#### Scenario: Change locale
+- **GIVEN** a user on any page
+- **WHEN** the user requests `changelocale.do` with a locale
+- **THEN** the locale changes and the confirmation page is shown
 
-### Requirement: the general-failure exception of the framework WHEN [WAF-ERR-REQ-0002]
-ID: SWHJ9-R-2879
-Recovered from: WAF-ERR-REQ-0002
-GIVEN the general-failure exception of the framework WHEN raised THEN the system SHALL show `error.screen`.
+#### Scenario: Client state variant
+- **GIVEN** a page carrying client state
+- **WHEN** the user requests `changeclientchachelinklocale.do`
+- **THEN** the locale changes and the next page is chosen from that state
 
-#### Scenario: WAF-ERR-REQ-0002 holds
-ID: SWHJ9-R-2879.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** An unexpected failure shows an error page.
-- **THEN** the system satisfies: GIVEN the general-failure exception of the framework WHEN raised THEN the system SHALL show `error.screen`.
-
-### Requirement: offer the catalog in locales `en_US,ja_JP,zh_CN` with [CONF-CATALOG-BROWSING-REQ-0001]
+### Requirement: Catalog languages and page size [CONF-CATALOG-BROWSING-REQ-0001]
 ID: SWHJ9-R-0167
 Recovered from: CONF-CATALOG-BROWSING-REQ-0001
-The system SHALL offer the catalog in locales `en_US,ja_JP,zh_CN` with default locale `en_US`, and SHALL show `2` items per catalog page (`catalog.pageSize=2`).
+The system SHALL offer the catalog in the locales en_US, ja_JP and zh_CN, SHALL use en_US when no locale was chosen, and SHALL show 2 items per catalog page.
 
-#### Scenario: CONF-CATALOG-BROWSING-REQ-0001 holds
-ID: SWHJ9-R-0167.01
-- **GIVEN** the catalog-browsing capability is in operation
-- **WHEN** The storefront catalog is available in English (US), Japanese and Simplified Chinese, defaults to English (US), and lists two entries per page.
-- **THEN** the system satisfies: offer the catalog in locales `en_US,ja_JP,zh_CN` with default locale `en_US`, and SHALL show `2` items per catalog page (`catalog.pageSize=2`).
+#### Scenario: Default locale
+- **GIVEN** a visitor has chosen no locale
+- **WHEN** the visitor opens the catalog
+- **THEN** the catalog is shown in en_US
 
-### Requirement: store a `category` with a unique `catid` [DDL-DM-ENT-0001]
+#### Scenario: Offered locales
+- **GIVEN** any visitor
+- **WHEN** the visitor lists the available locales
+- **THEN** en_US, ja_JP and zh_CN are offered
+
+#### Scenario: Page size
+- **GIVEN** a product with 5 items
+- **WHEN** the first catalog page is shown
+- **THEN** 2 items are shown with a link to the next page
+
+### Requirement: Store categories with a unique id [DDL-DM-ENT-0001]
 ID: SWHJ9-R-0009
 Recovered from: DDL-DM-ENT-0001
-The system SHALL store a `category` with a unique `catid` of up to 10 characters (`char(10)`, `varchar2(10)` on Oracle), required.
+The system SHALL store each category with a mandatory category id of up to 10 characters, and no two categories SHALL have the same category id.
 
-#### Scenario: DDL-DM-ENT-0001 holds
-ID: SWHJ9-R-0009.01
-- **GIVEN** the data store of the catalog
-- **WHEN** catalog data is stored
-- **THEN** the system satisfies: store a `category` with a unique `catid` of up to 10 characters (`char(10)`, `varchar2(10)` on Oracle), required.
+#### Scenario: Store a category
+- **GIVEN** no category with id DOGS exists
+- **WHEN** a category with id DOGS is stored
+- **THEN** the category is saved
 
-### Requirement: store category details per category and locale, [DDL-DM-ENT-0002]
+#### Scenario: Refuse duplicate id
+- **GIVEN** a category with id DOGS exists
+- **WHEN** another category with id DOGS is stored
+- **THEN** the request is refused and only the first category remains
+
+#### Scenario: Refuse id that is too long or missing
+- **GIVEN** any state
+- **WHEN** a category is stored with an id of 11 characters or with no id
+- **THEN** the request is refused and nothing is saved
+
+### Requirement: Store category names per locale [DDL-DM-ENT-0002]
 ID: SWHJ9-R-0010
 Recovered from: DDL-DM-ENT-0002
-The system SHALL store category details per category and locale, keyed by (`catid`, `locale`), with `name` (max 80) and `locale` (max 10) required, `image` and `descn` (max 255) optional, and `catid` referencing `category`.
+The system SHALL store, for each category and locale, a mandatory name of up to 80 characters and an optional image location and description of up to 255 characters each. The locale is mandatory and at most 10 characters. The system SHALL refuse details for a category that does not exist.
 
-#### Scenario: DDL-DM-ENT-0002 holds
-ID: SWHJ9-R-0010.01
-- **GIVEN** the data store of the catalog
-- **WHEN** catalog data is stored
-- **THEN** the system satisfies: store category details per category and locale, keyed by (`catid`, `locale`), with `name` (max 80) and `locale` (max 10) required, `image` and `descn` (max 255) optional, and `catid` referencing `category`.
+#### Scenario: Store category details
+- **GIVEN** category DOGS exists
+- **WHEN** details with name Dogs are stored for locale en_US
+- **THEN** the details are saved and returned for DOGS in en_US
 
-### Requirement: store locale-specific item details in `item_details`, one [DDL2-DM-ENT-0002]
+#### Scenario: Different locale kept apart
+- **GIVEN** details for DOGS in en_US exist
+- **WHEN** details for DOGS in ja_JP are stored
+- **THEN** both exist and each is returned for its own locale
+
+#### Scenario: Refuse unknown category
+- **GIVEN** no category UNKNOWN exists
+- **WHEN** details are stored for UNKNOWN
+- **THEN** the request is refused and nothing is saved
+
+#### Scenario: Refuse missing name
+- **GIVEN** category DOGS exists
+- **WHEN** details are stored without a name
+- **THEN** the request is refused and nothing is saved
+
+### Requirement: Store item details per locale [DDL2-DM-ENT-0002]
 ID: SWHJ9-R-0001
 Recovered from: DDL2-DM-ENT-0002
-The system SHALL store locale-specific item details in `item_details`, one row per (`itemid`, `locale`), each requiring `listprice` decimal(10,2), `unitcost` decimal(10,2), `image` (up to 255 characters) and `descn` (up to 255 characters), with optional `attr1` to `attr5` (up to 80 characters each), and `itemid` SHALL reference an existing `item`.
+The system SHALL store, for each item and locale, one set of item details consisting of a mandatory list price and a mandatory unit cost (each a decimal amount of up to 10 digits with 2 fraction digits), a mandatory image location of up to 255 characters, a mandatory description of up to 255 characters, and up to five optional attributes (attribute 1 to attribute 5) of up to 80 characters each. The system SHALL refuse to store item details for an item that does not exist.
 
-#### Scenario: DDL2-DM-ENT-0002 holds
-ID: SWHJ9-R-0001.01
-- **GIVEN** the data store of the catalog
-- **WHEN** catalog data is stored
-- **THEN** the system satisfies: store locale-specific item details in `item_details`, one row per (`itemid`, `locale`), each requiring `listprice` decimal(10,2), `unitcost` decimal(10,2), `image` (up to 255 characters) and `descn` (up to 255 characters), with optional `attr1` to `attr5` (up to 80 characters each), and `itemid` SHALL reference an existing `item`.
+#### Scenario: Store details for an existing item
+- **GIVEN** an item exists
+- **WHEN** details are stored for that item in locale en_US with list price 10.50, unit cost 8.25, an image location, a description and no attributes
+- **THEN** the details are saved and can be read back for that item and locale
 
-### Requirement: store each product with a mandatory `productid` [DDL3-PRODUCT-0001]
+#### Scenario: One set of details per item and locale
+- **GIVEN** details exist for an item in locale en_US
+- **WHEN** details for the same item in locale ja_JP are stored
+- **THEN** both sets are kept and each is returned only for its own locale
+
+#### Scenario: Refuse details for an unknown item
+- **GIVEN** no item with the given id exists
+- **WHEN** details are stored for that item id
+- **THEN** the request is refused and nothing is saved
+
+#### Scenario: Refuse missing mandatory value
+- **GIVEN** an item exists
+- **WHEN** details are stored without a unit cost
+- **THEN** the request is refused and nothing is saved
+
+### Requirement: Store products within a category [DDL3-PRODUCT-0001]
 ID: SWHJ9-R-0012
 Recovered from: DDL3-PRODUCT-0001
-The system SHALL store each product with a mandatory `productid` (10 characters, unique) and a mandatory `catid` that references an existing category (`category.catid`).
+The system SHALL store each product with a mandatory product id of 10 characters that no other product has, and with a mandatory category id that refers to an existing category. The system SHALL refuse a product whose category does not exist.
 
-#### Scenario: DDL3-PRODUCT-0001 holds
-ID: SWHJ9-R-0012.01
-- **GIVEN** the data store of the catalog
-- **WHEN** catalog data is stored
-- **THEN** the system satisfies: store each product with a mandatory `productid` (10 characters, unique) and a mandatory `catid` that references an existing category (`category.catid`).
+#### Scenario: Store a product
+- **GIVEN** category FISH exists
+- **WHEN** product FI-SW-01 in category FISH is stored
+- **THEN** the product is saved
 
-### Requirement: store product descriptions per product and locale, [DDL3-PRODDET-0001]
+#### Scenario: Refuse duplicate product id
+- **GIVEN** product FI-SW-01 exists
+- **WHEN** another product with id FI-SW-01 is stored
+- **THEN** the request is refused
+
+#### Scenario: Refuse unknown category
+- **GIVEN** no category NONE exists
+- **WHEN** a product in category NONE is stored
+- **THEN** the request is refused and nothing is saved
+
+### Requirement: Store product descriptions per locale [DDL3-PRODDET-0001]
 ID: SWHJ9-R-0011
 Recovered from: DDL3-PRODDET-0001
-The system SHALL store product descriptions per product and locale, keyed by (`productid`, `locale`), with `productid` referencing an existing product, a mandatory `name` of at most 80 characters, and optional `image` and `descn` of at most 255 characters.
+The system SHALL store, for each product and locale, a mandatory name of at most 80 characters and an optional image location and description of at most 255 characters each. The system SHALL refuse a description for a product that does not exist.
 
-#### Scenario: DDL3-PRODDET-0001 holds
-ID: SWHJ9-R-0011.01
-- **GIVEN** the data store of the catalog
-- **WHEN** catalog data is stored
-- **THEN** the system satisfies: store product descriptions per product and locale, keyed by (`productid`, `locale`), with `productid` referencing an existing product, a mandatory `name` of at most 80 characters, and optional `image` and `descn` of at most 255 characters.
+#### Scenario: Store a product description
+- **GIVEN** product FI-SW-01 exists
+- **WHEN** a description with name Angelfish is stored for locale en_US
+- **THEN** it is saved and returned for that product and locale
 
+#### Scenario: Refuse unknown product
+- **GIVEN** no product XX-00 exists
+- **WHEN** a description is stored for XX-00
+- **THEN** the request is refused and nothing is saved
+
+#### Scenario: Refuse missing name
+- **GIVEN** product FI-SW-01 exists
+- **WHEN** a description is stored without a name
+- **THEN** the request is refused and nothing is saved

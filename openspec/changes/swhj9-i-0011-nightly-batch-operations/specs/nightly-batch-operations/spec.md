@@ -1,16 +1,29 @@
 ## ADDED Requirements
 
-### Requirement: Daily database backup
+### Requirement: Back up the database daily and prune old backups [SWHJ9-R-0663]
 ID: SWHJ9-R-0663
 Recovered from: BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0001
+The system SHALL run an online backup of the pet store database every day at 01:00 into a folder named `PetStoreDB_YYYYMMDD` (YYYYMMDD is the run date) under the backup directory, replacing any folder of the same day. The system SHALL delete backup folders named `PetStoreDB_*` that are older than the configured number of days to keep backups. WHEN the backup fails, the job SHALL log `FAILED: backup` and end with exit code `8`. On success it SHALL log `end OK backup=<folder>` and end with exit code `0`.
 
-The system SHALL run an online backup of the pet store database daily at 01:00 into a folder named `PetStoreDB_YYYYMMDD` (run date) under the backup directory, replacing any same-day folder, and SHALL delete backup folders `PetStoreDB_*` older than the configured keep-days. WHEN the backup fails THEN the job logs `FAILED: backup` and ends with code `8`; on success it logs `end OK backup=<folder>` and ends with code `0`.
+#### Scenario: Daily backup created
+- **GIVEN** the database is available
+- **WHEN** the backup job runs at 01:00
+- **THEN** a folder `PetStoreDB_<run date>` holding the backup exists under the backup directory, the job logs `end OK backup=<folder>` and ends with exit code 0
 
-#### Scenario: Daily database backup
-ID: SWHJ9-R-0663.01
-- **GIVEN** a same-day backup folder already exists
-- **WHEN** the 01:00 backup runs successfully
-- **THEN** the folder is replaced, older `PetStoreDB_*` folders beyond keep-days are removed, `end OK backup=<folder>` is logged and the exit code is `0`
+#### Scenario: Same-day folder replaced
+- **GIVEN** a folder `PetStoreDB_<run date>` already exists
+- **WHEN** the backup job runs
+- **THEN** the folder holds only the new backup
+
+#### Scenario: Old backups removed
+- **GIVEN** backup folders older than the configured keep period exist
+- **WHEN** the backup job runs
+- **THEN** those folders are deleted and newer ones remain
+
+#### Scenario: Backup fails
+- **GIVEN** the backup cannot be made
+- **WHEN** the backup job runs
+- **THEN** the job logs `FAILED: backup` and ends with exit code 8
 
 ### Requirement: Backup job outcome
 ID: SWHJ9-R-0655
@@ -24,17 +37,15 @@ ID: SWHJ9-R-0655.01
 - **WHEN** `PS_DB_BACKUP` runs
 - **THEN** `FAILED: backup` is logged and the exit code is `8`
 
-### Requirement: Online database backup call
+### Requirement: Back up the database while it stays online [SWHJ9-R-0683]
 ID: SWHJ9-R-0683
 Recovered from: DBB-NBO-REQ-0008
+The system SHALL back up the pet store database while it remains in use, into the backup directory `/var/petstore/backup`, and SHALL then place the backup in the dated backup folder of the run.
 
-The system SHALL back up the PetStoreDB database online by calling `SYSCS_UTIL.SYSCS_BACKUP_DATABASE` into `/var/petstore/backup`, producing `/var/petstore/backup/PetStoreDB`, which the script then moves to a dated folder.
-
-#### Scenario: Online database backup call
-ID: SWHJ9-R-0683.01
-- **GIVEN** the default backup directory `/var/petstore/backup`
-- **WHEN** the backup SQL runs
-- **THEN** `/var/petstore/backup/PetStoreDB` is produced and then moved to the dated folder
+#### Scenario: Backup while in use
+- **GIVEN** the store database is in use
+- **WHEN** the backup job runs
+- **THEN** a complete backup is placed in a dated folder under `/var/petstore/backup` and the database stays available
 
 ### Requirement: Backup failure mail
 ID: SWHJ9-R-2114
@@ -60,17 +71,25 @@ ID: SWHJ9-R-0701.01
 - **WHEN** the scheduler starts the backup job
 - **THEN** it runs as a critical job with at most `2` reruns and keeps `7` days of backups; on NOTOK the urgent mail is sent
 
-### Requirement: Daily order extract for Finance
+### Requirement: Export yesterday's orders for Finance nightly [SWHJ9-R-3009]
 ID: SWHJ9-R-3009
 Recovered from: BATCH-NIGHTLY-BATCH-OPERATIONS-INTEGRATION-0002
+The system SHALL export yesterday's purchase orders every day at 01:30, after the backup, to a file named `orders_YYYYMMDD.csv` (YYYYMMDD is yesterday's date) in the extract directory for Finance. The export covers orders from yesterday's midnight up to today's midnight. The file SHALL have no header line. Its last line SHALL be `TRAILER,YYYYMMDD,<row count>`, where the row count is the number of lines in the file before the trailer was added. WHEN the export fails THEN the job SHALL log `FAILED: export` and end with code `8`; otherwise it SHALL end with code `0`.
 
-The system SHALL export yesterday's purchase orders daily at 01:30, after the backup, to `orders_YYYYMMDD.csv` (YYYYMMDD is yesterday's date) in the extract directory for Finance, with no header line, covering the window from yesterday's midnight to today's midnight. The last line SHALL be `TRAILER,YYYYMMDD,<row count>` where the row count is the number of lines in the file before the trailer was added. WHEN the export fails THEN the job logs `FAILED: export` and ends with code `8`; otherwise it ends with code `0`.
+#### Scenario: Successful export
+- **GIVEN** the backup has finished and there are 3 orders from yesterday
+- **WHEN** the export runs at 01:30
+- **THEN** the extract directory holds orders_ with yesterday's date as a .csv file with 3 lines and no header, followed by the line TRAILER, yesterday's date, 3, and the job ends with code 0
 
-#### Scenario: Daily order extract for Finance
-ID: SWHJ9-R-3009.01
-- **GIVEN** yesterday's purchase orders exist
-- **WHEN** the 01:30 extract runs successfully
-- **THEN** `orders_YYYYMMDD.csv` is written without a header, ends with `TRAILER,YYYYMMDD,<row count>`, and the exit code is `0`
+#### Scenario: No orders yesterday
+- **GIVEN** there were no orders yesterday
+- **WHEN** the export runs
+- **THEN** the file contains only the line TRAILER, yesterday's date, 0 and the job ends with code 0
+
+#### Scenario: Export fails
+- **GIVEN** the export cannot be produced
+- **WHEN** the job runs
+- **THEN** it logs `FAILED: export` and ends with code 8
 
 ### Requirement: Order extract trailer
 ID: SWHJ9-R-3008
@@ -180,17 +199,15 @@ ID: SWHJ9-R-0680.01
 - **WHEN** the report runs
 - **THEN** only the 30-hour-old order is listed as a `STUCK` row with po id, user id, locale, value and status
 
-### Requirement: Orders per status count
+### Requirement: Count orders per status in the aging report [SWHJ9-R-0686]
 ID: SWHJ9-R-0686
 Recovered from: DBB-NBO-REQ-0012
+The system SHALL, in the order aging report, output the number of orders for each order status, ordered by status.
 
-The system SHALL, in the order aging report, output the number of orders for each `order_manager` status, ordered by status.
-
-#### Scenario: Orders per status count
-ID: SWHJ9-R-0686.01
-- **GIVEN** orders in several statuses
-- **WHEN** the report runs
-- **THEN** one count per status is output, ordered by status
+#### Scenario: Counts per status
+- **GIVEN** 2 orders are APPROVED and 1 is PENDING
+- **WHEN** the order aging report runs
+- **THEN** the report shows APPROVED 2 and PENDING 1, ordered by status
 
 ### Requirement: Status mismatch rows
 ID: SWHJ9-R-0681
@@ -216,77 +233,100 @@ ID: SWHJ9-R-0672.01
 - **WHEN** the scheduler handles the end of the job
 - **THEN** a mail with `URGENCY="R"` to `ps-ops@example.invalid` is sent with subject `Petstore stuck orders found` and message `See /var/petstore/extract/order_aging_YYYYMMDD.txt`
 
-### Requirement: Aging report schedule
+### Requirement: Run the order aging report nightly and mail on stuck orders [SWHJ9-R-0703]
 ID: SWHJ9-R-0703
 Recovered from: PSB-NBO-WF-0003
+The system SHALL run the order aging report every day at 01:45, after the order extract has completed successfully, listing orders stuck as `PENDING` or `APPROVED` for more than 24 hours. WHEN the report ends with the warning result (exit code `4`), the system SHALL mail `ps-ops@example.invalid` with subject `Petstore stuck orders found` and message `See /var/petstore/extract/order_aging_YYYYMMDD.txt`.
 
-The system SHALL run the order aging report at `0145` every day after condition `PS_ORDER_EXTRACT-OK`, listing orders stuck `PENDING` or `APPROVED` for more than `24 hours`; GIVEN the job ends with `COMPSTAT=4` THEN it SHALL mail `ps-ops@example.invalid` with subject `Petstore stuck orders found` and message `See /var/petstore/extract/order_aging_YYYYMMDD.txt`.
+#### Scenario: Runs after extract
+- **GIVEN** the order extract completed successfully
+- **WHEN** it is 01:45
+- **THEN** the aging report runs
 
-#### Scenario: Aging report schedule
-ID: SWHJ9-R-0703.01
-- **GIVEN** `PS_ORDER_EXTRACT-OK` exists at 0145
-- **WHEN** the scheduler considers the report
-- **THEN** the report runs; on `COMPSTAT=4` the mail to `ps-ops@example.invalid` is sent
+#### Scenario: Not run without extract
+- **GIVEN** the order extract did not complete successfully
+- **WHEN** it is 01:45
+- **THEN** the aging report does not run
 
-### Requirement: Daily inventory report
+#### Scenario: Stuck orders mailed
+- **GIVEN** the report ends with the warning result
+- **WHEN** the job ends
+- **THEN** a mail with subject `Petstore stuck orders found` and message `See /var/petstore/extract/order_aging_YYYYMMDD.txt` is sent to `ps-ops@example.invalid`
+
+#### Scenario: No stuck orders
+- **GIVEN** the report ends with exit code 0
+- **WHEN** the job ends
+- **THEN** no mail is sent
+
+### Requirement: Run the daily low-stock inventory report [SWHJ9-R-0665]
 ID: SWHJ9-R-0665
 Recovered from: BATCH-NIGHTLY-BATCH-OPERATIONS-WORKFLOW-0004
+The system SHALL run an inventory report every day at 01:50, after the order extract, that lists supplier items whose stock is below the configured low-stock quantity into the file `inventory_YYYYMMDD.txt` (YYYYMMDD is the run date) in the extract directory. WHEN the report cannot be produced, the job SHALL log `FAILED` and end with exit code `8`. Otherwise it SHALL log `end OK file=<file>` and end with exit code `0`.
 
-The system SHALL run an inventory report daily at 01:50, after the order extract, that lists supplier items with stock below the configured low-stock quantity to `inventory_YYYYMMDD.txt` in the extract directory. WHEN the report cannot be produced THEN it logs `FAILED` and ends with code `8`; otherwise it logs `end OK file=<file>` and ends with code `0`.
+#### Scenario: Report written
+- **GIVEN** the order extract has completed and some supplier items are below the low-stock quantity
+- **WHEN** the inventory report runs at 01:50
+- **THEN** `inventory_<run date>.txt` in the extract directory lists those items, the job logs `end OK file=<file>` and ends with exit code 0
 
-#### Scenario: Daily inventory report
-ID: SWHJ9-R-0665.01
-- **GIVEN** the order extract has finished
-- **WHEN** the 01:50 report runs
-- **THEN** `inventory_YYYYMMDD.txt` is written in the extract directory, `end OK file=<file>` is logged and the exit code is `0`
+#### Scenario: Report fails
+- **GIVEN** the report cannot be produced
+- **WHEN** the inventory report runs
+- **THEN** the job logs `FAILED` and ends with exit code 8
 
-### Requirement: Inventory report outcome
+### Requirement: Report the outcome of the inventory report job [SWHJ9-R-0658]
 ID: SWHJ9-R-0658
 Recovered from: BATCH-NBO-REQ-0009
+WHEN the inventory report job cannot produce the report, the system SHALL log `FAILED` and end with exit code `8`. Otherwise it SHALL log `end OK file=<file>` and end with exit code `0`.
 
-GIVEN the inventory report query fails WHEN `PS_INVENTORY_REPORT` runs THEN the system SHALL log `FAILED` and exit with code `8`; otherwise it SHALL log `end OK file=<file>` and exit `0`.
+#### Scenario: Report produced
+- **GIVEN** the inventory data can be read
+- **WHEN** the inventory report job runs
+- **THEN** the job logs `end OK file=<file>` naming the report file and ends with exit code 0
 
-#### Scenario: Inventory report outcome
-ID: SWHJ9-R-0658.01
-- **GIVEN** the inventory report query fails
-- **WHEN** `PS_INVENTORY_REPORT` runs
-- **THEN** `FAILED` is logged and the exit code is `8`
+#### Scenario: Report cannot be produced
+- **GIVEN** the inventory data cannot be read
+- **WHEN** the inventory report job runs
+- **THEN** the job logs `FAILED` and ends with exit code 8
 
-### Requirement: Low-stock item rows
+### Requirement: List supplier items with low stock [SWHJ9-R-0684]
 ID: SWHJ9-R-0684
 Recovered from: DBB-NBO-REQ-0009
+The system SHALL, in the inventory report, list each supplier item whose stock quantity is below the configured low-stock quantity, showing item id, product id, the English (en_US) description and the quantity, ordered by quantity from lowest first and then by item id.
 
-The system SHALL, in the inventory report job, list supplier items whose `quantity` is below `:LOW_QTY` (the value of `PS_LOW_STOCK_QTY` from `conf/env.sh`) with item id, product id, the `en_US` description and quantity, ordered by quantity then item id, lowest first.
+#### Scenario: Low items listed in order
+- **GIVEN** the low-stock quantity is 500 and items A1 with 10 units, A2 with 10 units and A3 with 3 units exist, and A4 has 500 units
+- **WHEN** the inventory report runs
+- **THEN** the report lists A3, A1, A2 in that order, each with item id, product id, en_US description and quantity, and does not list A4
 
-#### Scenario: Low-stock item rows
-ID: SWHJ9-R-0684.01
-- **GIVEN** `PS_LOW_STOCK_QTY` is `500` and items have quantities 100, 499 and 500
-- **WHEN** the report runs
-- **THEN** items with 100 and 499 are listed, lowest first, each with item id, product id, `en_US` description and quantity; the item with 500 is not listed
-
-### Requirement: Inventory totals
+### Requirement: Show inventory totals in the report [SWHJ9-R-0685]
 ID: SWHJ9-R-0685
 Recovered from: DBB-NBO-REQ-0010
+The system SHALL, in the inventory report, also output the number of inventory entries as `items_tracked` and the sum of the stock quantities as `units_in_stock`.
 
-The system SHALL, in the inventory report job, also output `items_tracked` (count of inventory rows) and `units_in_stock` (sum of `quantity`).
+#### Scenario: Totals shown
+- **GIVEN** 3 inventory entries hold 10, 20 and 30 units
+- **WHEN** the inventory report runs
+- **THEN** the report shows `items_tracked` 3 and `units_in_stock` 60
 
-#### Scenario: Inventory totals
-ID: SWHJ9-R-0685.01
-- **GIVEN** inventory rows exist
-- **WHEN** the report runs
-- **THEN** `items_tracked` and `units_in_stock` are output
-
-### Requirement: Inventory report schedule
+### Requirement: Run the inventory report nightly after the extract [SWHJ9-R-0704]
 ID: SWHJ9-R-0704
 Recovered from: PSB-NBO-WF-0004
+The system SHALL run the inventory report every day at 01:50, after the order extract has completed successfully, listing supplier items with stock below 500 units. No mail SHALL be sent when it fails.
 
-The system SHALL run the inventory report at `0150` every day after condition `PS_ORDER_EXTRACT-OK`, listing supplier items with stock below `500` units.
+#### Scenario: Runs after extract
+- **GIVEN** the order extract completed successfully
+- **WHEN** it is 01:50
+- **THEN** the inventory report runs and lists supplier items below 500 units
 
-#### Scenario: Inventory report schedule
-ID: SWHJ9-R-0704.01
-- **GIVEN** `PS_ORDER_EXTRACT-OK` exists at 0150
-- **WHEN** the scheduler considers the report
-- **THEN** the report runs, listing items with stock below `500` units
+#### Scenario: Not run without extract
+- **GIVEN** the order extract did not complete successfully
+- **WHEN** it is 01:50
+- **THEN** the inventory report does not run
+
+#### Scenario: Failure sends no mail
+- **GIVEN** the report fails
+- **WHEN** the job ends
+- **THEN** no mail is sent
 
 ### Requirement: Weekly order purge
 ID: SWHJ9-R-3005
@@ -300,17 +340,25 @@ ID: SWHJ9-R-3005.01
 - **WHEN** the Sunday 02:00 purge runs
 - **THEN** the order and its dependent rows are deleted, output is appended to the purge log, `end OK` is logged and the exit code is `0`
 
-### Requirement: Purge job outcome
+### Requirement: Report the outcome of the order purge job [SWHJ9-R-0659]
 ID: SWHJ9-R-0659
 Recovered from: BATCH-NBO-REQ-0011
+WHEN the order purge fails, the system SHALL log `FAILED` and end with exit code `8`. Otherwise it SHALL log `end OK` and end with exit code `0`. The output of the purge SHALL be appended to the order purge log `order_purge.log` in the log directory.
 
-GIVEN the purge fails WHEN `PS_ORDER_PURGE` runs THEN the system SHALL log `FAILED` and exit with code `8`; otherwise it SHALL log `end OK` and exit `0`; the output SHALL be appended to `order_purge.log`.
+#### Scenario: Purge succeeds
+- **GIVEN** the purge can complete
+- **WHEN** the order purge job runs
+- **THEN** the job logs `end OK`, ends with exit code 0 and its output is appended to `order_purge.log`
 
-#### Scenario: Purge job outcome
-ID: SWHJ9-R-0659.01
-- **GIVEN** the purge fails
-- **WHEN** `PS_ORDER_PURGE` runs
-- **THEN** `FAILED` is logged, the exit code is `8`, and output is appended to `order_purge.log`
+#### Scenario: Purge fails
+- **GIVEN** the purge cannot complete
+- **WHEN** the order purge job runs
+- **THEN** the job logs `FAILED`, ends with exit code 8 and its output is appended to `order_purge.log`
+
+#### Scenario: Earlier purge output kept
+- **GIVEN** `order_purge.log` already holds output of an earlier run
+- **WHEN** the order purge job runs again
+- **THEN** the earlier content is still present and the new output follows it
 
 ### Requirement: Purge selection
 ID: SWHJ9-R-3012
@@ -324,41 +372,55 @@ ID: SWHJ9-R-3012.01
 - **WHEN** the purge runs
 - **THEN** only the two old `COMPLETED` and `DENIED` orders are deleted
 
-### Requirement: Orders without contact info not purged
+### Requirement: Do not purge orders without contact information [SWHJ9-R-3013]
 ID: SWHJ9-R-3013
 Recovered from: DBB-NBO-BR-0017
+WHEN orders are selected for purge, the system SHALL NOT select an order that has no contact information, so that order SHALL NOT be deleted.
 
-GIVEN an order has no matching `contact_info` row, WHEN the purge selects orders, THEN that order SHALL NOT be selected for deletion.
+#### Scenario: Order without contact information
+- **GIVEN** an old COMPLETED order has no contact information
+- **WHEN** the purge runs
+- **THEN** the order is not deleted
 
-#### Scenario: Orders without contact info not purged
-ID: SWHJ9-R-3013.01
-- **GIVEN** an old `COMPLETED` order with no matching `contact_info` row
-- **WHEN** the purge selects orders
-- **THEN** that order is not selected and is not deleted
+#### Scenario: Order with contact information
+- **GIVEN** an old COMPLETED order has contact information
+- **WHEN** the purge runs
+- **THEN** the order is eligible and deleted
 
-### Requirement: Purge deletion order and atomicity
+### Requirement: Purge each order completely and all or nothing [SWHJ9-R-3014]
 ID: SWHJ9-R-3014
 Recovered from: DBB-NBO-BR-0018
+WHEN an order is purged, the system SHALL delete its supplier line items, its supplier order, its order line items, its order manager row and its purchase order, and SHALL delete its contact, address and credit card records only if no other order or record still references them. Shared records SHALL be kept and the purge SHALL still complete. The purge SHALL be all or nothing: if it fails, nothing of it is saved.
 
-The system SHALL, for each selected order, delete in this order its supplier line items, supplier order, order line items, order manager row, purchase order, contact info, address and credit card, and SHALL commit once at the end with auto-commit off so the purge is all or nothing.
-
-#### Scenario: Purge deletion order and atomicity
-ID: SWHJ9-R-3014.01
-- **GIVEN** several orders are selected and a delete fails midway
+#### Scenario: Order with its own records
+- **GIVEN** a purged order has a contact, address and credit card used by no one else
 - **WHEN** the purge runs
-- **THEN** no deletion is committed, because commit happens once at the end
+- **THEN** the order, its lines, supplier order, order manager row, contact, address and credit card are all deleted
 
-### Requirement: Shared contact rows still purged
+#### Scenario: Order with shared records
+- **GIVEN** a purged order shares its credit card with another order that is kept
+- **WHEN** the purge runs
+- **THEN** the order and its lines are deleted, the credit card stays and the purge completes
+
+#### Scenario: Purge fails midway
+- **GIVEN** the purge fails while deleting
+- **WHEN** the job ends
+- **THEN** no deletion of this run is saved
+
+### Requirement: Keep shared records when purging orders [SWHJ9-R-3006]
 ID: SWHJ9-R-3006
 Recovered from: DBB-PRG-REQ-0003
+WHEN orders are purged, the system SHALL delete a contact, address or credit card record of a purged order only if no order outside the purged set still references it. Records that another order still references SHALL stay in place, and the purge SHALL still complete.
 
-WHEN a selected order's contact, address or credit card row is shared with another order, the purge SHALL still delete it, since the deletes are keyed only on ids of the selected orders.
-
-#### Scenario: Shared contact rows still purged
-ID: SWHJ9-R-3006.01
-- **GIVEN** a selected order shares its address row with a retained order
+#### Scenario: Record used only by purged orders
+- **GIVEN** a purged order has a contact, an address and a credit card that no other order references
 - **WHEN** the purge runs
-- **THEN** the shared address row is deleted along with the selected order
+- **THEN** those contact, address and credit card records are deleted
+
+#### Scenario: Record shared with a kept order
+- **GIVEN** a purged order shares its address with an order that is not purged
+- **WHEN** the purge runs
+- **THEN** the purged order is deleted, the shared address still exists and the kept order still shows it
 
 ### Requirement: Purge schedule
 ID: SWHJ9-R-0705
@@ -396,17 +458,25 @@ ID: SWHJ9-R-0661.01
 - **WHEN** `PS_CATALOG_CHECK` finishes
 - **THEN** `FAILED: integrity check found rows` is logged and the exit code is `4`
 
-### Requirement: First load when catalog tables are missing
+### Requirement: Load the catalog for the first time when it is missing [SWHJ9-R-0662]
 ID: SWHJ9-R-0662
 Recovered from: BATCH-NIGHTLY-BATCH-OPERATIONS-BUSINESS-RULE-0007
+WHEN the daily catalog check finds that the catalog tables do not exist, the system SHALL log `catalog tables missing, requesting first load`, request a first load of the catalog from the store (not a forced reload, so existing data is not replaced), and then run the integrity check again. WHEN that request fails, the system SHALL log `FAILED: populate` and end with exit code `8`.
 
-GIVEN the catalog check output contains `does not exist`, WHEN the daily catalog check runs THEN the system SHALL log `catalog tables missing, requesting first load`, request the store's `Populate?forcefully=false` URL (a first load, not a forced reload), and re-run the integrity check; WHEN that request fails THEN it logs `FAILED: populate` and ends with code `8`.
-
-#### Scenario: First load when catalog tables are missing
-ID: SWHJ9-R-0662.01
-- **GIVEN** the check output contains `does not exist`
+#### Scenario: First load succeeds
+- **GIVEN** the catalog tables do not exist and the store accepts the first-load request
 - **WHEN** the daily catalog check runs
-- **THEN** `catalog tables missing, requesting first load` is logged, `Populate?forcefully=false` is requested and the check re-runs; if the request fails, `FAILED: populate` is logged and the exit code is `8`
+- **THEN** the job logs `catalog tables missing, requesting first load` and runs the integrity check again after the load
+
+#### Scenario: First load fails
+- **GIVEN** the catalog tables do not exist and the first-load request fails
+- **WHEN** the daily catalog check runs
+- **THEN** the job logs `FAILED: populate` and ends with exit code 8
+
+#### Scenario: Not a forced reload
+- **GIVEN** the catalog tables do not exist
+- **WHEN** the first load is requested
+- **THEN** the request asks for a first load only and not a forced reload
 
 ### Requirement: C1 category without product
 ID: SWHJ9-R-0675
@@ -432,29 +502,40 @@ ID: SWHJ9-R-0676.01
 - **WHEN** the catalog check runs
 - **THEN** a row starting with `C2` is reported for it
 
-### Requirement: C3 list price below unit cost
+### Requirement: Report items priced below cost [SWHJ9-R-3011]
 ID: SWHJ9-R-3011
 Recovered from: DBB-NBO-BR-0003
+The system SHALL, in the catalog check, report each item detail whose list price is below its unit cost as a row starting with `C3` followed by the item id and the locale.
 
-The system SHALL, in the catalog check job, report each item detail row whose `listprice` is below its `unitcost` as a row starting with `C3` with the item id and locale.
-
-#### Scenario: C3 list price below unit cost
-ID: SWHJ9-R-3011.01
-- **GIVEN** an item detail row with `listprice` 5 and `unitcost` 8
+#### Scenario: List price below cost
+- **GIVEN** an item has a list price of 5 and a unit cost of 8 for a locale
 - **WHEN** the catalog check runs
-- **THEN** a `C3` row with the item id and locale is reported
+- **THEN** the output has a row starting with C3 with that item id and locale
 
-### Requirement: C4 missing locale detail
+#### Scenario: List price not below cost
+- **GIVEN** every item detail has a list price equal to or above its unit cost
+- **WHEN** the catalog check runs
+- **THEN** the output has no row starting with C3
+
+### Requirement: Report items missing a description for a served locale [SWHJ9-R-0677]
 ID: SWHJ9-R-0677
 Recovered from: DBB-NBO-BR-0004
+The system SHALL, in the catalog integrity check, report as a row starting with `C4` each pair of item and locale where the locale is one of the locales defined for the item's category and the item has no description for that locale. The locales come from the category definition and not from a fixed list.
 
-The system SHALL, in the catalog check job, report as `C4` each item and locale pair where the locale is one of its category's `category_details` locales and the item has no `item_details` row for that locale.
+#### Scenario: Description missing
+- **GIVEN** an item's category defines the locales en_US and ja_JP and the item has a description only for en_US
+- **WHEN** the catalog integrity check runs
+- **THEN** a row starting with `C4` reports the item and ja_JP
 
-#### Scenario: C4 missing locale detail
-ID: SWHJ9-R-0677.01
-- **GIVEN** a category with locales `en_US` and `ja_JP` and an item with an `en_US` detail only
-- **WHEN** the catalog check runs
-- **THEN** a `C4` row for the item and `ja_JP` is reported
+#### Scenario: All descriptions present
+- **GIVEN** every item has a description for each locale of its category
+- **WHEN** the catalog integrity check runs
+- **THEN** no row starting with `C4` is reported
+
+#### Scenario: Locale not defined for category
+- **GIVEN** an item has no description for a locale its category does not define
+- **WHEN** the catalog integrity check runs
+- **THEN** that pair is not reported
 
 ### Requirement: C5 item without inventory
 ID: SWHJ9-R-0678
@@ -480,17 +561,15 @@ ID: SWHJ9-R-0679.01
 - **WHEN** the job ends
 - **THEN** the exit code is `4`
 
-### Requirement: Catalog counts for log
+### Requirement: Log catalog totals [SWHJ9-R-0682]
 ID: SWHJ9-R-0682
 Recovered from: DBB-NBO-REQ-0007
+The system SHALL, in the catalog integrity check, write to the check output the total number of categories labelled `categories` and the total number of items labelled `items`.
 
-The system SHALL, in the catalog check job, write for the log the total count of categories (`categories`) and of items (`items`).
-
-#### Scenario: Catalog counts for log
-ID: SWHJ9-R-0682.01
-- **GIVEN** a catalog with categories and items
-- **WHEN** the catalog check runs
-- **THEN** the counts `categories` and `items` are written for the log
+#### Scenario: Totals written
+- **GIVEN** the catalog holds 5 categories and 40 items
+- **WHEN** the catalog integrity check runs
+- **THEN** the output shows `categories` with 5 and `items` with 40
 
 ### Requirement: Catalog check failure mail
 ID: SWHJ9-R-0673
@@ -504,17 +583,25 @@ ID: SWHJ9-R-0673.01
 - **WHEN** the scheduler handles the end of the job
 - **THEN** an urgent mail to `ps-catalog@example.invalid` is sent with subject `Petstore catalog integrity check failed` and message `See /var/petstore/log/catalog_check.log`
 
-### Requirement: Catalog check schedule
+### Requirement: Run the catalog integrity check every morning [SWHJ9-R-0706]
 ID: SWHJ9-R-0706
 Recovered from: PSB-NBO-WF-0006
+The system SHALL run the catalog integrity check every day at 06:00 as a critical job without waiting on any other job, performing a first load when the catalog is empty. WHEN the check ends with the warning result (exit code `4`), the system SHALL send an urgent mail to `ps-catalog@example.invalid` with subject `Petstore catalog integrity check failed` and message `See /var/petstore/log/catalog_check.log`.
 
-The system SHALL run the catalog integrity check at `0600` every day as a critical job, performing a first load when the catalog is empty; GIVEN the job ends with `COMPSTAT=4` THEN it SHALL mail `ps-catalog@example.invalid` urgently with subject `Petstore catalog integrity check failed` and message `See /var/petstore/log/catalog_check.log`.
+#### Scenario: Runs at 06:00
+- **GIVEN** any state of other jobs
+- **WHEN** it is 06:00
+- **THEN** the catalog integrity check runs
 
-#### Scenario: Catalog check schedule
-ID: SWHJ9-R-0706.01
-- **GIVEN** it is 0600
-- **WHEN** the scheduler starts the check
-- **THEN** it runs as a critical job; on `COMPSTAT=4` the urgent mail is sent
+#### Scenario: Empty catalog
+- **GIVEN** the catalog is empty
+- **WHEN** the check runs
+- **THEN** a first load is performed
+
+#### Scenario: Integrity failure mailed
+- **GIVEN** the check ends with exit code 4
+- **WHEN** the job ends
+- **THEN** an urgent mail with subject `Petstore catalog integrity check failed` and message `See /var/petstore/log/catalog_check.log` is sent to `ps-catalog@example.invalid`
 
 ### Requirement: Web module health check
 ID: SWHJ9-R-0667
@@ -552,17 +639,25 @@ ID: SWHJ9-R-0674.01
 - **WHEN** the scheduler handles the end of the job
 - **THEN** a mail with `URGENCY="R"` to `ps-ops@example.invalid` is sent with subject `Petstore web module down` and message `See /var/petstore/log/batch.log`
 
-### Requirement: Health check schedule
+### Requirement: Check the web modules every ten minutes [SWHJ9-R-2127]
 ID: SWHJ9-R-2127
 Recovered from: PSB-NBO-WF-0007
+The system SHALL check the storefront, order processing, supplier and admin web modules over HTTP every 10 minutes, all day, every day. WHEN a check fails, the system SHALL send a mail to `ps-ops@example.invalid` with subject `Petstore web module down` and message `See /var/petstore/log/batch.log`.
 
-The system SHALL run the web module health check every `10` minutes (`INTERVAL=00010M`) from `0000` to `2359` every day, checking the storefront, OPC, supplier and admin web modules over HTTP; on failure (`NOTOK`) it SHALL mail `ps-ops@example.invalid` with subject `Petstore web module down` and message `See /var/petstore/log/batch.log`.
+#### Scenario: Regular check
+- **GIVEN** any time of day
+- **WHEN** 10 minutes have passed since the last check
+- **THEN** all four web modules are checked
 
-#### Scenario: Health check schedule
-ID: SWHJ9-R-2127.01
-- **GIVEN** any time between `0000` and `2359`
-- **WHEN** 10 minutes pass since the last run
-- **THEN** the health check runs again
+#### Scenario: Module down
+- **GIVEN** a module does not answer
+- **WHEN** the check ends as failed
+- **THEN** a mail with subject `Petstore web module down` and message `See /var/petstore/log/batch.log` is sent to `ps-ops@example.invalid`
+
+#### Scenario: All modules up
+- **GIVEN** all modules answer
+- **WHEN** the check ends
+- **THEN** no mail is sent
 
 ### Requirement: Job chaining conditions
 ID: SWHJ9-R-2128
@@ -624,77 +719,100 @@ ID: SWHJ9-R-2113.01
 - **WHEN** the inventory report runs
 - **THEN** `500` is the threshold used
 
-### Requirement: Batch directories
+### Requirement: Default locations for batch files [SWHJ9-R-0668]
 ID: SWHJ9-R-0668
 Recovered from: CONF-NIGHTLY-BATCH-REQ-0005
+The system SHALL by default write batch logs to `/var/petstore/log`, backups to `/var/petstore/backup`, extracts to `/var/petstore/extract` and temporary files to `/var/petstore/tmp`. An operator SHALL be able to change each of these four directories by configuration.
 
-The system SHALL by default write batch logs to `/var/petstore/log`, backups to `/var/petstore/backup`, extracts to `/var/petstore/extract` and temporary files to `/var/petstore/tmp`, each overridable through `PS_LOG_DIR`, `PS_BACKUP_DIR`, `PS_EXTRACT_DIR` and `PS_TMP_DIR`.
+#### Scenario: Default directories
+- **GIVEN** no directory is configured
+- **WHEN** batch jobs write logs, backups, extracts and temporary files
+- **THEN** they are written to `/var/petstore/log`, `/var/petstore/backup`, `/var/petstore/extract` and `/var/petstore/tmp` respectively
 
-#### Scenario: Batch directories
-ID: SWHJ9-R-0668.01
-- **GIVEN** `PS_EXTRACT_DIR` is set to another path
-- **WHEN** an extract is written
-- **THEN** it is written to that path; with no override it goes to `/var/petstore/extract`
+#### Scenario: Directory overridden
+- **GIVEN** the operator configures another log directory
+- **WHEN** a batch job writes its log
+- **THEN** the log is written to the configured directory and the other directories keep their defaults
 
-### Requirement: Batch log line format
+### Requirement: Log format of batch jobs [SWHJ9-R-0669]
 ID: SWHJ9-R-0669
 Recovered from: CONF-NIGHTLY-BATCH-REQ-0006
-
 The system SHALL log each batch job message as one line of the form `<yyyy-MM-dd HH:mm:ss> [<job>] <message>`, written to standard output and appended to `batch.log` in the log directory.
 
-#### Scenario: Batch log line format
-ID: SWHJ9-R-0669.01
-- **GIVEN** a job logs a message
-- **WHEN** the line is written
-- **THEN** it has the form `<yyyy-MM-dd HH:mm:ss> [<job>] <message>`, on standard output and appended to `batch.log`
+#### Scenario: Message logged
+- **GIVEN** a batch job named PS_DB_BACKUP logs a message at 2026-12-25 01:00:05
+- **WHEN** the message is written
+- **THEN** the line `2026-12-25 01:00:05 [PS_DB_BACKUP] <message>` appears on standard output and at the end of `batch.log` in the log directory
 
-### Requirement: SQL script error detection
+#### Scenario: Earlier lines kept
+- **GIVEN** `batch.log` holds lines of earlier runs
+- **WHEN** a job logs a message
+- **THEN** the earlier lines remain and the new line is added after them
+
+### Requirement: Treat database script errors as failure [SWHJ9-R-0670]
 ID: SWHJ9-R-0670
 Recovered from: CONF-NIGHTLY-BATCH-REQ-0007
+WHEN a SQL script run against the store database produces an output line beginning with `ERROR`, the system SHALL show the output and report the run as failed. Otherwise it SHALL report success.
 
-GIVEN a SQL script run against the store database WHEN the database tool prints a line beginning `ERROR` THEN the system SHALL echo the output and report failure; otherwise it SHALL report success.
+#### Scenario: Script reports an error
+- **GIVEN** a SQL script whose run prints a line beginning with `ERROR`
+- **WHEN** a batch job runs the script against the store database
+- **THEN** the output is shown and the run is reported as failed
 
-#### Scenario: SQL script error detection
-ID: SWHJ9-R-0670.01
-- **GIVEN** the database tool prints a line beginning `ERROR`
-- **WHEN** a SQL script runs
-- **THEN** the output is echoed and failure is reported
+#### Scenario: Script runs cleanly
+- **GIVEN** a SQL script whose run prints no line beginning with `ERROR`
+- **WHEN** a batch job runs it
+- **THEN** the run is reported as successful
 
-### Requirement: Day cutoff and placeholder substitution
+### Requirement: Age cutoff at local midnight [SWHJ9-R-0671]
 ID: SWHJ9-R-0671
 Recovered from: CONF-NIGHTLY-BATCH-REQ-0008
+WHEN a batch job selects records by age in days, the system SHALL use as cutoff the local midnight that lies the given number of days before today, expressed in epoch milliseconds.
 
-The system SHALL compute a day cutoff as epoch milliseconds of local midnight N days ago, and SHALL substitute `:NAME` placeholders in a SQL file with supplied `NAME=value` pairs before running it.
+#### Scenario: Cutoff three days back
+- **GIVEN** today is 2026-12-25 in local time
+- **WHEN** a job needs the cutoff for 3 days ago
+- **THEN** the cutoff is 2026-12-22 00:00:00 local time as epoch milliseconds
 
-#### Scenario: Day cutoff and placeholder substitution
-ID: SWHJ9-R-0671.01
-- **GIVEN** a SQL file with `:LOW_QTY` and the pair `LOW_QTY=500`
-- **WHEN** the file is prepared
-- **THEN** `:LOW_QTY` is replaced by `500`; a cutoff of N days is the epoch milliseconds of local midnight N days ago
+#### Scenario: Zero days
+- **GIVEN** today is 2026-12-25 in local time
+- **WHEN** a job needs the cutoff for 0 days ago
+- **THEN** the cutoff is 2026-12-25 00:00:00 local time as epoch milliseconds
 
-### Requirement: Module and database addresses
+### Requirement: Single application host setting for batch jobs [SWHJ9-R-3007]
 ID: SWHJ9-R-3007
 Recovered from: CONF-NIGHTLY-BATCH-REQ-0009
+The system SHALL read the application host from one single setting, defaulting to psl-app01, and SHALL use it both for all batch jobs and for the application configuration, so that no two places can disagree. Batch jobs SHALL reach the storefront, order processing, supplier and admin applications on that host, and the database at `localhost:1527` (network mode). Changing the host setting SHALL change the host used for all four applications everywhere.
 
-The system SHALL let batch scripts reach the storefront, order processing, supplier and admin applications by default at `http://psl-app01:8000/petstore`, `http://psl-app01:8000/opc`, `http://psl-app01:8000/supplier` and `http://psl-app01:8000/admin`, overridable through `PS_STORE_URL`, `PS_OPC_URL`, `PS_SUPPLIER_URL` and `PS_ADMIN_URL`, and the database at `localhost:1527` (network mode).
+#### Scenario: Default host
+- **GIVEN** the host setting has not been changed
+- **WHEN** a batch job reaches one of the four applications
+- **THEN** it uses the host psl-app01
 
-#### Scenario: Module and database addresses
-ID: SWHJ9-R-3007.01
-- **GIVEN** no override is set
-- **WHEN** a batch script contacts the storefront
-- **THEN** it uses `http://psl-app01:8000/petstore`
+#### Scenario: Changed host
+- **GIVEN** the host setting is changed to another host
+- **WHEN** a batch job and the application configuration are used
+- **THEN** both use the new host and neither uses psl-app01
 
-### Requirement: Populate page redirect
+### Requirement: Redirect from the populating page safely [SWHJ9-R-0693]
 ID: SWHJ9-R-0693
 Recovered from: LDG-L0-37-006
+WHEN the populating page loads, the system SHALL immediately redirect to the populate action, passing the forcefully value given to the page. The value SHALL be encoded wherever it is placed in an address. WHEN the value is missing, the system SHALL use a safe default value and SHALL NOT use the text `null`. The redirect instruction SHALL be well-formed.
 
-The system SHALL, WHEN the populating page loads, refresh after `0` seconds to `Populate` with success_page `//supplier/populating.jsp%3fforcefully%3d` followed by the forcefully parameter, and forcefully set to the forcefully parameter. GIVEN the parameter is missing, the system SHALL render it as the text `null`.
-
-#### Scenario: Populate page redirect
-ID: SWHJ9-R-0693.01
-- **GIVEN** the populating page is loaded with `forcefully=false`
+#### Scenario: Value passed encoded
+- **GIVEN** the page is loaded with a forcefully value containing characters that need encoding
 - **WHEN** the page loads
-- **THEN** it refreshes after `0` seconds to `Populate` with the forcefully parameter set and success_page ending `forcefully%3d` followed by `false`; with the parameter missing the text `null` is used
+- **THEN** the browser is redirected at once to the populate action with the value encoded
+
+#### Scenario: Value missing
+- **GIVEN** the page is loaded without a forcefully value
+- **WHEN** the page loads
+- **THEN** the redirect uses the safe default and the text `null` appears nowhere in it
+
+#### Scenario: Redirect well-formed
+- **GIVEN** the page is loaded
+- **WHEN** a browser parses it
+- **THEN** the redirect instruction is complete and takes effect
 
 ### Requirement: Mapping file element names
 ID: SWHJ9-R-2122
@@ -720,242 +838,232 @@ ID: SWHJ9-R-2123.01
 - **WHEN** it is loaded
 - **THEN** each name is recognised
 
-### Requirement: Mapping document loading
+### Requirement: Load the URL mappings document or raise a clear error [SWHJ9-R-0694]
 ID: SWHJ9-R-0694
 Recovered from: LDG-L1-15-003
+GIVEN a location that is a valid URL with well-formed XML, the system SHALL load the document and make its normalised root available. WHEN the document cannot be loaded or parsed, the system SHALL raise an error that states the location and the cause, and SHALL NOT continue with no document.
 
-The system SHALL, GIVEN a location that is a valid URL with parsable XML, open the URL, parse the XML, normalise the root element and return it. WHEN any exception occurs during load, THEN the system SHALL write to standard error, for a parse error `URLMappingsXmlDAO ** Parsing error, line N, uri X` followed by `URLMappingsXmlDAO error: <message`, and for other exceptions `URLMappingsXmlDAO error: ` plus the exception, and SHALL return null.
-
-#### Scenario: Mapping document loading
-ID: SWHJ9-R-0694.01
-- **GIVEN** a location with unparsable XML
+#### Scenario: Document loaded
+- **GIVEN** a location with well-formed mappings XML
 - **WHEN** the document is loaded
-- **THEN** the parsing error lines are written to standard error and null is returned
+- **THEN** the root is returned
 
-### Requirement: Screen flow data
+#### Scenario: Parse error
+- **GIVEN** a location whose XML is malformed
+- **WHEN** the document is loaded
+- **THEN** an error is raised stating the location and the parse cause
+
+#### Scenario: Location unreachable
+- **GIVEN** a location that cannot be opened
+- **WHEN** the document is loaded
+- **THEN** an error is raised stating the location and the cause
+
+### Requirement: Build screen flow data or raise a clear error [SWHJ9-R-0695]
 ID: SWHJ9-R-0695
 Recovered from: LDG-L1-15-004
+The system SHALL build the screen flow data from the exception mappings and the `default-screen` value of the URL mappings document. WHEN the document cannot be loaded or parsed, the system SHALL raise an error that states the location and the cause.
 
-The system SHALL build screen flow data from the exception mappings and the `default-screen` tag value. GIVEN a null root, THEN a NullPointerException SHALL occur when reading exception mappings.
-
-#### Scenario: Screen flow data
-ID: SWHJ9-R-0695.01
-- **GIVEN** a mapping file with exception mappings and a `default-screen`
+#### Scenario: Flow data built
+- **GIVEN** a loadable mappings document with exception mappings and a `default-screen` value
 - **WHEN** screen flow data is built
-- **THEN** it contains the exception mappings and the default screen; with a null root a NullPointerException occurs
+- **THEN** it contains those exception mappings and the default screen
 
-### Requirement: Request mappings loading
+#### Scenario: Document unloadable
+- **GIVEN** a location whose document cannot be loaded
+- **WHEN** screen flow data is built
+- **THEN** an error is raised stating the location and the cause
+
+### Requirement: Load request mappings or raise a clear error [SWHJ9-R-0696]
 ID: SWHJ9-R-0696
 Recovered from: LDG-L1-15-005
+The system SHALL load the URL mappings document at the location and return its request mappings. WHEN the document cannot be loaded or parsed, reading request, event or exception mappings SHALL raise an error that states the location and the cause.
 
-The system SHALL load the document at the location and return its request mappings. GIVEN no loadable document (null root), WHEN request, event or exception mappings are read, THEN the system SHALL throw a NullPointerException because the null result is not checked.
-
-#### Scenario: Request mappings loading
-ID: SWHJ9-R-0696.01
-- **GIVEN** no loadable document
+#### Scenario: Request mappings returned
+- **GIVEN** a loadable mappings document
 - **WHEN** request mappings are read
-- **THEN** a NullPointerException is thrown
+- **THEN** the mappings of the document are returned
 
-### Requirement: Exception mappings loading
+#### Scenario: Document unloadable
+- **GIVEN** a location whose document cannot be loaded
+- **WHEN** request, event or exception mappings are read
+- **THEN** an error is raised stating the location and the cause
+
+### Requirement: Return the exception mappings of a document [SWHJ9-R-2124]
 ID: SWHJ9-R-2124
 Recovered from: LDG-L1-15-006
+The system SHALL load the URL mappings document at the location and return its exception mappings.
 
-The system SHALL load the document at the location and return its exception mappings.
+#### Scenario: Exception mappings returned
+- **GIVEN** a document with exception mappings
+- **WHEN** they are read from its location
+- **THEN** all of them are returned
 
-#### Scenario: Exception mappings loading
-ID: SWHJ9-R-2124.01
-- **GIVEN** a loadable mapping document
-- **WHEN** exception mappings are read
-- **THEN** they are returned
-
-### Requirement: Event mappings loading
+### Requirement: Return the event mappings of a document [SWHJ9-R-2125]
 ID: SWHJ9-R-2125
 Recovered from: LDG-L1-15-007
+The system SHALL load the URL mappings document at the location and return its event mappings.
 
-The system SHALL load the document at the location and return its event mappings.
+#### Scenario: Event mappings returned
+- **GIVEN** a document with event mappings
+- **WHEN** they are read from its location
+- **THEN** all of them are returned
 
-#### Scenario: Event mappings loading
-ID: SWHJ9-R-2125.01
-- **GIVEN** a loadable mapping document
-- **WHEN** event mappings are read
-- **THEN** they are returned
-
-### Requirement: Exception mapping reading
+### Requirement: Map exception classes to screens [SWHJ9-R-2126]
 ID: SWHJ9-R-2126
 Recovered from: LDG-L1-15-009
+For each `exception-mapping` entry of the URL mappings document, the system SHALL map its `exception-class` value to its `screen` value. WHEN the same exception class appears more than once, the later entry SHALL replace the earlier one.
 
-The system SHALL, for each `exception-mapping` element, map the `exception-class` attribute to the `screen` attribute; a later duplicate SHALL overwrite an earlier one.
+#### Scenario: Entry mapped
+- **GIVEN** an entry with exception class X and screen S1
+- **WHEN** exception mappings are read
+- **THEN** X maps to S1
 
-#### Scenario: Exception mapping reading
-ID: SWHJ9-R-2126.01
-- **GIVEN** two `exception-mapping` elements with the same `exception-class`
-- **WHEN** they are read
-- **THEN** the later screen replaces the earlier one
+#### Scenario: Later duplicate wins
+- **GIVEN** two entries for X with S1 first and S2 later
+- **WHEN** exception mappings are read
+- **THEN** X maps to S2
 
-### Requirement: Event mapping reading
+### Requirement: Map event classes to EJB action classes [SWHJ9-R-0698]
 ID: SWHJ9-R-0698
 Recovered from: LDG-L1-15-010
+WHEN an event mapping entry of the URL mappings document has a non-empty `event-class` value, the system SHALL map that event class to the entry's `ejb-action-class` value. Otherwise it SHALL skip the entry. WHEN the same event class appears more than once, the later entry SHALL silently replace the earlier one.
 
-The system SHALL, WHEN the `event-class` sub-tag value is non-null and non-empty, add an event mapping keyed by event class holding the `ejb-action-class`; otherwise it SHALL skip the entry. GIVEN duplicate `event-class` entries, THEN the later entry SHALL silently overwrite the earlier.
-
-#### Scenario: Event mapping reading
-ID: SWHJ9-R-0698.01
-- **GIVEN** an entry with an empty `event-class`
+#### Scenario: Entry mapped
+- **GIVEN** an event entry with event class E1 and EJB action class A1
 - **WHEN** event mappings are read
-- **THEN** the entry is skipped
+- **THEN** E1 maps to A1
 
-### Requirement: URL mapping reading
-ID: SWHJ9-R-0699
-Recovered from: LDG-L1-15-011
+#### Scenario: Empty event class skipped
+- **GIVEN** an event entry with an empty event class
+- **WHEN** event mappings are read
+- **THEN** the entry is not in the mappings
 
-The system SHALL, WHEN the `web-action-class` sub-tag value is non-null, set isAction to true; the `isAction` attribute is read but never used; `url` and `screen` are read from attributes (empty string if absent). WHEN the `useFlowHandler` attribute equals `true`, the system SHALL enable the flow handler and read the flow-handler details; otherwise it SHALL disable it. GIVEN flow-handler children, THEN the first one's `class` attribute SHALL be the flow handler; WHEN more than one exists, the system SHALL write `Non fatal error: There can be only one <flow-handler definition in a <url-mapping>` to stderr and continue processing.
+#### Scenario: Duplicate replaced
+- **GIVEN** two entries for E1 with A1 first and A2 later
+- **WHEN** event mappings are read
+- **THEN** E1 maps to A2 and no message is shown
 
-#### Scenario: URL mapping reading
-ID: SWHJ9-R-0699.01
-- **GIVEN** a url-mapping with two flow-handler children and `useFlowHandler` `true`
-- **WHEN** it is read
-- **THEN** the first one's `class` is the flow handler and the non-fatal error message is written to stderr
-
-### Requirement: Duplicate definitions in mapping file
-ID: SWHJ9-R-0700
-Recovered from: LDG-L1-15-012
-
-GIVEN a duplicate result key, THEN the system SHALL log `*** Non Fatal errror: Screen <url <flow-handler> key "<key>" defined more than one time`, keep the first and ignore the duplicate; the result map SHALL be created only when results exist, otherwise resultMappings stays null. WHEN a url is already in the map, the system SHALL log `*** Non Fatal errror: Screen <url> defined more than once in screen definitions file` and keep the first. The `requiresSignin` attribute is declared but never read, so mappings SHALL NOT get a sign-in requirement from this loader.
-
-#### Scenario: Duplicate definitions in mapping file
-ID: SWHJ9-R-0700.01
-- **GIVEN** a url defined twice
-- **WHEN** the file is read
-- **THEN** the message `*** Non Fatal errror: Screen <url> defined more than once in screen definitions file` is logged and the first is kept
-
-### Requirement: URL mapping from URL and screen
+### Requirement: Create a mapping from URL and screen only [SWHJ9-R-2115]
 ID: SWHJ9-R-2115
 Recovered from: LDG-L0-102-001
+WHEN a URL mapping is created from a URL and a screen only, the system SHALL store the URL and the screen, and SHALL treat the mapping as not an action, as not using a flow handler and as having no result mappings.
 
-The system SHALL, WHEN a URL mapping is created from a URL and a screen only, store the URL and the screen, and treat the mapping as not an action, as not using a flow handler, and as having no result mappings.
+#### Scenario: URL and screen stored
+- **GIVEN** a mapping is created from URL U and screen S
+- **WHEN** it is read
+- **THEN** its URL is U, its screen is S, it is not an action, does not use a flow handler and has no result mappings
 
-#### Scenario: URL mapping from URL and screen
-ID: SWHJ9-R-2115.01
-- **GIVEN** a URL and a screen
-- **WHEN** a mapping is created
-- **THEN** isAction and useFlowHandler are false and there are no result mappings
-
-### Requirement: Full URL mapping
+### Requirement: Store every detail of a fully specified URL mapping [SWHJ9-R-0687]
 ID: SWHJ9-R-0687
 Recovered from: LDG-L0-102-002
+WHEN a URL mapping is created with all its details, the system SHALL store every supplied value: the URL, the screen, whether it is an action, whether it uses a flow handler, the web action class, the EJB action class, the flow handler and the result mappings. No supplied value SHALL be dropped.
 
-The system SHALL, WHEN a URL mapping is created in full, store the url, screen, isAction, useFlowHandler, webActionClass, flowHandler and resultMappings, and leave ejbActionClass not set, remaining `null`.
+#### Scenario: EJB action class kept
+- **GIVEN** a mapping is created with a URL, a screen, an EJB action class and all other details
+- **WHEN** the mapping is read back
+- **THEN** the EJB action class equals the supplied value
 
-#### Scenario: Full URL mapping
-ID: SWHJ9-R-0687.01
-- **GIVEN** all seven values
-- **WHEN** a mapping is created in full
-- **THEN** all are stored and ejbActionClass is `null`
+#### Scenario: All other values kept
+- **GIVEN** a mapping is created with all details
+- **WHEN** the mapping is read back
+- **THEN** URL, screen, action flag, flow handler flag, web action class, flow handler and result mappings equal the supplied values
 
-### Requirement: Result mapping lookup
+### Requirement: Look up the screen for a result key [SWHJ9-R-0688]
 ID: SWHJ9-R-0688
 Recovered from: LDG-L0-102-003
+WHEN a URL mapping has result mappings and the key is among them, the system SHALL return the screen mapped to that key. WHEN the mapping has no result mappings, or the key is not among them, the system SHALL return no screen.
 
-The system SHALL return the screen mapped to a key when result mappings are present. GIVEN result mappings are `null` THEN the system SHALL return `null`. GIVEN the key is not in the result mappings THEN the system SHALL return `null`.
+#### Scenario: Key present
+- **GIVEN** a mapping whose result mappings map `ok` to screen S1
+- **WHEN** the screen for `ok` is requested
+- **THEN** S1 is returned
 
-#### Scenario: Result mapping lookup
-ID: SWHJ9-R-0688.01
-- **GIVEN** result mappings are `null`
-- **WHEN** a screen is requested for a key
-- **THEN** `null` is returned
+#### Scenario: No result mappings
+- **GIVEN** a mapping without result mappings
+- **WHEN** the screen for any key is requested
+- **THEN** no screen is returned
 
-### Requirement: Sub-tag value from a node
+#### Scenario: Key absent
+- **GIVEN** a mapping whose result mappings do not contain `fail`
+- **WHEN** the screen for `fail` is requested
+- **THEN** no screen is returned
+
+### Requirement: Read a sub-element value from a mapping node [SWHJ9-R-2117]
 ID: SWHJ9-R-2117
 Recovered from: LDG-L0-102-005
+GIVEN a node, the system SHALL return the text value of the first child element with the given sub-element name that has content. WHEN the node is missing or no such element exists, the system SHALL return the empty string. WHEN a matching element exists but has no content, the system SHALL return the empty string and SHALL NOT fail.
 
-The system SHALL, GIVEN a non-null node, scan its children for the first one named with the sub-tag name whose first child has a non-null value, and return that value; otherwise the system SHALL return the empty string ``. GIVEN the node is null THEN the system SHALL return the empty string ``. GIVEN a matching child has no first child THEN the lookup SHALL fail with a null pointer error.
+#### Scenario: Value found
+- **GIVEN** a node with a child element holding the text V
+- **WHEN** the value of that child is read
+- **THEN** V is returned
 
-#### Scenario: Sub-tag value from a node
-ID: SWHJ9-R-2117.01
-- **GIVEN** the node is null
-- **WHEN** the value is looked up
+#### Scenario: Node missing
+- **GIVEN** no node
+- **WHEN** a value is read
 - **THEN** the empty string is returned
 
-### Requirement: Sub-tag value by tag name
+#### Scenario: Element missing
+- **GIVEN** a node without the named child
+- **WHEN** its value is read
+- **THEN** the empty string is returned
+
+#### Scenario: Element empty
+- **GIVEN** a node with a matching child that has no content
+- **WHEN** its value is read
+- **THEN** the empty string is returned and no failure occurs
+
+### Requirement: Read a sub-element value from a named element [SWHJ9-R-2118]
 ID: SWHJ9-R-2118
 Recovered from: LDG-L0-102-006
+For each element with the given tag name, the system SHALL look at its child elements with the given sub-element name and return the first value that has content. WHEN no such value exists, the system SHALL return the empty string. WHEN a matching child element has no content, the system SHALL return the empty string and SHALL NOT fail.
 
-The system SHALL, for each element named with the tag name, scan its children named with the sub-tag name and return the first non-null value of the sub-tag's first child; otherwise the system SHALL return the empty string ``. GIVEN a matching child is empty THEN the lookup SHALL fail with a null pointer error.
+#### Scenario: Value found
+- **GIVEN** an element `url-mapping` with a child `screen` holding `main`
+- **WHEN** the `screen` value of `url-mapping` is read
+- **THEN** `main` is returned
 
-#### Scenario: Sub-tag value by tag name
-ID: SWHJ9-R-2118.01
-- **GIVEN** no matching child has a value
-- **WHEN** the value is looked up
+#### Scenario: No match
+- **GIVEN** no element with the tag name
+- **WHEN** the value is read
 - **THEN** the empty string is returned
 
-### Requirement: First element value
+#### Scenario: Empty child
+- **GIVEN** a matching child that has no content
+- **WHEN** the value is read
+- **THEN** the empty string is returned and no failure occurs
+
+### Requirement: Read the value of a named element [SWHJ9-R-2119]
 ID: SWHJ9-R-2119
 Recovered from: LDG-L0-102-007
+For the elements with the given tag name, the system SHALL return the first value that has content. WHEN there is none, the system SHALL return the empty string.
 
-The system SHALL, for each element named with the tag name whose first child exists with a non-null value, return the first such value; otherwise the system SHALL return the empty string ``.
+#### Scenario: Value found
+- **GIVEN** an element `default-screen` holding `main`
+- **WHEN** its value is read
+- **THEN** `main` is returned
 
-#### Scenario: First element value
-ID: SWHJ9-R-2119.01
-- **GIVEN** no element has a first child value
-- **WHEN** the value is looked up
+#### Scenario: No value
+- **GIVEN** no element with the name, or one without content
+- **WHEN** its value is read
 - **THEN** the empty string is returned
 
-### Requirement: Action exception
-ID: SWHJ9-R-0689
-Recovered from: LDG-L0-102-008
-
-The system SHALL provide a checked action exception with a no-argument form and a message form, whose documentation describes flow handler errors (copied comment) rather than action processing.
-
-#### Scenario: Action exception
-ID: SWHJ9-R-0689.01
-- **GIVEN** an action fails
-- **WHEN** the exception is raised
-- **THEN** it may carry no message or a message
-
-### Requirement: Flow handler exception
-ID: SWHJ9-R-0690
-Recovered from: LDG-L0-102-010
-
-The system SHALL signal errors in flow handler processing with a checked exception that carries an optional message.
-
-#### Scenario: Flow handler exception
-ID: SWHJ9-R-0690.01
-- **GIVEN** flow handler processing fails
-- **WHEN** the error is signalled
-- **THEN** a checked exception with an optional message is raised
-
-### Requirement: HTML action servlet context
-ID: SWHJ9-R-0691
-Recovered from: LDG-L0-102-011
-
-The system SHALL, WHEN the servlet context is set on an HTML action, store it for use by subclasses.
-
-#### Scenario: HTML action servlet context
-ID: SWHJ9-R-0691.01
-- **GIVEN** an HTML action
-- **WHEN** the servlet context is set
-- **THEN** it is stored for subclasses
-
-### Requirement: Two-argument URL mapping
+### Requirement: Defaults of a mapping created from URL and screen [SWHJ9-R-0692]
 ID: SWHJ9-R-0692
 Recovered from: LDG-L0-102-012
+WHEN a URL mapping is created from a URL and a screen only, the system SHALL treat it as not an action and as not using a flow handler, and it SHALL have no flow handler, no web action class, no EJB action class and no result mappings.
 
-The system SHALL, WHEN a mapping is created by the two-argument constructor, set isAction and useFlowHandler to `false`, and flowHandler, webActionClass, ejbActionClass and resultMappings to `null`.
+#### Scenario: Defaults applied
+- **GIVEN** a mapping is created from a URL and a screen only
+- **WHEN** the mapping is read
+- **THEN** it is not an action, does not use a flow handler and has no flow handler, web action class, EJB action class or result mappings
 
-#### Scenario: Two-argument URL mapping
-ID: SWHJ9-R-0692.01
-- **GIVEN** the two-argument constructor
-- **WHEN** a mapping is created
-- **THEN** isAction and useFlowHandler are `false` and the other four are `null`
-
-### Requirement: Populating page display
+### Requirement: Show the populating page [SWHJ9-R-2121]
 ID: SWHJ9-R-2121
 Recovered from: LDG-L0-37-007
+The system SHALL show the title and header `Java™ Pet Store Demo 1.3.2`. The system SHALL show a link labelled `Java BluePrints for the Enterprise` to `http://java.sun.com/j2ee/blueprints/`. The system SHALL show a red message `Please wait while the Java Pet Store Application is being populated...`
 
-The populating page SHALL show the title and header `Java™ Pet Store Demo 1.3.2`, a link labelled `Java BluePrints for the Enterprise` to `http://java.sun.com/j2ee/blueprints/`, and a red message `Please wait while the Java Pet Store Application is being populated...`.
-
-#### Scenario: Populating page display
-ID: SWHJ9-R-2121.01
-- **GIVEN** the catalog is being populated
-- **WHEN** the populating page is displayed
-- **THEN** the title and header read `Java™ Pet Store Demo 1.3.2`, the link `Java BluePrints for the Enterprise` points to `http://java.sun.com/j2ee/blueprints/`, and the red message `Please wait while the Java Pet Store Application is being populated...` is shown
+#### Scenario: Page content
+- **GIVEN** the populating page is requested
+- **WHEN** it is shown
+- **THEN** title and header read `Java™ Pet Store Demo 1.3.2`, the link `Java BluePrints for the Enterprise` points to `http://java.sun.com/j2ee/blueprints/` and the message `Please wait while the Java Pet Store Application is being populated...` is red
