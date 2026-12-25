@@ -48,7 +48,13 @@ test.describe("supplier-fulfilment: data model and persistence", () => {
 
 
 
+  // case: SWHJ9-C-0861@v1
+  test("[SWHJ9-C-0861] the item id of an inventory is returned as stored", async ({ request }) => {    expect(await res(request, "inventory-bean/get-item-id", { itemId: "I-1", quantity: 3 })).toBe("I-1");
+  });
 
+  // case: SWHJ9-C-0862@v1
+  test("[SWHJ9-C-0862] the quantity of an inventory is returned as stored", async ({ request }) => {    expect(await res(request, "inventory-bean/get-quantity", { itemId: "I-1", quantity: 3 })).toBe(3);
+  });
 
 
 

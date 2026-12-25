@@ -97,7 +97,25 @@ test.describe("order-processing: TPA invoice", () => {
 
 
 
+  // case: SWHJ9-C-1337@v1
+  test("[SWHJ9-C-1337] the command line prints the error and exits 2 on a failing document", async ({ request }) => {
+    const r = await res(request, "tpaInvoice.main", { args: ["Invoice.xml"], files: { "Invoice.xml": "<not-xml" } });
+    expect(r.exitCode).toBe(2);
+    expect(r.stderr.length).toBeGreaterThan(0);
+    const ok = await res(request, "tpaInvoice.main", { args: [], files: { "Invoice.xml": invoiceXml("9", [{ itemId: "A", quantity: 1 }]) } });
+    expect(ok.exitCode).toBe(0);
+    expect(ok.stderr.join("\n")).toContain("Invoice.xml");
+    expect(ok.stderr.join("\n")).toContain("9");
+  });
 
+  // case: SWHJ9-C-1389@v1
+  test("[SWHJ9-C-1389] main uses DTD validation with no catalog and prints usage for more than one argument", async ({ request }) => {
+    const u = await res(request, "tpaInvoice.main", { args: ["a.xml", "b.xml"] });
+    expect(u.exitCode).toBe(1);
+    expect(u.stderr.join("\n")).toContain("Usage: com.sun.j2ee.blueprints.opc.ejb.TPAInvoiceXDE [file-name]");
+    const ok = await res(request, "tpaInvoice.main", { args: ["a.xml"], files: { "a.xml": invoiceXml("9", [{ itemId: "A", quantity: 1 }]) } });
+    expect(ok.parser).toMatchObject({ validation: "DTD", catalog: null });
+  });
 });
 
 test.describe("order-processing: line item", () => {
@@ -262,5 +280,9 @@ test.describe("order-processing: purchase order document", () => {
 
 
 
+  // case: SWHJ9-C-1371@v1
+  test("[SWHJ9-C-1371] the start of a SAX document is forwarded to the content handler", async ({ request }) => {
+    expect((await res(request, "purchaseOrderXml.startDocument")).forwarded).toBe(true);
+  });
 
 });

@@ -31,7 +31,25 @@ test.describe("shopping-cart: web session and controller", () => {
 
 
 
+  // case: SWHJ9-C-0693@v1
+  test("[SWHJ9-C-0693] creating the shopping controller creates the state machine and stores the shopping client facade as an attribute", async ({ request }) => {
+    const r = await res(request, "controller.create", {});
+    expect(r.stateMachineCreated).toBe(true);
+    expect(r.attributes.shoppingClientFacade).toBeDefined();
+  });
 
+  // case: SWHJ9-C-0687@v2
+  test("[SWHJ9-C-0687] the controller creates the facade once and caches it; create and lookup failures are general failures with the stated message", async ({ request }) => {
+    const r = await res(request, "controller.getFacade", { times: 2 });
+    expect(r.homeLookups).toBe(1);
+    expect(r.created).toBe(1);
+    expect(r.sameInstance).toBe(true);
+    for (const fail of ["create", "lookup"]) {
+      const f = await failure(request, "controller.getFacade", { inject: { fail } });
+      expect(f.errorType, fail).toBe("GeneralFailureException");
+      expect(f.error, fail).toMatch(/^ShoppingControllerEJB: Failed to Create ShoppingClientFacade: caught .+/);
+    }
+  });
 });
 
 test.describe("shopping-cart: screens and routes", () => {

@@ -82,6 +82,10 @@ test.describe("supplier-fulfilment: line item XML and relationship table", () =>
     expect(r.attributes).toEqual(["categoryId", "productId", "itemId", "lineNo", "quantity", "unitPrice"]);
   });
 
+  // case: SWHJ9-C-0967@v1
+  test("[SWHJ9-C-0967] the line item utility cannot be instantiated", async ({ request }) => {
+    expect((await fails(request, "line-item-xml/instantiate")).length).toBeGreaterThan(0);
+  });
 
   // case: SWHJ9-C-1048@v1
   test("[SWHJ9-C-1048] adding a line item creates a tpali:LineItem element with six attributes", async ({ request }) => {

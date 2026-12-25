@@ -7,9 +7,40 @@ const form = { name: "orderForm", url: "/order.do", requestUri: "/petstore/check
 
 test.describe("checkout-and-payment: form tag", () => {
 
+  // case: SWHJ9-C-1108@v1
+  test("[SWHJ9-C-1108] adding a parameter to a null map creates the map and stores the key and value", async ({ request }) => {
+    const r = await res(request, "formTag.addParameter", { parameters: null, key: "a", value: "b" });
+    expect(r.parameters).toEqual({ a: "b" });
+  });
 
+  // case: SWHJ9-C-1109@v1
+  test("[SWHJ9-C-1109] validated fields are kept sorted by name with their type", async ({ request }) => {
+    const r = await res(request, "formTag.addValidatedFields", {
+      fields: [
+        { name: "zip", type: "text" },
+        { name: "city", type: "text" },
+      ],
+    });
+    expect(r.fields).toEqual([
+      { name: "city", type: "text" },
+      { name: "zip", type: "text" },
+    ]);
+  });
 
+  // case: SWHJ9-C-1110@v1
+  test("[SWHJ9-C-1110] the form tag start evaluates the body and buffers it", async ({ request }) => {
+    const r = await res(request, "formTag.doStartTag", { body: "<p>inner</p>" });
+    expect(r.bodyEvaluated).toBe(true);
+    expect(r.buffered).toBe(true);
+  });
 
+  // case: SWHJ9-C-1111@v1
+  test("[SWHJ9-C-1111] after the body the text is captured as the form HTML, the buffer cleared, and the body not repeated", async ({ request }) => {
+    const r = await res(request, "formTag.doAfterBody", { bodyContent: "<p>inner</p>" });
+    expect(r.formHtml).toBe("<p>inner</p>");
+    expect(r.buffer).toBe("");
+    expect(r.repeatBody).toBe(false);
+  });
 
 
 

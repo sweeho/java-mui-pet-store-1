@@ -21,6 +21,10 @@ test.describe("checkout-and-payment: contact info", () => {
 
 
 
+  // case: SWHJ9-C-1141@v1
+  test("[SWHJ9-C-1141] the contact info name constants holder cannot be instantiated", async ({ request }) => {
+    await failure(request, "contactInfoNames.instantiate");
+  });
 });
 
 test.describe("checkout-and-payment: credit card", () => {
@@ -31,6 +35,11 @@ test.describe("checkout-and-payment: credit card", () => {
 
 
 
+  // case: SWHJ9-C-1173@v1
+  test("[SWHJ9-C-1173] a credit card created with no arguments sets no fields", async ({ request }) => {
+    const c = await res(request, "creditCard.createEmpty");
+    for (const k of ["cardNumber", "cardType", "expiryDate"]) expect(c[k] ?? null, k).toBeNull();
+  });
 
 
 
@@ -105,9 +114,20 @@ test.describe("checkout-and-payment: order events", () => {
 
 
 
+  // case: SWHJ9-C-1124@v1
+  test("[SWHJ9-C-1124] the order event text form is OrderEvent[ billTo=..., shipTo=..., creditCard=...]", async ({ request }) => {
+    const s: string = await res(request, "orderEvent.toString", { billTo: null, shipTo: null, creditCard: null });
+    expect(s).toBe("OrderEvent[ billTo=null, shipTo=null, creditCard=null]");
+  });
 
 
 
+  // case: SWHJ9-C-1127@v1
+  test("[SWHJ9-C-1127] the order event response text form is OrderEventResponse[ email=..., orderId=...]", async ({ request }) => {
+    expect(await res(request, "orderEventResponse.toString", { email: "a@b.c", orderId: "7" })).toBe(
+      "OrderEventResponse[ email=a@b.c, orderId=7]",
+    );
+  });
 
   // case: SWHJ9-C-1128@v1
   test("[SWHJ9-C-1128] the order event response is named java:comp/env/param/event/OrderEvent", async ({ request }) => {

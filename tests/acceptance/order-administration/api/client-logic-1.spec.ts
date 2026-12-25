@@ -24,7 +24,18 @@ test.describe("order-administration: table sorter and table plumbing", () => {
 
 
 
+  // case: SWHJ9-C-0534@v1
+  test("[SWHJ9-C-0534] a sorter created with a model sets that model", async ({ request }) => {
+    expect(await U(request, "sorter/create", { model: "m1" })).toMatchObject({ model: "m1" });
+  });
 
+  // case: SWHJ9-C-0535@v1
+  test("[SWHJ9-C-0535] setting a model stores it, registers the sorter and resets the index to identity", async ({
+    request,
+  }) => {
+    const r = await U(request, "sorter/set-model", { model: "m2", rowCount: 3 });
+    expect(r).toMatchObject({ model: "m2", sorterRegistered: true, index: [0, 1, 2] });
+  });
 
 
 
@@ -36,12 +47,39 @@ test.describe("order-administration: work queue and server actions", () => {
 
 
 
+  // case: SWHJ9-C-0526@v1
+  test("[SWHJ9-C-0526] the worker thread has the given name at minimum priority", async ({
+    request,
+  }) => {
+    expect(await U(request, "workqueue/create", { name: "q" })).toMatchObject({
+      workerName: "q",
+      workerPriority: 1,
+    });
+  });
+
+  // case: SWHJ9-C-0532@v1
+  test("[SWHJ9-C-0532] server action constructors delegate to the base action constructor", async ({
+    request,
+  }) => {
+    for (const args of [{}, { name: "n" }, { name: "n", icon: "i" }]) {
+      expect((await U(request, "serveraction/create", args)).baseConstructorCalled).toBe(true);
+    }
+  });
 
 
 
 
 
-
+  // case: SWHJ9-C-0533@v1
+  test("[SWHJ9-C-0533] the default request returns null and response and exception handling do nothing", async ({
+    request,
+  }) => {
+    expect(await U(request, "serveraction/default", {})).toEqual({
+      request: null,
+      responseDidNothing: true,
+      exceptionDidNothing: true,
+    });
+  });
 });
 
 test.describe("order-administration: client protocol helpers", () => {
@@ -114,9 +152,29 @@ test.describe("order-administration: client protocol helpers", () => {
     );
   });
 
+  // case: SWHJ9-C-0531@v1
+  test("[SWHJ9-C-0531] a new proxy leaves target URL and document builder null", async ({
+    request,
+  }) => {
+    expect(await U(request, "protocol/proxy-create", {})).toEqual({
+      targetUrl: null,
+      documentBuilder: null,
+    });
+  });
+
+  // case: SWHJ9-C-0544@v1
+  test("[SWHJ9-C-0544] a node without a first child has a null value", async ({ request }) => {
+    expect(await U(request, "protocol/node-value", { xml: "<a/>" })).toBeNull();
+    expect(await U(request, "protocol/node-value", { xml: "<a>t</a>" })).toBe("t");
+  });
 
 
-
+  // case: SWHJ9-C-0536@v1
+  test("[SWHJ9-C-0536] initialising the rich-client servlet performs no initialisation", async ({
+    request,
+  }) => {
+    expect(await U(request, "servlet/init", {})).toEqual({ performed: [] });
+  });
 
 
 });

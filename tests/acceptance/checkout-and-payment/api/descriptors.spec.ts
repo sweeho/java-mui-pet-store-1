@@ -112,7 +112,15 @@ test.describe("checkout-and-payment: credit card entity and constants", () => {
     );
   });
 
+  // case: SWHJ9-C-1130@v1
+  test("[SWHJ9-C-1130] the order response key is orderresponse", async ({ request }) => {
+    expect((await desc(request, "keys")).orderResponse).toBe("orderresponse");
+  });
 
+  // case: SWHJ9-C-1131@v1
+  test("[SWHJ9-C-1131] the missing form data exception key is missing_form_data_exception", async ({ request }) => {
+    expect((await desc(request, "keys")).missingFormDataException).toBe("missing_form_data_exception");
+  });
 });
 
 test.describe("checkout-and-payment: persistence statements", () => {

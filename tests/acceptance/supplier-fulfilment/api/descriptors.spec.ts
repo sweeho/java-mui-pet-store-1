@@ -146,6 +146,11 @@ test.describe("supplier-fulfilment: deployment descriptors", () => {
   });
 
 
+  // case: SWHJ9-C-0905@v1
+  test("[SWHJ9-C-0905] the lookup-name holder cannot be instantiated", async ({ request }) => {
+    const msg = await fails(request, "jndi-names/instantiate");
+    expect(msg.length).toBeGreaterThan(0);
+  });
 
 
 

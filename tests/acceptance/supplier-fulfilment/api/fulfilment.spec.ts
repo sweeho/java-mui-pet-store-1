@@ -133,6 +133,11 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
   });
 
 
+  // case: SWHJ9-C-0970@v1
+  test("[SWHJ9-C-0970] an inventory entry has its item id set", async ({ request }) => {
+    const r = await res(request, "inventory-entry/create", { itemId: "EST-5" });
+    expect(r.itemId).toBe("EST-5");
+  });
 
 
 
@@ -145,8 +150,23 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(await res(request, "config/get-int", { value: "x", default: 9 })).toBe(9);
   });
 
+  // case: SWHJ9-C-0977@v1
+  test("[SWHJ9-C-0977] constructing the purchase order helper initialises no state", async ({ request }) => {
+    const r = await res(request, "fulfilment-helper/construct", {});
+    expect(r.initialised).toBe(false);
+  });
 
+  // case: SWHJ9-C-0978@v1
+  test("[SWHJ9-C-0978] the inventory display bean lifecycle call does nothing", async ({ request }) => {
+    const r = await res(request, "inventory-display/lifecycle", {});
+    expect(r.actions ?? []).toEqual([]);
+  });
 
+  // case: SWHJ9-C-0979@v1
+  test("[SWHJ9-C-0979] the order transition delegate call does nothing", async ({ request }) => {
+    const r = await res(request, "transition/noop-call", {});
+    expect(r.actions ?? []).toEqual([]);
+  });
 
 
   // case: SWHJ9-C-0981@v1
@@ -159,6 +179,11 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
 
 
 
+  // case: SWHJ9-C-0986@v1
+  test("[SWHJ9-C-0986] session bean context, remove, activate and passivate callbacks do nothing", async ({ request }) => {
+    const r = await res(request, "session-bean/callbacks", {});
+    expect(r.actions ?? []).toEqual([]);
+  });
 
   // case: SWHJ9-C-0987@v1
   test("[SWHJ9-C-0987] the supplier order DTD public id is the TPA-SupplierOrder 1.0 id", async ({ request }) => {
@@ -248,6 +273,12 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.shippingDateElement).toBe("<tpai:ShippingDate>2026-03-16</tpai:ShippingDate>");
   });
 
+  // case: SWHJ9-C-1012@v1
+  test("[SWHJ9-C-1012] running the invoice class as a program builds and prints a sample order", async ({ request }) => {
+    const body = await run(request, "invoice-doc/main");
+    expect(body.error).toBeUndefined();
+    expect((body.stdout ?? []).join("\n")).toContain("tpai:Invoice");
+  });
 
   // case: SWHJ9-C-1013@v1
   test("[SWHJ9-C-1013] the legacy DTD public id", async ({ request }) => {
@@ -299,17 +330,52 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
   });
 
 
+  // case: SWHJ9-C-1033@v1
+  test("[SWHJ9-C-1033] constructing the facade does nothing", async ({ request }) => {
+    const r = await res(request, "facade/lifecycle", { call: "constructor" });
+    expect(r.actions ?? []).toEqual([]);
+  });
+
+  // case: SWHJ9-C-1034@v1
+  test("[SWHJ9-C-1034] the facade post-create does nothing", async ({ request }) => {
+    const r = await res(request, "facade/lifecycle", { call: "postCreate" });
+    expect(r.actions ?? []).toEqual([]);
+  });
+
+  // case: SWHJ9-C-1035@v1
+  test("[SWHJ9-C-1035] removing the facade does nothing", async ({ request }) => {
+    const r = await res(request, "facade/lifecycle", { call: "remove" });
+    expect(r.actions ?? []).toEqual([]);
+  });
+
+  // case: SWHJ9-C-1036@v1
+  test("[SWHJ9-C-1036] activating the facade does nothing", async ({ request }) => {
+    const r = await res(request, "facade/lifecycle", { call: "activate" });
+    expect(r.actions ?? []).toEqual([]);
+  });
+
+  // case: SWHJ9-C-1037@v1
+  test("[SWHJ9-C-1037] passivating the facade does nothing", async ({ request }) => {
+    const r = await res(request, "facade/lifecycle", { call: "passivate" });
+    expect(r.actions ?? []).toEqual([]);
+  });
 
 
 
 
 
 
+  // case: SWHJ9-C-1044@v1
+  test("[SWHJ9-C-1044] constructing the MDB does nothing", async ({ request }) => {
+    const r = await res(request, "consumer/lifecycle", { call: "constructor" });
+    expect(r.actions ?? []).toEqual([]);
+  });
 
-
-
-
-
+  // case: SWHJ9-C-1045@v1
+  test("[SWHJ9-C-1045] removing the MDB releases no resources", async ({ request }) => {
+    const r = await res(request, "consumer/lifecycle", { call: "remove" });
+    expect(r.actions ?? []).toEqual([]);
+  });
 
 
 
