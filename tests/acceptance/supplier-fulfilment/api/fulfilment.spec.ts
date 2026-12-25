@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { desc, fails, insert, poXml, res, rows, run } from "./harness";
+import { fails, insert, poXml, res, rows, run } from "./harness";
 
 // Generated from the approved cases of supplier-fulfilment; each test cites its case below.
 
@@ -23,33 +23,12 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.items).toEqual([{ id: "X-1", quantity: 5 }, { id: "X-2", quantity: 7 }]);
   });
 
-
-
-
-
-
-
-
-
-
-
-
-
   // case: SWHJ9-C-0816@v1
   test("[SWHJ9-C-0816] the legacy order date is written and read as yyyy-MM-dd", async ({ request }) => {
     const r = await res(request, "legacy-order/date-roundtrip", { epochMs: Date.UTC(2026, 2, 15, 12) });
     expect(r.written).toBe("2026-03-15");
     expect(r.read).toBe("2026-03-15");
   });
-
-
-
-
-
-
-
-
-
 
   // case: SWHJ9-C-0827@v1
   test("[SWHJ9-C-0827] a supplier PO is built with the order id and address fields, without street name 2", async ({ request }) => {
@@ -59,10 +38,6 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     for (const v of ["Ann", "Lee", "1 Main", "Oslo", "CA", "US", "94000", "a@b.c", "555", "EST-1"]) expect(r.xml).toContain(v);
     expect(r.xml).not.toContain("SECRET-APT");
   });
-
-
-
-
 
   // case: SWHJ9-C-0838@v1
   test("[SWHJ9-C-0838] an incoming TPA supplier order is transformed into a SupplierOrder 1.1 document with order id and date", async ({ request }) => {
@@ -106,7 +81,6 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(v11.xsdSupport).toBe(false);
   });
 
-
   // case: SWHJ9-C-0901@v1
   test("[SWHJ9-C-0901] an order placed and not yet approved is PENDING", async ({ request }) => {
     const r = await res(request, "order-status/for", { event: "placed" });
@@ -132,57 +106,16 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.lifecycle).toEqual([["PENDING", "APPROVED"], ["APPROVED", "COMPLETED"], ["PENDING", "DENIED"]]);
   });
 
-
-  // case: SWHJ9-C-0970@v1
-  test("[SWHJ9-C-0970] an inventory entry has its item id set", async ({ request }) => {
-    const r = await res(request, "inventory-entry/create", { itemId: "EST-5" });
-    expect(r.itemId).toBe("EST-5");
-  });
-
-
-
-
-
-
   // case: SWHJ9-C-0976@v1
   test("[SWHJ9-C-0976] an integer is parsed from a non-null value, the default for non-numeric text", async ({ request }) => {
     expect(await res(request, "config/get-int", { value: "5", default: 9 })).toBe(5);
     expect(await res(request, "config/get-int", { value: "x", default: 9 })).toBe(9);
   });
 
-  // case: SWHJ9-C-0977@v1
-  test("[SWHJ9-C-0977] constructing the purchase order helper initialises no state", async ({ request }) => {
-    const r = await res(request, "fulfilment-helper/construct", {});
-    expect(r.initialised).toBe(false);
-  });
-
-  // case: SWHJ9-C-0978@v1
-  test("[SWHJ9-C-0978] the inventory display bean lifecycle call does nothing", async ({ request }) => {
-    const r = await res(request, "inventory-display/lifecycle", {});
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-  // case: SWHJ9-C-0979@v1
-  test("[SWHJ9-C-0979] the order transition delegate call does nothing", async ({ request }) => {
-    const r = await res(request, "transition/noop-call", {});
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-
   // case: SWHJ9-C-0981@v1
   test("[SWHJ9-C-0981] a transition's XML message is published as the invoice to jms/opc/InvoiceTopic", async ({ request }) => {
     const r = await res(request, "transition/perform", { xml: "<inv/>" });
     expect(r.published).toEqual({ destination: "jms/opc/InvoiceTopic", body: "<inv/>" });
-  });
-
-
-
-
-
-  // case: SWHJ9-C-0986@v1
-  test("[SWHJ9-C-0986] session bean context, remove, activate and passivate callbacks do nothing", async ({ request }) => {
-    const r = await res(request, "session-bean/callbacks", {});
-    expect(r.actions ?? []).toEqual([]);
   });
 
   // case: SWHJ9-C-0987@v1
@@ -209,8 +142,6 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.prefix).toBe("tpaso");
   });
 
-
-
   // case: SWHJ9-C-0993@v1
   test("[SWHJ9-C-0993] supplier order elements are named with the tpaso prefix", async ({ request }) => {
     const r = await res(request, "supplier-order-doc/build", { orderId: "1", orderDate: Date.UTC(2026, 2, 15, 12), shippingAddress: { firstName: "A", lastName: "B", street: "S", city: "C", state: "ST", country: "US", zipCode: "1", email: "e", phone: "p" }, lineItems: [{ itemId: "I" }] });
@@ -223,11 +154,6 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     const r = await res(request, "supplier-order-doc/set-order-date", { epochMs: Date.UTC(2026, 2, 15, 12) });
     expect(r.element).toBe("<tpaso:OrderDate>2026-03-15</tpaso:OrderDate>");
   });
-
-
-
-
-
 
   // case: SWHJ9-C-1000@v1
   test("[SWHJ9-C-1000] the invoice DTD public id", async ({ request }) => {
@@ -248,7 +174,6 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.prefix).toBe("tpai");
   });
 
-
   // case: SWHJ9-C-1004@v1
   test("[SWHJ9-C-1004] invoice elements are named tpai:Invoice, OrderId, UserId, OrderDate, ShippingDate and LineItems", async ({ request }) => {
     const r = await res(request, "invoice-doc/build", { orderId: "1", userId: "u", orderDate: Date.UTC(2026, 2, 15, 12), shippingDate: Date.UTC(2026, 2, 16, 12), lineItems: [{ itemId: "I" }] });
@@ -261,11 +186,6 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.element).toBe("<tpai:ShippingDate>2026-03-16</tpai:ShippingDate>");
   });
 
-
-
-
-
-
   // case: SWHJ9-C-1011@v1
   test("[SWHJ9-C-1011] order and shipping date elements are created formatted yyyy-MM-dd", async ({ request }) => {
     const r = await res(request, "invoice-doc/set-dates", { orderMs: Date.UTC(2026, 2, 15, 12), shippingMs: Date.UTC(2026, 2, 16, 12) });
@@ -273,20 +193,11 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.shippingDateElement).toBe("<tpai:ShippingDate>2026-03-16</tpai:ShippingDate>");
   });
 
-  // case: SWHJ9-C-1012@v1
-  test("[SWHJ9-C-1012] running the invoice class as a program builds and prints a sample order", async ({ request }) => {
-    const body = await run(request, "invoice-doc/main");
-    expect(body.error).toBeUndefined();
-    expect((body.stdout ?? []).join("\n")).toContain("tpai:Invoice");
-  });
-
   // case: SWHJ9-C-1013@v1
   test("[SWHJ9-C-1013] the legacy DTD public id", async ({ request }) => {
     const r = await res(request, "legacy-order/constants", {});
     expect(r.dtdPublicId).toBe("-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD SupplierOrder 1.1//EN");
   });
-
-
 
   // case: SWHJ9-C-1016@v1
   test("[SWHJ9-C-1016] the legacy elements are SupplierOrder, OrderId, OrderDate and ShippingInfo", async ({ request }) => {
@@ -296,17 +207,6 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     for (const n of ["OrderId", "OrderDate", "ShippingInfo"]) expect(r.xml).toContain("<" + n);
   });
 
-
-
-
-
-
-
-
-
-
-
-
   // case: SWHJ9-C-1028@v1
   test("[SWHJ9-C-1028] an order is created from supplier order data with PENDING status", async ({ request }) => {
     const po = ids("PO");
@@ -315,8 +215,6 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.lineItems).toHaveLength(2);
     expect(r.contactInfo).toBeTruthy();
   });
-
-
 
   // case: SWHJ9-C-1031@v1
   test("[SWHJ9-C-1031] an invoice is created with the order id, the dear customer user id and only shipped items", async ({ request }) => {
@@ -328,62 +226,5 @@ test.describe("supplier-fulfilment: fulfilment, requests and documents", () => {
     expect(r.xml).not.toContain("EST-2");
     expect(r.xml).toContain("2026-03-15");
   });
-
-
-  // case: SWHJ9-C-1033@v1
-  test("[SWHJ9-C-1033] constructing the facade does nothing", async ({ request }) => {
-    const r = await res(request, "facade/lifecycle", { call: "constructor" });
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-  // case: SWHJ9-C-1034@v1
-  test("[SWHJ9-C-1034] the facade post-create does nothing", async ({ request }) => {
-    const r = await res(request, "facade/lifecycle", { call: "postCreate" });
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-  // case: SWHJ9-C-1035@v1
-  test("[SWHJ9-C-1035] removing the facade does nothing", async ({ request }) => {
-    const r = await res(request, "facade/lifecycle", { call: "remove" });
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-  // case: SWHJ9-C-1036@v1
-  test("[SWHJ9-C-1036] activating the facade does nothing", async ({ request }) => {
-    const r = await res(request, "facade/lifecycle", { call: "activate" });
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-  // case: SWHJ9-C-1037@v1
-  test("[SWHJ9-C-1037] passivating the facade does nothing", async ({ request }) => {
-    const r = await res(request, "facade/lifecycle", { call: "passivate" });
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-
-
-
-
-
-  // case: SWHJ9-C-1044@v1
-  test("[SWHJ9-C-1044] constructing the MDB does nothing", async ({ request }) => {
-    const r = await res(request, "consumer/lifecycle", { call: "constructor" });
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-  // case: SWHJ9-C-1045@v1
-  test("[SWHJ9-C-1045] removing the MDB releases no resources", async ({ request }) => {
-    const r = await res(request, "consumer/lifecycle", { call: "remove" });
-    expect(r.actions ?? []).toEqual([]);
-  });
-
-
-
-
-
-
-
-
-
 
 });

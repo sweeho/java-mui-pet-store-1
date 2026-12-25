@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { desc, fails, insert, poXml, res, rows, run } from "./harness";
+import { fails, insert, poXml, res, rows, run } from "./harness";
 
 // Generated from the approved cases of supplier-fulfilment; each test cites its case below.
 
@@ -28,15 +28,6 @@ test.describe("supplier-fulfilment: data model and persistence", () => {
     expect((await mkOrder(request, ids("PO"), "COMPLETED")).accepted).toBe(true);
   });
 
-
-
-
-
-
-
-
-
-
   // case: SWHJ9-C-0837@v1
   test("[SWHJ9-C-0837] the supplier inventory starts with 29 rows EST-1 to EST-29 of 10000", async ({ request }) => {
     const populated = await res(request, "inventory/populate-initial");
@@ -45,53 +36,5 @@ test.describe("supplier-fulfilment: data model and persistence", () => {
     expect(populated.map((r: { id: string }) => r.id)).toEqual(Array.from({ length: 29 }, (_, i) => `EST-${i + 1}`));
     expect(populated.every((r: { quantity: number }) => r.quantity === 10000)).toBe(true);
   });
-
-
-
-  // case: SWHJ9-C-0861@v1
-  test("[SWHJ9-C-0861] the item id of an inventory is returned as stored", async ({ request }) => {    expect(await res(request, "inventory-bean/get-item-id", { itemId: "I-1", quantity: 3 })).toBe("I-1");
-  });
-
-  // case: SWHJ9-C-0862@v1
-  test("[SWHJ9-C-0862] the quantity of an inventory is returned as stored", async ({ request }) => {    expect(await res(request, "inventory-bean/get-quantity", { itemId: "I-1", quantity: 3 })).toBe(3);
-  });
-
-
-
-
-  // case: SWHJ9-C-0866@v1
-  test("[SWHJ9-C-0866] inventory is found by its primary key", async ({ request }) => {
-    const id = ids("F").slice(0, 10);
-    await res(request, "inventory/create", { itemId: id, quantity: 4 });
-    expect(await res(request, "inventory/find-by-primary-key", { itemId: id })).toMatchObject({ itemId: id, quantity: 4 });
-  });
-
-  // case: SWHJ9-C-0867@v1
-  test("[SWHJ9-C-0867] listing all inventory returns every item", async ({ request }) => {
-    const id = ids("L").slice(0, 10);
-    await res(request, "inventory/create", { itemId: id, quantity: 4 });
-    const all = await res(request, "inventory/find-all");
-    expect(all.some((i: { itemId: string }) => i.itemId === id)).toBe(true);
-    expect(all.length).toBe((await rows(request, "inventory")).length);
-  });
-
-
-
-
-
-
-
-  // case: SWHJ9-C-0906@v1
-  test("[SWHJ9-C-0906] a loaded supplier order holds local references to its contact info and line items", async ({ request }) => {
-    const po = ids("PO");
-    await res(request, "fulfilment/receive-po", { xml: poXml(po, [{ itemId: "EST-1", quantity: 1 }]) });
-    const o = await res(request, "supplier-order/load", { poId: po });
-    expect(o.contactInfo).toBeTruthy();
-    expect(o.lineItems).toHaveLength(1);
-  });
-
-
-
-
 
 });

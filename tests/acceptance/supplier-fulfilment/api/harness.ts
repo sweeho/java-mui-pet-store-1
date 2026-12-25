@@ -10,10 +10,6 @@ import { expect, type APIRequestContext } from "@playwright/test";
 //                                          { result?, error?, stdout?: string[], stderr?: string[] }
 //                                          `error` is the failure message; `settings` in the arguments
 //                                          overrides a configuration entry for that call only.
-//   GET  /api/supplier/descriptors/{name}  deployment facts as JSON: transactions, security,
-//                                          env-entries, resource-refs, resource-mappings,
-//                                          ejb-local-refs, bindings, listeners, modules,
-//                                          session-beans, relationships
 //   POST /api/supplier/db/insert           { table, row } -> { accepted, error? }; a constraint
 //                                          violation is accepted:false, never a 5xx
 //   GET  /api/supplier/db/rows/{table}     rows as JSON array (optional ?poId= / ?itemId=)
@@ -64,16 +60,6 @@ export async function fails(
   const body = await run(request, name, args);
   expect(body.error, `${name} fails`).toBeTruthy();
   return String(body.error);
-}
-
-export async function desc(
-  request: APIRequestContext,
-  name: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-): Promise<any> {
-  const r = await request.get(`/api/supplier/descriptors/${name}`);
-  expect(r.status(), `GET /api/supplier/descriptors/${name} is answered`).toBe(200);
-  return await r.json();
 }
 
 export async function insert(

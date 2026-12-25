@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { desc, fails, insert, poXml, res, rows, run } from "./harness";
+import { fails, insert, poXml, res, rows, run } from "./harness";
 
 // Generated from the approved cases of supplier-fulfilment; each test cites its case below.
 
@@ -51,7 +51,6 @@ test.describe("supplier-fulfilment: XML document definitions", () => {
       "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD ContactInfo 1.1//EN",
       "-//Sun Microsystems, Inc. - J2EE Blueprints Group//DTD LineItem 1.1//EN"]));
   });
-
 
   // case: SWHJ9-C-1046@v1
   test("[SWHJ9-C-1046] a third-party supplier order is accepted with its root, parts and unique item ids", async ({ request }) => {
