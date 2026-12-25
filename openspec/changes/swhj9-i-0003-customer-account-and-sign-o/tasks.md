@@ -3,7 +3,6 @@
 - [ ] 1.5 Implement LDG-L0-66-023: WHEN a profile information object is constructed, the system SHALL store the preferred
 - [ ] 1.12 Implement DDL-DM-ENT-0006: store an account keyed by account_id (max 40) with status (max 20), contact_id and
 - [ ] 1.13 Implement DDL-DM-ENT-0007: store a customer keyed by user_id (max 50), requiring account_id and profile_id,
-- [ ] 1.14 Implement DDL3-SIGNON-0001: store each sign-on user with a unique mandatory username of at most 50 characters and a
 - [ ] 1.15 Implement DDL3-PROFILE-0001: store each user profile with a unique mandatory profile_id (at most 40 characters), a
 
 ## 2. Sign-on and sign-off behaviour
@@ -12,8 +11,6 @@
 - [ ] 2.2 Implement LDG-L0-18-005: forward to MAIN_SCREEN WHEN the original URL stored in the session equals
 - [ ] 2.5 Implement LDG-L10-1-009: WHEN the action type is CREATE, create the customer with the facade's user id and then
 - [ ] 2.6 Implement LDG-L13-1-002: on sign off, invalidate the current session, create a new session, store in it the locale
-- [ ] 2.7 Implement LDG-L14-1-001: WHEN an event is handled for a user session, obtain the session's EJB controller from the
-- [ ] 2.8 Implement LDG-L15-1-001: run sign-on processing WHEN a session attribute is added or replaced, its name is the
 - [ ] 2.10 Implement LDG-L3-7-015: WHEN a POST creates a user successfully THEN the system SHALL set the signed-on session
 - [ ] 2.11 Implement LDG-L3-8-005: handle a request whose path after the context root equals j_signon_check as a sign-on
 - [ ] 2.12 Implement LDG-L3-8-007: WHEN authentication succeeds, store the user name in session key j_signon_username, set
@@ -32,9 +29,6 @@
 
 ## 3. Account creation and update rules
 
-- [ ] 3.1 Implement LDG-L0-13-011: give all seven message-driven beans, including the mailer bean, the same IOR security:
-- [ ] 3.3 Implement LDG-L0-16-013: render a create-user event as text including the user name and the password in clear
-- [ ] 3.11 Implement LDG-L0-16-022: return the password of a create-user event exactly as stored, unmodified, with no
 - [ ] 3.12 Implement LDG-L0-26-005: HTML-escape customer values when prefilling the form. The page SHALL apply no client-side
 - [ ] 3.13 Implement LDG-L0-36-005: GIVEN the cookie bp_signon is present and not equal to '' WHEN the sign-on page is
 - [ ] 3.14 Implement LDG-L0-39-005: GIVEN the cookie bp_signon is present and not equal to an empty string WHEN the sign-on
@@ -46,24 +40,7 @@
 - [ ] 3.21 Implement LDG-L0-67-002: use true as the default my-list preference for a
 - [ ] 3.22 Implement LDG-L0-67-003: use true as the default banner preference for a
 - [ ] 3.23 Implement LDG-L0-68-014: allow any caller to invoke all methods (*) of Profile, Address, ContactInfo and
-- [ ] 3.25 Implement LDG-L0-80-022: limit a user id to a maximum length of
-- [ ] 3.26 Implement LDG-L0-80-023: limit a password to a maximum length of
-- [ ] 3.33 Implement LDG-L1-6-001: on a create-user request, read the request parameters j_username, j_password and
-- [ ] 3.34 Implement LDG-L1-11-001: reject creation of a user whose user ID is longer than the maximum user ID length with a
-- [ ] 3.35 Implement LDG-L1-11-002: match a supplied password against the stored password case-sensitively and return the
-- [ ] 3.39 Implement LDG-L1-11-007: read signon-form-login-page and signon-form-error-page from the root, trimmed,
-- [ ] 3.41 Implement LDG-L1-11-009: return the text of the child with the matching name when its first child has a non-null
-- [ ] 3.42 Implement LDG-L1-11-010: search all elements of the given tag name for a child of the given sub-tag name whose
 - [ ] 3.44 Implement LDG-L11-1-001: return the customer held by the shopping client facade of the session's shopping
-- [ ] 3.46 Implement LDG-L13-1-004: when the session holds no EJB controller, create a new one through its local home and
-- [ ] 3.47 Implement LDG-L14-1-002: WHEN the controller is destroyed for a session, get the session's EJB controller and
-- [ ] 3.50 Implement LDG-L15-1-004: destroy the web controller for the session WHEN a session is destroyed and a web
-- [ ] 3.54 Implement LDG-L15-1-008: take the screen name as the part of the request URI after the last /; GIVEN a URI
-- [ ] 3.55 Implement LDG-L15-1-010: load and instantiate the web action class WHEN a URL mapping exists and is an action;
-- [ ] 3.57 Implement LDG-L2-7-007: WHEN a sign-on instance is created, look up the User local home at
-- [ ] 3.58 Implement LDG-L2-7-008: WHEN the user is found by user name, return the result of matching the supplied password
-- [ ] 3.59 Implement LDG-L2-7-009: WHEN creating a user, create a User with the given user name and password. The system
-- [ ] 3.62 Implement LDG-L3-7-016: look up the SignOn EJB at java:comp/env/ejb/SignOn and create an instance. WHEN a
 - [ ] 3.64 Implement LDG-L5-2-003: GIVEN language or favorite_category is blank after trimming, add Language /
 - [ ] 3.66 Implement LDG-L6-2-011: set the account status when an account is created with status, contact info and credit
 - [ ] 3.67 Implement LDG-L6-2-012: on post-create with status only, set the status, create a contact info and a credit card
@@ -75,7 +52,6 @@
 - [ ] 3.76 Implement LDG-L9-2-002: WHEN a user is created successfully, store the user name as the user id in the shopping
 - [ ] 3.77 Implement LDG-L9-2-003: WHEN a customer is updated, copy family name, given name, telephone, email, address
 - [ ] 3.78 Implement LDG-L9-3-002: GIVEN looking up the customer profile raises a not-found error WHEN sign-on is handled
-- [ ] 3.79 Implement SETUP-CUSTOMER-ACCOUNT-SIGNON-BUSINESS-RULE-0001: The setup procedure SHALL create the realm group default and add two realm users to it:
 - [ ] 3.80 Implement PS-CUSTOMER-BUSI-0001: GIVEN an account already exists for the sign-on WHEN the failure is raised THEN the
 - [ ] 3.81 Implement PS-CUSTOMER-BUSI-0002: show the sign-on form signon to unauthenticated users and signon_error when sign-on
 - [ ] 3.82 Implement PS-SIGNON-SEC-0002: WHEN sign-on is required the system SHALL show the sign-on form screen signon.screen,
@@ -83,11 +59,6 @@
 ## 4. Access and transaction rules
 
 - [ ] 4.3 Implement LDG-L0-48-021: run retrieval of the user id on the facade within a
-- [ ] 4.40 Implement LDG-L0-82-006: allow any caller, with no role check, to invoke the User methods matchPassword, remove,
-
-## 5. Integration points
-
-- [ ] 5.1 Implement LDG-L0-13-012: give each message-driven bean with a resource reference for jms/QueueConnectionFactory,
 
 ## 6. Other requirements
 
@@ -96,32 +67,21 @@
 - [ ] 6.3 Implement LDG-L0-6-010: when authentication is required, use FORM login with /login.jsp, show failures at
 - [ ] 6.4 Implement LDG-L0-6-011: declare the security role
 - [ ] 6.5 Implement LDG-L0-7-002: post the submitted credentials to the container form-based login check using post.
-- [ ] 6.6 Implement LDG-L0-7-008: map the role administrator to the principal jps_admin and the group
-- [ ] 6.12 Implement LDG-L0-17-010: store the message given when a duplicate-account failure is created and return it from
-- [ ] 6.13 Implement LDG-L0-17-012: WHEN the message of a duplicate-account failure is requested THEN the system SHALL return
 - [ ] 6.17 Implement LDG-L0-22-011: apply the sign-on filter to every request matching /*, after the encoding filter. GIVEN
 - [ ] 6.19 Implement LDG-L0-22-020: expire sessions after 15
 - [ ] 6.24 Implement LDG-L0-49-013: publish the account bean under ejb/petstore/customer/Account with no IOR security
 - [ ] 6.29 Implement LDG-L0-51-025: declare security role administrator in application
 - [ ] 6.30 Implement LDG-L0-53-011: use form login with login page /login.jsp, error page /error.jsp and realm default.
 - [ ] 6.31 Implement LDG-L0-53-012: declare security role
-- [ ] 6.32 Implement LDG-L0-56-014: map the role administrator to principal supplier and group administrator_group for
 - [ ] 6.33 Implement LDG-L0-64-015: allow the listed ContactInfo methods to be called without a role restriction. The
-- [ ] 6.37 Implement LDG-L0-106-006: time out a session after 30
 - [ ] 6.40 Implement LDG-L3-8-001: submit the sign-on form to the target
-- [ ] 6.42 Implement LDG-L3-8-003: WHEN the configuration resource /WEB-INF/signon-config.xml is present at filter
-- [ ] 6.44 Implement LDG-L3-8-006: read the user name from j_username and the password from the password parameter on
-- [ ] 6.45 Implement LDG-L3-8-008: obtain the sign-on service by creating it from its lookup. GIVEN the service cannot be
 - [ ] 6.48 Implement LDG-L7-5-016: do nothing extra when a Customer is removed, SHALL NOT reject removal, and SHALL NOT
-- [ ] 6.53 Implement CONF-SIGNON-REQ-0001: end a customer session after 15 minutes (signon.session.timeoutMinutes=15) and SHALL
 - [ ] 6.54 Implement WAF-ERR-REQ-0001: GIVEN a failed sign-in WHEN the sign-in exception is raised THEN the system SHALL show
 - [ ] 6.55 Implement WAF-NAV-REQ-0003: show the screens CREATE_ACCOUNT, ACCOUNT_CREATED and ACCOUNT_UPDATED at
 - [ ] 6.56 Implement WAF-NAV-REQ-0004: require sign-in at /signin and show the screen SIGN_IN_SUCCESS once signed
 
 ## 7. Screens
 
-- [ ] 7.1 Implement LDG-L0-6-014: when login fails, show heading Login Error, message You could not be authenticated
-- [ ] 7.2 Implement LDG-L0-7-001: show the admin login page titled Admin Login Page with the heading Please sign into
 - [ ] 7.3 Implement LDG-L0-24-004: show a form titled Your Account Information that POSTs with hidden action create. It
 - [ ] 7.4 Implement LDG-L0-24-005: offer a Country select with United States (value USA), Canada, Japan, China.
 - [ ] 7.5 Implement LDG-L0-24-006: show Expiry Date with a month select 01 to 12 and a year select offering only
@@ -159,21 +119,16 @@
 - [ ] 7.37 Implement LDG-L0-41-007: show a summary section 概要信息 with a language select labelled 我喜欢的 PetStore 语言界面是 with
 - [ ] 7.38 Implement LDG-L0-41-008: show a MyList checkbox, checked by default, with text 是的，我希望使用MyList功能。 and MyList将在你
 - [ ] 7.39 Implement LDG-L0-42-001: show the customer info page titled 顾客信息 with a section 联系信息, showing labels 名 and
-- [ ] 7.40 Implement LDG-L0-42-002: show a credit card section 信用卡信息 with labels 信用卡种类, 卡号 and 有效期限, the expiry shown
 - [ ] 7.41 Implement LDG-L0-42-003: show a summary section 概要信息 with a read-only language selector labelled
 - [ ] 7.42 Implement LDG-L0-42-004: GIVEN myListPreference is true, the system SHALL show green 是, otherwise red 不是,
-- [ ] 7.43 Implement LDG-L0-42-005: GIVEN account creation is rejected as duplicate, the system SHALL show a red heading
 - [ ] 7.44 Implement LDG-L0-43-001: display the Chinese customer edit page titled 顾客信息 with a section 联系地址, posting the
 - [ ] 7.45 Implement LDG-L0-43-002: offer a city field labelled 所在县市 and a street field labelled 详细街道地址, each with a
 - [ ] 7.46 Implement LDG-L0-43-003: show a credit card section 信用卡信息 with a card type select labelled 信用卡种类, preselected
 - [ ] 7.47 Implement LDG-L0-43-004: show a summary section 概要信息 with the language select, labelled 我希望我的PetStore使用以下的语言：,
 - [ ] 7.48 Implement LDG-L0-47-002: show on the Chinese sign-off page the texts 谢谢光临PetStore！ and
-- [ ] 7.49 Implement LDG-L0-47-003: show on the Chinese sign-on page the title 登录进入 and the question 您曾经光临过本店吗？. The
 - [ ] 7.50 Implement LDG-L0-47-004: show a new-customer form, posted to the create-user action, with heading 首次光临请从这里登录进入,
 - [ ] 7.51 Implement LDG-L0-47-005: WHEN sign-on fails, show the heading 登录错误！, the texts 登录进入时发生错误！ and
 - [ ] 7.52 Implement LDG-L0-54-001: WHEN supplier login fails authentication, show the heading Login Error with the
-- [ ] 7.53 Implement LDG-L0-54-004: display a login form titled Please sign into Java Pet Store Supplier Module with labels
-- [ ] 7.54 Implement LDG-L0-54-005: prefill the User ID field (size 15) with supplier and prefill the password field (size
 - [ ] 7.55 Implement LDG-L0-54-006: display a logout page titled and headed Java Pet Store - Supplier Home Page, WHEN
 - [ ] 7.56 Implement PS-CUSTOMER-SCRE-0001: provide a screen update_customer titled Update Account in en_US, 顧客情報を更新 in
 - [ ] 7.57 Implement PS-CUSTOMER-SCRE-0002: provide a screen create_customer titled Create Customer in en_US, Create Customer
