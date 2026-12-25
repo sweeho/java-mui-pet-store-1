@@ -318,11 +318,23 @@ test.describe("order-administration: approving, denying and committing", () => {
   test("[SWHJ9-C-4201] a button's mnemonic activates it", async ({ page }) => {
     await openClient(page);
     await approveTab(page);
-    const key = (await btn(page, "Approve").getAttribute("aria-keyshortcuts")) ?? "";
-    expect(key).not.toBe("");
+    const key = async (name: string) => {
+      const k = (await btn(page, name).getAttribute("aria-keyshortcuts")) ?? "";
+      expect(k).not.toBe("");
+      return k;
+    };
     await row(page, 1).click();
-    await page.keyboard.press(key);
+    await page.keyboard.press(await key("Approve"));
     await expect(row(page, 1).getByTestId("status-cell")).toHaveText("APPROVED");
+    await row(page, 2).click();
+    await page.keyboard.press(await key("Deny"));
+    await expect(row(page, 2).getByTestId("status-cell")).toHaveText("DENIED");
+    await page.keyboard.press(await key("Commit"));
+    await expect(row(page, 1)).toHaveCount(0);
+    await expect(row(page, 2)).toHaveCount(0);
+    await viewTab(page);
+    await expect(row(page, 1, "orders-view-table")).toContainText("APPROVED");
+    await expect(row(page, 2, "orders-view-table")).toContainText("DENIED");
   });
 
   // case: SWHJ9-C-4202@v1
@@ -809,18 +821,24 @@ test.describe("order-administration: charts", () => {
     const page = await ctx.newPage();
     await openClient(page);
     const view = page.getByTestId("orders-view-table");
-    for (const s of ["Approved", "Denied", "Completed"]) await expect(view).toContainText(new RegExp(s, "i"));
+    for (const s of ["Approved", "Denied", "Completed"]) await expect(view).toContainText(s);
     await approveTab(page);
-    await expect(page.getByTestId("approve-table")).toContainText(/pending/i);
+    await expect(page.getByTestId("approve-table")).toContainText("Pending");
     await pie(page);
     for (const c of ["Cats", "Birds", "Reptiles", "Fish", "Dogs"])
-      await expect(page.getByTestId("pie-chart")).toContainText(new RegExp(c, "i"));
+      await expect(page.getByTestId("pie-chart")).toContainText(c);
     await ctx.close();
   });
 
   // case: SWHJ9-C-4681@v1
   test("[SWHJ9-C-4681] the bar chart shows its axis labels and tallest bar fully, inside the margins", async ({ page, request }) => {
-    await seedSales(request);
+    await op(request, "seed-sales", {
+      lines: [
+        { category: "FISH", item: "Goldfish", quantity: 9, unitPrice: 7 },
+        { category: "BIRDS", item: "Parrot", quantity: 3, unitPrice: 7 },
+        { category: "CATS", item: "Tabby", quantity: 1, unitPrice: 7 },
+      ],
+    });
     await openClient(page);
     await bar(page);
     const chart = await box(page.getByTestId("bar-chart"));
@@ -828,13 +846,29 @@ test.describe("order-administration: charts", () => {
     await expect(labels.first()).toBeVisible();
     for (const l of await labels.all()) {
       const b = await box(l);
-      expect(b.x).toBeGreaterThanOrEqual(chart.x - 0.5);
-      expect(b.y).toBeGreaterThanOrEqual(chart.y - 0.5);
+      expect(b.x).toBeGreaterThan(chart.x);
+      expect(b.y).toBeGreaterThan(chart.y);
       expect(b.x + b.width).toBeLessThanOrEqual(chart.x + chart.width + 0.5);
       expect(b.y + b.height).toBeLessThanOrEqual(chart.y + chart.height + 0.5);
     }
     const bars = page.getByTestId("bar-chart").locator("rect, [data-testid='bar']");
     await expect(bars.first()).toBeVisible();
+    const boxes = [];
+    for (const r of await bars.all()) boxes.push(await box(r));
+    // drop a full-size background rectangle; the rest are bars
+    const drawn = boxes.filter((b) => b.width < chart.width * 0.9 && b.height > 0);
+    expect(drawn.length).toBeGreaterThan(0);
+    const tallest = drawn.reduce((m, b) => (b.height > m.height ? b : m));
+    expect(tallest.y).toBeGreaterThan(chart.y);
+    expect(tallest.x).toBeGreaterThan(chart.x);
+    expect(tallest.x + tallest.width).toBeLessThanOrEqual(chart.x + chart.width + 0.5);
+    expect(tallest.y + tallest.height).toBeLessThanOrEqual(chart.y + chart.height + 0.5);
+    // the left margin leaves space for the axis labels: no label overlaps a bar horizontally
+    const leftmostBar = Math.min(...drawn.map((b) => b.x));
+    for (const l of await labels.all()) {
+      const b = await box(l);
+      if (b.x + b.width / 2 < leftmostBar) expect(b.x + b.width).toBeLessThanOrEqual(leftmostBar + 0.5);
+    }
   });
 });
 
@@ -863,6 +897,8 @@ test.describe("order-administration: menus, toolbar and About", () => {
     await page.getByTestId("toolbar-about").click();
     await expect(dialog(page)).toBeVisible();
     await expect(dialog(page)).toHaveAttribute("aria-modal", "true");
+    await expect(dialog(page).getByRole("heading").first()).not.toHaveText(/^\s*$/);
+    await expect(page.getByTestId("about-message")).not.toHaveText(/^\s*$/);
     const d = await box(dialog(page));
     const w = page.viewportSize()!;
     expect(d.x + d.width / 2).toBeCloseTo(w.width / 2, -1);
@@ -1122,8 +1158,18 @@ test.describe("order-administration: menus, toolbar and About", () => {
     await page.route("**/api/admin/**", (route) => route.abort());
     await refresh(page).click();
     await expect(dialog(page)).toBeVisible();
+    // localized title: the dialog has a non-empty accessible name; then a message beyond the title
+    const title = dialog(page).getByRole("heading").first();
+    await expect(title).not.toHaveText(/^\s*$/);
+    const titleText = ((await title.textContent()) ?? "").trim();
+    const all = ((await dialog(page).textContent()) ?? "").trim();
+    expect(all.replace(titleText, "").replace(/\s+/g, "").length).toBeGreaterThan(0);
     await expect(row(page, 3, "orders-view-table")).toBeVisible();
     await expect(tab(page, "View Non-Pending Orders")).toBeVisible();
+    await dialog(page).getByRole("button").first().click();
+    await expect(refresh(page)).toBeEnabled();
+    await approveTab(page);
+    for (const b of ["Approve", "Deny", "Commit"]) await expect(btn(page, b)).toBeEnabled();
   });
 
   // case: SWHJ9-C-4318@v1
@@ -1143,13 +1189,22 @@ test.describe("order-administration: menus, toolbar and About", () => {
   test("[SWHJ9-C-4324] arriving refresh data clears the status message, updates the views and enables the actions", async ({ page, request }) => {
     await openClient(page);
     await seed(request, [o(3, "APPROVED"), o(30, "DENIED")]);
+    await seedSales(request, "BIRDS", "Parrot");
+    await pie(page);
+    const pieBefore = await page.getByTestId("pie-chart").innerHTML();
+    await bar(page);
+    const barBefore = await page.getByTestId("bar-chart").innerHTML();
     const release = await hold(page);
     await refresh(page).click();
     await expect(status(page)).toHaveText("Retrieving data from the server...");
     release();
     await expect(status(page)).toHaveText(/^\s*$/);
-    await expect(row(page, 30, "orders-view-table")).toBeVisible();
     await expect(refresh(page)).toBeEnabled();
+    await expect.poll(() => page.getByTestId("bar-chart").innerHTML()).not.toBe(barBefore);
+    await pie(page);
+    await expect.poll(() => page.getByTestId("pie-chart").innerHTML()).not.toBe(pieBefore);
+    await openOrders(page);
+    await expect(row(page, 30, "orders-view-table")).toBeVisible();
   });
 
   // case: SWHJ9-C-4334@v1
