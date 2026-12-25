@@ -30,6 +30,9 @@ import { expect, type APIRequestContext } from "@playwright/test";
 //                                               OrderQueue, OrderApprovalQueue, InvoiceTopic,
 //                                               SupplierPurchaseOrderQueue, MailQueue,
 //                                               MailCompletedOrderQueue
+//                                               `caller` in the arguments is { authenticated, roles } (see `as`);
+//                                               a refused caller is answered { error, status: 401 | 403 }
+//                                               and the refusal is a row of GET db/rows/refused_calls.
 //   POST /api/order-processing/reset            empties every queue and the tables
 
 export type Body = {
@@ -159,3 +162,32 @@ export const invoiceXml = (orderId: string, items: { itemId: string; quantity: n
     .join("")}</tpai:LineItems></tpai:Invoice>`;
 
 export const TX = ["Required", "RequiresNew", "Mandatory"];
+
+/** The caller of an operation: `as(["OrderStaff"])` holds a role, `as([])` is signed in with none, `as(null)` is not signed in. */
+export const as = (roles: string[] | null) => ({ caller: { authenticated: roles !== null, roles: roles ?? [] } });
+
+/** The operation must be refused for its caller; returns the HTTP-like status of the refusal. */
+export async function refused(
+  request: APIRequestContext,
+  name: string,
+  args: Record<string, unknown> = {},
+): Promise<number> {
+  const body = await run(request, name, args);
+  expect(body.error ?? body.errorType, `${name} is refused`).toBeTruthy();
+  return body.status as number;
+}
+
+export const refusals = async (request: APIRequestContext): Promise<number> => (await rows(request, "refused_calls")).length;
+
+const orderFor = (orderId: string, o: Record<string, unknown> = {}) => ({
+  orderId, userId: "u1", emailId: "a@b.c", orderDate: "2026-03-15", locale: "en_US", totalPrice: 100,
+  shippingInfo: { street: "1 Main St", city: "Oslo" }, billingInfo: { street: "1 Main St", city: "Oslo" },
+  creditCard: { cardNumber: "4111", expiryDate: "01/30", cardType: "VISA" }, lineItems: [], ...o,
+});
+export const lineItemFor = (n: number, o: Record<string, unknown> = {}) => ({
+  categoryId: "C", productId: "P", itemId: `EST-${n}`, lineNumber: n, quantity: 2, unitPrice: 10, ...o,
+});
+
+/** Creates a purchase order through purchaseOrder.create with the supplied order values. */
+export const createPo = (request: APIRequestContext, orderId: string, o: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) =>
+  run(request, "purchaseOrder.create", { order: orderFor(orderId, o), ...extra });

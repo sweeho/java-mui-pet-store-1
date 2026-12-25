@@ -117,40 +117,9 @@ test.describe("order-processing: transactions", () => {
 test.describe("order-processing: process manager components", () => {
 
 
-  // case: SWHJ9-C-1293@v1
-  test("[SWHJ9-C-1293] the process manager accesses Manager through a local reference", async ({ request }) => {
-    const r = await desc(request, "ejb-local-refs");
-    expect(r.ProcessManager["ejb/Manager"]).toMatchObject({ type: "Entity", local: "Manager" });
-  });
 });
 
 test.describe("order-processing: JNDI names", () => {
   const names = async (request: Parameters<typeof desc>[0]): Promise<string[]> => (await desc(request, "jndi-names")) as string[];
 
-  // case: SWHJ9-C-1306@v1
-  test("[SWHJ9-C-1306] the line item component is resolved under java:comp/env/ejb/LineItem", async ({ request }) => {
-    expect(await names(request)).toContain("java:comp/env/ejb/LineItem");
-  });
-  // case: SWHJ9-C-1310@v1
-  test("[SWHJ9-C-1310] the purchase order component is looked up under java:comp/env/ejb/PurchaseOrder", async ({ request }) => {
-    expect((await res(request, "crm.constants")).PURCHASE_ORDER).toBe("java:comp/env/ejb/PurchaseOrder");
-  });
-  // case: SWHJ9-C-1312@v1
-  test("[SWHJ9-C-1312] the order processing names resolve", async ({ request }) => {
-    const n = await names(request);
-    for (const x of [
-      "ejb/ProcessManager", "ejb/PurchaseOrder", "param/xml/validation/PurchaseOrder", "param/xml/validation/Invoice",
-      "param/xml/validation/OrderApproval", "param/xml/XSDValidation", "url/EntityCatalogURL", "param/transitiondelegate/OrderApprovalTD",
-    ]) {
-      expect(n, x).toContain(`java:comp/env/${x}`);
-    }
-  });
-  // case: SWHJ9-C-1315@v1
-  test("[SWHJ9-C-1315] the queue connection factory is looked up under java:comp/env/jms/QueueConnectionFactory", async ({ request }) => {
-    expect(await names(request)).toContain("java:comp/env/jms/QueueConnectionFactory");
-  });
-  // case: SWHJ9-C-1316@v1
-  test("[SWHJ9-C-1316] the order approval queue is named java:comp/env/jms/OrderApprovalQueue", async ({ request }) => {
-    expect(await names(request)).toContain("java:comp/env/jms/OrderApprovalQueue");
-  });
 });

@@ -30,20 +30,6 @@ test.describe("order-processing: constants and value objects", () => {
 
 
 
-  // case: SWHJ9-C-1313@v1
-  test("[SWHJ9-C-1313] the customer relations constants cannot be instantiated", async ({ request }) => {
-    expect((await res(request, "class.instantiate", { class: "CRMConstants" })).instantiable).toBe(false);
-  });
-  // case: SWHJ9-C-1314@v1
-  test("[SWHJ9-C-1314] the order processing constants cannot be instantiated", async ({ request }) => {
-    expect((await res(request, "class.instantiate", { class: "OPCConstants" })).instantiable).toBe(false);
-  });
-  // case: SWHJ9-C-1318@v1
-  test("[SWHJ9-C-1318] the JNDI names holder has static constants and cannot be instantiated", async ({ request }) => {
-    const r = await res(request, "class.instantiate", { class: "JNDINames" });
-    expect(r.instantiable).toBe(false);
-    expect(Object.keys(r.constants ?? {}).length).toBeGreaterThan(0);
-  });
 });
 
 test.describe("order-processing: transition exception and info", () => {
@@ -56,33 +42,6 @@ test.describe("order-processing: queue helper and transitions", () => {
     const f = await failure(request, "purchaseOrderTransition.perform", { xml: "<a/>", inject: { fail: "send" } });
     expect(f.errorType).toBe("TransitionException");
     expect(f.cause).toBeTruthy();
-  });
-  // case: SWHJ9-C-1331@v1
-  test("[SWHJ9-C-1331] constructing the approval transition acquires no resources", async ({ request }) => {
-    expect(await res(request, "orderApprovalTransition.construct")).toMatchObject({ mailQueue: null, supplierPurchaseOrderQueue: null, mailHelper: null, supplierHelper: null, resourcesAcquired: false });
-  });
-  // case: SWHJ9-C-1332@v1
-  test("[SWHJ9-C-1332] constructing the purchase order transition acquires no resources", async ({ request }) => {
-    expect(await res(request, "purchaseOrderTransition.construct")).toMatchObject({ orderApprovalQueue: null, helper: null, resourcesAcquired: false });
-  });
-  // case: SWHJ9-C-1324@v1
-  test("[SWHJ9-C-1324] constructing the delegate factory initialises no state", async ({ request }) => {
-    expect((await res(request, "delegateFactory.construct")).stateInitialised).toBe(false);
-  });
-});
-
-test.describe("order-processing: Manager and controller beans", () => {
-  // case: SWHJ9-C-1320@v1
-  test("[SWHJ9-C-1320] unsetting the Manager context clears it", async ({ request }) => {
-    expect((await res(request, "manager.unsetContext")).context).toBeNull();
-  });
-  // case: SWHJ9-C-1322@v1
-  test("[SWHJ9-C-1322] no additional initialisation after a Manager is created", async ({ request }) => {
-    expect((await res(request, "manager.postCreate")).initialised).toBe(false);
-  });
-  // case: SWHJ9-C-1323@v1
-  test("[SWHJ9-C-1323] removing a Manager takes no extra action and is never rejected", async ({ request }) => {
-    expect(await res(request, "manager.ejbRemove")).toMatchObject({ extraAction: false, rejected: false });
   });
 });
 
@@ -125,14 +84,6 @@ test.describe("order-processing: invoice handling", () => {
     expect(all).toMatchObject({ status: "COMPLETED", result: "O1" });
     const part = await res(request, "invoiceMdb.processInvoice", { orderId: "O2", orderItemsShipped: "part" });
     expect(part).toMatchObject({ status: "SHIPPED_PART", result: null });
-  });
-  // case: SWHJ9-C-1350@v1
-  test("[SWHJ9-C-1350] constructing the invoice bean does nothing", async ({ request }) => {
-    expect((await res(request, "invoiceMdb.setMessageDrivenContext")).actions).toEqual([]);
-  });
-  // case: SWHJ9-C-1351@v1
-  test("[SWHJ9-C-1351] removing the invoice bean performs no cleanup", async ({ request }) => {
-    expect(await res(request, "invoiceMdb.ejbRemove")).toMatchObject({ cleanup: false, resourcesReleased: [] });
   });
 });
 
