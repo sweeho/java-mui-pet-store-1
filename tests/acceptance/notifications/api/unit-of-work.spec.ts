@@ -114,10 +114,12 @@ test.describe("notifications: asynchronous sender", () => {
 
   // case: SWHJ9-C-3983@v1
   test("[SWHJ9-C-3983] the sender is not available when the queue or connection lookup fails", async ({ request }) => {
-    const e = await call(request, "asyncSender.create", { inject: { fail: "lookup" } });
+    const e = await call(request, "asyncSender.create", { inject: { fail: "lookup", message: "queue lookup 3983" } });
     expect(e.error).toBeTruthy();
-    const s = await call(request, "asyncSender.send", { message: "x", inject: { fail: "lookup" } });
+    expect(e.cause?.message).toContain("queue lookup 3983");
+    const s = await call(request, "asyncSender.send", { message: "x", inject: { fail: "lookup", message: "connection lookup 3983" } });
     expect(s.error).toBeTruthy();
+    expect(s.cause?.message).toContain("connection lookup 3983");
     expect(await queue(request, "AsyncSenderQueue")).toEqual([]);
   });
 
@@ -184,8 +186,10 @@ test.describe("notifications: transitions to the mail queue", () => {
 
   // case: SWHJ9-C-3910@v1
   test("[SWHJ9-C-3910] when the second send fails the third message is not sent", async ({ request }) => {
-    const r = await call(request, "mailTransition.sendBatch", { messages: [X(1), X(2), X(3)], inject: { fail: "send", at: 1 } });
+    const r = await call(request, "mailTransition.sendBatch", { messages: [X(1), X(2), X(3)], inject: { fail: "send", at: 1, message: "second send 3910" } });
     expect(r.error).toBeTruthy();
+    expect(String(r.errorType)).toMatch(/transition/i);
+    expect(r.cause?.message).toContain("second send 3910");
     expect(await queue(request, "MailQueue")).not.toContain(X(3));
   });
 
@@ -199,8 +203,8 @@ test.describe("notifications: transitions to the mail queue", () => {
   // case: SWHJ9-C-3912@v1
   test("[SWHJ9-C-3912] a messaging error while sending reaches the caller unchanged", async ({ request }) => {
     const plain = await call(request, "orderApprovalTransition.send", { xml: X(1), inject: { fail: "send", message: "queue rejected" } });
-    expect(plain.error).toBeTruthy();
-    expect(plain.error).toContain("queue rejected");
+    expect(plain.error).toBe("queue rejected");
+    expect(plain.cause ?? null).toBeNull();
   });
 
   // case: SWHJ9-C-3972@v1
@@ -219,8 +223,10 @@ test.describe("notifications: transitions to the mail queue", () => {
 
   // case: SWHJ9-C-3974@v1
   test("[SWHJ9-C-3974] a rejected completed order send fails", async ({ request }) => {
-    const r = await call(request, "mailTransition.send", { xml: X(1), source: "completedOrder", inject: { fail: "send" } });
+    const r = await call(request, "mailTransition.send", { xml: X(1), source: "completedOrder", inject: { fail: "send", message: "rejected 3974" } });
     expect(r.error).toBeTruthy();
+    expect(String(r.errorType)).toMatch(/transition/i);
+    expect(r.cause?.message).toContain("rejected 3974");
   });
 
   // case: SWHJ9-C-3975@v1
@@ -233,8 +239,10 @@ test.describe("notifications: transitions to the mail queue", () => {
 
   // case: SWHJ9-C-3976@v1
   test("[SWHJ9-C-3976] invoice mail transition setup fails when the queue cannot be found", async ({ request }) => {
-    const s = await call(request, "mailTransition.setup", { source: "invoice", inject: { fail: "lookup" } });
+    const s = await call(request, "mailTransition.setup", { source: "invoice", inject: { fail: "lookup", message: "queue not found 3976" } });
     expect(s.error).toBeTruthy();
+    expect(String(s.errorType)).toMatch(/transition/i);
+    expect(s.cause?.message).toContain("queue not found 3976");
   });
 
   // case: SWHJ9-C-3977@v1
@@ -253,8 +261,10 @@ test.describe("notifications: transitions to the mail queue", () => {
 
   // case: SWHJ9-C-3979@v1
   test("[SWHJ9-C-3979] a rejected send fails", async ({ request }) => {
-    const r = await call(request, "mailTransition.send", { xml: X(2), inject: { fail: "send" } });
+    const r = await call(request, "mailTransition.send", { xml: X(2), inject: { fail: "send", message: "rejected 3979" } });
     expect(r.error).toBeTruthy();
+    expect(String(r.errorType)).toMatch(/transition/i);
+    expect(r.cause?.message).toContain("rejected 3979");
   });
 
   // case: SWHJ9-C-3980@v1
@@ -267,8 +277,10 @@ test.describe("notifications: transitions to the mail queue", () => {
 
   // case: SWHJ9-C-3981@v1
   test("[SWHJ9-C-3981] order approval mail setup fails when the mail queue cannot be obtained", async ({ request }) => {
-    const s = await call(request, "orderApprovalTransition.setup", { inject: { fail: "lookup" } });
+    const s = await call(request, "orderApprovalTransition.setup", { inject: { fail: "lookup", message: "queue unobtainable 3981" } });
     expect(s.error).toBeTruthy();
+    expect(String(s.errorType)).toMatch(/transition/i);
+    expect(s.cause?.message).toContain("queue unobtainable 3981");
   });
 });
 
@@ -282,6 +294,10 @@ test.describe("notifications: queue arrival", () => {
 
   // case: SWHJ9-C-3952@v1
   test("[SWHJ9-C-3952] with no invoice published nothing is built or queued", async ({ request }) => {
+    // Nothing is published: the invoice topic is wired to the invoice mail handler, which queues on the mail queue, and both hold nothing.
+    const wiring = JSON.stringify(await desc(request, "message-driven"));
+    expect(wiring).toContain("InvoiceTopic");
+    expect(wiring).toContain("MailQueue");
     expect(await queue(request, "InvoiceTopic")).toEqual([]);
     expect(await queue(request, "MailQueue")).toEqual([]);
   });
@@ -297,6 +313,10 @@ test.describe("notifications: queue arrival", () => {
 
   // case: SWHJ9-C-3954@v1
   test("[SWHJ9-C-3954] with an empty approval queue nothing is built or queued", async ({ request }) => {
+    // No message is on the approval queue: it is wired to the approval mail handler, which queues on the mail queue, and both hold nothing.
+    const wiring = JSON.stringify(await desc(request, "message-driven"));
+    expect(wiring).toContain("MailOrderApprovalQueue");
+    expect(wiring).toContain("MailQueue");
     expect(await queue(request, "MailOrderApprovalQueue")).toEqual([]);
     expect(await queue(request, "MailQueue")).toEqual([]);
   });

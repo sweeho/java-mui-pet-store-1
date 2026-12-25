@@ -7,8 +7,9 @@ import { expect, type APIRequestContext } from "@playwright/test";
 //
 //   POST /api/notifications/ops/{operation}   one bean, document or helper operation: JSON
 //                                             arguments in, JSON out (always 200):
-//                                             { result?, error?, errorType?, stderr?: string[] }
-//                                             `error` is the failure message; `settings` in the
+//                                             { result?, error?, errorType?, cause?: { type?, message? }, stderr?: string[] }
+//                                             `error` is the failure message, `cause` the original error it carries (absent when the error is
+//                                             not wrapped), `inject.message` the message of a forced failure; `settings` in the
 //                                             arguments overrides a configuration entry for that
 //                                             call only; `orders` is the purchase orders the call
 //                                             can find ({ id, email, locale }); `inject` forces a
@@ -31,6 +32,7 @@ export type Body = {
   result?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
   error?: string;
   errorType?: string;
+  cause?: { type?: string; message?: string } | null;
   stderr?: string[];
   [k: string]: any; // eslint-disable-line @typescript-eslint/no-explicit-any
 };

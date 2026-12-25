@@ -78,9 +78,15 @@ test.describe("notifications: the mailer", () => {
 
   // case: SWHJ9-C-3906@v1
   test("[SWHJ9-C-3906] a failing mail send fails with 'Failure while sending mail' and logs the cause", async ({ request }) => {
-    const r = await call(request, "mailer.createAndSend", { address: "a@example.invalid", subject: "S", body: "x", inject: { fail: "send" } });
+    const r = await call(request, "mailer.createAndSend", {
+      address: "a@example.invalid",
+      subject: "S",
+      body: "x",
+      inject: { fail: "send", message: "mail server unreachable 3906" },
+    });
     expect(r.error).toBe("Failure while sending mail");
-    expect(backendLog().length).toBeGreaterThan(0);
+    expect(r.cause?.message).toContain("mail server unreachable 3906");
+    expect(backendLog()).toContain("mail server unreachable 3906");
   });
 
   // case: SWHJ9-C-3923@v1
@@ -96,9 +102,13 @@ test.describe("notifications: the mailer", () => {
 
   // case: SWHJ9-C-3924@v1
   test("[SWHJ9-C-3924] when sending fails the recipient and reason are logged and the message is consumed without error", async ({ request }) => {
-    const r = await deliver(request, "jms/opc/MailQueue", mailXml("lost@example.invalid", "Subj", "c"), { inject: { fail: "send" } });
+    const r = await deliver(request, "jms/opc/MailQueue", mailXml("lost@example.invalid", "Subj", "c"), {
+      inject: { fail: "send", message: "mail server not set up 3924" },
+    });
     expect(r.error).toBeUndefined();
-    expect(backendLog()).toContain("lost@example.invalid");
+    const log = backendLog();
+    expect(log).toContain("lost@example.invalid");
+    expect(log).toContain("mail server not set up 3924");
   });
 
   // case: SWHJ9-C-3925@v1
@@ -168,14 +178,16 @@ test.describe("notifications: invoice mail", () => {
 
   // case: SWHJ9-C-3918@v1
   test("[SWHJ9-C-3918] a messaging failure while sending the invoice mail fails handling", async ({ request }) => {
-    const r = await invoiceOn(request, "42", { inject: { fail: "send" } });
+    const r = await invoiceOn(request, "42", { inject: { fail: "send", message: "messaging failure 3918" } });
     expect(r.error).toBeTruthy();
+    expect(r.cause?.message).toContain("messaging failure 3918");
   });
 
   // case: SWHJ9-C-3919@v1
   test("[SWHJ9-C-3919] an invoice message that is not text fails with the resulting error", async ({ request }) => {
     const r = await call(request, "invoiceMail.onMessage", { message: { notText: true }, settings: { sendConfirmationMail: true } });
     expect(r.error).toBeTruthy();
+    expect(r.cause ?? null).toBeNull();
   });
 
   // case: SWHJ9-C-3920@v1
@@ -216,6 +228,7 @@ test.describe("notifications: invoice mail", () => {
   test("[SWHJ9-C-3998] with invoice validation on, an invoice that breaks its definition fails to read", async ({ request }) => {
     const r = await invoiceOn(request, "42", { message: "<Invoice><Surprise/></Invoice>", settings: { sendConfirmationMail: true, validateInvoice: true } });
     expect(r.error).toBeTruthy();
+    expect(String(r.errorType)).toMatch(/xml.?document/i);
   });
 
   // case: SWHJ9-C-3999@v1
@@ -270,6 +283,7 @@ test.describe("notifications: order approval mail", () => {
   test("[SWHJ9-C-3930] an approval message that is not text fails with the resulting error", async ({ request }) => {
     const r = await call(request, "orderApprovalMail.onMessage", { message: { notText: true }, settings: { sendApprovalMail: true } });
     expect(r.error).toBeTruthy();
+    expect(r.cause ?? null).toBeNull();
   });
 
   // case: SWHJ9-C-3931@v1
@@ -400,6 +414,7 @@ test.describe("notifications: completed order mail", () => {
   test("[SWHJ9-C-3941] a completed order message that is not text fails with the resulting error", async ({ request }) => {
     const r = await call(request, "completedOrderMail.onMessage", { message: { notText: true }, settings: { sendCompletedOrderMail: true } });
     expect(r.error).toBeTruthy();
+    expect(r.cause ?? null).toBeNull();
   });
 
   // case: SWHJ9-C-3942@v1
@@ -415,6 +430,7 @@ test.describe("notifications: completed order mail", () => {
   test("[SWHJ9-C-3943] building the completed mail for a missing order fails", async ({ request }) => {
     const r = await completedOn(request, "999");
     expect(r.error).toBeTruthy();
+    expect(`${r.errorType} ${r.error}`).toMatch(/not.?found/i);
     expect(await queue(request, "MailQueue")).toEqual([]);
   });
 
