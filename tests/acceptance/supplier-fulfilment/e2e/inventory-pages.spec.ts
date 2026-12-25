@@ -219,6 +219,12 @@ test.describe("supplier-fulfilment: inventory and supplier pages", () => {
     expect((await stock.json())[0].quantity).toBe(31);
     const order = await page.request.get("/api/supplier/db/rows/supplier_order", { params: { poId: po } });
     expect((await order.json())[0].po_status).toBe("COMPLETED");
+    // invoices are sent in the same all-or-nothing update: the update operation reports them
+    await seed(page, "EST-2", 0);
+    const upd = await page.request.post("/api/supplier/ops/inventory/update", { data: { updates: [{ itemId: "EST-2", marked: true, newQuantity: "9" }], pendingOrder: { itemId: "EST-2", quantity: 2 } } });
+    const body = await upd.json();
+    expect(body.error).toBeFalsy();
+    expect(body.invoicesSent).toBe(1);
   });
 
   // case: SWHJ9-C-4671@v1
