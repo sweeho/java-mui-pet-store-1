@@ -57,7 +57,7 @@ test.describe("checkout-and-payment: missing contact data at sign-up", () => {
   test("[SWHJ9-C-3494] a sign-up without the card values at all reports them missing and does not crash", async ({ request }) => {
     const b = await signUp(request, base);
     noCrash(b);
-    expect(b.error ?? "").toMatch(/missing/i);
+    expect(b.error ?? "").toMatch(/card/i);
   });
 
   // case: SWHJ9-C-3495@v1
@@ -124,7 +124,9 @@ test.describe("checkout-and-payment: building an order from the form", () => {
   test("[SWHJ9-C-3591] a form with no shipping values at all places no order, reports them missing and does not crash", async ({ request }) => {
     const b = await build(request, contactParams("_a"));
     noCrash(b);
-    expect(b.error).toBeTruthy();
+    expect(b.error).toMatch(/city/i);
+    expect(b.error).toMatch(/telephone/i);
+    expect(b.error).toMatch(/postal/i);
     expect(b.result?.orderId).toBeUndefined();
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { CARD, CONTACT } from "../api/harness";
+import { CARD, CART, CONTACT } from "../api/harness";
 import { field, fits, forceSubmit, open, optionValues, options, section, selectedText, signIn, submitButton, typeInto, watch, withState } from "./helpers";
 
 // Written from the approved cases of checkout-and-payment; each test cites its case above it.
@@ -15,7 +15,7 @@ test.describe("checkout-and-payment: form validation on the page", () => {
     const w = watch(page);
     await field(billing(page), "address_1").fill("");
     await submitButton(page).click();
-    expect(w.dialogs.some((d) => /is empty\./.test(d))).toBe(true);
+    expect(w.dialogs).toContain("Street is empty.");
     expect(w.posts).toHaveLength(0);
   });
 
@@ -26,7 +26,8 @@ test.describe("checkout-and-payment: form validation on the page", () => {
     await field(billing(page), "address_1").fill("");
     await field(billing(page), "city").fill("");
     await submitButton(page).click();
-    expect(w.dialogs.filter((d) => /is empty\./.test(d)).length).toBeGreaterThanOrEqual(2);
+    expect(w.dialogs).toContain("Street is empty.");
+    expect(w.dialogs.some((d) => /^City is empty\.$/i.test(d))).toBe(true);
     expect(w.posts).toHaveLength(0);
   });
 
@@ -47,6 +48,7 @@ test.describe("checkout-and-payment: refusals and empty cart", () => {
     await open(page, "en_US");
     await field(billing(page), "city").fill("");
     await forceSubmit(page);
+    await expect(page.getByTestId("screen")).toContainText(/missing/i);
     await expect(page.getByTestId("screen")).toContainText(/city/i);
   });
 
@@ -81,6 +83,7 @@ test.describe("checkout-and-payment: page titles", () => {
       await expect(page.getByRole("complementary")).toBeVisible();
       await expect(page.getByRole("main")).toBeVisible();
       await expect(page.getByRole("contentinfo")).toBeVisible();
+      for (const c of CART) await expect(page.getByTestId("screen")).toContainText(c.itemId);
     }
   };
 
@@ -218,8 +221,10 @@ test.describe("checkout-and-payment: English billing and shipping forms", () => 
     }
     const w = watch(page);
     await field(b, "telephone_number").fill("");
+    await field(b, "email").fill("");
     await submitButton(page).click();
     expect(w.dialogs.some((d) => /telephone/i.test(d))).toBe(true);
+    expect(w.dialogs.some((d) => /e-?mail/i.test(d))).toBe(true);
   });
 
   // case: SWHJ9-C-3570@v1
