@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { failure, res } from "./harness";
+import { res } from "./harness";
 
 // Written from the approved cases of shopping-cart; each test cites its case above it.
 // `cart.run` takes { locale?, steps: [{ op: "add"|"delete"|"update"|"empty", itemId?, quantity? }] }
@@ -46,15 +46,5 @@ test.describe("shopping-cart: cart state", () => {
     expect(c.count).toBe(0);
   });
 
-
-});
-
-async function run2(request: import("@playwright/test").APIRequestContext, args: Record<string, unknown>, fail: string) {
-  const r = await request.post("/api/cart/ops/cart.items", { data: { ...args, inject: { fail } } });
-  expect(r.status()).toBe(200);
-  return (await r.json()) as { result: { items: unknown[] }; stdout: string[] };
-}
-
-test.describe("shopping-cart: cart facade", () => {
 
 });
