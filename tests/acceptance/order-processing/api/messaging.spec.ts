@@ -78,7 +78,9 @@ test.describe("order-processing: caller role and XML validation switches", () =>
   const badApproval = (id: string) => approvalXml([{ id, status: "APPROVED" }]).replace("</OrderApproval>", "<Unknown/></OrderApproval>");
   // case: SWHJ9-C-3718@v1
   test("[SWHJ9-C-3718] with order approval validation on, a non-conforming approval is refused", async ({ request }) => {
-    await failure(request, "orderApprovalMdb.onMessage", { message: badApproval(uid("O")), settings: { "opc.xml.validation.OrderApproval": true } });
+    const id = uid("O");
+    await pm(request, id, "PENDING");
+    await failure(request, "orderApprovalMdb.onMessage", { message: badApproval(id), settings: { "opc.xml.validation.OrderApproval": true } });
   });
   // case: SWHJ9-C-3719@v1
   test("[SWHJ9-C-3719] with order approval validation off, a non-conforming approval is not rejected", async ({ request }) => {
@@ -91,7 +93,9 @@ test.describe("order-processing: caller role and XML validation switches", () =>
   const schemaBadApproval = (id: string) => approvalXml([{ id, status: "DENIED" }]).replace("<OrderStatus>", '<OrderStatus bad="1">');
   // case: SWHJ9-C-3720@v1
   test("[SWHJ9-C-3720] with approval schema validation on, a schema-violating approval is refused", async ({ request }) => {
-    await failure(request, "orderApprovalMdb.onMessage", { message: schemaBadApproval(uid("O")), settings: { "opc.xml.validation.OrderApproval": false, "opc.xml.xsdValidation.OrderApproval": true } });
+    const id = uid("O");
+    await pm(request, id, "PENDING");
+    await failure(request, "orderApprovalMdb.onMessage", { message: schemaBadApproval(id), settings: { "opc.xml.validation.OrderApproval": false, "opc.xml.xsdValidation.OrderApproval": true } });
   });
   // case: SWHJ9-C-3721@v1
   test("[SWHJ9-C-3721] with approval schema validation off, a schema-violating approval is not rejected on schema grounds", async ({ request }) => {
@@ -145,7 +149,10 @@ test.describe("order-processing: queue sending", () => {
   test("[SWHJ9-C-3726] a failing close after a send is written to the error output and not reported", async ({ request }) => {
     const r = await run(request, "jms.sendText", { queue: "OrderQueue", text: "<m/>", inject: { fail: "close" } });
     expect(r.error).toBeUndefined();
-    expect((r.stderr ?? []).some((l) => /clos/i.test(l))).toBe(true);
+    const lines = r.stderr ?? [];
+    const i = lines.findIndex((l) => /clos/i.test(l));
+    expect(i, "a line says closing the connection failed").toBeGreaterThanOrEqual(0);
+    expect(lines.length, "the exception follows that line").toBeGreaterThan(i + 1);
   });
 });
 
