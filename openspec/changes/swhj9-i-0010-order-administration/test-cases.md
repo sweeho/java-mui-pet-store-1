@@ -44,12 +44,17 @@ _No test case._
   - Step 2: Refresh
   - Expected: Warning 'Data is not committed. Are you sure you want to refresh?' is shown.
 
-### SWHJ9-R-0751 · Screen ADM-ORDADM-SCR-0001: present the admin landing page titled Java Pet
+### SWHJ9-R-0751 · Show the admin landing page [SWHJ9-R-0751]
 
-#### SWHJ9-R-0751.01 · ADM-ORDADM-SCR-0001 behaviour observed
-- **SWHJ9-C-0300** (e2e, approved, v1) Admin landing page
-  - Step 1: Open the admin landing page
-  - Expected: Title and heading 'Java Pet Store Admin Page' and the link 'Click here to enter Admin'.
+#### SWHJ9-R-0751.02 · Landing page content
+- **SWHJ9-C-4106** (e2e, approved, v1) Admin landing page content
+  - Step 1: Open admin landing page
+  - Expected: Title and heading 'Java Pet Store Admin Page'; link 'Click here to enter Admin'.
+
+#### SWHJ9-R-0751.03 · Enter admin
+- **SWHJ9-C-4107** (e2e, approved, v1) Enter admin
+  - Step 1: Follow 'Click here to enter Admin'
+  - Expected: Reaches the admin request entry point.
 
 ### SWHJ9-R-0752 · Screen ADM-ORDADM-SCR-0002: present the admin client with a window titled
 
@@ -82,12 +87,19 @@ _No test case._
 #### SWHJ9-R-0756.01 · LDG-L0-1-009 behaviour observed
 _No test case._
 
-### SWHJ9-R-0757 · Behaviour LDG-L0-11-018: run the order-by-status query of the OPC admin
+### SWHJ9-R-0757 · Read orders by status within a transaction [SWHJ9-R-0757]
 
-#### SWHJ9-R-0757.01 · LDG-L0-11-018 behaviour observed
-- **SWHJ9-C-0304** (integration, approved, v1) Order-by-status query transactional
-  - Step 1: Read the facade descriptor for the order-by-status method
-  - Expected: Runs in a transaction.
+#### SWHJ9-R-0757.02 · Read inside caller transaction
+- **SWHJ9-C-4108** (integration, approved, v1) Read in caller transaction
+  - Step 1: Caller holds transaction
+  - Step 2: Request orders of a status
+  - Expected: Read takes part in that transaction.
+
+#### SWHJ9-R-0757.03 · Read without caller transaction
+- **SWHJ9-C-4109** (integration, approved, v1) Read without caller transaction
+  - Step 1: No transaction
+  - Step 2: Request orders of status
+  - Expected: Read runs in new transaction ending when request ends.
 
 ### SWHJ9-R-0758 · Behaviour LDG-L0-2-003: load 10 Duke images from /resources/duke + i
 
@@ -99,19 +111,33 @@ _No test case._
 #### SWHJ9-R-0759.01 · LDG-L0-2-009 behaviour observed
 _No test case._
 
-### SWHJ9-R-0760 · Behaviour LDG-L0-2-010: GIVEN the names array is empty or null
+### SWHJ9-R-0760 · About panel with no names [SWHJ9-R-0760]
 
-#### SWHJ9-R-0760.01 · LDG-L0-2-010 behaviour observed
-- **SWHJ9-C-0305** (unit, approved, v1) About names array empty
-  - Step 1: Paint the about panel with an empty or null names array
-  - Expected: No validation; reading the name throws and the modulo by length fails.
+#### SWHJ9-R-0760.02 · Empty list of names
+- **SWHJ9-C-4110** (unit, approved, v1) Empty names list
+  - Step 1: About panel with empty list
+  - Step 2: Draw
+  - Expected: No name shown; no error.
 
-### SWHJ9-R-0761 · Behaviour LDG-L0-2-012: WHEN fading or the icon index <= the
+#### SWHJ9-R-0760.03 · Missing list of names
+- **SWHJ9-C-4111** (unit, approved, v1) Missing names list
+  - Step 1: No list
+  - Step 2: Draw repeatedly
+  - Expected: No name shown; no error.
 
-#### SWHJ9-R-0761.01 · LDG-L0-2-012 behaviour observed
-- **SWHJ9-C-0306** (unit, approved, v1) Icon index increments
-  - Step 1: Tick while fading with index <= icon count
-  - Expected: Icon index increases by one.
+### SWHJ9-R-0761 · Animate the names in the About panel [SWHJ9-R-0761]
+
+#### SWHJ9-R-0761.02 · Fade step
+- **SWHJ9-C-4112** (unit, approved, v1) Fade step
+  - Step 1: Fade level 1.0f
+  - Step 2: One tick
+  - Expected: Fade level 0.95f.
+
+#### SWHJ9-R-0761.03 · Move to next name
+- **SWHJ9-C-4113** (unit, approved, v1) Move to next name
+  - Step 1: Last name fading, level <= 0.0f
+  - Step 2: Tick
+  - Expected: First name shown; vertical position -10; fading off; level 1.0f.
 
 ### SWHJ9-R-0762 · Behaviour LDG-L0-2-018: GIVEN the initial state has the icon index
 
@@ -123,12 +149,23 @@ _No test case._
 #### SWHJ9-R-0763.01 · LDG-L0-3-002 behaviour observed
 _No test case._
 
-### SWHJ9-R-0764 · Behaviour LDG-L0-3-003: , WHEN drawing the bar chart axes, draw
+### SWHJ9-R-0764 · Draw the bar chart axes [SWHJ9-R-0764]
 
-#### SWHJ9-R-0764.01 · LDG-L0-3-003 behaviour observed
-- **SWHJ9-C-0307** (unit, approved, v1) Bar chart axes drawn
-  - Step 1: Draw the bar chart axes with several keys
-  - Expected: Black y and x axes; a tic and a centered label per key below the x-axis, advancing by bar width.
+#### SWHJ9-R-0764.02 · Axes and key labels
+- **SWHJ9-C-4114** (unit, approved, v1) Axes and key labels
+  - Step 1: Bar chart with three keys
+  - Step 2: Draw
+  - Expected: Black axes; each key has tic and label centered below horizontal axis.
+
+#### SWHJ9-R-0764.03 · Last label aligned
+- **SWHJ9-C-4115** (unit, approved, v1) Last label aligned
+  - Step 1: Draw top tic and label
+  - Expected: Label at same height as top tic line.
+
+#### SWHJ9-R-0764.04 · First label
+- **SWHJ9-C-4116** (unit, approved, v1) First label
+  - Step 1: Draw vertical axis labels
+  - Expected: Lowest label reads '0.0'.
 
 ### SWHJ9-R-0765 · Behaviour LDG-L0-3-019: default the chart start date to 1/1/2001 and
 
@@ -137,32 +174,45 @@ _No test case._
   - Step 1: Create the chart panel
   - Expected: Start 1/1/2001, end 12/31/2002.
 
-### SWHJ9-R-0766 · Behaviour LDG-L0-3-024: , WHEN a chart model is created, start
+### SWHJ9-R-0766 · Default chart dates and view [SWHJ9-R-0766]
 
-#### SWHJ9-R-0766.01 · LDG-L0-3-024 behaviour observed
-- **SWHJ9-C-0309** (unit, approved, v1) Chart model initial state
-  - Step 1: Create a chart model
-  - Expected: Start 1/1/2001, end 12/31/2002, view mode null (top level); constructor does nothing else.
+#### SWHJ9-R-0766.02 · New chart model
+- **SWHJ9-C-4117** (unit, approved, v1) New chart model
+  - Step 1: Create chart model
+  - Step 2: Read dates and view
+  - Expected: Start 1/1/2001; end 12/31/2002; top level view.
 
 ### SWHJ9-R-0767 · Behaviour LDG-L0-4-001: hold the developer names Joshua Outwater, Hans Muller
 
 #### SWHJ9-R-0767.01 · LDG-L0-4-001 behaviour observed
 _No test case._
 
-### SWHJ9-R-0768 · Behaviour LDG-L0-4-009: , GIVEN a status that is not one
+### SWHJ9-R-0768 · Validate the order status [SWHJ9-R-0768]
 
-#### SWHJ9-R-0768.01 · LDG-L0-4-009 behaviour observed
-- **SWHJ9-C-0310** (unit, approved, v1) Unknown status accepted
-  - Step 1: Set a status not matching the four constants by reference
-  - Expected: No action and no exception.
+#### SWHJ9-R-0768.02 · Unknown status
+- **SWHJ9-C-4118** (unit, approved, v1) Unknown status
+  - Step 1: Create order with status SHIPPED
+  - Step 2: Check status
+  - Expected: Illegal-argument error raised.
 
-### SWHJ9-R-0769 · Behaviour LDG-L0-4-014: , WHEN the orders value is not -1
+#### SWHJ9-R-0768.03 · Equal text accepted
+- **SWHJ9-C-4119** (unit, approved, v1) Equal text accepted
+  - Step 1: Status text built at run time reading APPROVED
+  - Expected: Accepted.
 
-#### SWHJ9-R-0769.01 · LDG-L0-4-014 behaviour observed
-- **SWHJ9-C-0311** (unit, approved, v1) Sales text form shows orders
-  - Step 1: Create sales with orders 5
-  - Step 2: Call toString
-  - Expected: Text includes ' orders=5.0'; omitted when orders is -1.
+### SWHJ9-R-0769 · Describe a sales entry as text [SWHJ9-R-0769]
+
+#### SWHJ9-R-0769.02 · Entry with order count
+- **SWHJ9-C-4120** (unit, approved, v1) Sales entry with order count
+  - Step 1: Entry with order count 5
+  - Step 2: Describe as text
+  - Expected: Text ends ' orders=5.0'.
+
+#### SWHJ9-R-0769.03 · Entry with revenue
+- **SWHJ9-C-4121** (unit, approved, v1) Sales entry with revenue
+  - Step 1: Entry with revenue, no count
+  - Step 2: Describe
+  - Expected: Text ends ' revenue=' plus that revenue.
 
 ### SWHJ9-R-0770 · Behaviour LDG-L0-4-015: declare a date format MM/dd/yyyy in the pie
 
@@ -174,34 +224,53 @@ _No test case._
 #### SWHJ9-R-0771.01 · LDG-L0-4-016 behaviour observed
 _No test case._
 
-### SWHJ9-R-0772 · Behaviour LDG-L0-4-017: , WHEN the sales order count is read
+### SWHJ9-R-0772 · Report the sales order count as a decimal number [SWHJ9-R-0772]
 
-#### SWHJ9-R-0772.01 · LDG-L0-4-017 behaviour observed
-- **SWHJ9-C-0312** (unit, approved, v1) Order count read as float
-  - Step 1: Create sales with orders 7
-  - Step 2: Read the count
-  - Expected: 7.0.
+#### SWHJ9-R-0772.02 · Count reported as decimal
+- **SWHJ9-C-4122** (unit, approved, v1) Count as decimal
+  - Step 1: Entry with 5 orders
+  - Step 2: Read count
+  - Expected: 5.0.
 
-### SWHJ9-R-0773 · Behaviour LDG-L0-5-003: render the pie chart legend so that, for
+### SWHJ9-R-0773 · Draw the pie chart legend [SWHJ9-R-0773]
 
-#### SWHJ9-R-0773.01 · LDG-L0-5-003 behaviour observed
-- **SWHJ9-C-0313** (unit, approved, v1) Pie legend boxes
-  - Step 1: Render the legend for several keys
-  - Expected: Box i colored colorList[i % keys]; squares of side boxWH at x 10.
+#### SWHJ9-R-0773.02 · More keys than colours
+- **SWHJ9-C-4123** (unit, approved, v1) More keys than colours
+  - Step 1: Pie chart 7 keys, 5 colours
+  - Step 2: Draw legend
+  - Expected: Entries 6 and 7 use first and second colour.
 
-### SWHJ9-R-0774 · Behaviour LDG-L0-5-010: forward value reads to the underlying model. GIVEN
+#### SWHJ9-R-0773.03 · Legend spacing
+- **SWHJ9-C-4124** (unit, approved, v1) Legend spacing
+  - Step 1: Legend with two entries
+  - Expected: Second entry boxWH+2 below the first.
 
-#### SWHJ9-R-0774.01 · LDG-L0-5-010 behaviour observed
-- **SWHJ9-C-0314** (unit, approved, v1) Table map forwards reads
-  - Step 1: Read value, column name, class and editability through the table map
-  - Expected: All forwarded to the underlying model.
+### SWHJ9-R-0774 · Forward value reads to the underlying table data [SWHJ9-R-0774]
 
-### SWHJ9-R-0775 · Behaviour LDG-L0-5-019: , WHEN the table and its header are
+#### SWHJ9-R-0774.02 · Read forwarded
+- **SWHJ9-C-4125** (unit, approved, v1) Read forwarded
+  - Step 1: Wrapping table; source cell (2,1) 'X'
+  - Step 2: Read (2,1)
+  - Expected: 'X'.
 
-#### SWHJ9-R-0775.01 · LDG-L0-5-019 behaviour observed
-- **SWHJ9-C-0315** (unit, approved, v1) Header cell styled from header
-  - Step 1: Render a header cell with non-null table and header
-  - Expected: Cell uses the header's foreground, background and font.
+### SWHJ9-R-0775 · Show the sort direction in the column header [SWHJ9-R-0775]
+
+#### SWHJ9-R-0775.02 · Ascending column
+- **SWHJ9-C-4126** (unit, approved, v1) Ascending header arrow
+  - Step 1: Sorted ascending by Date
+  - Step 2: Draw headers
+  - Expected: Date shows down arrow; others none.
+
+#### SWHJ9-R-0775.03 · Descending column
+- **SWHJ9-C-4127** (unit, approved, v1) Descending header arrow
+  - Step 1: Sorted descending by Amount
+  - Expected: Amount shows up arrow.
+
+#### SWHJ9-R-0775.04 · Empty header value
+- **SWHJ9-C-4128** (unit, approved, v1) Empty header value
+  - Step 1: Header value null
+  - Step 2: Draw
+  - Expected: Header text empty.
 
 ### SWHJ9-R-0776 · Behaviour LDG-L0-5-022: , WHEN a property change named selected occurs
 
@@ -213,70 +282,125 @@ _No test case._
 #### SWHJ9-R-0777.01 · LDG-L0-5-023 behaviour observed
 _No test case._
 
-### SWHJ9-R-0778 · Behaviour LDG-L0-6-005: make the worker wait while the queue is
+### SWHJ9-R-0778 · Run queued work in order until stopped [SWHJ9-R-0778]
 
-#### SWHJ9-R-0778.01 · LDG-L0-6-005 behaviour observed
-- **SWHJ9-C-0316** (unit, approved, v1) Work queue worker FIFO
-  - Step 1: Resume worker on empty then non-empty queue
-  - Expected: Waits while empty and not stopped; otherwise takes items in FIFO order and runs them outside the lock.
+#### SWHJ9-R-0778.02 · First in first out
+- **SWHJ9-C-4129** (unit, approved, v1) Queue FIFO
+  - Step 1: Queue A, B, C
+  - Step 2: Process
+  - Expected: Run in order A, B, C.
 
-### SWHJ9-R-0779 · Screen LDG-L0-6-015: show the admin page titled Javatm Pet Store
+#### SWHJ9-R-0778.03 · Stopped queue
+- **SWHJ9-C-4130** (unit, approved, v1) Stopped queue
+  - Step 1: Items waiting in stopped queue
+  - Step 2: Resume
+  - Expected: None run.
 
-#### SWHJ9-R-0779.01 · LDG-L0-6-015 behaviour observed
-- **SWHJ9-C-0317** (e2e, approved, v1) Admin page content
-  - Step 1: Open the admin page
-  - Expected: Title 'Java[tm] Pet Store Admin Page', heading 'Java Pet Store Admin Page' and text on the Admin Client and Java Web Start.
+#### SWHJ9-R-0778.04 · Interrupted wait
+- **SWHJ9-C-4131** (unit, approved, v1) Interrupted wait
+  - Step 1: Wait on empty queue
+  - Step 2: Interrupt
+  - Expected: Queue stopped; no error shown.
 
-### SWHJ9-R-0780 · Behaviour LDG-L0-6-017: list index.html as the welcome file, although the
+#### SWHJ9-R-0778.05 · Failing item
+- **SWHJ9-C-4132** (unit, approved, v1) Failing item
+  - Step 1: A, B, C where B fails
+  - Expected: A runs, B fails, C never runs.
 
-#### SWHJ9-R-0780.01 · LDG-L0-6-017 behaviour observed
-- **SWHJ9-C-0318** (integration, approved, v1) Welcome file is index.html
-  - Step 1: Read web.xml welcome-file-list
-  - Expected: index.html listed although the page present is index.jsp.
+### SWHJ9-R-0779 · Show the admin information page [SWHJ9-R-0779]
+
+#### SWHJ9-R-0779.02 · Page content
+- **SWHJ9-C-4133** (e2e, approved, v1) Admin page content
+  - Step 1: Administrator opens admin page
+  - Expected: Title and heading shown; text says admin can get sales, revenue, orders by state and approve or deny pending orders.
+
+#### SWHJ9-R-0779.03 · WebStart link
+- **SWHJ9-C-4134** (e2e, approved, v1) WebStart link
+  - Step 1: Follow Java WebStart link
+  - Expected: Reaches http://java.sun.com/products/javawebstart/.
+
+### SWHJ9-R-0780 · Show the landing page at the admin site root [SWHJ9-R-0780]
+
+#### SWHJ9-R-0780.02 · Open site root
+- **SWHJ9-C-4135** (e2e, approved, v1) Open admin site root
+  - Step 1: Open root address
+  - Expected: Admin landing page shown; no not-found error.
 
 ### SWHJ9-R-0781 · Behaviour LDG-L0-7-006: map the queue connection factory reference to the
 
 #### SWHJ9-R-0781.01 · LDG-L0-7-006 behaviour observed
-- **SWHJ9-C-0319** (integration, approved, v1) Queue connection factory mapping
+- **SWHJ9-C-0319** (integration, suspect, v1) Queue connection factory mapping
   - Step 1: Read the descriptor for the AsyncSender reference
   - Expected: Maps to the admin queue connection factory.
 
-### SWHJ9-R-0782 · Behaviour LDG-L0-8-001: build an order details value holding the order
+### SWHJ9-R-0782 · Hold the details of an order unchanged [SWHJ9-R-0782]
 
-#### SWHJ9-R-0782.01 · LDG-L0-8-001 behaviour observed
-- **SWHJ9-C-0320** (unit, approved, v1) Order details value
-  - Step 1: Construct with id, user, date, value, status
+#### SWHJ9-R-0782.02 · Values returned as given
+- **SWHJ9-C-4136** (unit, approved, v1) Order values returned
+  - Step 1: Create order id 7, user u1, date 01/02/2002, value 9.5, PENDING
   - Step 2: Read fields
-  - Expected: Fields held exactly as given (value as float).
+  - Expected: Each equals supplied value.
+
+#### SWHJ9-R-0782.03 · No validation
+- **SWHJ9-C-4137** (unit, approved, v1) No validation
+  - Step 1: Create with empty user id and negative value
+  - Expected: Accepted.
 
 ### SWHJ9-R-0783 · Behaviour LDG-L0-8-008: expose the orders transfer object as a read-only
 
 #### SWHJ9-R-0783.01 · LDG-L0-8-008 behaviour observed
-- **SWHJ9-C-0321** (unit, approved, v1) Orders transfer object read-only collection
+- **SWHJ9-C-0321** (unit, suspect, v1) Orders transfer object read-only collection
   - Step 1: Use iterator, size, contains, isEmpty, toArray
   - Step 2: Try a modification
   - Expected: Read operations work; modification is refused.
 
-### SWHJ9-R-0784 · Behaviour LDG-L1-1-003: , when the orders view model is updated
+### SWHJ9-R-0784 · Filter the orders table by status [SWHJ9-R-0784]
 
-#### SWHJ9-R-0784.01 · LDG-L1-1-003 behaviour observed
-- **SWHJ9-C-0322** (unit, approved, v1) Orders view model row mapping
-  - Step 1: Update the orders view model with mixed statuses
-  - Expected: Row mapping holds only indices of orders whose status matches the view.
+#### SWHJ9-R-0784.02 · Duplicate filter entry
+- **SWHJ9-C-4138** (unit, approved, v1) Duplicate filter entry
+  - Step 1: Filter lists APPROVED twice; one approved order
+  - Step 2: Update orders
+  - Expected: Table shows order once.
 
-### SWHJ9-R-0785 · Behaviour LDG-L1-1-006: WHEN a status value is set on a
+#### SWHJ9-R-0784.03 · No orders
+- **SWHJ9-C-4139** (unit, approved, v1) No orders update
+  - Step 1: No orders
+  - Step 2: Update
+  - Expected: No rows; told data changed.
 
-#### SWHJ9-R-0785.01 · LDG-L1-1-006 behaviour observed
-- **SWHJ9-C-0323** (unit, approved, v1) Status change replaces order locally
-  - Step 1: Set APPROVED on a row of the approve table
-  - Expected: Order replaced with a new order with same id and new status.
+### SWHJ9-R-0785 · Set the status of an order in the approval table [SWHJ9-R-0785]
 
-### SWHJ9-R-0786 · Behaviour LDG-L1-1-010: WHEN a refresh-chart response arrives THEN the system
+#### SWHJ9-R-0785.02 · Set status
+- **SWHJ9-C-4140** (unit, approved, v1) Set status on row
+  - Step 1: Row order 5 PENDING
+  - Step 2: Set APPROVED
+  - Expected: Order 5 APPROVED; id, user, date, amount unchanged; no server update.
 
-#### SWHJ9-R-0786.01 · LDG-L1-1-010 behaviour observed
-- **SWHJ9-C-0324** (unit, approved, v1) Refresh-chart response stored by model type
-  - Step 1: Deliver a refresh-chart response for pie, bar and other model
-  - Expected: Cast to sales array and stored only for pie or bar models.
+#### SWHJ9-R-0785.03 · Row out of range
+- **SWHJ9-C-4141** (unit, approved, v1) Row out of range
+  - Step 1: Two rows
+  - Step 2: Set status row 9
+  - Expected: Ignored; no error.
+
+#### SWHJ9-R-0785.04 · No orders
+- **SWHJ9-C-4142** (unit, approved, v1) No orders row read
+  - Step 1: No orders
+  - Step 2: Read a row
+  - Expected: No value returned.
+
+### SWHJ9-R-0786 · Apply the refreshed chart data [SWHJ9-R-0786]
+
+#### SWHJ9-R-0786.02 · Pie chart refreshed
+- **SWHJ9-C-4143** (e2e, approved, v1) Pie chart refreshed
+  - Step 1: Refresh under way
+  - Step 2: Sales data arrives
+  - Expected: Pie shows new data; status bar message cleared; actions enabled.
+
+#### SWHJ9-R-0786.03 · Bar chart refreshed
+- **SWHJ9-C-4144** (e2e, approved, v1) Bar chart refreshed
+  - Step 1: Refresh under way
+  - Step 2: Data arrives
+  - Expected: Bar chart shows new data; status message cleared; actions enabled.
 
 ### SWHJ9-R-0787 · Behaviour LDG-L1-1-011: create a pie chart model with default construction
 
@@ -295,42 +419,67 @@ _No test case._
   - Step 1: Format and parse a date
   - Expected: Pattern MM/dd/yyyy is used.
 
-### SWHJ9-R-0790 · Behaviour LDG-L1-2-004: send each request as a POST with Content-Type
+### SWHJ9-R-0790 · Post requests to the store server [SWHJ9-R-0790]
 
-#### SWHJ9-R-0790.01 · LDG-L1-2-004 behaviour observed
-- **SWHJ9-C-0326** (integration, approved, v1) Proxy POST headers
-  - Step 1: Send a request through the proxy
-  - Step 2: Capture it
-  - Expected: POST, application/x-www-form-urlencoded, JSESSIONID header 'HAHAHAHA', caches off, output on.
+#### SWHJ9-R-0790.02 · Request format
+- **SWHJ9-C-4145** (integration, approved, v1) Request format
+  - Step 1: Send request to store server
+  - Step 2: Inspect
+  - Expected: POST, content type application/x-www-form-urlencoded, header JSESSIONID HAHAHAHA.
 
-### SWHJ9-R-0791 · Behaviour LDG-L1-2-006: return the first child's value of a node
+#### SWHJ9-R-0790.03 · Server unreachable
+- **SWHJ9-C-4146** (integration, approved, v1) Server unreachable
+  - Step 1: Server unreachable
+  - Step 2: Request orders
+  - Expected: Clear error to user; cause logged; app keeps running.
 
-#### SWHJ9-R-0791.01 · LDG-L1-2-006 behaviour observed
-- **SWHJ9-C-0327** (unit, approved, v1) Node body is first child value
-  - Step 1: Read body of a node
-  - Expected: First child's value.
+### SWHJ9-R-0791 · Read the text of an element in a reply [SWHJ9-R-0791]
 
-### SWHJ9-R-0792 · Behaviour LDG-L1-2-007: parse a date from a node using MM/dd/yyyy
+#### SWHJ9-R-0791.02 · Text present
+- **SWHJ9-C-4147** (unit, approved, v1) Element text present
+  - Step 1: Element 'abc'
+  - Step 2: Read body
+  - Expected: 'abc'.
 
-#### SWHJ9-R-0792.01 · LDG-L1-2-007 behaviour observed
-- **SWHJ9-C-0328** (unit, approved, v1) Date from node
-  - Step 1: Parse '01/31/2002'
-  - Step 2: Parse 'abc'
-  - Expected: Date for valid text; null for unparseable.
+#### SWHJ9-R-0791.03 · Element missing
+- **SWHJ9-C-4148** (unit, approved, v1) Element missing
+  - Step 1: No such element
+  - Step 2: Read
+  - Expected: No value; failure logged.
 
-### SWHJ9-R-0793 · Behaviour LDG-L1-2-012: parse an order node by iterating element children
+### SWHJ9-R-0793 · Read an order from the store server reply [SWHJ9-R-0793]
 
-#### SWHJ9-R-0793.01 · LDG-L1-2-012 behaviour observed
-- **SWHJ9-C-0329** (unit, approved, v1) Order node parsing
-  - Step 1: Parse an order node with whitespace children and missing OrderAmount
-  - Expected: Only element children mapped to id, user, date, amount, status; amount defaults to -1.0.
+#### SWHJ9-R-0793.02 · Complete order
+- **SWHJ9-C-4149** (unit, approved, v1) Complete order element
+  - Step 1: Element id 5, u1, 01/02/2002, 9.5, APPROVED
+  - Step 2: Read
+  - Expected: Order has those values.
 
-### SWHJ9-R-0794 · Behaviour LDG-L1-2-013: request orders with <Type>GETORDERS</Type> and <Status> status </Status>
+#### SWHJ9-R-0793.03 · Unknown status
+- **SWHJ9-C-4150** (unit, approved, v1) Unknown status element
+  - Step 1: Status SHIPPED
+  - Step 2: Read
+  - Expected: Order has no status.
 
-#### SWHJ9-R-0794.01 · LDG-L1-2-013 behaviour observed
-- **SWHJ9-C-0330** (integration, approved, v1) GETORDERS request
-  - Step 1: Request orders for PENDING
-  - Expected: Body has <Type>GETORDERS</Type> and <Status>PENDING</Status> unescaped; every Order element parsed.
+#### SWHJ9-R-0793.04 · Unreadable amount
+- **SWHJ9-C-4151** (unit, approved, v1) Unreadable amount
+  - Step 1: Amount not a number
+  - Step 2: Read
+  - Expected: Amount -1.0f.
+
+### SWHJ9-R-0794 · Request orders of a status from the store server [SWHJ9-R-0794]
+
+#### SWHJ9-R-0794.02 · Orders returned
+- **SWHJ9-C-4152** (integration, approved, v1) Orders returned
+  - Step 1: Server holds three PENDING
+  - Step 2: Request PENDING
+  - Expected: Three orders returned.
+
+#### SWHJ9-R-0794.03 · Server failure
+- **SWHJ9-C-4153** (integration, approved, v1) Server failure
+  - Step 1: Server unreachable
+  - Step 2: Request orders
+  - Expected: Clear error to user; cause logged; app keeps running.
 
 ### SWHJ9-R-0795 · Behaviour LDG-L1-2-015: build a sales request from Type, Start, End
 
@@ -353,245 +502,452 @@ _No test case._
   - Step 1: Hover then leave a component
   - Expected: Status message is null.
 
-### SWHJ9-R-0798 · Behaviour LDG-L1-3-007: return false for a point-containment test WHEN there
+### SWHJ9-R-0798 · Show a tooltip for a pie chart slice [SWHJ9-R-0798]
 
-#### SWHJ9-R-0798.01 · LDG-L1-3-007 behaviour observed
-- **SWHJ9-C-0334** (unit, approved, v1) Pie contains with no arcs
-  - Step 1: Test a point with no arcs
-  - Expected: false.
+#### SWHJ9-R-0798.02 · Over a slice
+- **SWHJ9-C-4154** (unit, approved, v1) Tooltip over slice
+  - Step 1: Slice Cats 12.5%
+  - Step 2: Pointer over slice
+  - Expected: Tooltip 'Cats (12.5%)'.
+
+#### SWHJ9-R-0798.03 · Over no slice
+- **SWHJ9-C-4155** (unit, approved, v1) Pointer over no slice
+  - Step 1: Pointer outside every slice
+  - Expected: No slice tooltip.
+
+#### SWHJ9-R-0798.04 · No slices
+- **SWHJ9-C-4156** (unit, approved, v1) No slices
+  - Step 1: Pie chart without slices
+  - Step 2: Move pointer
+  - Expected: No slice tooltip.
 
 ### SWHJ9-R-0799 · Behaviour LDG-L1-4-001: , WHEN a table sorter is created without
 
 #### SWHJ9-R-0799.01 · LDG-L1-4-001 behaviour observed
 _No test case._
 
-### SWHJ9-R-0800 · Behaviour LDG-L1-4-005: compare String columns by compareTo result normalised to
+### SWHJ9-R-0800 · Compare column values for sorting [SWHJ9-R-0800]
 
-#### SWHJ9-R-0800.01 · LDG-L1-4-005 behaviour observed
-- **SWHJ9-C-0335** (unit, approved, v1) String column compare normalised
-  - Step 1: Compare 'a','b'; 'b','a'; 'a','a'
-  - Expected: -1, 1, 0.
+#### SWHJ9-R-0800.02 · Text values
+- **SWHJ9-C-4157** (unit, approved, v1) Text compare
+  - Step 1: Compare 'apple' and 'banana'
+  - Expected: -1.
 
-### SWHJ9-R-0801 · Behaviour LDG-L1-4-008: , WHEN the model changes, reallocate indexes, resort
+#### SWHJ9-R-0800.03 · Yes/no values
+- **SWHJ9-C-4158** (unit, approved, v1) Yes/no compare
+  - Step 1: Compare true with false
+  - Expected: 1.
 
-#### SWHJ9-R-0801.01 · LDG-L1-4-008 behaviour observed
-- **SWHJ9-C-0336** (unit, approved, v1) Sorter reacts to model change
-  - Step 1: Fire a model change
-  - Expected: Indexes reallocated, resorted, then event forwarded to listeners.
+#### SWHJ9-R-0800.04 · Other values
+- **SWHJ9-C-4159** (unit, approved, v1) Other values compare
+  - Step 1: Compare two values of another type
+  - Expected: Text forms compared; result -1, 1 or 0.
+
+### SWHJ9-R-0801 · Keep the table sorted when its data changes [SWHJ9-R-0801]
+
+#### SWHJ9-R-0801.02 · Data changes while sorted
+- **SWHJ9-C-4160** (unit, approved, v1) Data changes while sorted
+  - Step 1: Sorted by Amount descending
+  - Step 2: Add order
+  - Expected: Rows sorted by Amount descending including new order.
+
+#### SWHJ9-R-0801.03 · Data changes unsorted
+- **SWHJ9-C-4161** (unit, approved, v1) Data changes unsorted
+  - Step 1: No sort column
+  - Step 2: Data changes
+  - Expected: Rows in original order.
 
 ### SWHJ9-R-0802 · Behaviour LDG-L1-4-011: , WHEN the alternative quadratic sort is called
 
 #### SWHJ9-R-0802.01 · LDG-L1-4-011 behaviour observed
 _No test case._
 
-### SWHJ9-R-0803 · Behaviour LDG-L1-4-015: , WHEN a value is written, check the
+### SWHJ9-R-0803 · Write a value through the sorted table [SWHJ9-R-0803]
 
-#### SWHJ9-R-0803.01 · LDG-L1-4-015 behaviour observed
-- **SWHJ9-C-0337** (unit, approved, v1) Sorter value write
-  - Step 1: Write a value through the sorter
-  - Expected: Model checked first (message printed on mismatch), then written at the mapped row.
+#### SWHJ9-R-0803.02 · Write in sorted view
+- **SWHJ9-C-4162** (unit, approved, v1) Write in sorted view
+  - Step 1: Displayed row 0 is underlying row 3
+  - Step 2: Write value to displayed row 0
+  - Expected: Stored in underlying row 3.
 
-### SWHJ9-R-0804 · Behaviour LDG-L1-4-019: , WHEN the click count is exactly 1
+### SWHJ9-R-0804 · Sort by clicking a column header [SWHJ9-R-0804]
 
-#### SWHJ9-R-0804.01 · LDG-L1-4-019 behaviour observed
-- **SWHJ9-C-0338** (e2e, approved, v1) Header click sorts
-  - Step 1: Click a header once
-  - Step 2: Shift-click it
-  - Expected: Single click sorts ascending; shift gives descending.
+#### SWHJ9-R-0804.02 · Plain click
+- **SWHJ9-C-4163** (unit, approved, v1) Plain header click
+  - Step 1: Click Date header, no shift
+  - Expected: Sorted by Date ascending.
 
-### SWHJ9-R-0805 · Behaviour LDG-L10-1-003: , GIVEN no session exists, WHEN a request
+#### SWHJ9-R-0804.03 · Shift click
+- **SWHJ9-C-4164** (unit, approved, v1) Shift header click
+  - Step 1: Click Date header with shift
+  - Expected: Sorted by Date descending.
 
-#### SWHJ9-R-0805.01 · LDG-L10-1-003 behaviour observed
-- **SWHJ9-C-0339** (integration, approved, v1) Session timed out reply
-  - Step 1: Send a request without a session
-  - Expected: Response header plus <Error>Session Timed Out; Please exit and login as admin from the login page</Error>, no content type, request not processed.
+#### SWHJ9-R-0804.04 · Double click
+- **SWHJ9-C-4165** (unit, approved, v1) Double click header
+  - Step 1: Double click a header
+  - Expected: Sort unchanged; table redrawn.
 
-### SWHJ9-R-0806 · Behaviour LDG-L10-1-004: , GIVEN the orders listing returns null (no
+### SWHJ9-R-0805 · Refuse requests without a session [SWHJ9-R-0805]
 
-#### SWHJ9-R-0806.01 · LDG-L10-1-004 behaviour observed
-- **SWHJ9-C-0340** (integration, approved, v1) Null orders listing prints null
-  - Step 1: Request orders when the listing returns null
-  - Expected: Client receives the string 'null' with no XML error reply.
+#### SWHJ9-R-0805.02 · No session
+- **SWHJ9-C-4166** (integration, approved, v1) Request without session
+  - Step 1: No session
+  - Step 2: Send request
+  - Expected: Reply content type text/xml with error 'Session Timed Out; Please exit and login as admin from the login page'; request not processed.
 
-### SWHJ9-R-0807 · Behaviour LDG-L10-1-007: , WHEN orders for the requested Status are
+#### SWHJ9-R-0805.03 · With session
+- **SWHJ9-C-4167** (integration, approved, v1) Request with session
+  - Step 1: Session exists
+  - Step 2: Send request
+  - Expected: Processed; reply content type text/xml.
 
-#### SWHJ9-R-0807.01 · LDG-L10-1-007 behaviour observed
-- **SWHJ9-C-0341** (integration, approved, v1) Null orders for status
-  - Step 1: Request a Status with null orders
-  - Expected: Null returned and no response body.
+### SWHJ9-R-0806 · Reply to an orders listing request [SWHJ9-R-0806]
 
-### SWHJ9-R-0808 · Behaviour LDG-L2-1-001: , when determining chart values, start the maximum
+#### SWHJ9-R-0806.02 · Listing fails
+- **SWHJ9-C-4168** (integration, approved, v1) Listing fails
+  - Step 1: Back end cannot list orders
+  - Step 2: Ask orders of a status
+  - Expected: XML error reply naming the failure; no text 'null'.
 
-#### SWHJ9-R-0808.01 · LDG-L2-1-001 behaviour observed
-- **SWHJ9-C-0342** (unit, approved, v1) Bar chart maximum
-  - Step 1: Determine chart values for several orders counts
-  - Expected: Maximum starts at 0 and becomes the largest orders count; y tick interval set from it.
+#### SWHJ9-R-0806.03 · No orders for the status
+- **SWHJ9-C-4169** (integration, approved, v1) No orders for status
+  - Step 1: No order has status
+  - Step 2: Request
+  - Expected: Normal reply with total count 0.
 
-### SWHJ9-R-0809 · Behaviour LDG-L2-1-003: return false for a point hit-test when there
+#### SWHJ9-R-0806.04 · Special characters are escaped
+- **SWHJ9-C-4170** (integration, approved, v1) Special characters escaped
+  - Step 1: Values contain < and &
+  - Step 2: Return orders
+  - Expected: Escaped in XML; XML well formed.
 
-#### SWHJ9-R-0809.01 · LDG-L2-1-003 behaviour observed
-- **SWHJ9-C-0343** (unit, approved, v1) Bar hit-test with no bars
-  - Step 1: Test a point with no bars
-  - Expected: false.
+### SWHJ9-R-0807 · Return the orders of a status as XML [SWHJ9-R-0807]
 
-### SWHJ9-R-0810 · Behaviour LDG-L2-1-006: , on construction of the data source, assign
+#### SWHJ9-R-0807.02 · Orders found
+- **SWHJ9-C-4171** (integration, approved, v1) Orders found reply
+  - Step 1: Two PENDING orders
+  - Step 2: Request PENDING
+  - Expected: Reply holds GETORDERS, status, total count 2, two entries each with order id, user id, order date, amount, status.
 
-#### SWHJ9-R-0810.01 · LDG-L2-1-006 behaviour observed
-- **SWHJ9-C-0344** (unit, approved, v1) Data source parent set last
-  - Step 1: Construct the data source
-  - Expected: Parent assigned only after setup completes.
+#### SWHJ9-R-0807.03 · No orders found
+- **SWHJ9-C-4172** (integration, approved, v1) No orders reply
+  - Step 1: No order of status
+  - Expected: Valid reply; total count 0; no entries.
 
-### SWHJ9-R-0811 · Screen LDG-L2-2-005: present the orders view table with a sorter
+#### SWHJ9-R-0807.04 · Retrieval fails
+- **SWHJ9-C-4173** (integration, approved, v1) Retrieval fails
+  - Step 1: Back end cannot retrieve
+  - Expected: Error response with failure status.
 
-#### SWHJ9-R-0811.01 · LDG-L2-2-005 behaviour observed
-- **SWHJ9-C-0345** (e2e, approved, v1) Orders view table setup
-  - Step 1: Open the orders view
-  - Expected: Sortable by header click, columns not reorderable, row selection allowed, etched border, in a scroll pane.
+#### SWHJ9-R-0807.05 · Values are escaped
+- **SWHJ9-C-4174** (integration, approved, v1) Values escaped
+  - Step 1: Order value contains &
+  - Expected: Escaped in XML.
 
-### SWHJ9-R-0812 · Screen LDG-L2-2-007: , WHEN the about dialog has not yet
+### SWHJ9-R-0808 · Scale the bar chart vertical axis [SWHJ9-R-0808]
 
-#### SWHJ9-R-0812.01 · LDG-L2-2-007 behaviour observed
-- **SWHJ9-C-0346** (e2e, approved, v1) About dialog created once
-  - Step 1: Choose About twice
-  - Expected: Dialog titled About.title with message About.message is created once, centered on the window, shown.
+#### SWHJ9-R-0808.02 · Interval from the largest count
+- **SWHJ9-C-4175** (unit, approved, v1) Interval from largest count
+  - Step 1: Largest count 40, 5 ticks
+  - Step 2: Draw bar chart
+  - Expected: Labels 0.0, 10.0, 20.0, 30.0, 40.0.
 
-### SWHJ9-R-0813 · Behaviour LDG-L2-2-008: use the first character of the localized string
+#### SWHJ9-R-0808.03 · Few categories, many ticks
+- **SWHJ9-C-4176** (unit, approved, v1) Few categories, many ticks
+  - Step 1: 2 categories, 5 ticks
+  - Expected: All 5 tick labels fit in reserved label width.
 
-#### SWHJ9-R-0813.01 · LDG-L2-2-008 behaviour observed
-- **SWHJ9-C-0347** (unit, approved, v1) Mnemonic from first character
-  - Step 1: Request the mnemonic for a key
-  - Expected: First character of the localized string.
+#### SWHJ9-R-0808.04 · Many categories, few ticks
+- **SWHJ9-C-4177** (unit, approved, v1) Many categories, few ticks
+  - Step 1: 8 categories, 3 ticks narrow labels
+  - Expected: Reserved width fits widest of the 3 drawn labels, not number of categories.
 
-### SWHJ9-R-0814 · Behaviour LDG-L2-2-009: return -1 after printing the stack trace WHEN
+### SWHJ9-R-0809 · Show a tooltip with the order count of a bar [SWHJ9-R-0809]
 
-#### SWHJ9-R-0814.01 · LDG-L2-2-009 behaviour observed
-- **SWHJ9-C-0348** (unit, approved, v1) Integer resource fallback
-  - Step 1: Read an integer setting that throws or is non-numeric
-  - Expected: Stack trace printed and -1 returned.
+#### SWHJ9-R-0809.02 · Pointer over a bar
+- **SWHJ9-C-4178** (unit, approved, v1) Pointer over bar
+  - Step 1: Bar with count 5.0
+  - Step 2: Pointer over it
+  - Expected: Tooltip '5 orders'.
 
-### SWHJ9-R-0815 · Behaviour LDG-L2-7-006: , WHEN an administrator requests orders of a
+#### SWHJ9-R-0809.03 · Overlapping bars
+- **SWHJ9-C-4179** (unit, approved, v1) Overlapping bars
+  - Step 1: Two bars counts 3.0 and 7.0 in drawing order
+  - Step 2: Pointer over overlap
+  - Expected: Tooltip '7 orders'.
 
-#### SWHJ9-R-0815.01 · LDG-L2-7-006 behaviour observed
-- **SWHJ9-C-0349** (integration, approved, v1) Orders by status from Manager finder
-  - Step 1: Request orders of a status
-  - Expected: Collection returned by the Manager finder with no distinctness enforced.
+#### SWHJ9-R-0809.04 · No bars
+- **SWHJ9-C-4180** (unit, approved, v1) No bars
+  - Step 1: Chart without bars
+  - Step 2: Move pointer
+  - Expected: No tooltip.
 
-### SWHJ9-R-0816 · Behaviour LDG-L3-1-001: read the bar chart tic count from the
+### SWHJ9-R-0810 · Report a failed server connection [SWHJ9-R-0810]
 
-#### SWHJ9-R-0816.01 · LDG-L3-1-001 behaviour observed
-- **SWHJ9-C-0350** (unit, approved, v1) Bar chart tic count setting
-  - Step 1: Read BarChart.numTics
-  - Expected: Value read as an integer.
+#### SWHJ9-R-0810.02 · Connection cannot be set up
+- **SWHJ9-C-4181** (integration, approved, v1) Connection cannot be set up
+  - Step 1: Store server address unusable
+  - Step 2: Start admin client
+  - Expected: User told connection failed; no data requested through it.
 
-### SWHJ9-R-0817 · Behaviour LDG-L3-1-008: GIVEN a refresh fails WHEN the exception is
+### SWHJ9-R-0811 · Present the non-pending orders table [SWHJ9-R-0811]
 
-#### SWHJ9-R-0817.01 · LDG-L3-1-008 behaviour observed
-- **SWHJ9-C-0351** (e2e, approved, v1) Refresh failure
-  - Step 1: Make a refresh fail
-  - Expected: Stack trace printed and a fatal server error with the message reported.
+#### SWHJ9-R-0811.02 · Sort by header click
+- **SWHJ9-C-4182** (e2e, approved, v1) Sort by header click
+  - Step 1: Orders table with several orders
+  - Step 2: Click column header
+  - Expected: Rows sorted by that column.
 
-### SWHJ9-R-0818 · Behaviour LDG-L3-1-013: GIVEN an update fails WHEN the exception is
+#### SWHJ9-R-0811.03 · Columns fixed
+- **SWHJ9-C-4183** (e2e, approved, v1) Columns fixed
+  - Step 1: Drag column header to another position
+  - Expected: Column order unchanged.
 
-#### SWHJ9-R-0818.01 · LDG-L3-1-013 behaviour observed
-- **SWHJ9-C-0352** (e2e, approved, v1) Update failure
-  - Step 1: Make an update fail
-  - Expected: Stack trace printed and a fatal server error with the message reported.
+#### SWHJ9-R-0811.04 · Select a row
+- **SWHJ9-C-4184** (e2e, approved, v1) Select a row
+  - Step 1: Click a row
+  - Expected: Row selected.
 
-### SWHJ9-R-0819 · Behaviour LDG-L3-1-015: GIVEN a chart refresh fails WHEN the exception
+### SWHJ9-R-0812 · Show the About dialog [SWHJ9-R-0812]
 
-#### SWHJ9-R-0819.01 · LDG-L3-1-015 behaviour observed
-- **SWHJ9-C-0353** (e2e, approved, v1) Chart refresh failure
-  - Step 1: Make a chart refresh fail
-  - Expected: Stack trace printed and a fatal server error with the message reported.
+#### SWHJ9-R-0812.02 · First time
+- **SWHJ9-C-4185** (e2e, approved, v1) About first time
+  - Step 1: Choose About
+  - Expected: Modal dialog with about title and message centered on window.
 
-### SWHJ9-R-0820 · Screen LDG-L3-1-016: show a menu bar with a File menu
+#### SWHJ9-R-0812.03 · Second time
+- **SWHJ9-C-4186** (e2e, approved, v1) About second time
+  - Step 1: Show and close About
+  - Step 2: Choose again
+  - Expected: Dialog appears again centered.
 
-#### SWHJ9-R-0820.01 · LDG-L3-1-016 behaviour observed
-- **SWHJ9-C-0354** (e2e, approved, v1) Menu bar
-  - Step 1: Open the client menu bar
-  - Expected: File menu (FileAction.name, mnemonic FileAction.mnemonic) containing the exit action with ExitAction.mnemonic.
+### SWHJ9-R-0813 · Keyboard shortcut of a label [SWHJ9-R-0813]
 
-### SWHJ9-R-0821 · Behaviour LDG-L3-1-018: GIVEN keys are null THEN the system SHALL
+#### SWHJ9-R-0813.02 · Label with text
+- **SWHJ9-C-4187** (unit, approved, v1) Label mnemonic
+  - Step 1: Button label 'Approve'
+  - Expected: Mnemonic 'A'.
 
-#### SWHJ9-R-0821.01 · LDG-L3-1-018 behaviour observed
-- **SWHJ9-C-0355** (unit, approved, v1) Pie with null keys
-  - Step 1: Draw slices with null keys
+#### SWHJ9-R-0813.03 · Label without text
+- **SWHJ9-C-4188** (unit, approved, v1) Empty label
+  - Step 1: Label text empty
+  - Expected: No mnemonic; application works without error.
+
+### SWHJ9-R-0814 · Reject an unreadable whole-number setting [SWHJ9-R-0814]
+
+#### SWHJ9-R-0814.02 · Value is not a number
+- **SWHJ9-C-4189** (unit, approved, v1) Setting not a number
+  - Step 1: Setting 'abc' where whole number expected
+  - Step 2: Read
+  - Expected: Clear error reported and logged; no substitute number used.
+
+#### SWHJ9-R-0814.03 · Value cannot be read
+- **SWHJ9-C-4190** (unit, approved, v1) Setting unreadable
+  - Step 1: Setting cannot be read
+  - Step 2: Read
+  - Expected: Clear error or explicit no-value result; failure logged.
+
+### SWHJ9-R-0815 · Get orders of a status for an administrator [SWHJ9-R-0815]
+
+#### SWHJ9-R-0815.02 · Orders found
+- **SWHJ9-C-4191** (integration, approved, v1) Orders by status found
+  - Step 1: Three DENIED orders
+  - Step 2: Request DENIED
+  - Expected: All three returned.
+
+#### SWHJ9-R-0815.03 · Lookup fails
+- **SWHJ9-C-4192** (integration, approved, v1) Order lookup fails
+  - Step 1: Lookup fails
+  - Step 2: Request orders of status
+  - Expected: Caller receives the failure.
+
+### SWHJ9-R-0820 · Show the menu bar [SWHJ9-R-0820]
+
+#### SWHJ9-R-0820.02 · File menu
+- **SWHJ9-C-4193** (e2e, approved, v1) File menu
+  - Step 1: Open File menu
+  - Expected: Contains Exit with its mnemonic.
+
+#### SWHJ9-R-0820.03 · Orders tooltip
+- **SWHJ9-C-4194** (e2e, approved, v1) Orders tooltip
+  - Step 1: Rest pointer on Orders menu item
+  - Expected: Tooltip with orders short description.
+
+#### SWHJ9-R-0820.04 · Sales has no tooltip
+- **SWHJ9-C-4195** (e2e, approved, v1) Sales no tooltip
+  - Step 1: Rest pointer on Sales menu item
+  - Expected: No tooltip.
+
+### SWHJ9-R-0821 · Draw the sales pie chart [SWHJ9-R-0821]
+
+#### SWHJ9-R-0821.02 · No categories
+- **SWHJ9-C-4196** (unit, approved, v1) Pie no categories
+  - Step 1: Chart without categories
+  - Step 2: Draw
   - Expected: Nothing drawn.
+
+#### SWHJ9-R-0821.03 · Two slices
+- **SWHJ9-C-4197** (unit, approved, v1) Two slices
+  - Step 1: Revenues 25 and 75
+  - Step 2: Draw
+  - Expected: Slices 25% (90 degrees) and 75% (270 degrees) from angle 0, black outlines, legend follows.
+
+#### SWHJ9-R-0821.04 · Zero total revenue
+- **SWHJ9-C-4198** (unit, approved, v1) Zero total revenue
+  - Step 1: All revenues 0
+  - Step 2: Draw
+  - Expected: No slices; no invalid value shown.
+
+#### SWHJ9-R-0821.05 · Non-square area
+- **SWHJ9-C-4199** (unit, approved, v1) Non-square area
+  - Step 1: Width 200, height 300
+  - Step 2: Draw
+  - Expected: Pie diameter 200, offset 50.
 
 ### SWHJ9-R-0822 · Screen LDG-L3-1-019: WHEN the About action is performed THEN the
 
 #### SWHJ9-R-0822.01 · LDG-L3-1-019 behaviour observed
 _No test case._
 
-### SWHJ9-R-0823 · Screen LDG-L4-1-006: , WHEN the order approval button panel is
+### SWHJ9-R-0823 · Show the order approval buttons [SWHJ9-R-0823]
 
-#### SWHJ9-R-0823.01 · LDG-L4-1-006 behaviour observed
-- **SWHJ9-C-0356** (e2e, approved, v1) Approval buttons
-  - Step 1: Open the approval panel
-  - Expected: Approve, Deny, Commit in order in a flow layout with localized labels and mnemonics.
+#### SWHJ9-R-0823.02 · Button order
+- **SWHJ9-C-4200** (e2e, approved, v1) Button order
+  - Step 1: Show approval panel
+  - Expected: Row of buttons: Approve, Deny, Commit.
 
-### SWHJ9-R-0824 · Behaviour LDG-L4-1-007: , WHEN Approve is clicked, set the value
+#### SWHJ9-R-0823.03 · Mnemonics
+- **SWHJ9-C-4201** (e2e, approved, v1) Mnemonics
+  - Step 1: Use a button's mnemonic
+  - Expected: Button activated.
 
-#### SWHJ9-R-0824.01 · LDG-L4-1-007 behaviour observed
-- **SWHJ9-C-0357** (e2e, approved, v1) Approve selected rows
-  - Step 1: Select two pending rows
+### SWHJ9-R-0824 · Approve selected orders [SWHJ9-R-0824]
+
+#### SWHJ9-R-0824.02 · Approve two rows
+- **SWHJ9-C-4202** (e2e, approved, v1) Approve two rows
+  - Step 1: Select two rows
   - Step 2: Click Approve
-  - Expected: Column 4 set to APPROVED for each selected row; table repainted after each.
+  - Expected: Both rows show APPROVED.
 
-### SWHJ9-R-0825 · Behaviour LDG-L4-1-008: , WHEN Deny is clicked, set the value
+#### SWHJ9-R-0824.03 · No selection
+- **SWHJ9-C-4203** (e2e, approved, v1) Approve with no selection
+  - Step 1: No row selected
+  - Step 2: Click Approve
+  - Expected: Nothing changes.
 
-#### SWHJ9-R-0825.01 · LDG-L4-1-008 behaviour observed
-- **SWHJ9-C-0358** (e2e, approved, v1) Deny selected rows
-  - Step 1: Select rows
+### SWHJ9-R-0825 · Deny selected orders [SWHJ9-R-0825]
+
+#### SWHJ9-R-0825.02 · Deny two rows
+- **SWHJ9-C-4204** (e2e, approved, v1) Deny two rows
+  - Step 1: Select two rows
   - Step 2: Click Deny
-  - Expected: Column 4 set to DENIED for each; table repainted.
+  - Expected: Both rows show DENIED.
 
-### SWHJ9-R-0826 · Screen LDG-L5-1-001: , when the bar chart panel is built
+#### SWHJ9-R-0825.03 · No selection
+- **SWHJ9-C-4205** (e2e, approved, v1) Deny with no selection
+  - Step 1: No row selected
+  - Step 2: Click Deny
+  - Expected: Nothing changes.
 
-#### SWHJ9-R-0826.01 · LDG-L5-1-001 behaviour observed
-- **SWHJ9-C-0359** (e2e, approved, v1) Bar chart north panel
-  - Step 1: Open the bar chart
-  - Expected: North panel with BarChart.description and Chart.from labels, date fields and submit.
+### SWHJ9-R-0826 · Lay out the bar chart panel [SWHJ9-R-0826]
 
-### SWHJ9-R-0827 · Screen LDG-L7-1-002: wire listeners so that the client listens to
+#### SWHJ9-R-0826.02 · Top area
+- **SWHJ9-C-4206** (e2e, approved, v1) Bar chart panel top area
+  - Step 1: Chart start 1/1/2001, end 12/31/2002
+  - Step 2: Show panel
+  - Expected: Top area: description label, two date fields with those dates, submit button.
 
-#### SWHJ9-R-0827.01 · LDG-L7-1-002 behaviour observed
-- **SWHJ9-C-0360** (unit, approved, v1) Listener wiring
-  - Step 1: Build the client UI
-  - Expected: Client listens for enable/disable actions; orders view and approve panels listen to order data changes.
+#### SWHJ9-R-0826.03 · Chart in centre
+- **SWHJ9-C-4207** (e2e, approved, v1) Chart in centre
+  - Step 1: Look below top area
+  - Expected: Bar chart fills centre.
 
-### SWHJ9-R-0828 · Behaviour LDG-L7-1-006: , when orders of a given status are
+### SWHJ9-R-0827 · Keep screens in step with data and action state [SWHJ9-R-0827]
 
-#### SWHJ9-R-0828.01 · LDG-L7-1-006 behaviour observed
-- **SWHJ9-C-0361** (integration, approved, v1) Orders found per manager entry
-  - Step 1: Request orders of a status
-  - Expected: Each manager entry's purchase order is found by order id and added to the result.
+#### SWHJ9-R-0827.02 · Order data changes
+- **SWHJ9-C-4208** (e2e, approved, v1) Order data changes
+  - Step 1: Orders views open
+  - Step 2: Order data changes
+  - Expected: Orders view and approval panel both show new data.
 
-### SWHJ9-R-0829 · Behaviour LDG-L7-1-007: , GIVEN a purchase order or orders cannot
+#### SWHJ9-R-0827.03 · Actions disabled
+- **SWHJ9-C-4209** (e2e, approved, v1) Actions disabled
+  - Step 1: Refresh in progress
+  - Step 2: Disable actions
+  - Expected: Controls of client and all four panels disabled until actions enabled.
 
-#### SWHJ9-R-0829.01 · LDG-L7-1-007 behaviour observed
-- **SWHJ9-C-0362** (integration, approved, v1) Purchase order not found
-  - Step 1: Request orders when a purchase order cannot be found
-  - Expected: Facade exception 'Unable to find PurchaseOrders of given status : ' plus the status.
+#### SWHJ9-R-0827.04 · Initial screen
+- **SWHJ9-C-4210** (e2e, approved, v1) Initial screen
+  - Step 1: Start admin client
+  - Expected: Orders tabs visible; Sales tabs not.
+
+### SWHJ9-R-0828 · List the orders of a status with details [SWHJ9-R-0828]
+
+#### SWHJ9-R-0828.02 · Order details
+- **SWHJ9-C-4211** (integration, approved, v1) Order details listed
+  - Step 1: Order id 7, user j2ee, value 12.5, PENDING
+  - Step 2: Request PENDING
+  - Expected: Entry with id 7, user j2ee, its date, value 12.5, status PENDING.
+
+#### SWHJ9-R-0828.03 · Date format
+- **SWHJ9-C-4212** (integration, approved, v1) Date format
+  - Step 1: Order placed 3 February 2002
+  - Step 2: List orders
+  - Expected: Date in locale's standard format with consistent zero padding.
+
+### SWHJ9-R-0829 · Fail when orders of a status cannot be found [SWHJ9-R-0829]
+
+#### SWHJ9-R-0829.02 · Orders not found
+- **SWHJ9-C-4213** (integration, approved, v1) Orders not found
+  - Step 1: Lookup fails with message 'x'
+  - Step 2: Request orders
+  - Expected: Fails 'Unable to find PurchaseOrders of given status : x'; log has 'finder Ex while getOrdByStat :' plus x.
+
+#### SWHJ9-R-0829.03 · Chart lookup fails
+- **SWHJ9-C-4214** (integration, approved, v1) Chart lookup fails
+  - Step 1: Chart lookup fails with 'y'
+  - Expected: Log has 'finder Ex while getChart :' plus y.
 
 ### SWHJ9-R-0830 · Behaviour LDG-L7-1-010: perform no action in the facade bean default
 
 #### SWHJ9-R-0830.01 · LDG-L7-1-010 behaviour observed
 _No test case._
 
-### SWHJ9-R-0831 · Behaviour LDG-L8-1-005: return the chart map from the OPC admin
+### SWHJ9-R-0831 · Return chart data to the caller [SWHJ9-R-0831]
 
-#### SWHJ9-R-0831.01 · LDG-L8-1-005 behaviour observed
-- **SWHJ9-C-0363** (integration, approved, v1) Chart map from facade
-  - Step 1: Call the delegate chart operation with request, dates, category
-  - Expected: Returns the facade's chart map.
+#### SWHJ9-R-0831.02 · Chart data returned
+- **SWHJ9-C-4215** (integration, approved, v1) Chart data returned
+  - Step 1: Sales exist in range
+  - Step 2: Request chart data
+  - Expected: Chart data returned.
 
-### SWHJ9-R-0832 · Behaviour LDG-L9-1-001: , WHEN chart info is requested, read the
+#### SWHJ9-R-0831.03 · Back end unreachable
+- **SWHJ9-C-4216** (integration, approved, v1) Back end unreachable
+  - Step 1: Back end call fails 'down'
+  - Expected: Failure logged; administration error with message 'down'.
 
-#### SWHJ9-R-0832.01 · LDG-L9-1-001 behaviour observed
-- **SWHJ9-C-0364** (integration, approved, v1) Chart info request parsing
-  - Step 1: Send REVENUE request with Start, End, ReqCategory
-  - Expected: Values read and chart data fetched for type, dates and category.
+#### SWHJ9-R-0831.04 · Administration failure
+- **SWHJ9-C-4217** (integration, approved, v1) Administration failure
+  - Step 1: Back end reports failure 'bad'
+  - Expected: Failure logged; administration error with message 'bad'.
+
+### SWHJ9-R-0832 · Reply to a chart information request [SWHJ9-R-0832]
+
+#### SWHJ9-R-0832.02 · Request without category
+- **SWHJ9-C-4218** (integration, approved, v1) Request without category
+  - Step 1: Start, end, empty ReqCategory
+  - Step 2: Request chart info
+  - Expected: Reply echoes type, start, end; empty ReqCategory; entries named Category.
+
+#### SWHJ9-R-0832.03 · Request with category
+- **SWHJ9-C-4219** (integration, approved, v1) Request with category
+  - Step 1: Category Cats
+  - Expected: Reply holds ReqCategory Cats; entries named Item.
+
+#### SWHJ9-R-0832.04 · Invalid date
+- **SWHJ9-C-4220** (integration, approved, v1) Invalid date
+  - Step 1: Start date 'abc'
+  - Expected: Clear validation error; no chart data fetched.
 
 ### SWHJ9-R-2200 · Behaviour LDG-L0-1-001: allow an admin exception to be created with
 
@@ -603,26 +959,33 @@ _No test case._
 #### SWHJ9-R-2201.01 · LDG-L0-1-002 behaviour observed
 _No test case._
 
-### SWHJ9-R-2202 · Behaviour LDG-L0-1-003: generate a JNLP document that starts with <?xml
+### SWHJ9-R-2202 · Generate the launch document of the rich client [SWHJ9-R-2202]
 
-#### SWHJ9-R-2202.01 · LDG-L0-1-003 behaviour observed
-- **SWHJ9-C-0365** (integration, approved, v1) JNLP document header
-  - Step 1: POST manageorders to AdminRequestProcessor
-  - Expected: Document starts with the XML declaration and a <jnlp codebase="http://..."> built from the request.
+#### SWHJ9-R-2202.02 · Normal request
+- **SWHJ9-C-4221** (integration, approved, v1) Launch document normal
+  - Step 1: Request launch document for server shop.example port 8080
+  - Expected: Starts with XML declaration and jnlp element with codebase http://shop.example:8080/admin; has information and resources blocks.
+
+#### SWHJ9-R-2202.03 · Special characters in server name
+- **SWHJ9-C-4222** (integration, approved, v1) Special characters in server name
+  - Step 1: Server name contains " and <
+  - Step 2: Request
+  - Expected: Characters escaped; structure unchanged.
 
 ### SWHJ9-R-2203 · Behaviour LDG-L0-1-004: include in the JNLP an application-desc with main
 
 #### SWHJ9-R-2203.01 · LDG-L0-1-004 behaviour observed
-- **SWHJ9-C-0366** (integration, approved, v1) JNLP main class
+- **SWHJ9-C-0366** (integration, suspect, v1) JNLP main class
   - Step 1: Request the JNLP
   - Expected: application-desc main class com.sun.j2ee.blueprints.admin.client.PetStoreAdminClient with the specified arguments.
 
-### SWHJ9-R-2204 · Behaviour LDG-L0-1-005: GIVEN a GET request WHEN the admin request
+### SWHJ9-R-2204 · Show the landing page for a GET request [SWHJ9-R-2204]
 
-#### SWHJ9-R-2204.01 · LDG-L0-1-005 behaviour observed
-- **SWHJ9-C-0367** (integration, approved, v1) GET forwards to index
-  - Step 1: GET AdminRequestProcessor
-  - Expected: Forwarded to /index.jsp.
+#### SWHJ9-R-2204.02 · GET request
+- **SWHJ9-C-4223** (integration, approved, v1) GET to admin request processor
+  - Step 1: Administrator signed in
+  - Step 2: GET admin request processor
+  - Expected: Admin landing page shown.
 
 ### SWHJ9-R-2205 · Behaviour LDG-L0-1-007: include a web module with context root admin
 
@@ -636,17 +999,23 @@ _No test case._
 #### SWHJ9-R-2206.01 · LDG-L0-10-002 behaviour observed
 _No test case._
 
-### SWHJ9-R-2207 · Behaviour LDG-L0-12-001: run the remote admin chart information operation, called
+### SWHJ9-R-2207 · Administration operations are all or nothing [SWHJ9-R-2207]
 
-#### SWHJ9-R-2207.01 · LDG-L0-12-001 behaviour observed
-- **SWHJ9-C-0369** (integration, approved, v1) Chart info operation transactional
-  - Step 1: Read the descriptor for the chart info method (text, date, date, text)
-  - Expected: Runs in a transaction joining the caller's.
+#### SWHJ9-R-2207.02 · Failure part way
+- **SWHJ9-C-4224** (integration, approved, v1) Failure part way
+  - Step 1: Admin operation fails after part of its work
+  - Expected: None of its changes kept.
+
+#### SWHJ9-R-2207.03 · Caller already in a transaction
+- **SWHJ9-C-4225** (integration, approved, v1) Caller already in transaction
+  - Step 1: Caller has transaction
+  - Step 2: Run operation
+  - Expected: Committed or undone together with caller's work.
 
 ### SWHJ9-R-2208 · Behaviour LDG-L0-13-001: expose the order-processing administration facade remote interface under
 
 #### SWHJ9-R-2208.01 · LDG-L0-13-001 behaviour observed
-- **SWHJ9-C-0370** (integration, approved, v1) Facade remote lookup name
+- **SWHJ9-C-0370** (integration, suspect, v1) Facade remote lookup name
   - Step 1: Look up the facade remote interface
   - Expected: Available at ejb/opc/opc/OPCAdminFacadeEJBRemote.
 
@@ -655,40 +1024,51 @@ _No test case._
 #### SWHJ9-R-2209.01 · LDG-L0-13-002 behaviour observed
 _No test case._
 
-### SWHJ9-R-2210 · Screen LDG-L0-2-001: show the About dialog at a fixed size
+### SWHJ9-R-2210 · Fix the About dialog size [SWHJ9-R-2210]
 
-#### SWHJ9-R-2210.01 · LDG-L0-2-001 behaviour observed
-- **SWHJ9-C-0371** (e2e, approved, v1) About dialog size
-  - Step 1: Open About
-  - Expected: 320 x 150, not resizable, display label at the north.
+#### SWHJ9-R-2210.02 · Size
+- **SWHJ9-C-4226** (e2e, approved, v1) About dialog size
+  - Step 1: Show About dialog
+  - Expected: 320 wide, 150 high.
 
-### SWHJ9-R-2211 · Behaviour LDG-L0-2-002: start the animation timer WHEN the About dialog
+#### SWHJ9-R-2210.03 · Resize
+- **SWHJ9-C-4227** (e2e, approved, v1) About dialog resize
+  - Step 1: Drag border
+  - Expected: Size unchanged.
 
-#### SWHJ9-R-2211.01 · LDG-L0-2-002 behaviour observed
-- **SWHJ9-C-0372** (unit, approved, v1) About animation timer
-  - Step 1: Show then hide the dialog
-  - Expected: Timer starts when visible and stops otherwise.
+### SWHJ9-R-2211 · Run the About animation only while visible [SWHJ9-R-2211]
 
-### SWHJ9-R-2212 · Screen LDG-L0-2-004: use a background gradient end color of RGB
+#### SWHJ9-R-2211.02 · Shown
+- **SWHJ9-C-4228** (e2e, approved, v1) About shown animates
+  - Step 1: Show hidden dialog
+  - Expected: Animation runs.
 
-#### SWHJ9-R-2212.01 · LDG-L0-2-004 behaviour observed
-- **SWHJ9-C-0373** (unit, approved, v1) About gradient
-  - Step 1: Paint the background
-  - Expected: Gradient from white to RGB 120,120,255.
+#### SWHJ9-R-2211.03 · Hidden
+- **SWHJ9-C-4229** (e2e, approved, v1) About hidden stops animation
+  - Step 1: Hide dialog with animation
+  - Expected: Animation stops.
 
-### SWHJ9-R-2213 · Screen LDG-L0-2-005: draw names in bold Dialog font at size
+### SWHJ9-R-2212 · About background gradient [SWHJ9-R-2212]
 
-#### SWHJ9-R-2213.01 · LDG-L0-2-005 behaviour observed
-- **SWHJ9-C-0374** (unit, approved, v1) About names font
-  - Step 1: Paint names
-  - Expected: Bold Dialog size 25.
+#### SWHJ9-R-2212.02 · Gradient
+- **SWHJ9-C-4230** (e2e, approved, v1) About gradient
+  - Step 1: Show dialog
+  - Expected: Background blends from white to RGB (120,120,255).
 
-### SWHJ9-R-2214 · Behaviour LDG-L0-2-006: tick the animation every 80 ms
+### SWHJ9-R-2213 · About name font [SWHJ9-R-2213]
 
-#### SWHJ9-R-2214.01 · LDG-L0-2-006 behaviour observed
-- **SWHJ9-C-0375** (unit, approved, v1) About tick interval
-  - Step 1: Read timer delay
-  - Expected: 80 ms.
+#### SWHJ9-R-2213.02 · Name font
+- **SWHJ9-C-4231** (e2e, approved, v1) Name font
+  - Step 1: Draw a name
+  - Expected: Bold Dialog font size 25.
+
+### SWHJ9-R-2214 · About animation speed [SWHJ9-R-2214]
+
+#### SWHJ9-R-2214.02 · Tick interval
+- **SWHJ9-C-4232** (unit, approved, v1) Tick interval
+  - Step 1: Animation running
+  - Step 2: Time passes
+  - Expected: Advances once every 80 ms.
 
 ### SWHJ9-R-2215 · Behaviour LDG-L0-2-007: start a name at y -10 with fade
 
@@ -705,19 +1085,19 @@ _No test case._
 #### SWHJ9-R-2217.01 · LDG-L0-2-011 behaviour observed
 _No test case._
 
-### SWHJ9-R-2218 · Screen LDG-L0-2-013: paint the label with a white background at
+### SWHJ9-R-2218 · Paint the About message label [SWHJ9-R-2218]
 
-#### SWHJ9-R-2218.01 · LDG-L0-2-013 behaviour observed
-- **SWHJ9-C-0376** (unit, approved, v1) About label painting
-  - Step 1: Paint the label
-  - Expected: White background at 0.6 opacity, then antialiased text.
+#### SWHJ9-R-2218.02 · Label look
+- **SWHJ9-C-4233** (e2e, approved, v1) Label look
+  - Step 1: Draw message label
+  - Expected: Translucent white background first, then antialiased text over it.
 
-### SWHJ9-R-2219 · Screen LDG-L0-2-014: center the label and wrap its text as
+### SWHJ9-R-2219 · Align the About message text [SWHJ9-R-2219]
 
-#### SWHJ9-R-2219.01 · LDG-L0-2-014 behaviour observed
-- **SWHJ9-C-0377** (unit, approved, v1) About label layout
-  - Step 1: Build the label
-  - Expected: Centered, text wrapped as black Dialog HTML.
+#### SWHJ9-R-2219.02 · Text style
+- **SWHJ9-C-4234** (e2e, approved, v1) Text style
+  - Step 1: Draw label
+  - Expected: Text centered, black, Dialog font.
 
 ### SWHJ9-R-2220 · Behaviour LDG-L0-2-015: create the action with the given name
 
@@ -729,24 +1109,38 @@ _No test case._
 #### SWHJ9-R-2221.01 · LDG-L0-2-016 behaviour observed
 _No test case._
 
-### SWHJ9-R-2222 · Behaviour LDG-L0-2-017: format dates as MM/dd/yyyy
+### SWHJ9-R-2222 · Date format of the bar chart panel [SWHJ9-R-2222]
 
-#### SWHJ9-R-2222.01 · LDG-L0-2-017 behaviour observed
-- **SWHJ9-C-0378** (unit, approved, v1) Chart date format
-  - Step 1: Format a date in the chart panel
-  - Expected: MM/dd/yyyy.
+#### SWHJ9-R-2222.02 · Shown dates
+- **SWHJ9-C-4235** (e2e, approved, v1) Shown start date
+  - Step 1: Start date 1 January 2001
+  - Step 2: Show bar chart panel
+  - Expected: Start field shows 01/01/2001.
 
-### SWHJ9-R-2223 · Behaviour LDG-L0-3-001: , GIVEN the bar chart panel receives a
+### SWHJ9-R-2223 · Bar chart panel follows action state and data [SWHJ9-R-2223]
 
-#### SWHJ9-R-2223.01 · LDG-L0-3-001 behaviour observed
-- **SWHJ9-C-0379** (unit, approved, v1) Bar chart enable/disable events
-  - Step 1: Fire DISABLE_ACTIONS then ENABLE_ACTIONS
-  - Expected: Submit button disabled then enabled.
+#### SWHJ9-R-2223.02 · Disable
+- **SWHJ9-C-4236** (e2e, approved, v1) Disable submit
+  - Step 1: Submit enabled
+  - Step 2: Disable actions
+  - Expected: Submit disabled.
+
+#### SWHJ9-R-2223.03 · Enable
+- **SWHJ9-C-4237** (e2e, approved, v1) Enable submit
+  - Step 1: Submit disabled
+  - Step 2: Enable actions
+  - Expected: Submit enabled.
+
+#### SWHJ9-R-2223.04 · Data changes
+- **SWHJ9-C-4238** (e2e, approved, v1) Data changes redraw
+  - Step 1: Bar chart shown
+  - Step 2: Data changes
+  - Expected: Chart redrawn with new data.
 
 ### SWHJ9-R-2224 · Behaviour LDG-L0-3-004: , WHEN creating the bar chart tooltip, bind
 
 #### SWHJ9-R-2224.01 · LDG-L0-3-004 behaviour observed
-- **SWHJ9-C-0380** (unit, approved, v1) Bar tooltip bound
+- **SWHJ9-C-0380** (unit, suspect, v1) Bar tooltip bound
   - Step 1: Create the bar chart tooltip
   - Expected: Shared tooltip bound to the chart and returned.
 
@@ -755,12 +1149,13 @@ _No test case._
 #### SWHJ9-R-2225.01 · LDG-L0-3-005 behaviour observed
 _No test case._
 
-### SWHJ9-R-2226 · Behaviour LDG-L0-3-006: , WHEN the tooltip is shown, position it
+### SWHJ9-R-2226 · Place the bar chart tooltip above the pointer [SWHJ9-R-2226]
 
-#### SWHJ9-R-2226.01 · LDG-L0-3-006 behaviour observed
-- **SWHJ9-C-0381** (unit, approved, v1) Bar tooltip position
-  - Step 1: Show the tooltip at mouse (x,y)
-  - Expected: Located at x and y minus tooltip height.
+#### SWHJ9-R-2226.02 · Tooltip position
+- **SWHJ9-C-4239** (unit, approved, v1) Tooltip position
+  - Step 1: Pointer x 100, y 80; tooltip 20 high
+  - Step 2: Show tooltip
+  - Expected: Placed at x 100, y 60.
 
 ### SWHJ9-R-2227 · Behaviour LDG-L0-3-007: give the bar chart the string form Bar
 
@@ -779,12 +1174,17 @@ _No test case._
 #### SWHJ9-R-2229.01 · LDG-L0-3-009 behaviour observed
 _No test case._
 
-### SWHJ9-R-2230 · Behaviour LDG-L0-3-010: , WHEN a chart is created, set its
+### SWHJ9-R-2230 · Give new charts a grey background [SWHJ9-R-2230]
 
-#### SWHJ9-R-2230.01 · LDG-L0-3-010 behaviour observed
-- **SWHJ9-C-0383** (unit, approved, v1) Chart background
-  - Step 1: Create a chart with a model
-  - Expected: Background RGB (196,194,195) and model stored.
+#### SWHJ9-R-2230.02 · Pie chart background
+- **SWHJ9-C-4240** (e2e, approved, v1) Pie background colour
+  - Step 1: Display pie chart
+  - Expected: Background RGB (196,194,195).
+
+#### SWHJ9-R-2230.03 · Bar chart background
+- **SWHJ9-C-4241** (e2e, approved, v1) Bar background colour
+  - Step 1: Display bar chart
+  - Expected: Background RGB (196,194,195).
 
 ### SWHJ9-R-2231 · Behaviour LDG-L0-3-011: use the property names ORDER_DATA_CHANGED, PIE_CHART_DATA_CHANGED, BAR_CHART_DATA_CHANGED, ENABLE_ACTIONS
 
@@ -794,7 +1194,7 @@ _No test case._
 ### SWHJ9-R-2232 · Behaviour LDG-L0-3-012: , WHEN a listener is added with or
 
 #### SWHJ9-R-2232.01 · LDG-L0-3-012 behaviour observed
-- **SWHJ9-C-0384** (unit, approved, v1) Property listeners
+- **SWHJ9-C-0384** (unit, suspect, v1) Property listeners
   - Step 1: Add a listener with and without property name
   - Step 2: Fire events
   - Expected: Registered for all properties or the named one only.
@@ -813,19 +1213,31 @@ _No test case._
   - Step 1: Create the orders model
   - Expected: Choices APPROVED, COMPLETED, DENIED in that order.
 
-### SWHJ9-R-2235 · Behaviour LDG-L0-3-015: type the order table columns as column 0
+### SWHJ9-R-2235 · Type the orders table columns [SWHJ9-R-2235]
 
-#### SWHJ9-R-2235.01 · LDG-L0-3-015 behaviour observed
-- **SWHJ9-C-0387** (unit, approved, v1) Column types
-  - Step 1: Read column classes 0-4
-  - Expected: Integer, String, Date, Float, String.
+#### SWHJ9-R-2235.02 · Known column types
+- **SWHJ9-C-4242** (unit, approved, v1) Known column types
+  - Step 1: Ask type of columns 0-4
+  - Expected: Whole number, text, date, decimal number, text in order.
 
-### SWHJ9-R-2236 · Behaviour LDG-L0-3-016: report the row count as the length of
+#### SWHJ9-R-2235.03 · Unknown column
+- **SWHJ9-C-4243** (unit, approved, v1) Unknown column
+  - Step 1: Ask type of column beyond five
+  - Expected: Generic value type; error output has "This shouldn't happen: (col). Defaulting to Object.class".
 
-#### SWHJ9-R-2236.01 · LDG-L0-3-016 behaviour observed
-- **SWHJ9-C-0388** (unit, approved, v1) Row count
-  - Step 1: Read row count with and without index mapping
-  - Expected: Mapping length when present, else 0.
+### SWHJ9-R-2236 · Show as many rows as there are orders [SWHJ9-R-2236]
+
+#### SWHJ9-R-2236.02 · Rows match orders
+- **SWHJ9-C-4244** (e2e, approved, v1) Rows match orders
+  - Step 1: 3 orders loaded
+  - Step 2: Show table
+  - Expected: 3 rows.
+
+#### SWHJ9-R-2236.03 · No data
+- **SWHJ9-C-4245** (e2e, approved, v1) No data
+  - Step 1: No orders loaded
+  - Step 2: Show table
+  - Expected: 0 rows.
 
 ### SWHJ9-R-2237 · Behaviour LDG-L0-3-017: , in view mode, make no cell editable
 
@@ -841,61 +1253,78 @@ _No test case._
   - Step 1: Check editability of columns 0-4 in approve mode
   - Expected: Only column 4 editable.
 
-### SWHJ9-R-2239 · Behaviour LDG-L0-3-020: return the start and end dates as copies
+### SWHJ9-R-2239 · Protect chart dates from outside changes [SWHJ9-R-2239]
 
-#### SWHJ9-R-2239.01 · LDG-L0-3-020 behaviour observed
-- **SWHJ9-C-0391** (unit, approved, v1) Dates returned as copies
-  - Step 1: Read start date, mutate it, read again
-  - Expected: Model dates unchanged; copies returned.
+#### SWHJ9-R-2239.02 · Altered copy
+- **SWHJ9-C-4246** (unit, approved, v1) Altered copy
+  - Step 1: Chart start 1/1/2001
+  - Step 2: Read start and change the read value
+  - Expected: Chart still has start 1/1/2001.
 
 ### SWHJ9-R-2240 · Behaviour LDG-L0-3-021: have the refresh action store its chart model
 
 #### SWHJ9-R-2240.01 · LDG-L0-3-021 behaviour observed
-- **SWHJ9-C-0392** (unit, approved, v1) Refresh action stores chart model
+- **SWHJ9-C-0392** (unit, suspect, v1) Refresh action stores chart model
   - Step 1: Create the refresh action with a chart model
   - Expected: Model stored.
 
-### SWHJ9-R-2241 · Behaviour LDG-L0-3-022: , WHEN the pie model is updated, set
+### SWHJ9-R-2241 · Show new pie chart data [SWHJ9-R-2241]
 
-#### SWHJ9-R-2241.01 · LDG-L0-3-022 behaviour observed
-- **SWHJ9-C-0393** (unit, approved, v1) Pie model update
-  - Step 1: Update the pie model
-  - Expected: Sales set, keys reset to null, PIE_CHART_DATA_CHANGED fired.
+#### SWHJ9-R-2241.02 · Pie data replaced
+- **SWHJ9-C-4247** (e2e, approved, v1) Pie data replaced
+  - Step 1: Pie shows old data
+  - Step 2: New data received
+  - Expected: Pie redrawn from new data; category labels match new data.
 
-### SWHJ9-R-2242 · Behaviour LDG-L0-3-023: , WHEN the bar model is updated, set
+### SWHJ9-R-2242 · Show new bar chart data [SWHJ9-R-2242]
 
-#### SWHJ9-R-2242.01 · LDG-L0-3-023 behaviour observed
-- **SWHJ9-C-0394** (unit, approved, v1) Bar model update
-  - Step 1: Update the bar model
-  - Expected: Sales set, keys reset to null, BAR_CHART_DATA_CHANGED fired.
+#### SWHJ9-R-2242.02 · Bar data replaced
+- **SWHJ9-C-4248** (e2e, approved, v1) Bar data replaced
+  - Step 1: Bar chart shows old data
+  - Step 2: New data received
+  - Expected: Bar chart redrawn; category labels match new data.
 
 ### SWHJ9-R-2243 · Behaviour LDG-L0-4-002: , GIVEN the resource bundle is not yet
 
 #### SWHJ9-R-2243.01 · LDG-L0-4-002 behaviour observed
-- **SWHJ9-C-0395** (unit, approved, v1) Resource bundle loaded once
+- **SWHJ9-C-0395** (unit, suspect, v1) Resource bundle loaded once
   - Step 1: Request strings twice
   - Expected: Bundle resources.petstore loaded once and reused.
 
-### SWHJ9-R-2244 · Behaviour LDG-L0-4-004: terminate the application with exit code 0 WHEN
+### SWHJ9-R-2244 · Exit the application [SWHJ9-R-2244]
 
-#### SWHJ9-R-2244.01 · LDG-L0-4-004 behaviour observed
-- **SWHJ9-C-0396** (e2e, approved, v1) Exit action exit code
-  - Step 1: Choose Exit
+#### SWHJ9-R-2244.02 · Exit chosen
+- **SWHJ9-C-4249** (e2e, approved, v1) Exit chosen
+  - Step 1: Choose Exit Pet Store Admin
   - Expected: Application ends with exit code 0.
 
-### SWHJ9-R-2245 · Behaviour LDG-L0-4-005: , WHEN the orders action is performed, later
+### SWHJ9-R-2245 · Switch the view to orders [SWHJ9-R-2245]
 
-#### SWHJ9-R-2245.01 · LDG-L0-4-005 behaviour observed
-- **SWHJ9-C-0397** (e2e, approved, v1) Orders action swaps panes
-  - Step 1: Show Sales then choose Orders
-  - Expected: Sales pane removed, orders pane added at center, revalidated and repainted on the UI thread.
+#### SWHJ9-R-2245.02 · From sales to orders
+- **SWHJ9-C-4250** (e2e, approved, v1) Sales to orders
+  - Step 1: Sales tabs shown
+  - Step 2: Choose Orders
+  - Expected: Sales tabs disappear; orders tabs appear in centre.
 
-### SWHJ9-R-2246 · Behaviour LDG-L0-4-006: , WHEN the sales action is performed, later
+#### SWHJ9-R-2245.03 · Orders already shown
+- **SWHJ9-C-4251** (e2e, approved, v1) Orders already shown
+  - Step 1: Orders tabs shown
+  - Step 2: Choose Orders
+  - Expected: Orders tabs remain shown once; window redrawn.
 
-#### SWHJ9-R-2246.01 · LDG-L0-4-006 behaviour observed
-- **SWHJ9-C-0398** (e2e, approved, v1) Sales action swaps panes
-  - Step 1: Show Orders then choose Sales
-  - Expected: Orders pane removed, sales pane added at center.
+### SWHJ9-R-2246 · Switch the view to sales [SWHJ9-R-2246]
+
+#### SWHJ9-R-2246.02 · From orders to sales
+- **SWHJ9-C-4252** (e2e, approved, v1) Orders to sales
+  - Step 1: Orders tabs shown
+  - Step 2: Choose Sales
+  - Expected: Orders tabs disappear; sales tabs appear in centre.
+
+#### SWHJ9-R-2246.03 · Sales already shown
+- **SWHJ9-C-4253** (e2e, approved, v1) Sales already shown
+  - Step 1: Sales tabs shown
+  - Step 2: Choose Sales
+  - Expected: Sales tabs remain shown once; window redrawn.
 
 ### SWHJ9-R-2247 · Behaviour LDG-L0-4-007: define the order statuses PENDING, DENIED, APPROVED and
 
@@ -904,12 +1333,24 @@ _No test case._
   - Step 1: Read the status constants
   - Expected: PENDING, DENIED, APPROVED, COMPLETED defined.
 
-### SWHJ9-R-2248 · Behaviour LDG-L0-4-008: , WHEN an order is constructed, check the
+### SWHJ9-R-2248 · Create an order only with an allowed status [SWHJ9-R-2248]
 
-#### SWHJ9-R-2248.01 · LDG-L0-4-008 behaviour observed
-- **SWHJ9-C-0400** (unit, approved, v1) Order construction checks status
-  - Step 1: Construct an order
-  - Expected: Status checked, then id, user id, date, amount, status stored.
+#### SWHJ9-R-2248.02 · Valid status
+- **SWHJ9-C-4254** (unit, approved, v1) Valid status order
+  - Step 1: Id, user id, date, amount
+  - Step 2: Create with status APPROVED
+  - Expected: Order exists holding all five values.
+
+#### SWHJ9-R-2248.03 · Status text built at run time
+- **SWHJ9-C-4255** (unit, approved, v1) Status text built at run time
+  - Step 1: Status assembled from characters equal to DENIED
+  - Step 2: Create
+  - Expected: Order accepted.
+
+#### SWHJ9-R-2248.04 · Unknown status
+- **SWHJ9-C-4256** (unit, approved, v1) Unknown status refused
+  - Step 1: Create with status SHIPPED
+  - Expected: Illegal-argument error; no order created.
 
 ### SWHJ9-R-2249 · Behaviour LDG-L0-4-010: , GIVEN a non-null value, append a space
 
@@ -921,78 +1362,82 @@ _No test case._
 #### SWHJ9-R-2250.01 · LDG-L0-4-011 behaviour observed
 _No test case._
 
-### SWHJ9-R-2251 · Behaviour LDG-L0-4-012: set orders to -1 WHEN Sales is built
+### SWHJ9-R-2251 · Sales entry with revenue only has order count -1 [SWHJ9-R-2251]
 
-#### SWHJ9-R-2251.01 · LDG-L0-4-012 behaviour observed
-- **SWHJ9-C-0401** (unit, approved, v1) Sales from revenue
-  - Step 1: Build Sales with a revenue
-  - Expected: orders is -1.
+#### SWHJ9-R-2251.02 · Revenue entry
+- **SWHJ9-C-4257** (unit, approved, v1) Revenue entry order count
+  - Step 1: Entry Cats revenue 10.5
+  - Step 2: Read order count
+  - Expected: -1.
 
-### SWHJ9-R-2252 · Behaviour LDG-L0-4-013: set revenue to -1.0f WHEN Sales is built
+### SWHJ9-R-2252 · Sales entry with order count only has revenue -1 [SWHJ9-R-2252]
 
-#### SWHJ9-R-2252.01 · LDG-L0-4-013 behaviour observed
-- **SWHJ9-C-0402** (unit, approved, v1) Sales from order count
-  - Step 1: Build Sales with an order count
-  - Expected: revenue is -1.0.
-
-### SWHJ9-R-2253 · Behaviour LDG-L0-5-001: disable the pie chart panel's submit button WHEN
-
-#### SWHJ9-R-2253.01 · LDG-L0-5-001 behaviour observed
-- **SWHJ9-C-0403** (unit, approved, v1) Pie chart property changes
-  - Step 1: Fire DISABLE_ACTIONS, ENABLE_ACTIONS, PIE_CHART_DATA_CHANGED
-  - Expected: Submit disabled, enabled, and the chart repainted respectively.
+#### SWHJ9-R-2252.02 · Order-count entry
+- **SWHJ9-C-4258** (unit, approved, v1) Order-count entry revenue
+  - Step 1: Entry Cats order count 5
+  - Step 2: Read revenue
+  - Expected: -1.0.
 
 ### SWHJ9-R-2254 · Behaviour LDG-L0-5-002: , WHEN a tooltip is created for the
 
 #### SWHJ9-R-2254.01 · LDG-L0-5-002 behaviour observed
-- **SWHJ9-C-0404** (unit, approved, v1) Pie tooltip created
+- **SWHJ9-C-0404** (unit, suspect, v1) Pie tooltip created
   - Step 1: Create the pie tooltip
   - Expected: Shared tooltip attached to the chart and returned.
 
 ### SWHJ9-R-2255 · Behaviour LDG-L0-5-004: , WHEN tooltip text is set on the
 
 #### SWHJ9-R-2255.01 · LDG-L0-5-004 behaviour observed
-- **SWHJ9-C-0405** (unit, approved, v1) Pie tooltip text
+- **SWHJ9-C-0405** (unit, suspect, v1) Pie tooltip text
   - Step 1: Set tooltip text
   - Expected: Set on both the internal tooltip and the component.
 
-### SWHJ9-R-2256 · Behaviour LDG-L0-5-005: locate the pie chart tooltip at the mouse
+### SWHJ9-R-2256 · Show the pie chart tooltip above the pointer [SWHJ9-R-2256]
 
-#### SWHJ9-R-2256.01 · LDG-L0-5-005 behaviour observed
-- **SWHJ9-C-0406** (unit, approved, v1) Pie tooltip position
-  - Step 1: Show the tooltip at mouse (x,y)
-  - Expected: At x and y minus tooltip height.
+#### SWHJ9-R-2256.02 · Tooltip position
+- **SWHJ9-C-4259** (unit, approved, v1) Slice tooltip position
+  - Step 1: Pointer x=100, y=80 over slice; tooltip 20 high
+  - Step 2: Show
+  - Expected: Placed at x=100, y=60.
 
 ### SWHJ9-R-2257 · Behaviour LDG-L0-5-006: give the pie chart the string form Pie
 
 #### SWHJ9-R-2257.01 · LDG-L0-5-006 behaviour observed
 _No test case._
 
-### SWHJ9-R-2258 · Behaviour LDG-L0-5-007: , WHEN the status bar is created, set
+### SWHJ9-R-2258 · Show a neutral initial status message [SWHJ9-R-2258]
 
-#### SWHJ9-R-2258.01 · LDG-L0-5-007 behaviour observed
-- **SWHJ9-C-0407** (unit, approved, v1) Status bar initial text
-  - Step 1: Create the status bar
-  - Expected: Initial text 'TEST'.
+#### SWHJ9-R-2258.02 · Initial status
+- **SWHJ9-C-4260** (e2e, approved, v1) Initial status bar
+  - Step 1: Start client
+  - Step 2: Show status bar
+  - Expected: Shows 'Ready', not 'TEST'.
 
-### SWHJ9-R-2259 · Behaviour LDG-L0-5-008: , WHEN a status bar message is set
+### SWHJ9-R-2259 · Show status bar messages [SWHJ9-R-2259]
 
-#### SWHJ9-R-2259.01 · LDG-L0-5-008 behaviour observed
-- **SWHJ9-C-0408** (unit, approved, v1) Status bar null message
-  - Step 1: Set null, then 'abc'
-  - Expected: Single space for null; 'abc' otherwise; repainted.
+#### SWHJ9-R-2259.02 · Message set
+- **SWHJ9-C-4261** (e2e, approved, v1) Status message set
+  - Step 1: Set message 'Updating data on the server...'
+  - Expected: That text shown.
+
+#### SWHJ9-R-2259.03 · Null message
+- **SWHJ9-C-4262** (e2e, approved, v1) Null status message
+  - Step 1: Status bar shows message
+  - Step 2: Set null
+  - Expected: A single space shown.
 
 ### SWHJ9-R-2260 · Behaviour LDG-L0-5-009: , WHEN a model is set on the
 
 #### SWHJ9-R-2260.01 · LDG-L0-5-009 behaviour observed
 _No test case._
 
-### SWHJ9-R-2261 · Behaviour LDG-L0-5-011: forward value writes to the underlying model
+### SWHJ9-R-2261 · Store values written to a wrapped table [SWHJ9-R-2261]
 
-#### SWHJ9-R-2261.01 · LDG-L0-5-011 behaviour observed
-- **SWHJ9-C-0409** (unit, approved, v1) Value writes forwarded
-  - Step 1: Write a value through the table map
-  - Expected: Forwarded to the underlying model.
+#### SWHJ9-R-2261.02 · Write through
+- **SWHJ9-C-4263** (unit, approved, v1) Write through
+  - Step 1: Wrapping table
+  - Step 2: Write value at row 2 col 4
+  - Expected: Underlying source holds value at row 2 col 4.
 
 ### SWHJ9-R-2262 · Behaviour LDG-L0-5-012: report a row count of 0 WHEN the
 
@@ -1024,12 +1469,13 @@ _No test case._
 #### SWHJ9-R-2267.01 · LDG-L0-5-017 behaviour observed
 _No test case._
 
-### SWHJ9-R-2268 · Behaviour LDG-L0-5-018: , WHEN the default header renderer is created
+### SWHJ9-R-2268 · Lay out sortable column headers [SWHJ9-R-2268]
 
-#### SWHJ9-R-2268.01 · LDG-L0-5-018 behaviour observed
-- **SWHJ9-C-0410** (unit, approved, v1) Default header renderer
-  - Step 1: Create the default header renderer
-  - Expected: Label centered horizontally, text left of the icon.
+#### SWHJ9-R-2268.02 · Header layout
+- **SWHJ9-C-4264** (unit, approved, v1) Header layout with arrow
+  - Step 1: Sorted header with arrow
+  - Step 2: Draw
+  - Expected: Label horizontally centred; text left of arrow.
 
 ### SWHJ9-R-2269 · Behaviour LDG-L0-5-021: , WHEN the toggle action listener is created
 
@@ -1039,23 +1485,23 @@ _No test case._
 ### SWHJ9-R-2270 · Behaviour LDG-L0-6-001: start a worker thread carrying the queue's name
 
 #### SWHJ9-R-2270.01 · LDG-L0-6-001 behaviour observed
-- **SWHJ9-C-0411** (unit, approved, v1) Named work queue starts worker
+- **SWHJ9-C-0411** (unit, suspect, v1) Named work queue starts worker
   - Step 1: Construct a queue named 'q'
   - Expected: Worker thread started carrying the queue's name.
 
-### SWHJ9-R-2271 · Behaviour LDG-L0-6-002: append an enqueued work item to the end
+### SWHJ9-R-2272 · Stop the work queue [SWHJ9-R-2272]
 
-#### SWHJ9-R-2271.01 · LDG-L0-6-002 behaviour observed
-- **SWHJ9-C-0412** (unit, approved, v1) Enqueue appends and wakes
-  - Step 1: Enqueue two items
-  - Expected: Appended at the end under lock and the worker is woken.
+#### SWHJ9-R-2272.02 · Stop while waiting
+- **SWHJ9-C-4265** (unit, approved, v1) Stop while waiting
+  - Step 1: Empty queue waiting
+  - Step 2: Stop
+  - Expected: Processing ends; no item runs.
 
-### SWHJ9-R-2272 · Behaviour LDG-L0-6-003: , when stop is called, set the stopped
-
-#### SWHJ9-R-2272.01 · LDG-L0-6-003 behaviour observed
-- **SWHJ9-C-0413** (unit, approved, v1) Stop wakes worker
-  - Step 1: Call stop
-  - Expected: Stopped flag true and the worker wakes and exits.
+#### SWHJ9-R-2272.03 · Stop with items left
+- **SWHJ9-C-4266** (unit, approved, v1) Stop with items left
+  - Step 1: Items queued
+  - Step 2: Stop
+  - Expected: Remaining items do not run.
 
 ### SWHJ9-R-2273 · Behaviour LDG-L0-6-004: name the worker thread with the given name
 
@@ -1065,13 +1511,25 @@ _No test case._
   - Step 2: Inspect the worker thread
   - Expected: Thread named 'q' at Thread.MIN_PRIORITY.
 
-### SWHJ9-R-2274 · Behaviour LDG-L0-6-007: serve the Appl request processor at /ApplRequestProcessor with
+### SWHJ9-R-2274 · Restrict the administration request entry point [SWHJ9-R-2274]
 
-#### SWHJ9-R-2274.01 · LDG-L0-6-007 behaviour observed
-- **SWHJ9-C-0414** (integration, approved, v1) ApplRequestProcessor unprotected
-  - Step 1: Read web.xml
-  - Step 2: Call /ApplRequestProcessor unauthenticated
-  - Expected: Served at /ApplRequestProcessor with no security constraint.
+#### SWHJ9-R-2274.02 · Administrator
+- **SWHJ9-C-4267** (integration, approved, v1) Administrator calls entry point
+  - Step 1: Signed in with administrator role
+  - Step 2: Call administration request entry point
+  - Expected: Request processed.
+
+#### SWHJ9-R-2274.03 · Anonymous
+- **SWHJ9-C-4268** (integration, approved, v1) Anonymous call refused
+  - Step 1: Not signed in
+  - Step 2: Call entry point
+  - Expected: Refused (401).
+
+#### SWHJ9-R-2274.04 · Other role
+- **SWHJ9-C-4269** (integration, approved, v1) Other role refused
+  - Step 1: Signed in without administrator role
+  - Step 2: Call entry point
+  - Expected: Refused (403).
 
 ### SWHJ9-R-2275 · Behaviour LDG-L0-6-012: reference the remote session bean ejb/OPCAdminFacadeRemote from the
 
@@ -1087,13 +1545,19 @@ _No test case._
   - Step 1: Read web.xml EJB references
   - Expected: Local session bean reference ejb/AsyncSender linked to AsyncSenderEJB.
 
-### SWHJ9-R-2277 · Screen LDG-L0-6-016: , on submit of the Launch button (Launch
+### SWHJ9-R-2277 · Launch and logout buttons on the landing page [SWHJ9-R-2277]
 
-#### SWHJ9-R-2277.01 · LDG-L0-6-016 behaviour observed
-- **SWHJ9-C-0415** (e2e, approved, v1) Launch button
-  - Step 1: Open the admin page
-  - Step 2: Submit the Launch button
-  - Expected: Button 'Launch Rich Client' with text 'To launch the JAVA Web Start based Rich Client click here :' posts to the admin request processor.
+#### SWHJ9-R-2277.02 · Launch
+- **SWHJ9-C-4270** (e2e, approved, v1) Launch rich client
+  - Step 1: Landing page
+  - Step 2: Submit Launch Rich Client
+  - Expected: Administration request for order management screen sent.
+
+#### SWHJ9-R-2277.03 · Logout
+- **SWHJ9-C-4271** (e2e, approved, v1) Logout submit
+  - Step 1: Landing page
+  - Step 2: Submit logout
+  - Expected: Administration request to log out sent.
 
 ### SWHJ9-R-2278 · Behaviour LDG-L0-7-004: resolve the admin web module's reference to the
 
@@ -1113,22 +1577,22 @@ _No test case._
 ### SWHJ9-R-2280 · Behaviour LDG-L0-7-007: map the AsyncSender queue reference to the queue
 
 #### SWHJ9-R-2280.01 · LDG-L0-7-007 behaviour observed
-- **SWHJ9-C-0417** (integration, approved, v1) AsyncSender queue reference
+- **SWHJ9-C-0417** (integration, suspect, v1) AsyncSender queue reference
   - Step 1: Read the descriptor for the AsyncSender queue reference
   - Expected: Maps to jms/opc/OrderApprovalQueue.
 
-### SWHJ9-R-2281 · Behaviour LDG-L0-7-011: GIVEN an OPC admin facade failure is raised
+### SWHJ9-R-2281 · Report admin facade failures with their message [SWHJ9-R-2281]
 
-#### SWHJ9-R-2281.01 · LDG-L0-7-011 behaviour observed
-- **SWHJ9-C-0418** (unit, approved, v1) Admin facade exception message
-  - Step 1: Construct the exception with 'boom'
-  - Step 2: Read the message
-  - Expected: Carries 'boom'.
+#### SWHJ9-R-2281.02 · Failure with message
+- **SWHJ9-C-4272** (integration, approved, v1) Failure with message
+  - Step 1: Operation fails with message 'boom'
+  - Step 2: Caller receives failure
+  - Expected: Failure carries message 'boom'.
 
 ### SWHJ9-R-2282 · Behaviour LDG-L0-7-012: WHEN the admin facade exception is constructed without
 
 #### SWHJ9-R-2282.01 · LDG-L0-7-012 behaviour observed
-- **SWHJ9-C-0419** (unit, approved, v1) Admin facade exception without message
+- **SWHJ9-C-0419** (unit, suspect, v1) Admin facade exception without message
   - Step 1: Construct with no arguments
   - Expected: A checked exception with no message.
 
@@ -1142,14 +1606,14 @@ _No test case._
 ### SWHJ9-R-2284 · Behaviour LDG-L1-1-001: build each bar chart on the bar chart
 
 #### SWHJ9-R-2284.01 · LDG-L1-1-001 behaviour observed
-- **SWHJ9-C-0420** (unit, approved, v1) Bar chart built on model
+- **SWHJ9-C-0420** (unit, suspect, v1) Bar chart built on model
   - Step 1: Build a bar chart with a model
   - Expected: Built on that model via the base chart.
 
 ### SWHJ9-R-2285 · Behaviour LDG-L1-1-002: create the orders view table model once, on
 
 #### SWHJ9-R-2285.01 · LDG-L1-1-002 behaviour observed
-- **SWHJ9-C-0421** (unit, approved, v1) Orders view model created once
+- **SWHJ9-C-0421** (unit, suspect, v1) Orders view model created once
   - Step 1: Request the model twice
   - Expected: Same instance both times.
 
@@ -1160,26 +1624,47 @@ _No test case._
   - Step 1: Load orders of all statuses into the approve model
   - Expected: Only PENDING orders listed.
 
-### SWHJ9-R-2287 · Behaviour LDG-L1-1-007: return null for chart keys when sales is
+### SWHJ9-R-2287 · Provide the chart category labels [SWHJ9-R-2287]
 
-#### SWHJ9-R-2287.01 · LDG-L1-1-007 behaviour observed
-- **SWHJ9-C-0423** (unit, approved, v1) Chart keys
-  - Step 1: Request keys with null sales and with sales twice
-  - Expected: null for null sales; otherwise built once and cached.
+#### SWHJ9-R-2287.02 · No sales
+- **SWHJ9-C-4273** (unit, approved, v1) No sales labels
+  - Step 1: Chart with no sales
+  - Step 2: Request category labels
+  - Expected: None provided.
 
-### SWHJ9-R-2288 · Behaviour LDG-L1-1-008: return 0f as the orders for a category
+#### SWHJ9-R-2287.03 · With sales
+- **SWHJ9-C-4274** (unit, approved, v1) Sales labels
+  - Step 1: Sales for Cats, Dogs, Fish
+  - Step 2: Request labels
+  - Expected: Cats, Dogs, Fish provided.
 
-#### SWHJ9-R-2288.01 · LDG-L1-1-008 behaviour observed
-- **SWHJ9-C-0424** (unit, approved, v1) Orders for category
-  - Step 1: Read orders for a missing category and for a duplicated one
-  - Expected: 0 when sales null or none match; otherwise orders of the last matching entry.
+### SWHJ9-R-2288 · Look up the orders of a category [SWHJ9-R-2288]
 
-### SWHJ9-R-2289 · Behaviour LDG-L1-1-009: return 0f as the revenue for a category
+#### SWHJ9-R-2288.02 · No match
+- **SWHJ9-C-4275** (unit, approved, v1) No match orders
+  - Step 1: Sales Cats, Dogs
+  - Step 2: Request orders for Fish
+  - Expected: 0.
 
-#### SWHJ9-R-2289.01 · LDG-L1-1-009 behaviour observed
-- **SWHJ9-C-0425** (unit, approved, v1) Revenue for category
-  - Step 1: Read revenue for a missing and a duplicated category
-  - Expected: 0 when sales null or none match; otherwise revenue of the last matching entry.
+#### SWHJ9-R-2288.03 · Duplicate category
+- **SWHJ9-C-4276** (unit, approved, v1) Duplicate category orders
+  - Step 1: Two Cats entries orders 3 and 7
+  - Step 2: Request Cats orders
+  - Expected: 7.
+
+### SWHJ9-R-2289 · Look up the revenue of a category [SWHJ9-R-2289]
+
+#### SWHJ9-R-2289.02 · No match
+- **SWHJ9-C-4277** (unit, approved, v1) No match revenue
+  - Step 1: Sales Cats, Dogs
+  - Step 2: Request revenue Fish
+  - Expected: 0.
+
+#### SWHJ9-R-2289.03 · Duplicate category
+- **SWHJ9-C-4278** (unit, approved, v1) Duplicate category revenue
+  - Step 1: Two Cats entries 30.0 and 70.0
+  - Step 2: Request Cats revenue
+  - Expected: 70.0.
 
 ### SWHJ9-R-2290 · Behaviour LDG-L1-2-001: begin every request document sent to the pet
 
@@ -1188,12 +1673,19 @@ _No test case._
   - Step 1: Build any request
   - Expected: Begins with <?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>.
 
-### SWHJ9-R-2291 · Behaviour LDG-L1-2-003: build the target URL as http// + host
+### SWHJ9-R-2291 · Report a failed connection setup [SWHJ9-R-2291]
 
-#### SWHJ9-R-2291.01 · LDG-L1-2-003 behaviour observed
-- **SWHJ9-C-0427** (unit, approved, v1) Proxy target URL
-  - Step 1: Call setup with host 'h', port 8000, session 's1'
-  - Expected: URL http://h:8000/admin/ApplRequestProcessor;jsessionid=s1.
+#### SWHJ9-R-2291.02 · Valid setup
+- **SWHJ9-C-4279** (integration, approved, v1) Valid setup
+  - Step 1: Host, port, session id
+  - Step 2: Set up
+  - Expected: Requests directed to administration endpoint of that host and port within that session.
+
+#### SWHJ9-R-2291.03 · Malformed address
+- **SWHJ9-C-4280** (integration, approved, v1) Malformed address
+  - Step 1: Host yields malformed address
+  - Step 2: Set up
+  - Expected: Caller told setup failed; cause logged; no request sent.
 
 ### SWHJ9-R-2292 · Behaviour LDG-L1-2-005: build each request as the XML header, then
 
@@ -1202,19 +1694,30 @@ _No test case._
   - Step 1: Build a request with a body
   - Expected: Header, <Request> newline, body, </Request> newline.
 
-### SWHJ9-R-2293 · Behaviour LDG-L1-2-008: parse an integer from a node and return
+### SWHJ9-R-2293 · Read a whole number from a reply [SWHJ9-R-2293]
 
-#### SWHJ9-R-2293.01 · LDG-L1-2-008 behaviour observed
-- **SWHJ9-C-0429** (unit, approved, v1) Integer from node
-  - Step 1: Parse '5' and 'x'
-  - Expected: 5; -1 on exception.
+#### SWHJ9-R-2293.02 · Valid number
+- **SWHJ9-C-4281** (unit, approved, v1) Valid whole number
+  - Step 1: Node text 42
+  - Step 2: Read as whole number
+  - Expected: 42.
 
-### SWHJ9-R-2294 · Behaviour LDG-L1-2-009: parse a float from a node and return
+#### SWHJ9-R-2293.03 · Unreadable
+- **SWHJ9-C-4282** (unit, approved, v1) Unreadable whole number
+  - Step 1: Node text abc
+  - Expected: -1.
 
-#### SWHJ9-R-2294.01 · LDG-L1-2-009 behaviour observed
-- **SWHJ9-C-0430** (unit, approved, v1) Float from node
-  - Step 1: Parse '2.5' and 'x'
-  - Expected: 2.5; -1.0 on exception.
+### SWHJ9-R-2294 · Read a decimal number from a reply [SWHJ9-R-2294]
+
+#### SWHJ9-R-2294.02 · Valid decimal
+- **SWHJ9-C-4283** (unit, approved, v1) Valid decimal
+  - Step 1: Node text 12.5
+  - Expected: 12.5.
+
+#### SWHJ9-R-2294.03 · Unreadable
+- **SWHJ9-C-4284** (unit, approved, v1) Unreadable decimal
+  - Step 1: Node text abc
+  - Expected: -1.0.
 
 ### SWHJ9-R-2295 · Behaviour LDG-L1-2-010: return an attribute's value if the node has
 
@@ -1223,12 +1726,22 @@ _No test case._
   - Step 1: Read a present attribute, a missing one, a node without attributes
   - Expected: Value when present; null otherwise.
 
-### SWHJ9-R-2296 · Behaviour LDG-L1-2-011: map the status strings PENDING, APPROVED, DENIED and
+### SWHJ9-R-2296 · Recognise an order status text [SWHJ9-R-2296]
 
-#### SWHJ9-R-2296.01 · LDG-L1-2-011 behaviour observed
-- **SWHJ9-C-0432** (unit, approved, v1) Status string mapping
-  - Step 1: Map each of the four statuses and 'OTHER'
-  - Expected: Matching constants; null for other values.
+#### SWHJ9-R-2296.02 · Known status text
+- **SWHJ9-C-4285** (unit, approved, v1) Known status text
+  - Step 1: Convert 'APPROVED'
+  - Expected: Approved order status.
+
+#### SWHJ9-R-2296.03 · Unknown status text
+- **SWHJ9-C-4286** (unit, approved, v1) Unknown status text
+  - Step 1: Convert 'SHIPPED'
+  - Expected: No status.
+
+#### SWHJ9-R-2296.04 · Missing status text
+- **SWHJ9-C-4287** (unit, approved, v1) Missing status text
+  - Step 1: Convert missing text
+  - Expected: No status; no error.
 
 ### SWHJ9-R-2297 · Behaviour LDG-L1-2-014: GIVEN a non-null value WHEN appending an element
 
@@ -1245,31 +1758,57 @@ _No test case._
   - Step 2: Inspect target URL and document builder
   - Expected: Both null until setup is called.
 
-### SWHJ9-R-2299 · Behaviour LDG-L1-3-001: return the localized string for a given key
+### SWHJ9-R-2299 · Show localized text with a fallback [SWHJ9-R-2299]
 
-#### SWHJ9-R-2299.01 · LDG-L1-3-001 behaviour observed
-- **SWHJ9-C-0434** (unit, approved, v1) Localized string lookup
-  - Step 1: Look up a key in the bundle
-  - Expected: Returns the localized string.
+#### SWHJ9-R-2299.02 · Key found
+- **SWHJ9-C-4288** (unit, approved, v1) Text key found
+  - Step 1: Key with localized text
+  - Step 2: Request
+  - Expected: Localized text returned.
 
-### SWHJ9-R-2300 · Behaviour LDG-L1-3-004: , WHEN the orders item state changes, set
+#### SWHJ9-R-2299.03 · Key missing
+- **SWHJ9-C-4289** (unit, approved, v1) Text key missing
+  - Step 1: Key without localized text
+  - Expected: Problem logged; key itself returned.
 
-#### SWHJ9-R-2300.01 · LDG-L1-3-004 behaviour observed
-- **SWHJ9-C-0435** (unit, approved, v1) Orders item selection
-  - Step 1: Change state to SELECTED then DESELECTED
-  - Expected: Selection true then false, updating all objects sharing the item.
+#### SWHJ9-R-2299.04 · Lookup fails
+- **SWHJ9-C-4290** (unit, approved, v1) Texts unreadable
+  - Step 1: Localized texts cannot be read
+  - Step 2: Request
+  - Expected: Failure logged; key returned; no error shown to user.
 
-### SWHJ9-R-2301 · Behaviour LDG-L1-3-005: , WHEN the sales item state changes, set
+### SWHJ9-R-2300 · Keep the Orders selection state in step [SWHJ9-R-2300]
 
-#### SWHJ9-R-2301.01 · LDG-L1-3-005 behaviour observed
-- **SWHJ9-C-0436** (unit, approved, v1) Sales item selection
-  - Step 1: Change state to SELECTED then DESELECTED
-  - Expected: Selection true then false, updating all objects sharing the item.
+#### SWHJ9-R-2300.02 · Orders chosen
+- **SWHJ9-C-4291** (e2e, approved, v1) Orders chosen toolbar sync
+  - Step 1: Orders menu item not selected
+  - Step 2: Select it
+  - Expected: Orders toolbar button also selected.
+
+#### SWHJ9-R-2300.03 · Orders deselected
+- **SWHJ9-C-4292** (e2e, approved, v1) Orders deselected
+  - Step 1: Orders selected
+  - Step 2: Choose sales view
+  - Expected: Orders menu item and toolbar button both not selected.
+
+### SWHJ9-R-2301 · Keep the Sales selection state in step [SWHJ9-R-2301]
+
+#### SWHJ9-R-2301.02 · Sales chosen
+- **SWHJ9-C-4293** (e2e, approved, v1) Sales chosen toolbar sync
+  - Step 1: Sales item not selected
+  - Step 2: Select it
+  - Expected: Sales toolbar button also selected.
+
+#### SWHJ9-R-2301.03 · Sales deselected
+- **SWHJ9-C-4294** (e2e, approved, v1) Sales deselected
+  - Step 1: Sales selected
+  - Step 2: Choose orders view
+  - Expected: Sales menu item and toolbar button both not selected.
 
 ### SWHJ9-R-2302 · Behaviour LDG-L1-3-006: create a pie chart from a given model
 
 #### SWHJ9-R-2302.01 · LDG-L1-3-006 behaviour observed
-- **SWHJ9-C-0437** (unit, approved, v1) Pie chart from model
+- **SWHJ9-C-0437** (unit, suspect, v1) Pie chart from model
   - Step 1: Create a pie chart from a model
   - Expected: Model passed to the base chart.
 
@@ -1280,31 +1819,39 @@ _No test case._
   - Step 1: Create with no args, a name, and name plus icon
   - Expected: Each delegates to the base action constructor.
 
-### SWHJ9-R-2304 · Behaviour LDG-L1-3-009: , WHEN an action is performed, enqueue the
+### SWHJ9-R-2304 · Run user requests without blocking the window [SWHJ9-R-2304]
 
-#### SWHJ9-R-2304.01 · LDG-L1-3-009 behaviour observed
-- **SWHJ9-C-0438** (unit, approved, v1) Server action enqueues request
-  - Step 1: Perform a server action
-  - Expected: Request queued on the shared work queue and run off the event thread.
+#### SWHJ9-R-2304.02 · Window responsive during request
+- **SWHJ9-C-4295** (e2e, approved, v1) Window responsive during request
+  - Step 1: Start refresh taking several seconds
+  - Step 2: Move or redraw window
+  - Expected: Window responds normally until result arrives.
 
-### SWHJ9-R-2305 · Behaviour LDG-L1-3-010: , WHEN a request completes, store the result
+### SWHJ9-R-2305 · Deliver the result of a request, or only its error [SWHJ9-R-2305]
 
-#### SWHJ9-R-2305.01 · LDG-L1-3-010 behaviour observed
-- **SWHJ9-C-0439** (unit, approved, v1) Request completion stores result
-  - Step 1: Complete a request
-  - Expected: Result stored; response invoked later on the event thread with it.
+#### SWHJ9-R-2305.02 · Request succeeds
+- **SWHJ9-C-4296** (e2e, approved, v1) Request succeeds
+  - Step 1: Request returns data
+  - Step 2: Completes
+  - Expected: Screen shows returned data.
 
-### SWHJ9-R-2306 · Behaviour LDG-L1-3-011: , WHEN the response runnable runs, call the
+#### SWHJ9-R-2305.03 · Request fails
+- **SWHJ9-C-4297** (e2e, approved, v1) Request fails
+  - Step 1: Request raises error
+  - Expected: Error shown; data on screen not replaced by previous or stale value.
 
-#### SWHJ9-R-2306.01 · LDG-L1-3-011 behaviour observed
-- **SWHJ9-C-0440** (unit, approved, v1) Response runnable
-  - Step 1: Run the response runnable
-  - Expected: Response called with the stored value.
+### SWHJ9-R-2306 · Show the result when a request completes [SWHJ9-R-2306]
+
+#### SWHJ9-R-2306.02 · Returned value shown
+- **SWHJ9-C-4298** (e2e, approved, v1) Returned value shown
+  - Step 1: Request returns list of orders
+  - Step 2: Completes
+  - Expected: Screen shows those orders.
 
 ### SWHJ9-R-2307 · Behaviour LDG-L1-3-012: , WHEN no work queue exists, create one
 
 #### SWHJ9-R-2307.01 · LDG-L1-3-012 behaviour observed
-- **SWHJ9-C-0441** (unit, approved, v1) Shared work queue
+- **SWHJ9-C-0441** (unit, suspect, v1) Shared work queue
   - Step 1: Perform actions twice with no queue existing
   - Expected: One queue named 'ServerAction' created and reused.
 
@@ -1329,76 +1876,126 @@ _No test case._
   - Step 1: Set a model
   - Expected: Model stored, sorter registered as listener, index mapping reset to identity.
 
-### SWHJ9-R-2311 · Behaviour LDG-L1-4-004: compare two cells so that both null gives
+### SWHJ9-R-2311 · Compare two table cells for sorting [SWHJ9-R-2311]
 
-#### SWHJ9-R-2311.01 · LDG-L1-4-004 behaviour observed
-- **SWHJ9-C-0442** (unit, approved, v1) Null cell comparison
-  - Step 1: Compare (null,null), (null,x), (x,null)
-  - Expected: 0, -1, 1.
+#### SWHJ9-R-2311.02 · Both cells empty
+- **SWHJ9-C-4299** (unit, approved, v1) Both cells empty
+  - Step 1: Compare two empty cells
+  - Expected: 0.
 
-### SWHJ9-R-2312 · Behaviour LDG-L1-4-006: compare two rows by each sorting column in
+#### SWHJ9-R-2311.03 · First cell empty
+- **SWHJ9-C-4300** (unit, approved, v1) First cell empty
+  - Step 1: Compare empty cell first with filled
+  - Expected: -1.
 
-#### SWHJ9-R-2312.01 · LDG-L1-4-006 behaviour observed
-- **SWHJ9-C-0443** (unit, approved, v1) Row comparison
-  - Step 1: Compare rows over several sorting columns ascending and descending
-  - Expected: First non-zero column decides; 0 if all equal; negated when descending.
+#### SWHJ9-R-2311.04 · Second cell empty
+- **SWHJ9-C-4301** (unit, approved, v1) Second cell empty
+  - Step 1: Compare filled first with empty
+  - Expected: 1.
 
-### SWHJ9-R-2313 · Behaviour LDG-L1-4-007: , WHEN reallocating, create a new index array
+#### SWHJ9-R-2311.05 · Whole and decimal numbers
+- **SWHJ9-C-4302** (unit, approved, v1) Whole and decimal numbers
+  - Step 1: Compare 5 with 7; 7.5 with 7.25
+  - Expected: -1 and 1.
 
-#### SWHJ9-R-2313.01 · LDG-L1-4-007 behaviour observed
-- **SWHJ9-C-0444** (unit, approved, v1) Reallocate indexes
-  - Step 1: Reallocate with a model of 5 rows
-  - Expected: Index array of 5 with identity mapping.
+#### SWHJ9-R-2311.06 · Dates
+- **SWHJ9-C-4303** (unit, approved, v1) Dates compare
+  - Step 1: Compare earlier with later date
+  - Expected: -1.
 
-### SWHJ9-R-2314 · Behaviour LDG-L1-4-009: , WHEN the index array length differs from
+### SWHJ9-R-2312 · Compare rows by the chosen sorting columns [SWHJ9-R-2312]
 
-#### SWHJ9-R-2314.01 · LDG-L1-4-009 behaviour observed
-- **SWHJ9-C-0445** (unit, approved, v1) Model check message
-  - Step 1: Change model row count without informing the sorter
-  - Step 2: Check the model
-  - Expected: 'Sorter not informed of a change in model.' on stderr; processing continues with no exception.
+#### SWHJ9-R-2312.02 · Second column breaks a tie
+- **SWHJ9-C-4304** (unit, approved, v1) Second column breaks tie
+  - Step 1: Rows equal in first sorting column, differ in second
+  - Step 2: Compare ascending
+  - Expected: Second column decides.
 
-### SWHJ9-R-2315 · Behaviour LDG-L1-4-010: , WHEN a sort is requested, check the
+#### SWHJ9-R-2312.03 · All equal
+- **SWHJ9-C-4305** (unit, approved, v1) All equal
+  - Step 1: Rows equal in all sorting columns
+  - Expected: 0.
 
-#### SWHJ9-R-2315.01 · LDG-L1-4-010 behaviour observed
-- **SWHJ9-C-0446** (unit, approved, v1) Stable merge sort
-  - Step 1: Sort rows with equal keys
-  - Expected: Model checked, compare counter reset to 0, sort stable.
+#### SWHJ9-R-2312.04 · Descending
+- **SWHJ9-C-4306** (unit, approved, v1) Descending
+  - Step 1: First row smaller
+  - Step 2: Compare descending
+  - Expected: Positive result.
 
-### SWHJ9-R-2316 · Behaviour LDG-L1-4-012: , WHEN a range has fewer than 2
+### SWHJ9-R-2313 · Start a sorted view in original row order [SWHJ9-R-2313]
 
-#### SWHJ9-R-2316.01 · LDG-L1-4-012 behaviour observed
-- **SWHJ9-C-0447** (unit, approved, v1) Short range
-  - Step 1: Sort a range of 0 or 1 elements
-  - Expected: Returns without action.
+#### SWHJ9-R-2313.02 · Rows added
+- **SWHJ9-C-4307** (unit, approved, v1) Rows added
+  - Step 1: Sorted table of 3 rows
+  - Step 2: Data changes to 5 rows
+  - Expected: View shows 5 rows in original order until sorted again.
+
+### SWHJ9-R-2314 · Keep the sorted view in step with the data [SWHJ9-R-2314]
+
+#### SWHJ9-R-2314.02 · Data grew unnoticed
+- **SWHJ9-C-4308** (unit, approved, v1) Data grew unnoticed
+  - Step 1: Sorted view built for 3 rows; data has 4
+  - Step 2: Read value or sort
+  - Expected: View rebuilt for 4 rows before read or sort proceeds.
+
+### SWHJ9-R-2315 · Sort rows stably on request [SWHJ9-R-2315]
+
+#### SWHJ9-R-2315.02 · Equal rows keep order
+- **SWHJ9-C-4309** (unit, approved, v1) Equal rows keep order
+  - Step 1: Rows A, B, C; A and C equal sort values
+  - Step 2: Sort by that value
+  - Expected: A stays before C.
+
+### SWHJ9-R-2316 · Order and merge rows stably [SWHJ9-R-2316]
+
+#### SWHJ9-R-2316.02 · Single row
+- **SWHJ9-C-4310** (unit, approved, v1) Single row sort
+  - Step 1: Table with 1 row
+  - Step 2: Sort
+  - Expected: Unchanged.
+
+#### SWHJ9-R-2316.03 · Already ordered
+- **SWHJ9-C-4311** (unit, approved, v1) Already ordered
+  - Step 1: Rows already in order
+  - Step 2: Sort
+  - Expected: Order unchanged.
+
+#### SWHJ9-R-2316.04 · Equal values
+- **SWHJ9-C-4312** (unit, approved, v1) Equal values
+  - Step 1: Two rows equal sort values
+  - Step 2: Sort
+  - Expected: Keep earlier relative order.
 
 ### SWHJ9-R-2317 · Behaviour LDG-L1-4-013: , WHEN swapping, exchange two index entries
 
 #### SWHJ9-R-2317.01 · LDG-L1-4-013 behaviour observed
-- **SWHJ9-C-0448** (unit, approved, v1) Swap
+- **SWHJ9-C-0448** (unit, suspect, v1) Swap
   - Step 1: Swap two index entries
   - Expected: Entries exchanged.
 
-### SWHJ9-R-2318 · Behaviour LDG-L1-4-014: , WHEN a value is read, check the
+### SWHJ9-R-2318 · Read cells of a sorted table [SWHJ9-R-2318]
 
-#### SWHJ9-R-2318.01 · LDG-L1-4-014 behaviour observed
-- **SWHJ9-C-0449** (unit, approved, v1) Sorter value read
-  - Step 1: Read a value through the sorter
-  - Expected: Model checked, then value at the mapped row returned.
+#### SWHJ9-R-2318.02 · Read after sort
+- **SWHJ9-C-4313** (unit, approved, v1) Read after sort
+  - Step 1: Underlying 3rd row shown first
+  - Step 2: Read first displayed row
+  - Expected: Value of underlying 3rd row.
 
-### SWHJ9-R-2319 · Behaviour LDG-L1-4-016: , WHEN sorting by column without a direction
+### SWHJ9-R-2319 · Sort ascending by default [SWHJ9-R-2319]
 
-#### SWHJ9-R-2319.01 · LDG-L1-4-016 behaviour observed
-- **SWHJ9-C-0450** (unit, approved, v1) Default sort direction
-  - Step 1: Sort by column without direction
-  - Expected: Ascending.
+#### SWHJ9-R-2319.02 · No direction given
+- **SWHJ9-C-4314** (unit, approved, v1) No direction given
+  - Step 1: Column 3, 1, 2
+  - Step 2: Sort without direction
+  - Expected: Rows show 1, 2, 3.
 
-### SWHJ9-R-2320 · Behaviour LDG-L1-4-017: , WHEN sorting by a column, record the
+### SWHJ9-R-2320 · Sort the table by one column [SWHJ9-R-2320]
 
-#### SWHJ9-R-2320.01 · LDG-L1-4-017 behaviour observed
-- **SWHJ9-C-0451** (unit, approved, v1) Sort by column
-  - Step 1: Sort by column 2 descending after sorting by 1
-  - Expected: Column and direction recorded; sorting columns replaced by this one; sorted; listeners notified.
+#### SWHJ9-R-2320.02 · Replaces earlier sort
+- **SWHJ9-C-4315** (unit, approved, v1) Replaces earlier sort
+  - Step 1: Sorted by Date
+  - Step 2: Sort by Amount descending
+  - Expected: Ordered by Amount descending only; table redrawn.
 
 ### SWHJ9-R-2321 · Behaviour LDG-L10-1-001: start every XML reply of the admin rich-client
 
@@ -1435,90 +2032,124 @@ _No test case._
   - Step 1: Initialise the rich-client servlet
   - Expected: No initialisation performed.
 
-### SWHJ9-R-2326 · Screen LDG-L2-1-005: show orders table headers id, user id, date
+### SWHJ9-R-2327 · Retrieve orders of all statuses in a fixed order [SWHJ9-R-2327]
 
-#### SWHJ9-R-2326.01 · LDG-L2-1-005 behaviour observed
-- **SWHJ9-C-0456** (e2e, approved, v1) Orders table headers
-  - Step 1: Open the orders table
-  - Expected: Headers id, user id, date, amount, status from localized strings.
+#### SWHJ9-R-2327.02 · Combined order
+- **SWHJ9-C-4316** (integration, approved, v1) Combined order
+  - Step 1: Server holds orders of all four statuses
+  - Step 2: Retrieve
+  - Expected: One list: pending first, then approved, denied, completed.
 
-### SWHJ9-R-2327 · Behaviour LDG-L2-1-007: retrieve order data for statuses PENDING, APPROVED, DENIED
+### SWHJ9-R-2328 · Stay open when the server cannot be reached [SWHJ9-R-2328]
 
-#### SWHJ9-R-2327.01 · LDG-L2-1-007 behaviour observed
-- **SWHJ9-C-0457** (unit, approved, v1) Retrieve orders for all statuses
-  - Step 1: Retrieve order data
-  - Expected: PENDING, APPROVED, DENIED, COMPLETED fetched in that order and concatenated.
+#### SWHJ9-R-2328.02 · Server unreachable
+- **SWHJ9-C-4317** (e2e, approved, v1) Server unreachable on refresh
+  - Step 1: Server unreachable
+  - Step 2: Refresh
+  - Expected: Error dialog with localized title and message; window open; data unchanged.
 
-### SWHJ9-R-2328 · Behaviour LDG-L2-1-008: , WHEN a server communication error occurs, show
-
-#### SWHJ9-R-2328.01 · LDG-L2-1-008 behaviour observed
-- **SWHJ9-C-0458** (e2e, approved, v1) Server error exits
-  - Step 1: Cause a server communication error
-  - Expected: Error dialog titled ServerErrorDialog.title with the message; exit code 1.
+#### SWHJ9-R-2328.03 · Retry
+- **SWHJ9-C-4318** (e2e, approved, v1) Retry
+  - Step 1: Close error dialog
+  - Step 2: Refresh again
+  - Expected: Request sent again; actions enabled.
 
 ### SWHJ9-R-2329 · Behaviour LDG-L2-1-009: create the orders approve table model on first
 
 #### SWHJ9-R-2329.01 · LDG-L2-1-009 behaviour observed
-- **SWHJ9-C-0459** (unit, approved, v1) Approve model reused
+- **SWHJ9-C-0459** (unit, suspect, v1) Approve model reused
   - Step 1: Request the approve model twice
   - Expected: Created on first request and reused.
 
 ### SWHJ9-R-2330 · Behaviour LDG-L2-1-010: create the pie chart model on first request
 
 #### SWHJ9-R-2330.01 · LDG-L2-1-010 behaviour observed
-- **SWHJ9-C-0460** (unit, approved, v1) Pie model reused
+- **SWHJ9-C-0460** (unit, suspect, v1) Pie model reused
   - Step 1: Request the pie model twice
   - Expected: Same instance.
 
 ### SWHJ9-R-2331 · Behaviour LDG-L2-1-011: create the bar chart model on first request
 
 #### SWHJ9-R-2331.01 · LDG-L2-1-011 behaviour observed
-- **SWHJ9-C-0461** (unit, approved, v1) Bar model reused
+- **SWHJ9-C-0461** (unit, suspect, v1) Bar model reused
   - Step 1: Request the bar model twice
   - Expected: Same instance.
 
-### SWHJ9-R-2332 · Screen LDG-L2-1-012: give the refresh action a localized name, tooltip
+### SWHJ9-R-2332 · Show a failed approval or status change [SWHJ9-R-2332]
 
-#### SWHJ9-R-2332.01 · LDG-L2-1-012 behaviour observed
-- **SWHJ9-C-0462** (unit, approved, v1) Refresh action presentation
-  - Step 1: Read the refresh action
-  - Expected: Localized name, tooltip, description and icon /resources/Refresh24.gif.
+#### SWHJ9-R-2332.02 · Not confirmed
+- **SWHJ9-C-4319** (e2e, approved, v1) Approval not confirmed
+  - Step 1: Commit approval; server does not confirm
+  - Step 2: Answer arrives
+  - Expected: Failure shown; displayed status unchanged.
 
-### SWHJ9-R-2333 · Behaviour LDG-L2-1-013: treat data as uncommitted WHEN any row of
+#### SWHJ9-R-2332.03 · Confirmed
+- **SWHJ9-C-4320** (e2e, approved, v1) Approval confirmed
+  - Step 1: Server confirms
+  - Expected: Order shown with new status.
 
-#### SWHJ9-R-2333.01 · LDG-L2-1-013 behaviour observed
-- **SWHJ9-C-0463** (unit, approved, v1) Uncommitted detection
-  - Step 1: Set a row to APPROVED
-  - Step 2: Check uncommitted
-  - Expected: Data treated as uncommitted when any approve-table row status is not PENDING.
+### SWHJ9-R-2333 · Warn before refreshing uncommitted decisions [SWHJ9-R-2333]
 
-### SWHJ9-R-2334 · Behaviour LDG-L2-1-014: , WHEN the refresh response arrives, clear the
+#### SWHJ9-R-2333.02 · Uncommitted and confirmed
+- **SWHJ9-C-4321** (e2e, approved, v1) Uncommitted refresh confirmed
+  - Step 1: One row APPROVED uncommitted
+  - Step 2: Refresh, press OK
+  - Expected: Actions disabled; status bar 'Retrieving data from the server...'; refresh requested.
 
-#### SWHJ9-R-2334.01 · LDG-L2-1-014 behaviour observed
-- **SWHJ9-C-0464** (e2e, approved, v1) Refresh response handling
-  - Step 1: Complete a refresh
-  - Expected: Status message cleared, orders and sales replaced, models updated, actions enabled.
+#### SWHJ9-R-2333.03 · Uncommitted and cancelled
+- **SWHJ9-C-4322** (e2e, approved, v1) Uncommitted refresh cancelled
+  - Step 1: One row DENIED uncommitted
+  - Step 2: Refresh, press Cancel
+  - Expected: Nothing happens.
 
-### SWHJ9-R-2335 · Behaviour LDG-L2-1-015: , WHEN a chart refresh is performed, disable
+#### SWHJ9-R-2333.04 · Nothing uncommitted
+- **SWHJ9-C-4323** (e2e, approved, v1) Nothing uncommitted
+  - Step 1: All rows PENDING
+  - Step 2: Refresh
+  - Expected: No warning; refresh requested.
 
-#### SWHJ9-R-2335.01 · LDG-L2-1-015 behaviour observed
-- **SWHJ9-C-0465** (e2e, approved, v1) Chart refresh
-  - Step 1: Perform a chart refresh
-  - Expected: Actions disabled, status 'Status.retrieve' shown, request run without a warning.
+### SWHJ9-R-2334 · Show refreshed data [SWHJ9-R-2334]
 
-### SWHJ9-R-2336 · Behaviour LDG-L2-1-017: send an update request containing Type = UPDATESTATUS
+#### SWHJ9-R-2334.02 · Refresh arrives
+- **SWHJ9-C-4324** (e2e, approved, v1) Refresh arrives
+  - Step 1: Refresh in progress
+  - Step 2: Data arrives
+  - Expected: Status bar message cleared; orders and sales views show new data; actions enabled.
 
-#### SWHJ9-R-2336.01 · LDG-L2-1-017 behaviour observed
-- **SWHJ9-C-0466** (integration, approved, v1) Update request body
-  - Step 1: Send an update for two orders
-  - Expected: Type UPDATESTATUS, TotalCount 2 and an <Order> with OrderId and OrderStatus per order.
+### SWHJ9-R-2335 · Refresh a chart without a warning [SWHJ9-R-2335]
 
-### SWHJ9-R-2337 · Behaviour LDG-L2-1-018: , WHEN a single order status is updated
+#### SWHJ9-R-2335.02 · Chart refresh
+- **SWHJ9-C-4325** (e2e, approved, v1) Chart refresh with uncommitted decisions
+  - Step 1: Uncommitted decisions exist
+  - Step 2: Refresh a chart
+  - Expected: No warning; actions disabled; status bar 'Retrieving data from the server...'.
 
-#### SWHJ9-R-2337.01 · LDG-L2-1-018 behaviour observed
-- **SWHJ9-C-0467** (unit, approved, v1) Single order update
-  - Step 1: Update one order status
-  - Expected: Array update performed with that one order.
+### SWHJ9-R-2336 · Send order status updates to the server [SWHJ9-R-2336]
+
+#### SWHJ9-R-2336.02 · Update succeeds
+- **SWHJ9-C-4326** (integration, approved, v1) Update succeeds
+  - Step 1: Two orders new statuses
+  - Step 2: Server answers SUCCESS
+  - Expected: Orders treated as updated.
+
+#### SWHJ9-R-2336.03 · Update refused
+- **SWHJ9-C-4327** (integration, approved, v1) Update refused
+  - Step 1: Server answers Status other than SUCCESS
+  - Expected: User told it failed; orders not treated as updated.
+
+#### SWHJ9-R-2336.04 · No usable answer
+- **SWHJ9-C-4328** (integration, approved, v1) No usable answer
+  - Step 1: Update sent
+  - Step 2: No usable answer
+  - Expected: User told it failed.
+
+### SWHJ9-R-2337 · Update the status of a single order [SWHJ9-R-2337]
+
+#### SWHJ9-R-2337.02 · One order
+- **SWHJ9-C-4329** (integration, approved, v1) One order update request
+  - Step 1: One order and new status
+  - Step 2: Update
+  - Expected: Server receives update with total count 1 and that order.
 
 ### SWHJ9-R-2338 · Screen LDG-L2-2-002: render a status cell in the orders approval
 
@@ -1527,96 +2158,109 @@ _No test case._
   - Step 1: Show APPROVED, DENIED, PENDING rows
   - Expected: APPROVED has its own background; DENIED red; PENDING yellow, each with the status text.
 
-### SWHJ9-R-2339 · Behaviour LDG-L2-2-003: , WHEN an order data changed event occurs
+### SWHJ9-R-2339 · Keep the approval table in step with events [SWHJ9-R-2339]
 
-#### SWHJ9-R-2339.01 · LDG-L2-2-003 behaviour observed
-- **SWHJ9-C-0469** (unit, approved, v1) Approve panel on data change
-  - Step 1: Fire an order data changed event
-  - Expected: Sorter notified and status column editor/renderer (OrdersTable.status) reset.
+#### SWHJ9-R-2339.02 · Data changes
+- **SWHJ9-C-4330** (e2e, approved, v1) Approval table data changes
+  - Step 1: Approval table shown
+  - Step 2: Order data changes
+  - Expected: Table shows new data; status column keeps choice editor and colours.
 
-### SWHJ9-R-2340 · Screen LDG-L2-2-004: build the orders view panel with a border
+#### SWHJ9-R-2339.03 · Actions disabled
+- **SWHJ9-C-4331** (e2e, approved, v1) Approval actions disabled
+  - Step 1: Buttons enabled
+  - Step 2: Disable actions
+  - Expected: Approve, Deny, Commit disabled.
 
-#### SWHJ9-R-2340.01 · LDG-L2-2-004 behaviour observed
-- **SWHJ9-C-0470** (e2e, approved, v1) Orders view panel layout
-  - Step 1: Open the orders view panel
-  - Expected: Border layout, lowered soft bevel border, table in center using the supplied model.
+#### SWHJ9-R-2339.04 · Actions enabled
+- **SWHJ9-C-4332** (e2e, approved, v1) Approval actions enabled
+  - Step 1: Buttons disabled
+  - Step 2: Enable actions
+  - Expected: Approve, Deny, Commit enabled.
 
-### SWHJ9-R-2341 · Behaviour LDG-L2-2-006: notify the sorter of the table change WHEN
+### SWHJ9-R-2340 · Lay out the orders view panel [SWHJ9-R-2340]
 
-#### SWHJ9-R-2341.01 · LDG-L2-2-006 behaviour observed
-- **SWHJ9-C-0471** (unit, approved, v1) Orders view data change
-  - Step 1: Fire an order data changed event
-  - Expected: Sorter notified of table change.
+#### SWHJ9-R-2340.02 · Panel shown
+- **SWHJ9-C-4333** (e2e, approved, v1) Orders view panel
+  - Step 1: Open orders view
+  - Expected: Table fills centre inside lowered soft bevel border.
 
-### SWHJ9-R-2342 · Screen LDG-L2-2-010: take the exit action name, tooltip and description
+### SWHJ9-R-2342 · Show the localized Exit action texts [SWHJ9-R-2342]
 
-#### SWHJ9-R-2342.01 · LDG-L2-2-010 behaviour observed
-- **SWHJ9-C-0472** (unit, approved, v1) Exit action text
-  - Step 1: Read the exit action
-  - Expected: Name, tooltip, description from ExitAction.name/tooltip/description.
+#### SWHJ9-R-2342.02 · Exit texts
+- **SWHJ9-C-4334** (e2e, approved, v1) Exit texts
+  - Step 1: Client with a language
+  - Step 2: Open File menu
+  - Expected: Exit shows localized name and tooltip.
 
-### SWHJ9-R-2343 · Screen LDG-L2-2-011: take the orders action name, tooltip and description
+### SWHJ9-R-2343 · Show the localized Orders action texts and icon [SWHJ9-R-2343]
 
-#### SWHJ9-R-2343.01 · LDG-L2-2-011 behaviour observed
-- **SWHJ9-C-0473** (unit, approved, v1) Orders action text
-  - Step 1: Read the orders action
-  - Expected: From OrdersAction.name/tooltip/description.
+#### SWHJ9-R-2343.02 · Orders texts
+- **SWHJ9-C-4335** (e2e, approved, v1) Orders texts
+  - Step 1: View menu and toolbar shown
+  - Expected: Orders shows localized name, tooltip, orders icon.
 
-### SWHJ9-R-2344 · Screen LDG-L2-2-012: take the sales action name, tooltip and description
+### SWHJ9-R-2344 · Show the localized Sales action texts and icon [SWHJ9-R-2344]
 
-#### SWHJ9-R-2344.01 · LDG-L2-2-012 behaviour observed
-- **SWHJ9-C-0474** (unit, approved, v1) Sales action text
-  - Step 1: Read the sales action
-  - Expected: From SalesAction.name/tooltip/description.
+#### SWHJ9-R-2344.02 · Sales texts
+- **SWHJ9-C-4336** (e2e, approved, v1) Sales texts
+  - Step 1: View menu and toolbar shown
+  - Expected: Sales shows localized name, tooltip, sales icon.
 
-### SWHJ9-R-2345 · Screen LDG-L2-2-013: take the about action name, tooltip and description
+### SWHJ9-R-2345 · Show the localized About action texts and icon [SWHJ9-R-2345]
 
-#### SWHJ9-R-2345.01 · LDG-L2-2-013 behaviour observed
-- **SWHJ9-C-0475** (unit, approved, v1) About action text
-  - Step 1: Read the about action
-  - Expected: From AboutAction.name/tooltip/description.
+#### SWHJ9-R-2345.02 · About texts
+- **SWHJ9-C-4337** (e2e, approved, v1) About texts
+  - Step 1: Toolbar shown
+  - Expected: About shows localized tooltip and about icon.
 
-### SWHJ9-R-2346 · Behaviour LDG-L3-1-002: read the bar chart tic length from the
+### SWHJ9-R-2346 · Configurable bar chart tic length [SWHJ9-R-2346]
 
-#### SWHJ9-R-2346.01 · LDG-L3-1-002 behaviour observed
-- **SWHJ9-C-0476** (unit, approved, v1) Bar tic length setting
-  - Step 1: Read BarChart.ticLen
-  - Expected: Integer value.
+#### SWHJ9-R-2346.02 · Configured length is used
+- **SWHJ9-C-4338** (unit, approved, v1) Configured tic length
+  - Step 1: Tic length 3
+  - Step 2: Draw bar chart
+  - Expected: Each tic mark 3 units long.
 
-### SWHJ9-R-2347 · Behaviour LDG-L3-1-003: read the bar chart empty space from the
+### SWHJ9-R-2347 · Configurable bar chart empty space [SWHJ9-R-2347]
 
-#### SWHJ9-R-2347.01 · LDG-L3-1-003 behaviour observed
-- **SWHJ9-C-0477** (unit, approved, v1) Bar empty space setting
-  - Step 1: Read BarChart.emptySpace
-  - Expected: Integer value.
+#### SWHJ9-R-2347.02 · Configured space is used
+- **SWHJ9-C-4339** (unit, approved, v1) Configured empty space
+  - Step 1: Empty space 3
+  - Step 2: Draw
+  - Expected: Space around axes and labels is 3 units.
 
-### SWHJ9-R-2348 · Behaviour LDG-L3-1-005: fetch pie chart data from the server as
+### SWHJ9-R-2348 · Fetch pie chart revenue data [SWHJ9-R-2348]
 
-#### SWHJ9-R-2348.01 · LDG-L3-1-005 behaviour observed
-- **SWHJ9-C-0478** (integration, approved, v1) Pie data fetch
-  - Step 1: Fetch pie chart data
-  - Expected: Revenue requested for the pie model's dates and view mode.
+#### SWHJ9-R-2348.02 · Revenue for the chosen period
+- **SWHJ9-C-4340** (integration, approved, v1) Revenue for chosen period
+  - Step 1: Pie chart with dates and view mode
+  - Step 2: Fetch data
+  - Expected: Request asks store server for revenue for exactly those dates and view mode.
 
-### SWHJ9-R-2349 · Behaviour LDG-L3-1-006: fetch bar chart data from the server as
+### SWHJ9-R-2349 · Fetch bar chart order data [SWHJ9-R-2349]
 
-#### SWHJ9-R-2349.01 · LDG-L3-1-006 behaviour observed
-- **SWHJ9-C-0479** (integration, approved, v1) Bar data fetch
-  - Step 1: Fetch bar chart data
-  - Expected: Orders requested for the bar model's dates and view mode.
+#### SWHJ9-R-2349.02 · Orders for the chosen period
+- **SWHJ9-C-4341** (integration, approved, v1) Orders for chosen period
+  - Step 1: Bar chart with dates and view mode
+  - Step 2: Fetch
+  - Expected: Request asks for orders for exactly those dates and view mode.
 
-### SWHJ9-R-2350 · Behaviour LDG-L3-1-007: provide a new refresh action that retrieves all
+### SWHJ9-R-2350 · Refresh all data from the server [SWHJ9-R-2350]
 
-#### SWHJ9-R-2350.01 · LDG-L3-1-007 behaviour observed
-- **SWHJ9-C-0480** (e2e, approved, v1) Refresh action
-  - Step 1: Choose Refresh
-  - Expected: All data retrieved, table models updated, listeners notified.
+#### SWHJ9-R-2350.02 · Refresh updates the views
+- **SWHJ9-C-4342** (e2e, approved, v1) Refresh updates views
+  - Step 1: Client open
+  - Step 2: Administrator refreshes
+  - Expected: Orders and sales data retrieved; order tables and charts show new data.
 
-### SWHJ9-R-2351 · Behaviour LDG-L3-1-010: WHEN the update action is performed THEN the
+### SWHJ9-R-2351 · Start of an order status update [SWHJ9-R-2351]
 
-#### SWHJ9-R-2351.01 · LDG-L3-1-010 behaviour observed
-- **SWHJ9-C-0481** (e2e, approved, v1) Update action start
-  - Step 1: Perform the update action
-  - Expected: Listeners told to disable actions, 'Status.update' shown, request queued.
+#### SWHJ9-R-2351.02 · Update starts
+- **SWHJ9-C-4343** (e2e, approved, v1) Update starts
+  - Step 1: Decisions on pending orders
+  - Step 2: Perform update
+  - Expected: Actions disabled; status bar 'Updating data on the server...'; update sent without blocking window.
 
 ### SWHJ9-R-2352 · Behaviour LDG-L3-1-011: WHEN the request runs THEN the system SHALL
 
@@ -1626,19 +2270,21 @@ _No test case._
   - Step 2: Run with none
   - Expected: APPROVED sent only if any, then DENIED only if any, then orders re-fetched.
 
-### SWHJ9-R-2353 · Behaviour LDG-L3-1-012: WHEN the update response is received THEN the
+### SWHJ9-R-2353 · Result of an order status update [SWHJ9-R-2353]
 
-#### SWHJ9-R-2353.01 · LDG-L3-1-012 behaviour observed
-- **SWHJ9-C-0483** (e2e, approved, v1) Update response
-  - Step 1: Receive the update response
-  - Expected: Orders replaced, view and approve models updated, status bar cleared, actions enabled.
+#### SWHJ9-R-2353.02 · Answer arrives
+- **SWHJ9-C-4344** (e2e, approved, v1) Update answer arrives
+  - Step 1: Update sent, actions disabled
+  - Step 2: Answer with current orders arrives
+  - Expected: Order tables show answer's orders; status message cleared; actions enabled.
 
-### SWHJ9-R-2354 · Behaviour LDG-L3-1-014: WHEN dates are set on a chart model
+### SWHJ9-R-2354 · Setting chart dates reloads chart data [SWHJ9-R-2354]
 
-#### SWHJ9-R-2354.01 · LDG-L3-1-014 behaviour observed
-- **SWHJ9-C-0484** (unit, approved, v1) Setting chart dates refreshes
-  - Step 1: Set start and end dates on a chart model
-  - Expected: Dates stored then chart data fetched from the server.
+#### SWHJ9-R-2354.02 · New dates reload data
+- **SWHJ9-C-4345** (e2e, approved, v1) New dates reload data
+  - Step 1: Chart shows a period
+  - Step 2: Set new start and end dates
+  - Expected: Chart holds new dates and requests data for them.
 
 ### SWHJ9-R-2355 · Behaviour LDG-L3-1-017: read the pie chart indent from the setting
 
@@ -1647,13 +2293,25 @@ _No test case._
   - Step 1: Read PieChart.indent
   - Expected: Integer value.
 
-### SWHJ9-R-2356 · Behaviour LDG-L4-1-001: , WHEN the start or end date text
+### SWHJ9-R-2356 · Bar chart date errors name the field [SWHJ9-R-2356]
 
-#### SWHJ9-R-2356.01 · LDG-L4-1-001 behaviour observed
-- **SWHJ9-C-0485** (e2e, approved, v1) Bar chart bad date
-  - Step 1: Enter an unparseable date in the bar chart
+#### SWHJ9-R-2356.02 · Start date unreadable
+- **SWHJ9-C-4346** (e2e, approved, v1) Bar start date unreadable
+  - Step 1: Start date field not a date
   - Step 2: Submit
-  - Expected: Error dialog with DateFormatErrorDialog.message and title; model unchanged.
+  - Expected: Error dialog names start date as wrong; dates and data unchanged.
+
+#### SWHJ9-R-2356.03 · End date unreadable
+- **SWHJ9-C-4347** (e2e, approved, v1) Bar end date unreadable
+  - Step 1: End date field not a date
+  - Step 2: Submit
+  - Expected: Error dialog names end date as wrong; unchanged.
+
+#### SWHJ9-R-2356.04 · Both dates valid
+- **SWHJ9-C-4348** (e2e, approved, v1) Bar both dates valid
+  - Step 1: Both MM/dd/yyyy
+  - Step 2: Submit
+  - Expected: Bar chart dates set; data retrieved.
 
 ### SWHJ9-R-2357 · Behaviour LDG-L4-1-002: render the chart only WHEN the graphics context
 
@@ -1663,78 +2321,74 @@ _No test case._
   - Step 2: Render with a plain Graphics
   - Expected: Rendered only with 2D; nothing otherwise.
 
-### SWHJ9-R-2358 · Behaviour LDG-L4-1-003: , WHEN a refresh is requested, fetch orders
+### SWHJ9-R-2358 · Order of data fetches on refresh [SWHJ9-R-2358]
 
-#### SWHJ9-R-2358.01 · LDG-L4-1-003 behaviour observed
-- **SWHJ9-C-0486** (integration, approved, v1) Refresh fetch order
-  - Step 1: Request a refresh
-  - Expected: Orders, then pie sales, then bar sales fetched.
+#### SWHJ9-R-2358.02 · Fetch order
+- **SWHJ9-C-4349** (integration, approved, v1) Fetch order
+  - Step 1: Refresh requested
+  - Step 2: Observe server contact
+  - Expected: Orders requested first, then pie chart sales, then bar chart sales, each after the previous.
 
-### SWHJ9-R-2359 · Behaviour LDG-L4-1-004: , WHEN the pie chart model fetches data
+### SWHJ9-R-2362 · Pie chart date errors name the field [SWHJ9-R-2362]
 
-#### SWHJ9-R-2359.01 · LDG-L4-1-004 behaviour observed
-- **SWHJ9-C-0487** (unit, approved, v1) Pie model fetch
-  - Step 1: Fetch pie model data
-  - Expected: Pie chart server data used.
-
-### SWHJ9-R-2360 · Behaviour LDG-L4-1-005: , WHEN the bar chart model fetches data
-
-#### SWHJ9-R-2360.01 · LDG-L4-1-005 behaviour observed
-- **SWHJ9-C-0488** (unit, approved, v1) Bar model fetch
-  - Step 1: Fetch bar model data
-  - Expected: Bar chart server data used.
-
-### SWHJ9-R-2361 · Behaviour LDG-L4-1-009: , WHEN Commit is clicked, invoke the commit
-
-#### SWHJ9-R-2361.01 · LDG-L4-1-009 behaviour observed
-- **SWHJ9-C-0489** (e2e, approved, v1) Commit button
-  - Step 1: Click Commit
-  - Expected: Commit of the table model is invoked.
-
-### SWHJ9-R-2362 · Behaviour LDG-L4-1-011: , WHEN the pie chart dates cannot be
-
-#### SWHJ9-R-2362.01 · LDG-L4-1-011 behaviour observed
-- **SWHJ9-C-0490** (e2e, approved, v1) Pie chart bad date
-  - Step 1: Enter an unparseable pie date
+#### SWHJ9-R-2362.02 · Start date unreadable
+- **SWHJ9-C-4350** (e2e, approved, v1) Pie start date unreadable
+  - Step 1: Pie start date not a date
   - Step 2: Submit
-  - Expected: Error dialog with DateFormatErrorDialog texts; model not updated.
+  - Expected: Error dialog names start date wrong; unchanged.
 
-### SWHJ9-R-2363 · Behaviour LDG-L5-1-002: , when the bar chart submit button is
+#### SWHJ9-R-2362.03 · End date unreadable
+- **SWHJ9-C-4351** (e2e, approved, v1) Pie end date unreadable
+  - Step 1: Pie end date not a date
+  - Step 2: Submit
+  - Expected: Error dialog names end date wrong; unchanged.
 
-#### SWHJ9-R-2363.01 · LDG-L5-1-002 behaviour observed
-- **SWHJ9-C-0491** (e2e, approved, v1) Bar submit updates dates
-  - Step 1: Enter valid dates
+#### SWHJ9-R-2362.04 · Both dates valid
+- **SWHJ9-C-4352** (e2e, approved, v1) Pie both dates valid
+  - Step 1: Both MM/dd/yyyy
+  - Step 2: Submit
+  - Expected: Pie chart dates set; data retrieved.
+
+### SWHJ9-R-2363 · Bar chart submit applies the dates [SWHJ9-R-2363]
+
+#### SWHJ9-R-2363.02 · Dates taken from fields
+- **SWHJ9-C-4353** (e2e, approved, v1) Bar dates from fields
+  - Step 1: Type 01/01/2001 and 12/31/2001
   - Step 2: Click submit
-  - Expected: Model dates updated from the fields.
+  - Expected: Bar chart uses those dates.
 
-### SWHJ9-R-2364 · Behaviour LDG-L5-1-003: , when a chart refresh is requested, request
+### SWHJ9-R-2365 · Approval panel layout and status choices [SWHJ9-R-2365]
 
-#### SWHJ9-R-2364.01 · LDG-L5-1-003 behaviour observed
-- **SWHJ9-C-0492** (unit, approved, v1) Chart refresh requests data
-  - Step 1: Request a chart refresh
-  - Expected: Chart data requested from the server.
+#### SWHJ9-R-2365.02 · Choice order
+- **SWHJ9-C-4354** (e2e, approved, v1) Status choice order
+  - Step 1: Open status choices of a row
+  - Expected: PENDING, APPROVED, DENIED in order.
 
-### SWHJ9-R-2365 · Screen LDG-L5-1-004: , when the orders approve panel is built
+#### SWHJ9-R-2365.03 · Layout
+- **SWHJ9-C-4355** (e2e, approved, v1) Approval layout
+  - Step 1: Show approval panel
+  - Expected: Table fills main area; buttons below.
 
-#### SWHJ9-R-2365.01 · LDG-L5-1-004 behaviour observed
-- **SWHJ9-C-0493** (e2e, approved, v1) Approve panel layout
-  - Step 1: Open the approve panel
-  - Expected: Status options PENDING, APPROVED, DENIED; table in center; buttons below.
+### SWHJ9-R-2366 · Show the pie chart panel [SWHJ9-R-2366]
 
-### SWHJ9-R-2366 · Screen LDG-L5-1-005: , when the pie chart panel is built
+#### SWHJ9-R-2366.02 · Top area
+- **SWHJ9-C-4356** (e2e, approved, v1) Pie top area
+  - Step 1: Pie start 1/1/2001, end 12/31/2002
+  - Step 2: Show panel
+  - Expected: Fields show those dates; labels and 'Get Data' button in top area.
 
-#### SWHJ9-R-2366.01 · LDG-L5-1-005 behaviour observed
-- **SWHJ9-C-0494** (e2e, approved, v1) Pie chart panel layout
-  - Step 1: Open the pie chart panel
-  - Expected: PieChart.description and Chart.from labels, start date field, end date field and submit.
+#### SWHJ9-R-2366.03 · Chart in the centre
+- **SWHJ9-C-4357** (e2e, approved, v1) Pie in centre
+  - Step 1: Show pie panel
+  - Expected: Pie chart fills centre.
 
-### SWHJ9-R-2367 · Behaviour LDG-L5-1-006: , when the pie chart submit button is
+### SWHJ9-R-2367 · Pie chart submit applies the dates [SWHJ9-R-2367]
 
-#### SWHJ9-R-2367.01 · LDG-L5-1-006 behaviour observed
-- **SWHJ9-C-0495** (e2e, approved, v1) Pie submit updates dates
-  - Step 1: Enter valid dates
+#### SWHJ9-R-2367.02 · Dates taken from fields
+- **SWHJ9-C-4358** (e2e, approved, v1) Pie dates from fields
+  - Step 1: Type 01/01/2001 and 12/31/2001
   - Step 2: Click submit
-  - Expected: Model dates updated from the fields.
+  - Expected: Pie chart uses those dates.
 
 ### SWHJ9-R-2368 · Screen LDG-L6-1-001: , when the bar chart panel is constructed
 
@@ -1750,19 +2404,17 @@ _No test case._
   - Step 1: Construct the approve panel with a model
   - Expected: Model kept, then UI built.
 
-### SWHJ9-R-2370 · Screen LDG-L6-1-003: , when the pie chart panel is constructed
+### SWHJ9-R-2371 · Admin client tabs and window layout [SWHJ9-R-2371]
 
-#### SWHJ9-R-2370.01 · LDG-L6-1-003 behaviour observed
-- **SWHJ9-C-0496** (unit, approved, v1) Pie panel construction
-  - Step 1: Construct the pie panel
-  - Expected: Decimal format with 2 fraction digits; model kept; UI built.
+#### SWHJ9-R-2371.02 · Initial window
+- **SWHJ9-C-4359** (e2e, approved, v1) Initial window
+  - Step 1: Start client
+  - Expected: Menu bar and toolbar at top; two orders tabs centre; status bar bottom; sales tabs not shown.
 
-### SWHJ9-R-2371 · Screen LDG-L7-1-001: , when the admin client UI is created
-
-#### SWHJ9-R-2371.01 · LDG-L7-1-001 behaviour observed
-- **SWHJ9-C-0497** (e2e, approved, v1) Client UI tabs
-  - Step 1: Start the client
-  - Expected: Orders tabbed pane with tabs titled OrdersViewPanel.title and OrdersApprovePanel.title.
+#### SWHJ9-R-2371.03 · Sales tabs titles
+- **SWHJ9-C-4360** (e2e, approved, v1) Sales tab titles
+  - Step 1: Choose Sales
+  - Expected: Tabs titled 'Pie Chart' and 'Bar Chart'.
 
 ### SWHJ9-R-2372 · Behaviour LDG-L7-1-003: obtain the purchase order local home from javacomp/env/ejb/PurchaseOrder
 
@@ -1781,7 +2433,7 @@ _No test case._
 ### SWHJ9-R-2374 · Behaviour LDG-L7-1-005: , when the facade bean is created, look
 
 #### SWHJ9-R-2374.01 · LDG-L7-1-005 behaviour observed
-- **SWHJ9-C-0498** (integration, approved, v1) Facade bean creation
+- **SWHJ9-C-0498** (integration, suspect, v1) Facade bean creation
   - Step 1: Create the facade bean
   - Expected: Purchase order home and process manager home looked up, a process manager created and cached.
 
@@ -1792,26 +2444,17 @@ _No test case._
   - Step 1: Construct the delegate
   - Expected: Facade located at java:comp/env/ejb/OPCAdminFacadeRemote.
 
-### SWHJ9-R-2376 · Behaviour LDG-L8-1-002: , on construction of the admin business delegate
+### SWHJ9-R-2378 · Admin client window on start [SWHJ9-R-2378]
 
-#### SWHJ9-R-2376.01 · LDG-L8-1-002 behaviour observed
-- **SWHJ9-C-0499** (integration, approved, v1) Delegate construction
-  - Step 1: Construct the delegate
-  - Expected: Remote home looked up and facade created.
+#### SWHJ9-R-2378.02 · Start
+- **SWHJ9-C-4361** (e2e, approved, v1) Client start
+  - Step 1: Start client
+  - Expected: Window titled 'Pet Store Administration', 640 by 480; first data retrieval started.
 
-### SWHJ9-R-2377 · Behaviour LDG-L8-1-003: return the orders of the requested status from
-
-#### SWHJ9-R-2377.01 · LDG-L8-1-003 behaviour observed
-- **SWHJ9-C-0500** (integration, approved, v1) Delegate orders by status
-  - Step 1: Request orders of a status through the delegate
-  - Expected: Orders of that status returned from the facade.
-
-### SWHJ9-R-2378 · Screen LDG-L8-1-006: , on constructing the admin client, show a
-
-#### SWHJ9-R-2378.01 · LDG-L8-1-006 behaviour observed
-- **SWHJ9-C-0501** (e2e, approved, v1) Client window
-  - Step 1: Start the client with four arguments
-  - Expected: Window titled PetStore.title, 640x480, exits on close.
+#### SWHJ9-R-2378.03 · Close
+- **SWHJ9-C-4362** (e2e, approved, v1) Close window
+  - Step 1: Close window
+  - Expected: Application ends.
 
 ### SWHJ9-R-2379 · Behaviour LDG-L9-1-003: return null WHEN a node has no first
 
@@ -1820,12 +2463,22 @@ _No test case._
   - Step 1: Read value of a node with and without a first child
   - Expected: null when no first child; otherwise the child's value.
 
-### SWHJ9-R-2380 · Behaviour LDG-L9-1-004: parse a date as month/day/year split on /
+### SWHJ9-R-2380 · Validate dates as month/day/year [SWHJ9-R-2380]
 
-#### SWHJ9-R-2380.01 · LDG-L9-1-004 behaviour observed
-- **SWHJ9-C-0502** (unit, approved, v1) Date string parsing
-  - Step 1: Parse '03/15/2002'
-  - Expected: Date built with year-1900 and month-1.
+#### SWHJ9-R-2380.02 · Valid date
+- **SWHJ9-C-4363** (unit, approved, v1) Valid date text
+  - Step 1: Read '12/31/2002'
+  - Expected: December 31, 2002.
+
+#### SWHJ9-R-2380.03 · Missing part
+- **SWHJ9-C-4364** (unit, approved, v1) Missing part
+  - Step 1: Read '12/31'
+  - Expected: Clear validation error.
+
+#### SWHJ9-R-2380.04 · No value
+- **SWHJ9-C-4365** (unit, approved, v1) No value
+  - Step 1: Read no date text
+  - Expected: Clear validation error; nothing crashes.
 
 ### SWHJ9-R-2381 · Behaviour LDG-L9-1-005: , WHEN the admin client is started with
 
@@ -1834,103 +2487,229 @@ _No test case._
   - Step 1: Start the client with 3 arguments
   - Expected: Prints 'Usage: java PetStoreAdminClient <class name for petstore proxy> <hostname> <port> <session id>' and exits with code 1.
 
-### SWHJ9-R-3032 · Behaviour ADM-ORDADM-REQ-0007: provide the admin client in English (default) and
+### SWHJ9-R-3032 · Translate statuses and categories [SWHJ9-R-3032]
 
-#### SWHJ9-R-3032.01 · ADM-ORDADM-REQ-0007 behaviour observed
-- **SWHJ9-C-0503** (e2e, approved, v1) Client languages
-  - Step 1: Start in English then German
-  - Expected: English default and German offered; German statuses not localized (APPROVED=Angenommen, DENIED=Abgel...).
+#### SWHJ9-R-3032.02 · German statuses
+- **SWHJ9-C-4366** (e2e, approved, v1) German statuses
+  - Step 1: Client in German
+  - Step 2: Show order statuses
+  - Expected: Angenommen, Abgelehnt, Offen, Erledigt for Approved, Denied, Pending, Completed.
 
-### SWHJ9-R-3033 · Behaviour LDG-L0-1-006: GIVEN a POST WHEN the currentScreen parameter is
+#### SWHJ9-R-3032.03 · German categories
+- **SWHJ9-C-4367** (e2e, approved, v1) German categories
+  - Step 1: Client in German
+  - Step 2: Show categories
+  - Expected: Katzen, Vögel, Reptilien, Fische, Hunde for Cats, Birds, Reptiles, Fish, Dogs.
 
-#### SWHJ9-R-3033.01 · LDG-L0-1-006 behaviour observed
-- **SWHJ9-C-0504** (integration, approved, v1) POST without currentScreen
-  - Step 1: POST to AdminRequestProcessor with no currentScreen
-  - Expected: Returns with no response content.
+#### SWHJ9-R-3032.04 · English
+- **SWHJ9-C-4368** (e2e, approved, v1) English statuses and categories
+  - Step 1: Client in English
+  - Expected: Approved, Denied, Pending, Completed, Cats, Birds, Reptiles, Fish, Dogs.
 
-### SWHJ9-R-3034 · Behaviour LDG-L0-10-001: provide the order-processing admin facade as a stateless
+### SWHJ9-R-3033 · Handle the admin launcher request [SWHJ9-R-3033]
 
-#### SWHJ9-R-3034.01 · LDG-L0-10-001 behaviour observed
-- **SWHJ9-C-0505** (integration, approved, v1) Facade bean packaging
-  - Step 1: Read the descriptor
-  - Expected: Stateless, container-managed transactions, remote home and remote interface.
+#### SWHJ9-R-3033.02 · No choice
+- **SWHJ9-C-4369** (integration, approved, v1) POST without screen choice
+  - Step 1: POST without screen choice
+  - Expected: Response has no content.
 
-### SWHJ9-R-3035 · Behaviour LDG-L0-11-016: allow all methods (*) of the OPC admin
+#### SWHJ9-R-3033.03 · Logout
+- **SWHJ9-C-4370** (integration, approved, v1) Logout choice
+  - Step 1: POST screen choice ' logout ' with spaces
+  - Expected: User sent to logout page; no further output.
 
-#### SWHJ9-R-3035.01 · LDG-L0-11-016 behaviour observed
-- **SWHJ9-C-0506** (integration, approved, v1) Unchecked method permissions
-  - Step 1: Call facade and MDB methods as any caller
-  - Expected: All methods (*) allowed with no role.
+#### SWHJ9-R-3033.04 · Order management
+- **SWHJ9-C-4371** (integration, approved, v1) Order management choice
+  - Step 1: POST order management choice
+  - Expected: Response is launch file with content type application/x-java-jnlp-file.
 
-### SWHJ9-R-3036 · Behaviour LDG-L0-3-025: , GIVEN the model view mode is null
+#### SWHJ9-R-3033.05 · Other choice
+- **SWHJ9-C-4372** (integration, approved, v1) Unknown choice
+  - Step 1: POST unknown screen choice
+  - Expected: Nothing forwarded; no content written.
 
-#### SWHJ9-R-3036.01 · LDG-L0-3-025 behaviour observed
-- **SWHJ9-C-0507** (unit, approved, v1) Null view mode
-  - Step 1: Use a model with null view mode
+### SWHJ9-R-3035 · Restrict admin order operations [SWHJ9-R-3035]
+
+#### SWHJ9-R-3035.02 · Administrator
+- **SWHJ9-C-4373** (integration, approved, v1) Administrator calls order operation
+  - Step 1: Signed in with administrator role
+  - Step 2: Call admin order operation
+  - Expected: Operation runs.
+
+#### SWHJ9-R-3035.03 · Other user
+- **SWHJ9-C-4374** (integration, approved, v1) Other user refused
+  - Step 1: User without administrator role, and not signed in
+  - Step 2: Call operation
+  - Expected: Refused (403 and 401).
+
+#### SWHJ9-R-3035.04 · Untrusted message
+- **SWHJ9-C-4375** (integration, approved, v1) Untrusted message refused
+  - Step 1: Message from sender that is not trusted internal sender reaches handler
+  - Expected: Refused.
+
+### SWHJ9-R-3036 · Default to the top level view [SWHJ9-R-3036]
+
+#### SWHJ9-R-3036.02 · No view mode
+- **SWHJ9-C-4376** (unit, approved, v1) No view mode
+  - Step 1: Chart view mode not set
+  - Step 2: Request data
   - Expected: Top level view used.
 
-### SWHJ9-R-3037 · Behaviour LDG-L0-4-003: disable the refresh, about and exit actions WHEN
+### SWHJ9-R-3037 · Disable and enable client actions [SWHJ9-R-3037]
 
-#### SWHJ9-R-3037.01 · LDG-L0-4-003 behaviour observed
-- **SWHJ9-C-0508** (unit, approved, v1) Disable actions
-  - Step 1: Fire disable-actions
-  - Expected: Refresh, about and exit actions disabled.
+#### SWHJ9-R-3037.02 · Disable
+- **SWHJ9-C-4377** (e2e, approved, v1) Disable actions
+  - Step 1: Request starts
+  - Step 2: Disable actions
+  - Expected: Refresh, About, Exit cannot be used.
 
-### SWHJ9-R-3038 · Behaviour LDG-L0-5-020: , WHEN the header renderer is invoked for
+#### SWHJ9-R-3037.03 · Enable
+- **SWHJ9-C-4378** (e2e, approved, v1) Enable actions
+  - Step 1: Actions disabled
+  - Step 2: Enable
+  - Expected: Refresh, About, Exit usable again.
 
-#### SWHJ9-R-3038.01 · LDG-L0-5-020 behaviour observed
-- **SWHJ9-C-0509** (e2e, approved, v1) Sort arrow icons
-  - Step 1: Sort a column ascending then descending
-  - Expected: /resources/arrowDown.gif when ascending, /resources/arrowUp.gif when descending.
+#### SWHJ9-R-3037.04 · Unrelated change
+- **SWHJ9-C-4379** (e2e, approved, v1) Unrelated change
+  - Step 1: Other value changes
+  - Step 2: Announce change
+  - Expected: No action changes.
 
 ### SWHJ9-R-3039 · Behaviour LDG-L0-6-006: serve the admin request processor at /AdminRequestProcessor and
 
 #### SWHJ9-R-3039.01 · LDG-L0-6-006 behaviour observed
-- **SWHJ9-C-0510** (integration, approved, v1) AdminRequestProcessor restricted
+- **SWHJ9-C-0510** (integration, suspect, v1) AdminRequestProcessor restricted
   - Step 1: GET and POST /AdminRequestProcessor without and with role administrator
   - Expected: Refused without the role; allowed with it.
 
-### SWHJ9-R-3040 · Behaviour LDG-L1-1-004: return null for any cell when orders is
+### SWHJ9-R-3040 · Values of the non-pending orders table [SWHJ9-R-3040]
 
-#### SWHJ9-R-3040.01 · LDG-L1-1-004 behaviour observed
-- **SWHJ9-C-0511** (unit, approved, v1) Cell with null orders
-  - Step 1: Read column 0 with orders null
-  - Expected: null for any cell.
+#### SWHJ9-R-3040.02 · Known column
+- **SWHJ9-C-4380** (unit, approved, v1) Known column
+  - Step 1: Order id 7
+  - Step 2: Read column 0 of its row
+  - Expected: 7.
 
-### SWHJ9-R-3041 · Behaviour LDG-L1-2-016: request revenue with type REVENUE and include Category
+#### SWHJ9-R-3040.03 · Non-numeric id
+- **SWHJ9-C-4381** (unit, approved, v1) Non-numeric id
+  - Step 1: Order id not numeric
+  - Step 2: Read column 0
+  - Expected: -1.
 
-#### SWHJ9-R-3041.01 · LDG-L1-2-016 behaviour observed
-- **SWHJ9-C-0512** (integration, approved, v1) Revenue request entries
-  - Step 1: Build a REVENUE request with null name and negative revenue entries
-  - Expected: Type REVENUE; Category or Item entries only when name non-null and revenue >= 0.
+#### SWHJ9-R-3040.04 · No orders
+- **SWHJ9-C-4382** (unit, approved, v1) No orders cell read
+  - Step 1: No orders
+  - Step 2: Read any cell
+  - Expected: No value returned.
 
-### SWHJ9-R-3042 · Behaviour LDG-L1-4-018: , WHEN attached to a table, disable column
+#### SWHJ9-R-3040.05 · Row out of range
+- **SWHJ9-C-4383** (unit, approved, v1) Row out of range
+  - Step 1: Three orders
+  - Step 2: Read row 10; update row 10
+  - Expected: Read returns no value; update ignored; nothing fails.
 
-#### SWHJ9-R-3042.01 · LDG-L1-4-018 behaviour observed
-- **SWHJ9-C-0513** (unit, approved, v1) Sorter attached to table
-  - Step 1: Attach the sorter to a table
-  - Expected: Column selection disabled, header click listener added, default renderer set (createDefaultRenderer not defined here).
+#### SWHJ9-R-3040.06 · Unknown column
+- **SWHJ9-C-4384** (unit, approved, v1) Unknown column read
+  - Step 1: Read column 9
+  - Expected: Error output starts "This shouldn't happen: ("; no value returned.
 
-### SWHJ9-R-3043 · Behaviour LDG-L10-1-008: , for each Order element in an update
+### SWHJ9-R-3041 · Read revenue from the store server [SWHJ9-R-3041]
 
-#### SWHJ9-R-3043.01 · LDG-L10-1-008 behaviour observed
-- **SWHJ9-C-0514** (integration, approved, v1) Update success reply
-  - Step 1: Send an update with Order elements
-  - Expected: Each changed order sent for approval; reply Type UPDATEORDERS, Status SUCCESS, </Response>.
+#### SWHJ9-R-3041.02 · Valid entries
+- **SWHJ9-C-4385** (unit, approved, v1) Valid revenue entries
+  - Step 1: Reply with named entry revenue 12.5
+  - Step 2: Read revenue
+  - Expected: Entry in result.
 
-### SWHJ9-R-3044 · Behaviour LDG-L2-1-002: set the left inset to the widest label
+#### SWHJ9-R-3041.03 · Unreadable revenue
+- **SWHJ9-C-4386** (unit, approved, v1) Unreadable revenue
+  - Step 1: Entry revenue not a number
+  - Expected: Entry left out.
 
-#### SWHJ9-R-3044.01 · LDG-L2-1-002 behaviour observed
-- **SWHJ9-C-0515** (unit, approved, v1) Bar chart insets
-  - Step 1: Compute layout values
-  - Expected: Left inset widest label + 2*EMPTY_SPACE + TIC_LEN; top inset font height + 2*EMPTY_SPACE + TIC_LEN; bar width from panel width.
+#### SWHJ9-R-3041.04 · Missing name
+- **SWHJ9-C-4387** (unit, approved, v1) Missing name
+  - Step 1: Entry without name
+  - Expected: Entry left out.
 
-### SWHJ9-R-3045 · Behaviour LDG-L2-1-004: , GIVEN keys are null, return without recalculating
+#### SWHJ9-R-3041.05 · Failed request
+- **SWHJ9-C-4388** (integration, approved, v1) Revenue request fails
+  - Step 1: Store server unreachable
+  - Step 2: Request revenue
+  - Expected: Clear error to user; cause logged; client keeps running.
 
-#### SWHJ9-R-3045.01 · LDG-L2-1-004 behaviour observed
-- **SWHJ9-C-0516** (unit, approved, v1) Totals with null keys
-  - Step 1: Recalculate with null keys
-  - Expected: Returns without recalculating; previous totals kept.
+### SWHJ9-R-3043 · Process an order update request [SWHJ9-R-3043]
+
+#### SWHJ9-R-3043.02 · Valid update
+- **SWHJ9-C-4389** (integration, approved, v1) Valid update
+  - Step 1: Update with one complete order
+  - Step 2: Process
+  - Expected: Reply holds <Type>UPDATEORDERS</Type> and <Status>SUCCESS</Status>.
+
+#### SWHJ9-R-3043.03 · Missing status
+- **SWHJ9-C-4390** (integration, approved, v1) Missing OrderStatus
+  - Step 1: Order without OrderStatus
+  - Step 2: Process
+  - Expected: Order not approved; reply names it as error; no crash.
+
+#### SWHJ9-R-3043.04 · Nothing valid
+- **SWHJ9-C-4391** (integration, approved, v1) Nothing valid
+  - Step 1: Update with no valid orders
+  - Expected: No approval submitted; reply says nothing updated.
+
+#### SWHJ9-R-3043.05 · Back end failure
+- **SWHJ9-C-4392** (integration, approved, v1) Back end failure
+  - Step 1: Back end fails with message M
+  - Step 2: Process update
+  - Expected: Reply '<Error>Exception while processing : ' M '. Please try again</Error>' then '</Response>'.
+
+### SWHJ9-R-3044 · Bar chart margins and bar width [SWHJ9-R-3044]
+
+#### SWHJ9-R-3044.02 · Margins
+- **SWHJ9-C-4680** (unit, approved, v1) Bar chart left and top margins follow the stated sums
+  - Preconditions: The bar chart is drawn for a panel of known width and height (for example 600 x 400) with three categories whose order counts are 2, 5 and 10.
+  - Step 1: Draw the bar chart with these counts.
+  - Step 2: Read the left margin and the top margin the drawing uses (the x position of the first bar's axis origin and the y position of the top of the plot area).
+  - Step 3: Calculate the expected left and top margins from the sums stated in requirement SWHJ9-R-3044 for this panel size and these counts.
+  - Step 4: Repeat with counts 20, 50 and 100 and compare.
+  - Expected: In both runs the left margin and the top margin equal the values calculated from the sums stated in SWHJ9-R-3044, to the pixel. Open point for the reviewer: the scenario says 'the stated sums' without giving the formulas, so the Business Owner must confirm them (and whether they depend on label width or the maximum count) before approval.
+- **SWHJ9-C-4681** (e2e, approved, v1) Order-count chart shows axis labels and bars inside the margins
+  - Preconditions: Signed in as an administrator; the order statistics page has orders in several categories so the bar chart has data.
+  - Step 1: Open the order statistics page with the bar chart.
+  - Step 2: Look at the left edge and top edge of the chart.
+  - Step 3: Check that the axis labels and the tallest bar are fully visible and not cut off.
+  - Expected: The axis labels at the left and the top of the tallest bar are fully visible, with the left and top margins leaving space for them, and no bar or label is clipped.
+
+#### SWHJ9-R-3044.03 · No keys
+- **SWHJ9-C-4393** (unit, approved, v1) Chart with no keys
+  - Step 1: No keys
+  - Step 2: Draw
+  - Expected: No bars; axis labels read '0.0'.
+
+#### SWHJ9-R-3044.04 · Narrow panel
+- **SWHJ9-C-4394** (unit, approved, v1) Narrow panel
+  - Step 1: Panel narrower than twice left margin
+  - Step 2: Draw
+  - Expected: Bar width not negative; nothing invalid drawn.
+
+#### SWHJ9-R-3044.05 · All counts zero
+- **SWHJ9-C-4395** (unit, approved, v1) All counts zero
+  - Step 1: Every category 0 orders
+  - Step 2: Draw
+  - Expected: Maximum 0; interval 0; labels '0.0'.
+
+### SWHJ9-R-3045 · Chart totals [SWHJ9-R-3045]
+
+#### SWHJ9-R-3045.02 · No keys
+- **SWHJ9-C-4396** (unit, approved, v1) Totals no keys
+  - Step 1: Totals 100 revenue and 5 orders; no sales data
+  - Step 2: Calculate
+  - Expected: Totals stay 100 and 5.
+
+#### SWHJ9-R-3045.03 · With keys
+- **SWHJ9-C-4397** (unit, approved, v1) Totals with keys
+  - Step 1: Two keys revenue 10 and 20
+  - Step 2: Calculate
+  - Expected: Total revenue 30, recomputed from 0.
 
 ### SWHJ9-R-3046 · Behaviour LDG-L2-1-016: post an ORDERS sales request and read Category
 
@@ -1939,19 +2718,54 @@ _No test case._
   - Step 1: Post ORDERS with null then non-null category
   - Expected: Category elements read when null, Item elements otherwise, keyed by name attribute.
 
-### SWHJ9-R-3047 · Screen LDG-L2-2-001: present the orders approval table as sortable by
+### SWHJ9-R-3047 · Orders approval table behaviour [SWHJ9-R-3047]
 
-#### SWHJ9-R-3047.01 · LDG-L2-2-001 behaviour observed
-- **SWHJ9-C-0518** (e2e, approved, v1) Approval table setup
-  - Step 1: Open the approval table
-  - Expected: Sortable by header click, columns not reorderable, row selection, etched border, status renderer applied.
+#### SWHJ9-R-3047.02 · Sorting
+- **SWHJ9-C-4398** (e2e, approved, v1) Approval table sorting
+  - Step 1: Click a header
+  - Expected: Rows sorted by that column.
 
-### SWHJ9-R-3048 · Behaviour LDG-L3-1-004: draw nothing and show no message when the
+#### SWHJ9-R-3047.03 · Column order fixed
+- **SWHJ9-C-4399** (e2e, approved, v1) Approval column order fixed
+  - Step 1: Drag a header
+  - Expected: Columns do not move.
 
-#### SWHJ9-R-3048.01 · LDG-L3-1-004 behaviour observed
-- **SWHJ9-C-0519** (e2e, approved, v1) Bar chart with null keys
-  - Step 1: Draw the chart with null keys
-  - Expected: Nothing drawn and no message.
+#### SWHJ9-R-3047.04 · Unknown status
+- **SWHJ9-C-4400** (e2e, approved, v1) Unknown status rendering
+  - Step 1: Status other than three known
+  - Step 2: Draw cell
+  - Expected: Default rendering used.
+
+#### SWHJ9-R-3047.05 · Other columns
+- **SWHJ9-C-4401** (e2e, approved, v1) Other columns uncoloured
+  - Step 1: Draw cells of non-status column
+  - Expected: No status colouring applied.
+
+### SWHJ9-R-3048 · Draw the bar chart bars [SWHJ9-R-3048]
+
+#### SWHJ9-R-3048.02 · No keys draws nothing
+- **SWHJ9-C-4402** (unit, approved, v1) No keys draws nothing
+  - Step 1: Bar chart model without keys
+  - Step 2: Draw
+  - Expected: Nothing drawn; no message.
+
+#### SWHJ9-R-3048.03 · Bars positioned by value
+- **SWHJ9-C-4403** (unit, approved, v1) Bars positioned by value
+  - Step 1: Three keys, positive maximum
+  - Step 2: Draw
+  - Expected: Each bar's top = max height minus bar height plus top inset; each starts one bar width after previous; whole-number sizes.
+
+#### SWHJ9-R-3048.04 · Zero maximum value
+- **SWHJ9-C-4404** (unit, approved, v1) Zero maximum value
+  - Step 1: All order counts zero
+  - Step 2: Draw
+  - Expected: Every bar zero height; no failure or invalid shapes.
+
+#### SWHJ9-R-3048.05 · More keys than colours
+- **SWHJ9-C-4405** (unit, approved, v1) More keys than colours
+  - Step 1: Keys exceed colour list
+  - Step 2: Draw
+  - Expected: Bar colours repeat from start of list in order.
 
 ### SWHJ9-R-3049 · Behaviour LDG-L3-1-009: WHEN committing the approve table THEN the system
 
@@ -1960,37 +2774,126 @@ _No test case._
   - Step 1: Commit with APPROVED, DENIED and PENDING rows
   - Expected: APPROVED rows collected as approved, DENIED as denied, others ignored.
 
-### SWHJ9-R-3050 · Screen LDG-L4-1-010: , WHEN the toolbar is created, show orders
+### SWHJ9-R-3050 · Show the toolbar buttons [SWHJ9-R-3050]
 
-#### SWHJ9-R-3050.01 · LDG-L4-1-010 behaviour observed
-- **SWHJ9-C-0521** (e2e, approved, v1) Toolbar
-  - Step 1: Open the toolbar
-  - Expected: Orders and sales toggle buttons in a mutually exclusive group, icon only, tooltips, then a separator.
+#### SWHJ9-R-3050.02 · Initial toolbar state
+- **SWHJ9-C-4406** (e2e, approved, v1) Initial toolbar state
+  - Step 1: Start client
+  - Step 2: Show toolbar
+  - Expected: Orders button selected; Sales not; icons only; separator follows.
 
-### SWHJ9-R-3051 · Behaviour LDG-L7-1-008: , when chart info is requested, get purchase
+#### SWHJ9-R-3050.03 · Exclusive selection
+- **SWHJ9-C-4407** (e2e, approved, v1) Exclusive selection
+  - Step 1: Orders selected
+  - Step 2: Select Sales
+  - Expected: Sales selected; Orders not.
 
-#### SWHJ9-R-3051.01 · LDG-L7-1-008 behaviour observed
-- **SWHJ9-C-0522** (integration, approved, v1) Chart info from purchase orders
-  - Step 1: Request chart info for a date range
-  - Expected: Purchase orders in the range from the finder iterated.
+#### SWHJ9-R-3050.04 · Tooltips on buttons
+- **SWHJ9-C-4408** (e2e, approved, v1) Button tooltips
+  - Step 1: Rest pointer on Refresh
+  - Expected: Tooltip shows Refresh action's short description.
 
-### SWHJ9-R-3052 · Behaviour LDG-L7-1-009: , GIVEN request is not REVENUE and category
+### SWHJ9-R-3051 · Compute revenue for chart requests [SWHJ9-R-3051]
 
-#### SWHJ9-R-3052.01 · LDG-L7-1-009 behaviour observed
-- **SWHJ9-C-0523** (integration, approved, v1) Order quantity per category
-  - Step 1: Request ORDERS with null category and with a category
-  - Expected: Quantities summed per category id; with a category, only line items of that category counted.
+#### SWHJ9-R-3051.02 · Revenue per category
+- **SWHJ9-C-4409** (integration, approved, v1) Revenue per category
+  - Step 1: Orders with line items in two categories, no category requested
+  - Step 2: Request revenue
+  - Expected: One total per category, each exact sum of quantity times unit price rounded to minor unit.
 
-### SWHJ9-R-3053 · Behaviour LDG-L8-1-004: convert an order approval update to XML and
+#### SWHJ9-R-3051.03 · Revenue per item of a category
+- **SWHJ9-C-4410** (integration, approved, v1) Revenue per item of category
+  - Step 1: Request revenue with category
+  - Expected: Only that category's line items counted; totals per item.
 
-#### SWHJ9-R-3053.01 · LDG-L8-1-004 behaviour observed
-- **SWHJ9-C-0524** (integration, approved, v1) Approval update sent asynchronously
-  - Step 1: Send an order approval update
-  - Expected: Converted to XML and sent as an asynchronous message.
+#### SWHJ9-R-3051.04 · No float drift
+- **SWHJ9-C-4411** (integration, approved, v1) No float drift
+  - Step 1: Line item qty 3 price 0.10
+  - Step 2: Request revenue
+  - Expected: Exactly 0.30.
 
-### SWHJ9-R-3054 · Behaviour LDG-L9-1-002: , WHEN the request equals REVENUE, emit one
+### SWHJ9-R-3052 · Compute order quantities and validate chart request type [SWHJ9-R-3052]
 
-#### SWHJ9-R-3054.01 · LDG-L9-1-002 behaviour observed
-- **SWHJ9-C-0525** (integration, approved, v1) REVENUE reply
-  - Step 1: Request REVENUE
-  - Expected: One element per entry with name attribute and float amount; <TotalSales> with the total.
+#### SWHJ9-R-3052.02 · Quantity per category
+- **SWHJ9-C-4412** (integration, approved, v1) Quantity per category
+  - Step 1: Orders in period, no category
+  - Step 2: Request quantity data
+  - Expected: Whole-number quantity totals per category.
+
+#### SWHJ9-R-3052.03 · Quantity per item
+- **SWHJ9-C-4413** (integration, approved, v1) Quantity per item
+  - Step 1: Category given
+  - Step 2: Request
+  - Expected: Only that category's line items counted; totals per item.
+
+#### SWHJ9-R-3052.04 · Lookup failure
+- **SWHJ9-C-4414** (integration, approved, v1) Lookup failure
+  - Step 1: PO lookup fails with message M
+  - Step 2: Request chart data
+  - Expected: Fails 'Unable to find PurchaseOrders in given period : M'.
+
+#### SWHJ9-R-3052.05 · Missing request type
+- **SWHJ9-C-4415** (integration, approved, v1) Missing request type
+  - Step 1: Chart request without type
+  - Expected: Rejected with clear error.
+
+#### SWHJ9-R-3052.06 · Unknown request type
+- **SWHJ9-C-4416** (integration, approved, v1) Unknown request type
+  - Step 1: Undefined type
+  - Expected: Rejected with clear error.
+
+### SWHJ9-R-3053 · Send order approval updates [SWHJ9-R-3053]
+
+#### SWHJ9-R-3053.02 · Update sent
+- **SWHJ9-C-4417** (integration, approved, v1) Update sent
+  - Step 1: Submit order approval update
+  - Expected: Converted to XML and sent as asynchronous message.
+
+#### SWHJ9-R-3053.03 · Sender cannot be found
+- **SWHJ9-C-4418** (integration, approved, v1) Sender cannot be found
+  - Step 1: Sender cannot be located
+  - Step 2: Submit
+  - Expected: Error details logged; admin error with original message.
+
+#### SWHJ9-R-3053.04 · Sender creation fails
+- **SWHJ9-C-4419** (integration, approved, v1) Sender creation fails
+  - Step 1: Creating sender fails
+  - Step 2: Submit
+  - Expected: Error details logged; admin error with original message.
+
+#### SWHJ9-R-3053.05 · XML conversion fails
+- **SWHJ9-C-4420** (integration, approved, v1) XML conversion fails
+  - Step 1: Conversion fails
+  - Step 2: Submit
+  - Expected: Error details logged; admin error with original message.
+
+### SWHJ9-R-3054 · Return chart information as XML [SWHJ9-R-3054]
+
+#### SWHJ9-R-3054.02 · Revenue response
+- **SWHJ9-C-4421** (integration, approved, v1) Revenue response
+  - Step 1: Revenue entries 10.5 and 4.5
+  - Step 2: Request REVENUE
+  - Expected: Two entries with amounts; TotalSales 15.0.
+
+#### SWHJ9-R-3054.03 · Orders response
+- **SWHJ9-C-4422** (integration, approved, v1) Orders response
+  - Step 1: Order entries 3 and 4
+  - Step 2: Request orders
+  - Expected: Two entries with whole-number quantities; TotalSales 7.
+
+#### SWHJ9-R-3054.04 · Special characters escaped
+- **SWHJ9-C-4423** (integration, approved, v1) Special characters escaped
+  - Step 1: Category contains <&>
+  - Step 2: Request
+  - Expected: Escaped in XML; document well formed.
+
+#### SWHJ9-R-3054.05 · Unknown request type
+- **SWHJ9-C-4424** (integration, approved, v1) Unknown request type
+  - Step 1: Type neither REVENUE nor orders
+  - Expected: Rejected with clear error.
+
+#### SWHJ9-R-3054.06 · Data service failure
+- **SWHJ9-C-4425** (integration, approved, v1) Data service failure
+  - Step 1: Admin data service fails
+  - Step 2: Request chart data
+  - Expected: Failure logged; caller receives clear error response.
