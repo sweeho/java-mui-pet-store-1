@@ -25,13 +25,10 @@
 - [ ] 2.22 Implement WAF-ACC-WF-0002: GIVEN a request at /updateaccount WHEN it is processed THEN the system SHALL run the
 - [ ] 2.23 Implement WAF-NAV-WF-0001: show the screen MAIN as the default screen, the screen SIGN_IN as the sign-in screen
 - [ ] 2.24 Implement WAF-SGN-WF-0001: GIVEN a sign-out request at /signout WHEN it is processed THEN the system SHALL run a
-- [ ] 2.25 Implement WAF-SGN-WF-0002: GIVEN a request at /verifysignin WHEN the sign-in handler returns result 1 THEN the
 
 ## 3. Account creation and update rules
 
 - [ ] 3.12 Implement LDG-L0-26-005: HTML-escape customer values when prefilling the form. The page SHALL apply no client-side
-- [ ] 3.13 Implement LDG-L0-36-005: GIVEN the cookie bp_signon is present and not equal to '' WHEN the sign-on page is
-- [ ] 3.14 Implement LDG-L0-39-005: GIVEN the cookie bp_signon is present and not equal to an empty string WHEN the sign-on
 - [ ] 3.15 Implement LDG-L0-53-008: time out supplier sessions after 54
 - [ ] 3.16 Implement LDG-L0-53-010: allow GET and POST to /RcvrRequestProcessor only for users in role administrator,
 - [ ] 3.17 Implement LDG-L0-66-021: represent the Active account status with the value
@@ -54,7 +51,6 @@
 - [ ] 3.78 Implement LDG-L9-3-002: GIVEN looking up the customer profile raises a not-found error WHEN sign-on is handled
 - [ ] 3.80 Implement PS-CUSTOMER-BUSI-0001: GIVEN an account already exists for the sign-on WHEN the failure is raised THEN the
 - [ ] 3.81 Implement PS-CUSTOMER-BUSI-0002: show the sign-on form signon to unauthenticated users and signon_error when sign-on
-- [ ] 3.82 Implement PS-SIGNON-SEC-0002: WHEN sign-on is required the system SHALL show the sign-on form screen signon.screen,
 
 ## 4. Access and transaction rules
 
@@ -64,9 +60,7 @@
 
 - [ ] 6.1 Implement LDG-L0-6-008: time out admin sessions after 54
 - [ ] 6.2 Implement LDG-L0-6-009: require the role administrator for GET or POST to /AdminRequestProcessor, with
-- [ ] 6.3 Implement LDG-L0-6-010: when authentication is required, use FORM login with /login.jsp, show failures at
 - [ ] 6.4 Implement LDG-L0-6-011: declare the security role
-- [ ] 6.5 Implement LDG-L0-7-002: post the submitted credentials to the container form-based login check using post.
 - [ ] 6.17 Implement LDG-L0-22-011: apply the sign-on filter to every request matching /*, after the encoding filter. GIVEN
 - [ ] 6.19 Implement LDG-L0-22-020: expire sessions after 15
 - [ ] 6.24 Implement LDG-L0-49-013: publish the account bean under ejb/petstore/customer/Account with no IOR security
@@ -74,7 +68,6 @@
 - [ ] 6.30 Implement LDG-L0-53-011: use form login with login page /login.jsp, error page /error.jsp and realm default.
 - [ ] 6.31 Implement LDG-L0-53-012: declare security role
 - [ ] 6.33 Implement LDG-L0-64-015: allow the listed ContactInfo methods to be called without a role restriction. The
-- [ ] 6.40 Implement LDG-L3-8-001: submit the sign-on form to the target
 - [ ] 6.48 Implement LDG-L7-5-016: do nothing extra when a Customer is removed, SHALL NOT reject removal, and SHALL NOT
 - [ ] 6.54 Implement WAF-ERR-REQ-0001: GIVEN a failed sign-in WHEN the sign-in exception is raised THEN the system SHALL show
 - [ ] 6.55 Implement WAF-NAV-REQ-0003: show the screens CREATE_ACCOUNT, ACCOUNT_CREATED and ACCOUNT_UPDATED at
@@ -106,13 +99,7 @@
 - [ ] 7.24 Implement LDG-L0-32-006: offer a language select with prompt わたしの PetStore は次の言語を希望します。 and choices 英語
 - [ ] 7.25 Implement LDG-L0-32-007: offer a MyList checkbox with text MyList 機能を有効にすることを希望します。 and an explanation, checked
 - [ ] 7.26 Implement LDG-L0-36-003: show on the Japanese sign-off page, in green, the message Java ペット屋さん デモ
-- [ ] 7.27 Implement LDG-L0-36-004: show the Japanese sign-on page with the title ログイン and the prompt お店に入りますか ?. The
-- [ ] 7.28 Implement LDG-L0-36-006: show a new-customer form with the text 新規にユーザ登録する場合はこちらに必要事項を入力してください。, labels ユーザ
-- [ ] 7.29 Implement LDG-L0-36-007: GIVEN sign-on failed WHEN the failure page is shown THEN the system SHALL show the
 - [ ] 7.30 Implement LDG-L0-39-003: display on the signed-out page You are signed out., Thank you for shopping. and You
-- [ ] 7.31 Implement LDG-L0-39-004: show a sign-on page titled Sign In that asks Are you a returning customer? and offers
-- [ ] 7.32 Implement LDG-L0-39-006: show a new-customer form posted to the account creation action with No. I would like to
-- [ ] 7.33 Implement LDG-L0-39-007: GIVEN sign-in fails WHEN the error page is shown THEN the system SHALL show the title
 - [ ] 7.34 Implement LDG-L0-41-004: show a form titled 顾客信息 that submits by POST to the create-customer action with hidden
 - [ ] 7.35 Implement LDG-L0-41-005: show city (default 南京市), address line 1 (default 秦怀小区 1234) and address line 2
 - [ ] 7.36 Implement LDG-L0-41-006: show a credit card section 信用卡信息 with a type select with options Java(TM) Card, Duke
@@ -126,25 +113,17 @@
 - [ ] 7.46 Implement LDG-L0-43-003: show a credit card section 信用卡信息 with a card type select labelled 信用卡种类, preselected
 - [ ] 7.47 Implement LDG-L0-43-004: show a summary section 概要信息 with the language select, labelled 我希望我的PetStore使用以下的语言：,
 - [ ] 7.48 Implement LDG-L0-47-002: show on the Chinese sign-off page the texts 谢谢光临PetStore！ and
-- [ ] 7.50 Implement LDG-L0-47-004: show a new-customer form, posted to the create-user action, with heading 首次光临请从这里登录进入,
-- [ ] 7.51 Implement LDG-L0-47-005: WHEN sign-on fails, show the heading 登录错误！, the texts 登录进入时发生错误！ and
-- [ ] 7.52 Implement LDG-L0-54-001: WHEN supplier login fails authentication, show the heading Login Error with the
 - [ ] 7.55 Implement LDG-L0-54-006: display a logout page titled and headed Java Pet Store - Supplier Home Page, WHEN
 - [ ] 7.56 Implement PS-CUSTOMER-SCRE-0001: provide a screen update_customer titled Update Account in en_US, 顧客情報を更新 in
 - [ ] 7.57 Implement PS-CUSTOMER-SCRE-0002: provide a screen create_customer titled Create Customer in en_US, Create Customer
 - [ ] 7.58 Implement PS-CUSTOMER-SCRE-0003: provide a screen customer titled Customer in en_US, 顧客情報 in ja_JP and 顾客信息 in
 - [ ] 7.59 Implement PS-CUSTOMER-SCRE-0004: provide a screen signoff titled Sign Off in en_US, Sign Off in ja_JP and 登出
 - [ ] 7.60 Implement PS-CUSTOMER-SCRE-0005: provide a screen signon_welcome titled Welcome in en_US, Welcome in ja_JP and
-- [ ] 7.61 Implement PS-CUSTOMER-SCRE-0006: provide a screen signon titled Sign On in en_US, Sign On in ja_JP and 登入 in
 - [ ] 7.62 Implement PS-CUSTOMER-SCRE-0007: provide a screen duplicate_account titled Duplicate Account in en_US, Duplicate
-- [ ] 7.63 Implement PS-CUSTOMER-SCRE-0008: provide a screen signon_create titled Create Sign On in en_US, Create Sign On in
-- [ ] 7.64 Implement PS-CUSTOMER-SCRE-0009: provide a screen signon_error titled Sign On Error in en_US, Sign On Error in
 - [ ] 7.65 Implement WAF-SCR-SCREEN-0009: provide the screen ACCOUNT_CREATED with the page title Account Created, composed from
 - [ ] 7.66 Implement WAF-SCR-SCREEN-0010: provide the screen ACCOUNT_UPDATED with the page title Account Updated, composed from
 - [ ] 7.67 Implement WAF-SCR-SCREEN-0011: provide the screen CREATE_ACCOUNT with the page title Create New Account, composed
 - [ ] 7.68 Implement WAF-SCR-SCREEN-0012: provide the screen EDIT_ACCOUNT with the page title Edit Account, composed from the
 - [ ] 7.69 Implement WAF-SCR-SCREEN-0021: provide the screen DUPLICATE_ACCOUNT with the page title Duplicate Account Error,
-- [ ] 7.70 Implement WAF-SCR-SCREEN-0022: provide the screen SIGN_IN with the page title Sign In, composed from the template
 - [ ] 7.71 Implement WAF-SCR-SCREEN-0023: provide the screen SIGN_IN_SUCCESS with the page title Welcome, composed from the
-- [ ] 7.72 Implement WAF-SCR-SCREEN-0024: provide the screen SIGN_IN_ERROR with the page title Sign In, composed from the
 - [ ] 7.73 Implement WAF-SCR-SCREEN-0025: provide the screen SIGN_OUT with the page title Sign Off, composed from the template

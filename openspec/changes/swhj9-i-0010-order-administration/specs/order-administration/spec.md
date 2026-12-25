@@ -57,41 +57,6 @@ ID: SWHJ9-R-3037.04
 - **WHEN** the change is announced
 - **THEN** no action changes
 
-### Requirement: Values of the non-pending orders table [SWHJ9-R-3040]
-ID: SWHJ9-R-3040
-Recovered from: LDG-L1-1-004
-WHEN there are no orders, the system SHALL return no value for any cell. Otherwise the system SHALL return, for column 0 the order id as a whole number (-1 if the id is not numeric), for column 1 the user id, for column 2 the date, for column 3 the amount as a decimal number and for column 4 the status. For any other column the system SHALL write a message beginning `This shouldn't happen: (` to the error output and return no value. WHEN the row mapping is not built or the row is out of range, reads SHALL return no value and updates SHALL be ignored, with no unhandled error.
-
-#### Scenario: Known column
-ID: SWHJ9-R-3040.02
-- **GIVEN** an order with id 7
-- **WHEN** column 0 of its row is read
-- **THEN** the value is 7
-
-#### Scenario: Non-numeric id
-ID: SWHJ9-R-3040.03
-- **GIVEN** an order whose id is not numeric
-- **WHEN** column 0 is read
-- **THEN** the value is -1
-
-#### Scenario: No orders
-ID: SWHJ9-R-3040.04
-- **GIVEN** no orders are held
-- **WHEN** any cell is read
-- **THEN** no value is returned
-
-#### Scenario: Row out of range
-ID: SWHJ9-R-3040.05
-- **GIVEN** three orders
-- **WHEN** row 10 is read or updated
-- **THEN** a read returns no value, an update is ignored and nothing fails
-
-#### Scenario: Unknown column
-ID: SWHJ9-R-3040.06
-- **GIVEN** orders are held
-- **WHEN** column 9 is read
-- **THEN** a message beginning `This shouldn't happen: (` is written to the error output and no value is returned
-
 ### Requirement: Process an order update request [SWHJ9-R-3043]
 ID: SWHJ9-R-3043
 Recovered from: LDG-L10-1-008
@@ -190,29 +155,6 @@ ID: SWHJ9-R-3047.05
 - **GIVEN** any column other than status
 - **WHEN** its cells are drawn
 - **THEN** no status colouring is applied
-
-### Requirement: Show the toolbar buttons [SWHJ9-R-3050]
-ID: SWHJ9-R-3050
-Recovered from: LDG-L4-1-010
-WHEN the admin client toolbar is shown, it SHALL contain an Orders toggle button and a Sales toggle button, of which at most one is selected at a time, showing only their icons with no text and with tooltips taken from their short descriptions. A separator SHALL follow them, and the Orders button SHALL be initially selected. After the separator the toolbar SHALL contain a Refresh button and an About button, each with a tooltip taken from its short description and each showing the action's long description in the status bar while the pointer is over it.
-
-#### Scenario: Initial toolbar state
-ID: SWHJ9-R-3050.02
-- **GIVEN** the admin client has just started
-- **WHEN** the toolbar is shown
-- **THEN** the Orders button is selected, the Sales button is not, both show icons only, and a separator follows them
-
-#### Scenario: Exclusive selection
-ID: SWHJ9-R-3050.03
-- **GIVEN** the Orders button is selected
-- **WHEN** the user selects the Sales button
-- **THEN** the Sales button is selected and the Orders button is not
-
-#### Scenario: Tooltips on buttons
-ID: SWHJ9-R-3050.04
-- **GIVEN** the toolbar is shown
-- **WHEN** the pointer rests on the Refresh button
-- **THEN** the tooltip shows the Refresh action's short description
 
 ### Requirement: Compute order quantities and validate chart request type [SWHJ9-R-3052]
 ID: SWHJ9-R-3052
@@ -412,35 +354,6 @@ ID: SWHJ9-R-0750.01
 - **WHEN** the administrator refreshes
 - **THEN** the outcome stated in the requirement holds: GIVEN uncommitted changes exist WHEN the administrator refreshes THEN the system SHALL warn `Data is not committed. Are you sure you want to refresh?` under the title `Warning`.
 
-### Requirement: Show the admin landing page [SWHJ9-R-0751]
-ID: SWHJ9-R-0751
-Recovered from: ADM-ORDADM-SCR-0001
-The system SHALL present an admin landing page titled `Java Pet Store Admin Page` with the heading `Java Pet Store Admin Page` and a link labelled `Click here to enter Admin` that leads an administrator to the admin request entry point.
-
-#### Scenario: Landing page content
-ID: SWHJ9-R-0751.02
-- **GIVEN** a visitor opens the admin landing page
-- **WHEN** the page is displayed
-- **THEN** the page title and heading read `Java Pet Store Admin Page` and a link labelled `Click here to enter Admin` is shown
-
-#### Scenario: Enter admin
-ID: SWHJ9-R-0751.03
-- **GIVEN** the landing page is displayed
-- **WHEN** the visitor follows the link `Click here to enter Admin`
-- **THEN** the visitor reaches the admin request entry point
-
-### Requirement: Screen ADM-ORDADM-SCR-0002: present the admin client with a window titled
-ID: SWHJ9-R-0752
-Recovered from: ADM-ORDADM-SCR-0002
-
-The system SHALL present the admin client with a window titled `Pet Store Administration`, a File menu with an Exit action (`Exit Pet Store Admin`), a View menu with Orders (`Show Orders Information`) and Sales (`Show Sales Information`) actions, a Refresh action (`Refresh Data`) and an About action (`About Pet Store Admin`); the About dialog is titled `About the Pet Store Admin Client` with the message `Swing/J2EE Pet Store Administration<br>Client App Demo`.
-
-#### Scenario: ADM-ORDADM-SCR-0002 behaviour observed
-ID: SWHJ9-R-0752.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL present the admin client with a window titled `Pet Store Administration`, a File menu with an Exit action (`Exit Pet Store Admin`), a View menu with Orders (`Show Orders Information`) and Sales (`Show Sales Information`) actions, a Refresh action (`Refresh Data`) and an About action (`About Pet Store Admin`); the About dialog is titled `About the Pet Store Admin Client` with the message `Swing/J2EE Pet Store Administration<br>Client App Demo`.
-
 ### Requirement: Screen ADM-ORDADM-SCR-0003: show an orders view titled View Non-Pending Orders
 ID: SWHJ9-R-0753
 Recovered from: ADM-ORDADM-SCR-0003
@@ -504,34 +417,6 @@ ID: SWHJ9-R-0768.03
 - **GIVEN** an order is created with a status text built at run time that reads `APPROVED`
 - **WHEN** the status is checked
 - **THEN** the status is accepted
-
-### Requirement: Show the admin information page [SWHJ9-R-0779]
-ID: SWHJ9-R-0779
-Recovered from: LDG-L0-6-015
-The system SHALL show an admin page titled `Java[tm] Pet Store Admin Page` with the heading `Java Pet Store Admin Page` and descriptive text on the Admin Client and Java WebStart, with a link to `http://java.sun.com/products/javawebstart/`, stating that the admin can get sales, revenue, orders by state and approve or deny pending orders.
-
-#### Scenario: Page content
-ID: SWHJ9-R-0779.02
-- **GIVEN** an administrator opens the admin page
-- **WHEN** the page is displayed
-- **THEN** the title and heading are shown and the text says the admin can get sales, revenue, orders by state and approve or deny pending orders
-
-#### Scenario: WebStart link
-ID: SWHJ9-R-0779.03
-- **GIVEN** the admin page is displayed
-- **WHEN** the administrator follows the Java WebStart link
-- **THEN** the administrator reaches `http://java.sun.com/products/javawebstart/`
-
-### Requirement: Show the landing page at the admin site root [SWHJ9-R-0780]
-ID: SWHJ9-R-0780
-Recovered from: LDG-L0-6-017
-WHEN a visitor opens the root of the admin site, the system SHALL show the admin landing page.
-
-#### Scenario: Open site root
-ID: SWHJ9-R-0780.02
-- **GIVEN** the admin site is running
-- **WHEN** a visitor opens its root address
-- **THEN** the admin landing page is shown and no not-found error occurs
 
 ### Requirement: Hold the details of an order unchanged [SWHJ9-R-0782]
 ID: SWHJ9-R-0782
@@ -629,30 +514,6 @@ ID: SWHJ9-R-0794.03
 - **GIVEN** the store server cannot be reached
 - **WHEN** orders are requested
 - **THEN** the user sees a clear error, the cause is logged and the application keeps running
-
-### Requirement: Behaviour LDG-L1-3-002: set the status bar message to the action's
-ID: SWHJ9-R-0796
-Recovered from: LDG-L1-3-002
-
-The system SHALL set the status bar message to the action's long description WHEN the mouse enters a button that has an action. GIVEN the source is not a button or its action is null WHEN the mouse enters THEN the system SHALL leave the status bar message unchanged.
-
-#### Scenario: LDG-L1-3-002 behaviour observed
-ID: SWHJ9-R-0796.01
-- **GIVEN** the source is not a button or its action is null
-- **WHEN** the mouse enters a button that has an action
-- **THEN** the outcome stated in the requirement holds: The system SHALL set the status bar message to the action's long description WHEN the mouse enters a button that has an action.
-
-### Requirement: Behaviour LDG-L1-3-003: set the status bar message to null WHEN
-ID: SWHJ9-R-0797
-Recovered from: LDG-L1-3-003
-
-The system SHALL set the status bar message to `null` WHEN the mouse exits any component.
-
-#### Scenario: LDG-L1-3-003 behaviour observed
-ID: SWHJ9-R-0797.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** the mouse exits any component.
-- **THEN** the outcome stated in the requirement holds: The system SHALL set the status bar message to `null` WHEN the mouse exits any component.
 
 ### Requirement: Show a tooltip for a pie chart slice [SWHJ9-R-0798]
 ID: SWHJ9-R-0798
@@ -803,40 +664,6 @@ ID: SWHJ9-R-0811.04
 - **WHEN** the user clicks a row
 - **THEN** the row is selected
 
-### Requirement: Show the About dialog [SWHJ9-R-0812]
-ID: SWHJ9-R-0812
-Recovered from: LDG-L2-2-007
-WHEN the user chooses About, the system SHALL show a modal dialog with the about title and the about message, centered relative to the application window. WHEN the dialog was shown before and the user chooses About again, the system SHALL show it again, centered relative to the window.
-
-#### Scenario: First time
-ID: SWHJ9-R-0812.02
-- **GIVEN** About has not been chosen yet
-- **WHEN** the user chooses About
-- **THEN** a modal dialog with the about title and message appears centered on the window
-
-#### Scenario: Second time
-ID: SWHJ9-R-0812.03
-- **GIVEN** the About dialog was shown and closed
-- **WHEN** the user chooses About again
-- **THEN** the dialog appears again centered on the window
-
-### Requirement: Reject an unreadable whole-number setting [SWHJ9-R-0814]
-ID: SWHJ9-R-0814
-Recovered from: LDG-L2-2-009
-WHEN a configured whole-number value cannot be read or is not a whole number, the system SHALL report a clear error (or an explicit 'no value') instead of using a substitute number, and SHALL record the failure in the log.
-
-#### Scenario: Value is not a number
-ID: SWHJ9-R-0814.02
-- **GIVEN** a setting whose value is 'abc' but a whole number is expected
-- **WHEN** the value is read
-- **THEN** a clear error is reported, the failure is logged and no substitute number is used
-
-#### Scenario: Value cannot be read
-ID: SWHJ9-R-0814.03
-- **GIVEN** a setting that cannot be read
-- **WHEN** the value is read
-- **THEN** a clear error or an explicit no-value result is returned and the failure is logged
-
 ### Requirement: Get orders of a status for an administrator [SWHJ9-R-0815]
 ID: SWHJ9-R-0815
 Recovered from: LDG-L2-7-006
@@ -853,29 +680,6 @@ ID: SWHJ9-R-0815.03
 - **GIVEN** the order lookup fails
 - **WHEN** the orders of a status are requested
 - **THEN** the caller receives the failure
-
-### Requirement: Show the menu bar [SWHJ9-R-0820]
-ID: SWHJ9-R-0820
-Recovered from: LDG-L3-1-016
-The system SHALL show a menu bar with a File menu, with its keyboard mnemonic, containing the Exit action with its keyboard mnemonic. The Orders menu item SHALL show a tooltip with the short description of the orders action. The Sales menu item SHALL show no tooltip.
-
-#### Scenario: File menu
-ID: SWHJ9-R-0820.02
-- **GIVEN** the admin client is open
-- **WHEN** the user opens the File menu
-- **THEN** it contains the Exit action with its mnemonic
-
-#### Scenario: Orders tooltip
-ID: SWHJ9-R-0820.03
-- **GIVEN** the admin client is open
-- **WHEN** the pointer rests on the Orders menu item
-- **THEN** a tooltip with the orders short description appears
-
-#### Scenario: Sales has no tooltip
-ID: SWHJ9-R-0820.04
-- **GIVEN** the admin client is open
-- **WHEN** the pointer rests on the Sales menu item
-- **THEN** no tooltip appears
 
 ### Requirement: Show the order approval buttons [SWHJ9-R-0823]
 ID: SWHJ9-R-0823
@@ -1048,17 +852,6 @@ ID: SWHJ9-R-0832.04
 - **WHEN** chart information is requested
 - **THEN** a clear validation error is returned and no chart data is fetched
 
-### Requirement: Show the landing page for a GET request [SWHJ9-R-2204]
-ID: SWHJ9-R-2204
-Recovered from: LDG-L0-1-005
-WHEN the admin request processor receives a GET request, the system SHALL show the admin landing page.
-
-#### Scenario: GET request
-ID: SWHJ9-R-2204.02
-- **GIVEN** an administrator is signed in
-- **WHEN** a GET request is sent to the admin request processor
-- **THEN** the admin landing page is shown
-
 ### Requirement: Administration operations are all or nothing [SWHJ9-R-2207]
 ID: SWHJ9-R-2207
 Recovered from: LDG-L0-12-001
@@ -1110,23 +903,6 @@ ID: SWHJ9-R-2223.04
 - **WHEN** its data changes
 - **THEN** the chart is redrawn with the new data
 
-### Requirement: Give new charts a grey background [SWHJ9-R-2230]
-ID: SWHJ9-R-2230
-Recovered from: LDG-L0-3-010
-The system SHALL give every newly created chart a background colour of RGB (196,194,195).
-
-#### Scenario: Pie chart background
-ID: SWHJ9-R-2230.02
-- **GIVEN** the admin client shows the sales tab
-- **WHEN** the pie chart is displayed
-- **THEN** its background colour is RGB (196,194,195)
-
-#### Scenario: Bar chart background
-ID: SWHJ9-R-2230.03
-- **GIVEN** the admin client shows the sales tab
-- **WHEN** the bar chart is displayed
-- **THEN** its background colour is RGB (196,194,195)
-
 ### Requirement: Behaviour LDG-L0-3-013: format order dates as MM/dd/yyyy
 ID: SWHJ9-R-2233
 Recovered from: LDG-L0-3-013
@@ -1167,17 +943,6 @@ ID: SWHJ9-R-2236.03
 - **GIVEN** no order data has been loaded
 - **WHEN** the table is shown
 - **THEN** 0 rows are shown
-
-### Requirement: Protect chart dates from outside changes [SWHJ9-R-2239]
-ID: SWHJ9-R-2239
-Recovered from: LDG-L0-3-020
-The system SHALL ensure that changing a start or end date obtained from a chart does not change the dates the chart holds.
-
-#### Scenario: Altered copy
-ID: SWHJ9-R-2239.02
-- **GIVEN** a chart with start date 1/1/2001
-- **WHEN** the start date is read and the read value is changed
-- **THEN** the chart still has start date 1/1/2001
 
 ### Requirement: Show new pie chart data [SWHJ9-R-2241]
 ID: SWHJ9-R-2241
@@ -1292,34 +1057,6 @@ ID: SWHJ9-R-2252.02
 - **WHEN** its revenue is read
 - **THEN** it is -1.0
 
-### Requirement: Show a neutral initial status message [SWHJ9-R-2258]
-ID: SWHJ9-R-2258
-Recovered from: LDG-L0-5-007
-The system SHALL, WHEN the status bar is created, show the neutral initial message `Ready` and not the debugging text `TEST`.
-
-#### Scenario: Initial status
-ID: SWHJ9-R-2258.02
-- **GIVEN** the admin client has just started
-- **WHEN** the status bar is first shown
-- **THEN** it shows Ready and not TEST
-
-### Requirement: Show status bar messages [SWHJ9-R-2259]
-ID: SWHJ9-R-2259
-Recovered from: LDG-L0-5-008
-The system SHALL, WHEN a status bar message is set, show a single space ` ` if the message is null and otherwise show the message, and then redraw the status bar.
-
-#### Scenario: Message set
-ID: SWHJ9-R-2259.02
-- **GIVEN** the status bar is shown
-- **WHEN** the message Updating data on the server... is set
-- **THEN** that text is shown
-
-#### Scenario: Null message
-ID: SWHJ9-R-2259.03
-- **GIVEN** the status bar shows a message
-- **WHEN** the message is set to null
-- **THEN** a single space is shown
-
 ### Requirement: Restrict the administration request entry point [SWHJ9-R-2274]
 ID: SWHJ9-R-2274
 Recovered from: LDG-L0-6-007
@@ -1342,23 +1079,6 @@ ID: SWHJ9-R-2274.04
 - **GIVEN** a signed-in user without the administrator role
 - **WHEN** the user calls the entry point
 - **THEN** the request is refused
-
-### Requirement: Launch and logout buttons on the landing page [SWHJ9-R-2277]
-ID: SWHJ9-R-2277
-Recovered from: LDG-L0-6-016
-The system SHALL show on the admin landing page a button labelled `Launch Rich Client` with the text `To launch the JAVA Web Start based Rich Client click here :`, which on submit sends the administration request to open the rich client order management, and a button labelled `logout` with the text `To logout of Pet Store Admin click here :`, which on submit sends the administration request to log out.
-
-#### Scenario: Launch
-ID: SWHJ9-R-2277.02
-- **GIVEN** the landing page is shown
-- **WHEN** the administrator submits Launch Rich Client
-- **THEN** the administration request for the order management screen is sent
-
-#### Scenario: Logout
-ID: SWHJ9-R-2277.03
-- **GIVEN** the landing page is shown
-- **WHEN** the administrator submits logout
-- **THEN** the administration request to log out is sent
 
 ### Requirement: Report admin facade failures with their message [SWHJ9-R-2281]
 ID: SWHJ9-R-2281
@@ -1479,51 +1199,6 @@ ID: SWHJ9-R-2299.04
 - **GIVEN** the localized texts cannot be read
 - **WHEN** a text is requested
 - **THEN** the failure is logged and the key itself is returned, with no error shown to the user
-
-### Requirement: Keep the Orders selection state in step [SWHJ9-R-2300]
-ID: SWHJ9-R-2300
-Recovered from: LDG-L1-3-004
-The system SHALL mark the Orders choice (menu item and toolbar button) as selected WHEN it becomes selected and as not selected WHEN it becomes deselected, so that every control offering Orders shows the same state.
-
-#### Scenario: Orders chosen
-ID: SWHJ9-R-2300.02
-- **GIVEN** the Orders menu item is not selected
-- **WHEN** the user selects it
-- **THEN** the Orders toolbar button also shows as selected
-
-#### Scenario: Orders deselected
-ID: SWHJ9-R-2300.03
-- **GIVEN** the Orders choice is selected
-- **WHEN** the sales view is chosen instead
-- **THEN** the Orders menu item and toolbar button both show as not selected
-
-### Requirement: Keep the Sales selection state in step [SWHJ9-R-2301]
-ID: SWHJ9-R-2301
-Recovered from: LDG-L1-3-005
-The system SHALL mark the Sales choice (menu item and toolbar button) as selected WHEN it becomes selected and as not selected WHEN it becomes deselected, so that every control offering Sales shows the same state.
-
-#### Scenario: Sales chosen
-ID: SWHJ9-R-2301.02
-- **GIVEN** the Sales menu item is not selected
-- **WHEN** the user selects it
-- **THEN** the Sales toolbar button also shows as selected
-
-#### Scenario: Sales deselected
-ID: SWHJ9-R-2301.03
-- **GIVEN** the Sales choice is selected
-- **WHEN** the orders view is chosen instead
-- **THEN** the Sales menu item and toolbar button both show as not selected
-
-### Requirement: Run user requests without blocking the window [SWHJ9-R-2304]
-ID: SWHJ9-R-2304
-Recovered from: LDG-L1-3-009
-The system SHALL, WHEN the user performs an action that needs the server, run the request in the background so that the window stays responsive while the request is processed.
-
-#### Scenario: Window responsive during request
-ID: SWHJ9-R-2304.02
-- **GIVEN** the user has started a refresh that takes several seconds
-- **WHEN** the user moves or redraws the window
-- **THEN** the window responds normally until the result arrives
 
 ### Requirement: Deliver the result of a request, or only its error [SWHJ9-R-2305]
 ID: SWHJ9-R-2305
@@ -1711,61 +1386,6 @@ ID: SWHJ9-R-2339.04
 - **GIVEN** the buttons are disabled
 - **WHEN** actions are enabled
 - **THEN** Approve, Deny and Commit are enabled
-
-### Requirement: Lay out the orders view panel [SWHJ9-R-2340]
-ID: SWHJ9-R-2340
-Recovered from: LDG-L2-2-004
-The system SHALL show the orders table of the view of non-pending orders in the centre of the panel, inside a lowered soft bevel border, showing the orders that were supplied.
-
-#### Scenario: Panel shown
-ID: SWHJ9-R-2340.02
-- **GIVEN** the orders view is opened
-- **WHEN** it is displayed
-- **THEN** the table fills the centre of the panel inside a lowered soft bevel border
-
-### Requirement: Show the localized Exit action texts [SWHJ9-R-2342]
-ID: SWHJ9-R-2342
-Recovered from: LDG-L2-2-010
-The system SHALL show the Exit action with its localized name, tooltip and description.
-
-#### Scenario: Exit texts
-ID: SWHJ9-R-2342.02
-- **GIVEN** the client runs with a language
-- **WHEN** the File menu is opened
-- **THEN** Exit shows the localized name and tooltip
-
-### Requirement: Show the localized Orders action texts and icon [SWHJ9-R-2343]
-ID: SWHJ9-R-2343
-Recovered from: LDG-L2-2-011
-The system SHALL show the Orders action with its localized name, tooltip and description and with the orders icon.
-
-#### Scenario: Orders texts
-ID: SWHJ9-R-2343.02
-- **GIVEN** the client runs
-- **WHEN** the View menu and toolbar are shown
-- **THEN** Orders shows the localized name, tooltip and the orders icon
-
-### Requirement: Show the localized Sales action texts and icon [SWHJ9-R-2344]
-ID: SWHJ9-R-2344
-Recovered from: LDG-L2-2-012
-The system SHALL show the Sales action with its localized name, tooltip and description and with the sales icon.
-
-#### Scenario: Sales texts
-ID: SWHJ9-R-2344.02
-- **GIVEN** the client runs
-- **WHEN** the View menu and toolbar are shown
-- **THEN** Sales shows the localized name, tooltip and the sales icon
-
-### Requirement: Show the localized About action texts and icon [SWHJ9-R-2345]
-ID: SWHJ9-R-2345
-Recovered from: LDG-L2-2-013
-The system SHALL show the About action with its localized name, tooltip and description and with the about icon.
-
-#### Scenario: About texts
-ID: SWHJ9-R-2345.02
-- **GIVEN** the client runs
-- **WHEN** the toolbar is shown
-- **THEN** About shows the localized tooltip and the about icon
 
 ### Requirement: Fetch pie chart revenue data [SWHJ9-R-2348]
 ID: SWHJ9-R-2348
@@ -1974,23 +1594,6 @@ ID: SWHJ9-R-2371.03
 - **GIVEN** the user chose Sales
 - **WHEN** the sales area is shown
 - **THEN** its tabs are titled `Pie Chart` and `Bar Chart`
-
-### Requirement: Admin client window on start [SWHJ9-R-2378]
-ID: SWHJ9-R-2378
-Recovered from: LDG-L8-1-006
-WHEN the admin client starts, the system SHALL show a window titled `Pet Store Administration`, sized 640 by 480, SHALL end the application when the window is closed, and SHALL retrieve the data from the server once the window is shown.
-
-#### Scenario: Start
-ID: SWHJ9-R-2378.02
-- **GIVEN** the admin client is started
-- **WHEN** the window appears
-- **THEN** it is titled `Pet Store Administration`, is 640 by 480, and a first data retrieval from the server is started
-
-#### Scenario: Close
-ID: SWHJ9-R-2378.03
-- **GIVEN** the window is open
-- **WHEN** the user closes it
-- **THEN** the application ends
 
 ### Requirement: Validate dates as month/day/year [SWHJ9-R-2380]
 ID: SWHJ9-R-2380

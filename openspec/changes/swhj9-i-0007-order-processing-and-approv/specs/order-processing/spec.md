@@ -630,17 +630,6 @@ ID: SWHJ9-R-2493.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL use XML elements `Order`, `OrderId` and `OrderStatus` for changed-order documents.
 
-### Requirement: Hold the order id and status of a changed order [LDG-L3-8-010]
-ID: SWHJ9-R-2494
-Recovered from: LDG-L3-8-010
-The system SHALL hold an order id and a status for each changed order, and the order id SHALL be readable.
-
-#### Scenario: Changed order holds id and status
-ID: SWHJ9-R-2494.02
-- **GIVEN** an order id and a status
-- **WHEN** a changed order is created from them
-- **THEN** the changed order holds both and its order id can be read
-
 ### Requirement: Serialise a changed order to an Order element containing [LDG-L3-8-011]
 ID: SWHJ9-R-2495
 Recovered from: LDG-L3-8-011

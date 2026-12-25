@@ -2,7 +2,6 @@
 
 - [ ] 1.2 Implement and test the 1 requirement(s) of group LDG-L5-6 (LDG-L5-6-010)
 - [ ] 1.3 Implement and test the 2 requirement(s) of group LDG-L3-6 (LDG-L3-6-004 to LDG-L3-6-008)
-- [ ] 1.4 Implement and test the 1 requirement(s) of group LDG-L3-8 (LDG-L3-8-010)
 - [ ] 1.7 Implement and test the 1 requirement(s) of group DDL2-DM-ENT (DDL2-DM-ENT-0004)
 
 ## 2. Business rules and message handling

@@ -34,23 +34,6 @@ ID: SWHJ9-R-2936.04
 - **WHEN** the user requests the administrator request processing page
 - **THEN** the request is refused
 
-### Requirement: Login form and failure page when authentication is required [SWHJ9-R-0082]
-ID: SWHJ9-R-0082
-Recovered from: LDG-L0-6-010
-The system SHALL, when authentication is required, show the login page with a login form, and SHALL show the login-failure page when authentication fails.
-
-#### Scenario: Login page shown
-ID: SWHJ9-R-0082.02
-- **GIVEN** a user who is not signed in
-- **WHEN** the user requests a page that requires authentication
-- **THEN** the login page with the login form is shown
-
-#### Scenario: Failure page shown
-ID: SWHJ9-R-0082.03
-- **GIVEN** the login form is shown
-- **WHEN** the user submits credentials that are not accepted
-- **THEN** the login-failure page is shown
-
 ### Requirement: Administrator role [SWHJ9-R-0083]
 ID: SWHJ9-R-0083
 Recovered from: LDG-L0-6-011
@@ -67,17 +50,6 @@ ID: SWHJ9-R-0083.03
 - **GIVEN** a signed-in user without the role `administrator`
 - **WHEN** the user opens a page reserved for administrators
 - **THEN** access is refused
-
-### Requirement: Post login credentials to the login check [SWHJ9-R-2908]
-ID: SWHJ9-R-2908
-Recovered from: LDG-L0-7-002
-The login page SHALL submit the entered credentials with the POST method to the container's form-based login check. The login page SHALL be the form-based login form.
-
-#### Scenario: Credentials posted
-ID: SWHJ9-R-2908.02
-- **GIVEN** the login page is shown
-- **WHEN** the user submits credentials
-- **THEN** they are sent with POST to the login check and not placed in the address
 
 ### Requirement: Logout page ends the session and shows the start page [SWHJ9-R-2939]
 ID: SWHJ9-R-2939
@@ -632,74 +604,6 @@ ID: SWHJ9-R-1420.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show on the Japanese sign-off page, in green, the message `Java ペット屋さん デモ でのお買い物ありがとうございました。` and the farewell text `またのお越しをお待ちしております。`.
 
-### Requirement: Screen: Show the Japanese sign-on page with the title (LDG-L0-36-004)
-ID: SWHJ9-R-1421
-Recovered from: LDG-L0-36-004
-The system SHALL show the Japanese sign-on page with the title `ログイン` and the prompt `お店に入りますか ?`. The system SHALL show an existing-customer form with the text `お店に入る場合はこちらからログインしてください。`, labels `ユーザ ID:` and `パスワード:`, and a submit button `ログイン`, submitted by POST to the sign-on check.
-
-#### Scenario: Screen contract
-ID: SWHJ9-R-1421.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-36-004 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show the Japanese sign-on page with the title `ログイン` and the prompt `お店に入りますか ?`. The system SHALL show an existing-customer form with the text `お店に入る場合はこちらからログインしてください。`, labels `ユーザ ID:` and `パスワード:`, and a submit button `ログイン`, submitted by POST to the sign-on check.
-
-### Requirement: Prefill Japanese sign-on form from remembered user ID [SWHJ9-R-2919]
-ID: SWHJ9-R-2919
-Recovered from: LDG-L0-36-005
-WHEN a remembered user ID exists and is not empty, the Japanese sign-on page SHALL prefill the user ID field (15 characters wide) with it, leave the password field (15 characters wide) empty and check the checkbox `ユーザ IDを保存する`. WHEN no remembered user ID exists or it is empty, the user ID and password fields SHALL be empty and the checkbox unchecked. The page SHALL always offer the checkbox `ユーザ IDを保存する`.
-
-#### Scenario: Remembered ID
-ID: SWHJ9-R-2919.02
-- **GIVEN** the remembered user ID is `taro`
-- **WHEN** the page is shown
-- **THEN** the user ID field holds `taro`, the password field is empty and the checkbox is checked
-
-#### Scenario: Nothing remembered
-ID: SWHJ9-R-2919.03
-- **GIVEN** no remembered user ID exists
-- **WHEN** the page is shown
-- **THEN** both fields are empty and the checkbox is unchecked
-
-#### Scenario: Empty remembered ID
-ID: SWHJ9-R-2919.04
-- **GIVEN** the remembered value is empty
-- **WHEN** the page is shown
-- **THEN** both fields are empty and the checkbox is unchecked
-
-### Requirement: Show Japanese new-customer form with password check [SWHJ9-R-2905]
-ID: SWHJ9-R-2905
-Recovered from: LDG-L0-36-006
-The system SHALL show a new-customer form with the text `新規にユーザ登録する場合はこちらに必要事項を入力してください。`, labels `ユーザ ID:`, `パスワード:` and `パスワード (確認):`, fields 15 characters wide, and a submit button `新規ユーザ登録` that submits the entries as a create-user request. The form SHALL require user ID and password. WHEN the password and its confirmation differ, the form SHALL show a message and block submission.
-
-#### Scenario: Form content
-ID: SWHJ9-R-2905.02
-- **GIVEN** the sign-on page is shown
-- **WHEN** the new-customer form is displayed
-- **THEN** it shows the text, the three labels and the button `新規ユーザ登録`
-
-#### Scenario: Passwords differ
-ID: SWHJ9-R-2905.03
-- **GIVEN** the password and confirmation differ
-- **WHEN** the user presses `新規ユーザ登録`
-- **THEN** a message is shown and nothing is submitted
-
-#### Scenario: Missing required entry
-ID: SWHJ9-R-2905.04
-- **GIVEN** user ID or password is empty
-- **WHEN** the user presses `新規ユーザ登録`
-- **THEN** a message is shown and nothing is submitted
-
-### Requirement: Screen: Show the heading ログインエラー, the message 入力された情報で認証できませんでした。 and (LDG-L0-36-007)
-ID: SWHJ9-R-1422
-Recovered from: LDG-L0-36-007
-GIVEN sign-on failed WHEN the failure page is shown THEN the system SHALL show the heading `ログインエラー`, the message `入力された情報で認証できませんでした。` and `ユーザ名とパスワードのご確認をお願いします。`, and a link `ログインページに戻る` to the sign-on page.
-
-#### Scenario: Screen contract
-ID: SWHJ9-R-1422.01
-- **GIVEN** sign-on failed
-- **WHEN** the failure page is shown
-- **THEN** the system SHALL show the heading `ログインエラー`, the message `入力された情報で認証できませんでした。` and `ユーザ名とパスワードのご確認をお願いします。`, and a link `ログインページに戻る` to the sign-on page
-
 ### Requirement: Screen: Display on the signed-out page You are signed (LDG-L0-39-003)
 ID: SWHJ9-R-1423
 Recovered from: LDG-L0-39-003
@@ -710,74 +614,6 @@ ID: SWHJ9-R-1423.01
 - **GIVEN** the legacy behaviour recorded as LDG-L0-39-003 applies
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL display on the signed-out page `You are signed out.`, `Thank you for shopping.` and `You may sign in again.`, where `sign in` is a link to the sign-on welcome screen.
-
-### Requirement: Screen: Show a sign-on page titled Sign In that (LDG-L0-39-004)
-ID: SWHJ9-R-1424
-Recovered from: LDG-L0-39-004
-The system SHALL show a sign-on page titled `Sign In` that asks `Are you a returning customer?` and offers an existing-customer form, sent by POST, with `Yes.`, `User Name:`, `Password:` and a `Sign In` submit button.
-
-#### Scenario: Screen contract
-ID: SWHJ9-R-1424.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-39-004 applies
-- **WHEN** the screen is displayed
-- **THEN** the system SHALL show a sign-on page titled `Sign In` that asks `Are you a returning customer?` and offers an existing-customer form, sent by POST, with `Yes.`, `User Name:`, `Password:` and a `Sign In` submit button.
-
-### Requirement: Prefill English sign-in form without default password [SWHJ9-R-2920]
-ID: SWHJ9-R-2920
-Recovered from: LDG-L0-39-005
-WHEN a remembered user name exists and is not empty, the sign-in page SHALL prefill the user name field (15 characters wide) with it and leave the password field (15 characters wide) empty. The sign-in form SHALL NEVER prefill a password. WHEN no remembered user name exists or it is empty, both fields SHALL start empty. Below the Sign In button the page SHALL show a checkbox `Remember My User Name`, checked exactly when a non-empty remembered user name exists.
-
-#### Scenario: Remembered name
-ID: SWHJ9-R-2920.02
-- **GIVEN** the remembered user name is `duke`
-- **WHEN** the page is shown
-- **THEN** the user name field holds `duke`, the password field is empty and the checkbox is checked
-
-#### Scenario: Nothing remembered
-ID: SWHJ9-R-2920.03
-- **GIVEN** no remembered user name exists
-- **WHEN** the page is shown
-- **THEN** both fields are empty and the checkbox is unchecked
-
-#### Scenario: Empty remembered value
-ID: SWHJ9-R-2920.04
-- **GIVEN** the remembered user name is an empty string
-- **WHEN** the page is shown
-- **THEN** both fields are empty and the checkbox is unchecked
-
-### Requirement: Show English new-account form with checks [SWHJ9-R-2906]
-ID: SWHJ9-R-2906
-Recovered from: LDG-L0-39-006
-The system SHALL show a new-account form with the text `No. I would like to sign up for an account.`, fields `User Name:`, `Password:` and `Password (Repeat):` (each 15 characters wide) and a `Create New Account` submit button that sends the entries as an account-creation request. The form SHALL require user name and password. WHEN the repeated password differs from the password, the form SHALL show a message and block submission.
-
-#### Scenario: Form content
-ID: SWHJ9-R-2906.02
-- **GIVEN** the sign-on page is shown
-- **WHEN** the new-account form is displayed
-- **THEN** it shows the text, the three fields and the button `Create New Account`
-
-#### Scenario: Repeat differs
-ID: SWHJ9-R-2906.03
-- **GIVEN** the repeated password differs
-- **WHEN** the user presses `Create New Account`
-- **THEN** a message is shown and nothing is submitted
-
-#### Scenario: Required entries missing
-ID: SWHJ9-R-2906.04
-- **GIVEN** user name or password is empty
-- **WHEN** the user presses `Create New Account`
-- **THEN** a message is shown and nothing is submitted
-
-### Requirement: Screen: Show the title Sign-in Error and the message (LDG-L0-39-007)
-ID: SWHJ9-R-1425
-Recovered from: LDG-L0-39-007
-GIVEN sign-in fails WHEN the error page is shown THEN the system SHALL show the title `Sign-in Error` and the message `There were errors signing you in. The user name and password you entered were not found in our records. Please try again.`
-
-#### Scenario: Screen contract
-ID: SWHJ9-R-1425.01
-- **GIVEN** sign-in fails
-- **WHEN** the error page is shown
-- **THEN** the system SHALL show the title `Sign-in Error` and the message `There were errors signing you in. The user name and password you entered were not found in our records. Please try again.`
 
 ### Requirement: Show Chinese create-customer form [SWHJ9-R-2921]
 ID: SWHJ9-R-2921
@@ -1042,40 +878,6 @@ ID: SWHJ9-R-1432.02
 - **WHEN** the sign-off page is shown
 - **THEN** it shows 谢谢光临PetStore！ and 欢迎再次登录进入PetStore!
 
-### Requirement: Show Chinese new-customer form without default credentials [SWHJ9-R-2907]
-ID: SWHJ9-R-2907
-Recovered from: LDG-L0-47-004
-The system SHALL show a new-customer form with heading `首次光临请从这里登录进入`, fields `用户 ID：`, `密码：` and `密码：（确认〔` (each 15 characters wide) and a submit button `新用户登录` that submits a create-user request. The system SHALL NOT check on the page that the password equals the confirmation. The sign-on page SHALL NOT offer any default user name or password: the fields SHALL be blank unless a remembered user name exists.
-
-#### Scenario: Form content
-ID: SWHJ9-R-2907.02
-- **GIVEN** the Chinese sign-on page is shown
-- **WHEN** the new-customer form is displayed
-- **THEN** it shows the heading, the three labelled fields and the button `新用户登录`
-
-#### Scenario: No defaults without cookie
-ID: SWHJ9-R-2907.03
-- **GIVEN** no remembered user name exists
-- **WHEN** the sign-on page is shown
-- **THEN** the user name and password fields are empty
-
-#### Scenario: Remembered name prefilled
-ID: SWHJ9-R-2907.04
-- **GIVEN** a remembered user name exists
-- **WHEN** the sign-on page is shown
-- **THEN** the user name field holds it and the password field is empty
-
-### Requirement: Screen: Show the heading 登录错误！, the texts 登录进入时发生错误！ and (LDG-L0-47-005)
-ID: SWHJ9-R-1433
-Recovered from: LDG-L0-47-005
-The system SHALL, WHEN sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen.
-
-#### Scenario: Screen contract
-ID: SWHJ9-R-1433.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-47-005 applies
-- **WHEN** sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen
-- **THEN** The system SHALL, WHEN sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen.
-
 ### Requirement: Customer data operations are all or nothing [SWHJ9-R-1436]
 ID: SWHJ9-R-1436
 Recovered from: LDG-L0-48-021
@@ -1212,17 +1014,6 @@ ID: SWHJ9-R-0081.03
 - **GIVEN** a signed-in user without the role `administrator`
 - **WHEN** the user opens a page reserved for administrators
 - **THEN** access is refused
-
-### Requirement: Screen: Show the heading Login Error with the messages (LDG-L0-54-001)
-ID: SWHJ9-R-1448
-Recovered from: LDG-L0-54-001
-The system SHALL, WHEN supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point.
-
-#### Scenario: Screen contract
-ID: SWHJ9-R-1448.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-54-001 applies
-- **WHEN** supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point
-- **THEN** The system SHALL, WHEN supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point.
 
 ### Requirement: Supplier logout page [SWHJ9-R-0416]
 ID: SWHJ9-R-0416
@@ -1462,17 +1253,6 @@ ID: SWHJ9-R-2950.06
 - **GIVEN** the sign-on service cannot be reached
 - **WHEN** user creation is submitted
 - **THEN** the request fails with an error
-
-### Requirement: Submit sign-on form to the sign-on check [SWHJ9-R-1522]
-ID: SWHJ9-R-1522
-Recovered from: LDG-L3-8-001
-The sign-on form SHALL send the entered credentials to the sign-on check, which validates them.
-
-#### Scenario: Form submission reaches the check
-ID: SWHJ9-R-1522.02
-- **GIVEN** the sign-on form is shown
-- **WHEN** the user submits the form
-- **THEN** the credentials are sent to the sign-on check and validated
 
 ### Requirement: Protect resources behind sign-on [SWHJ9-R-0438]
 ID: SWHJ9-R-0438
@@ -1845,23 +1625,6 @@ ID: SWHJ9-R-2957.04
 - **WHEN** the user signs on
 - **THEN** the sign-on error page is shown
 
-### Requirement: Show the sign-on form and the sign-on error screen [SWHJ9-R-2958]
-ID: SWHJ9-R-2958
-Recovered from: PS-SIGNON-SEC-0002
-WHEN sign-on is required the system SHALL show the sign-on form screen, and WHEN sign-on fails it SHALL show the sign-on error screen titled `Sign On Error` in en_US.
-
-#### Scenario: Sign-on required
-ID: SWHJ9-R-2958.02
-- **GIVEN** a user not signed on requesting a protected page
-- **WHEN** the page is requested
-- **THEN** the sign-on form screen is shown
-
-#### Scenario: Sign-on fails
-ID: SWHJ9-R-2958.03
-- **GIVEN** wrong credentials with the language en_US
-- **WHEN** the user signs on
-- **THEN** the screen titled `Sign On Error` is shown
-
 ### Requirement: Show the update customer screen [SWHJ9-R-0448]
 ID: SWHJ9-R-0448
 Recovered from: PS-CUSTOMER-SCRE-0001
@@ -1977,29 +1740,6 @@ ID: SWHJ9-R-0452.04
 - **WHEN** The screen is shown
 - **THEN** Its title is `欢迎`
 
-### Requirement: Show the sign on screen [SWHJ9-R-0453]
-ID: SWHJ9-R-0453
-Recovered from: PS-CUSTOMER-SCRE-0006
-The system SHALL provide the sign-on screen, composed of banner, sidebar, body and footer, with the title `Sign On` in en_US, `Sign On` in ja_JP and `登入` in zh_CN.
-
-#### Scenario: English title
-ID: SWHJ9-R-0453.02
-- **GIVEN** The language is en_US
-- **WHEN** The screen is shown
-- **THEN** Its title is `Sign On`
-
-#### Scenario: Japanese title
-ID: SWHJ9-R-0453.03
-- **GIVEN** The language is ja_JP
-- **WHEN** The screen is shown
-- **THEN** Its title is `Sign On`
-
-#### Scenario: Chinese title
-ID: SWHJ9-R-0453.04
-- **GIVEN** The language is zh_CN
-- **WHEN** The screen is shown
-- **THEN** Its title is `登入`
-
 ### Requirement: Show the duplicate account screen title [SWHJ9-R-0454]
 ID: SWHJ9-R-0454
 Recovered from: PS-CUSTOMER-SCRE-0007
@@ -2022,52 +1762,6 @@ ID: SWHJ9-R-0454.04
 - **GIVEN** The language is zh_CN
 - **WHEN** The screen is shown
 - **THEN** Its title is `重复帐户`
-
-### Requirement: Show the create sign on screen [SWHJ9-R-0455]
-ID: SWHJ9-R-0455
-Recovered from: PS-CUSTOMER-SCRE-0008
-The system SHALL provide the screen for creating a sign-on, composed of banner, sidebar, body and footer, with the title `Create Sign On` in en_US, `Create Sign On` in ja_JP and `登入：创建帐户` in zh_CN.
-
-#### Scenario: English title
-ID: SWHJ9-R-0455.02
-- **GIVEN** The language is en_US
-- **WHEN** The screen is shown
-- **THEN** Its title is `Create Sign On`
-
-#### Scenario: Japanese title
-ID: SWHJ9-R-0455.03
-- **GIVEN** The language is ja_JP
-- **WHEN** The screen is shown
-- **THEN** Its title is `Create Sign On`
-
-#### Scenario: Chinese title
-ID: SWHJ9-R-0455.04
-- **GIVEN** The language is zh_CN
-- **WHEN** The screen is shown
-- **THEN** Its title is `登入：创建帐户`
-
-### Requirement: Show the sign on error screen [SWHJ9-R-0456]
-ID: SWHJ9-R-0456
-Recovered from: PS-CUSTOMER-SCRE-0009
-The system SHALL provide the sign-on error screen, composed of banner, sidebar, body and footer, with the title `Sign On Error` in en_US, `Sign On Error` in ja_JP and `登入错误` in zh_CN.
-
-#### Scenario: English title
-ID: SWHJ9-R-0456.02
-- **GIVEN** The language is en_US
-- **WHEN** The screen is shown
-- **THEN** Its title is `Sign On Error`
-
-#### Scenario: Japanese title
-ID: SWHJ9-R-0456.03
-- **GIVEN** The language is ja_JP
-- **WHEN** The screen is shown
-- **THEN** Its title is `Sign On Error`
-
-#### Scenario: Chinese title
-ID: SWHJ9-R-0456.04
-- **GIVEN** The language is zh_CN
-- **WHEN** The screen is shown
-- **THEN** Its title is `登入错误`
 
 ### Requirement: Sign off and show the sign off screen [SWHJ9-R-0457]
 ID: SWHJ9-R-0457
@@ -2270,17 +1964,6 @@ ID: SWHJ9-R-0470.02
 - **WHEN** The screen is shown
 - **THEN** Its page title is `Duplicate Account Error`
 
-### Requirement: Show the sign in screen [SWHJ9-R-0471]
-ID: SWHJ9-R-0471
-Recovered from: WAF-SCR-SCREEN-0022
-The system SHALL provide the sign-in screen with the page title `Sign In`, composed of banner, top index, body, footer and a developer annotation panel.
-
-#### Scenario: Title
-ID: SWHJ9-R-0471.02
-- **GIVEN** Sign-in is required
-- **WHEN** The screen is shown
-- **THEN** Its page title is `Sign In`
-
 ### Requirement: Show the sign in success screen [SWHJ9-R-0472]
 ID: SWHJ9-R-0472
 Recovered from: WAF-SCR-SCREEN-0023
@@ -2291,17 +1974,6 @@ ID: SWHJ9-R-0472.02
 - **GIVEN** A user signed in
 - **WHEN** The screen is shown
 - **THEN** Its page title is `Welcome`
-
-### Requirement: Show the sign in error screen [SWHJ9-R-0473]
-ID: SWHJ9-R-0473
-Recovered from: WAF-SCR-SCREEN-0024
-The system SHALL provide the sign-in-error screen with the page title `Sign In`, composed of banner, top index, body, footer and a developer annotation panel.
-
-#### Scenario: Title
-ID: SWHJ9-R-0473.02
-- **GIVEN** Sign-in failed
-- **WHEN** The screen is shown
-- **THEN** Its page title is `Sign In`
 
 ### Requirement: Show the sign out screen [SWHJ9-R-0474]
 ID: SWHJ9-R-0474
@@ -2324,23 +1996,6 @@ ID: SWHJ9-R-0475.02
 - **GIVEN** A signed-in user
 - **WHEN** The user asks to sign out
 - **THEN** The user is signed out and the sign-out screen is shown
-
-### Requirement: Show the screen for the sign in result [SWHJ9-R-0476]
-ID: SWHJ9-R-0476
-Recovered from: WAF-SGN-WF-0002
-WHEN a user submits sign-in credentials THEN the system SHALL show the sign-in-success screen if sign-in succeeds and the sign-in-error screen if it fails.
-
-#### Scenario: Sign-in succeeds
-ID: SWHJ9-R-0476.02
-- **GIVEN** Valid credentials
-- **WHEN** They are submitted
-- **THEN** The sign-in-success screen is shown
-
-#### Scenario: Sign-in fails
-ID: SWHJ9-R-0476.03
-- **GIVEN** Wrong credentials
-- **WHEN** They are submitted
-- **THEN** The sign-in-error screen is shown
 
 ### Requirement: Store accounts with status, contact and card [SWHJ9-R-0006]
 ID: SWHJ9-R-0006

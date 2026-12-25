@@ -1,16 +1,5 @@
 ## ADDED Requirements
 
-### Requirement: Serve the supplier web application under its own path [SWHJ9-R-2594]
-ID: SWHJ9-R-2594
-Recovered from: LDG-L0-51-023
-The system SHALL serve the supplier web application under the address path `/supplier`.
-
-#### Scenario: Application reachable
-ID: SWHJ9-R-2594.02
-- **GIVEN** the system is running
-- **WHEN** a user opens an address starting with `/supplier`
-- **THEN** the supplier application answers
-
 ### Requirement: read inventory populate XML using root InventoryList, element Inventory (LDG-L0-52-007)
 ID: SWHJ9-R-0928
 Recovered from: LDG-L0-52-007
@@ -694,51 +683,6 @@ ID: SWHJ9-R-0965.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: Set the shipping contact of a supplier order [SWHJ9-R-2796]
-ID: SWHJ9-R-2796
-Recovered from: LDG-L5-7-008
-The system SHALL let the shipping contact info of a supplier order be set, and the order SHALL then carry that contact info.
-
-#### Scenario: Shipping contact set
-ID: SWHJ9-R-2796.02
-- **GIVEN** a supplier order without shipping info
-- **WHEN** a shipping contact is set
-- **THEN** the order carries that shipping contact
-
-### Requirement: Add the first line item to a supplier order [SWHJ9-R-2797]
-ID: SWHJ9-R-2797
-Recovered from: LDG-L5-7-009
-WHEN a line item is added to a supplier order that has no line items yet, the system SHALL create the line item list and then append the line item to it.
-
-#### Scenario: First line item
-ID: SWHJ9-R-2797.02
-- **GIVEN** a supplier order with no line items
-- **WHEN** a line item is added
-- **THEN** the order has exactly that one line item
-
-#### Scenario: Second line item
-ID: SWHJ9-R-2797.03
-- **GIVEN** a supplier order with one line item
-- **WHEN** another line item is added
-- **THEN** the order has both line items in order of addition
-
-### Requirement: Report absent line items as null [SWHJ9-R-0973]
-ID: SWHJ9-R-0973
-Recovered from: LDG-L5-7-021
-WHEN the line items of a supplier order are requested and no line item was ever added, the system SHALL return null and not an empty collection.
-
-#### Scenario: No line item added
-ID: SWHJ9-R-0973.02
-- **GIVEN** a new supplier order to which no line item was added
-- **WHEN** its line items are requested
-- **THEN** the result is null, not an empty collection
-
-#### Scenario: Line item added
-ID: SWHJ9-R-0973.03
-- **GIVEN** a supplier order to which one line item was added
-- **WHEN** its line items are requested
-- **THEN** the result holds that one line item
-
 ### Requirement: Add a line item to a stored supplier order [SWHJ9-R-2806]
 ID: SWHJ9-R-2806
 Recovered from: LDG-L6-4-001
@@ -1048,64 +992,6 @@ ID: SWHJ9-R-2818.04
 - **GIVEN** an inventory update naming an item that does not exist
 - **WHEN** the request is processed
 - **THEN** all changes of the request are rolled back and the failure is reported to the user
-
-### Requirement: Decide GET or POST separately for each request [SWHJ9-R-2819]
-ID: SWHJ9-R-2819
-Recovered from: LDG-L8-2-004
-The system SHALL handle a request that arrives as a GET with the same processing as a POST, and SHALL decide for each request on its own whether it arrived as a GET or a POST, never sharing that decision between concurrent requests.
-
-#### Scenario: GET gets the GET outcome
-ID: SWHJ9-R-2819.02
-- **GIVEN** a GET request arrives
-- **WHEN** it is handled
-- **THEN** the system shows the entry page, as for any GET
-
-#### Scenario: Concurrent POST unaffected by GET
-ID: SWHJ9-R-2819.03
-- **GIVEN** a GET request is being handled while a POST request naming the logout screen arrives
-- **WHEN** both are handled
-- **THEN** the POST request shows the logout page and the GET request shows the entry page
-
-#### Scenario: Request after a GET
-ID: SWHJ9-R-2819.04
-- **GIVEN** a GET request has just been handled
-- **WHEN** a POST request naming the display inventory screen arrives
-- **THEN** the system shows the inventory display page and treats the request as a POST
-
-### Requirement: Choose the supplier page for each request [SWHJ9-R-2820]
-ID: SWHJ9-R-2820
-Recovered from: LDG-L8-2-005
-The system SHALL show the entry page WHEN a request arrives as a GET. WHEN a request arrives as a POST naming the logout screen, the system SHALL show the logout page. WHEN a POST names the display inventory screen, the system SHALL show the inventory display page. IF the screen name is missing or not recognised, THEN the system SHALL respond with a clear error or the default page, and SHALL NOT crash or return an empty response. Surrounding whitespace in the screen name SHALL be ignored.
-
-#### Scenario: GET shows entry page
-ID: SWHJ9-R-2820.02
-- **GIVEN** a GET request
-- **WHEN** it is handled
-- **THEN** the entry page is shown
-
-#### Scenario: Logout
-ID: SWHJ9-R-2820.03
-- **GIVEN** a POST naming the logout screen, with surrounding spaces
-- **WHEN** it is handled
-- **THEN** the logout page is shown
-
-#### Scenario: Display inventory
-ID: SWHJ9-R-2820.04
-- **GIVEN** a POST naming the display inventory screen
-- **WHEN** it is handled
-- **THEN** the inventory display page is shown
-
-#### Scenario: Missing screen name
-ID: SWHJ9-R-2820.05
-- **GIVEN** a POST with no screen name
-- **WHEN** it is handled
-- **THEN** a clear error or the default page is shown, not a crash or empty response
-
-#### Scenario: Unknown screen name
-ID: SWHJ9-R-2820.06
-- **GIVEN** a POST with an unrecognised screen name
-- **WHEN** it is handled
-- **THEN** a clear error or the default page is shown, not an empty response
 
 ### Requirement: Apply an inventory update request all or nothing [SWHJ9-R-3090]
 ID: SWHJ9-R-3090
