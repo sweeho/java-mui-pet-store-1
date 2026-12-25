@@ -203,7 +203,19 @@ test.describe("shopping-cart: items from the catalog", () => {
   // case: SWHJ9-C-3698@v1
   test("[SWHJ9-C-3698] a failed lookup of one item is reported to the caller, not omitted silently", async ({ request }) => {
     const body = await run(request, "cart.items", { ...cart([add("EST-1"), add("EST-2")]), catalog: CATALOG, inject: { fail: "catalog", itemId: "EST-2" } });
-    expect(JSON.stringify(body)).toContain("EST-2");
+    // The caller is told in one of two ways: the listing fails and names the item, or the listing
+    // still carries an entry for the item that is visibly not a looked-up item (no catalog values).
+    const failed = body.error ?? body.errorType;
+    if (failed) {
+      expect(JSON.stringify(body), "the failure names the item that could not be looked up").toContain("EST-2");
+    } else {
+      const items: Array<Record<string, unknown>> = body.result?.items ?? [];
+      const entry = items.find((i) => Object.values(i).includes("EST-2"));
+      expect(entry, "the item is not silently omitted from the result").toBeDefined();
+      const values = Object.values(entry as Record<string, unknown>);
+      expect(values, "the item is not presented as a successful lookup").not.toContain("Small Tiger Shark");
+      expect(values).not.toContain("FI-SW-02");
+    }
   });
 });
 
