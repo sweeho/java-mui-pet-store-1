@@ -70,7 +70,7 @@ test.describe("customer-account-signon: sign-on filter", () => {
   test("[SWHJ9-C-2575] start-up fails with a logged error naming the configuration and the reason when it is invalid", async ({ request }) => {
     const b = await failure(request, "signonFilter.init", { config: "invalid" });
     expect(`${b.error} ${logOf(b)}`).toMatch(/signon-config/i);
-    expect(b.error!.length).toBeGreaterThan("signon-config".length);
+    expect(`${b.error} ${logOf(b)}`).toMatch(/invalid|malformed|cannot be parsed|parse|address/i);
   });
 
   // case: SWHJ9-C-2579@v1
@@ -595,7 +595,9 @@ test.describe("customer-account-signon: customer form, account sign-up and user 
     const password = "Zq9-" + uid("lg");
     await res(request, "user.create", { userName: uid("lg"), password });
     const file = process.env.ACCEPTANCE_BACKEND_LOG;
-    const log = file && existsSync(file) ? readFileSync(file, "utf8") : "";
+    expect(file && existsSync(file), "the backend log file exists").toBeTruthy();
+    const log = readFileSync(file as string, "utf8");
+    expect(log.length, "the backend log is not empty").toBeGreaterThan(0);
     expect(log).not.toContain(password);
   });
 

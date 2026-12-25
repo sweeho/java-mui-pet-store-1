@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { screen } from "./helpers";
 import { open, show, titleIs, wafSignIn, type Kind, type Locale } from "./more-helpers";
 
 // Written from the approved cases of customer-account-signon (screen and page titles); each test
@@ -10,6 +11,7 @@ async function titled(page: import("@playwright/test").Page, locale: Locale, kin
   else await show(page, locale, kind);
   await titleIs(page, title);
 }
+const titleExactly = (page: import("@playwright/test").Page, text: string) => expect(page).toHaveTitle(text);
 
 test.describe("customer-account-signon: Pet Store screen titles", () => {
   // case: SWHJ9-C-2599@v1
@@ -44,7 +46,8 @@ test.describe("customer-account-signon: Pet Store screen titles", () => {
 
   // case: SWHJ9-C-2605@v1
   test("[SWHJ9-C-2605] the customer screen is titled Customer in en_US", async ({ page }) => {
-    await titled(page, "en_US", "customer", "Customer");
+    await show(page, "en_US", "customer");
+    await titleExactly(page, "Customer");
   });
 
   // case: SWHJ9-C-2606@v1
@@ -89,12 +92,14 @@ test.describe("customer-account-signon: Pet Store screen titles", () => {
 
   // case: SWHJ9-C-2614@v1
   test("[SWHJ9-C-2614] the signon screen is titled Sign On in en_US", async ({ page }) => {
-    await titled(page, "en_US", "signon", "Sign On");
+    await show(page, "en_US", "signon");
+    await titleExactly(page, "Sign On");
   });
 
   // case: SWHJ9-C-2615@v1
   test("[SWHJ9-C-2615] the signon screen is titled Sign On in ja_JP", async ({ page }) => {
-    await titled(page, "ja_JP", "signon", "Sign On");
+    await show(page, "ja_JP", "signon");
+    await titleExactly(page, "Sign On");
   });
 
   // case: SWHJ9-C-2616@v1
@@ -194,8 +199,11 @@ test.describe("customer-account-signon: WAF screen titles", () => {
 
   // case: SWHJ9-C-2645@v1
   test("[SWHJ9-C-2645] the WAF page title is Sign In", async ({ page }) => {
+    await page.goto("/account/waf/signin");
+    const formScreen = await screen(page).getAttribute("data-screen");
     await wafSignIn(page, false);
-    await titleIs(page, "Sign In");
+    await titleExactly(page, "Sign In");
+    await expect(screen(page)).not.toHaveAttribute("data-screen", formScreen ?? "");
   });
 
   // case: SWHJ9-C-2646@v1

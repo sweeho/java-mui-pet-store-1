@@ -94,8 +94,12 @@ test.describe("customer-account-signon: login and access", () => {
   test("[SWHJ9-C-2547] following Click here to enter Supplier requests the supplier start page", async ({ page }) => {
     await sessionAs(page, "supplier");
     await page.goto("/account/supplier/logout");
-    await page.getByRole("link", { name: "Click here to enter Supplier" }).click();
-    await expect(page).toHaveURL(/supplier/);
+    const [req] = await Promise.all([
+      page.waitForRequest((r) => r.isNavigationRequest() && !/logout/i.test(r.url())),
+      page.getByRole("link", { name: "Click here to enter Supplier" }).click(),
+    ]);
+    expect(new URL(req.url()).pathname).toMatch(/supplier/i);
+    await expect(page).not.toHaveURL(/logout/i);
   });
 
   // case: SWHJ9-C-2548@v1
@@ -228,6 +232,8 @@ test.describe("customer-account-signon: sign-on, sign-up and flow", () => {
     await open(page, "en_US", "signon");
     await createViaForm(page, taken.userId);
     await expect(userForm(page).locator('input[type="text"]').first()).toHaveValue(taken.userId);
+    await expect(userForm(page).locator('input[type="password"]').nth(0)).toHaveValue("Pw-123456");
+    await expect(userForm(page).locator('input[type="password"]').nth(1)).toHaveValue("Pw-123456");
   });
 
   // case: SWHJ9-C-2541@v1
@@ -243,7 +249,11 @@ test.describe("customer-account-signon: sign-on, sign-up and flow", () => {
 
   // case: SWHJ9-C-2576@v1
   test("[SWHJ9-C-2576] a protected page requested without signing on shows the sign-on page", async ({ page }) => {
+    const c = await seedCustomer(page);
     await protectedUnsigned(page);
+    await expect(page.locator('form[action*="j_signon_check"]')).toBeVisible();
+    await signInOnPage(page, c.userId);
+    await expect(page, "the requested address was remembered").toHaveURL(/customer/);
   });
 
   // case: SWHJ9-C-2577@v1
@@ -292,6 +302,8 @@ test.describe("customer-account-signon: sign-on, sign-up and flow", () => {
   test("[SWHJ9-C-2626] signing off shows the sign-off screen", async ({ page }) => {
     await show(page, "en_US", "signoff");
     await titleIs(page, "Sign Off");
+    await page.goto("/account/en_US/customer");
+    await expect(field(page, "j_username"), "the user is signed off").toBeVisible();
   });
 
   // case: SWHJ9-C-2627@v1
@@ -415,9 +427,12 @@ test.describe("customer-account-signon: sign-on, sign-up and flow", () => {
 
   // case: SWHJ9-C-2650@v1
   test("[SWHJ9-C-2650] after account creation with the customer page as the stored address the main screen is shown", async ({ page }) => {
-    await page.goto("/account/en_US/customer");
-    await open(page, "en_US", "signon");
-    await startCreate(page, "en_US", uid("nw"));
+    await protectedUnsigned(page);
+    await expect(userForm(page)).toBeVisible();
+    await userForm(page).locator('input[type="text"]').first().fill(uid("nw"));
+    await userForm(page).locator('input[type="password"]').nth(0).fill("Pw-123456");
+    await userForm(page).locator('input[type="password"]').nth(1).fill("Pw-123456");
+    await userForm(page).locator('[type="submit"]').first().click();
     await completeCreate(page);
     await expect(screen(page)).toHaveAttribute("data-screen", /main/i);
   });
@@ -462,6 +477,8 @@ test.describe("customer-account-signon: sign-on, sign-up and flow", () => {
     await protectedUnsigned(page);
     await createViaForm(page, uid("nw"));
     await expect(page).toHaveURL(/customer/);
+    await expect(screen(page)).toHaveAttribute("data-screen", /customer/i);
+    await expect(field(page, "j_username"), "the user is signed on").toHaveCount(0);
   });
 
   // case: SWHJ9-C-2827@v1
@@ -469,6 +486,9 @@ test.describe("customer-account-signon: sign-on, sign-up and flow", () => {
     await open(page, "en_US", "signon");
     await createViaForm(page, uid("nw"));
     await expect(page).not.toHaveURL(/signon|duplicate|error/);
+    await expect(screen(page)).toHaveAttribute("data-screen", /main|home|welcome/i);
+    await page.goto("/account/en_US/customer");
+    await expect(field(page, "j_username"), "the user is signed on").toHaveCount(0);
   });
 
   // case: SWHJ9-C-2828@v1

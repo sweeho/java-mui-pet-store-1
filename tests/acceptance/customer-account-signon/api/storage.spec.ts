@@ -159,6 +159,10 @@ test.describe("customer-account-signon: accounts, customers and profiles", () =>
   });
 });
 
+// A stored hash: text that is not the password, does not contain it, and is long, with no spaces.
+const isHash = (v: unknown, plain: string) =>
+  typeof v === "string" && v !== plain && !v.includes(plain) && v.length >= 32 && !/\s/.test(v);
+
 test.describe("customer-account-signon: sign-on users", () => {
   // case: SWHJ9-C-2479@v1
   test("[SWHJ9-C-2479] a password is stored only as a salted hash and the readable text appears in no column", async ({ request }) => {
@@ -167,7 +171,11 @@ test.describe("customer-account-signon: sign-on users", () => {
     const r = await rows(request, "sign_on", { user_name: userName });
     expect(r).toHaveLength(1);
     expect(JSON.stringify(r[0])).not.toContain("secret1");
-    expect(r[0].password).toBeTruthy();
+    expect(isHash(r[0].password, "secret1")).toBe(true);
+    const other = uid("pw");
+    await res(request, "user.create", { userName: other, password: "secret1" });
+    const r2 = await rows(request, "sign_on", { user_name: other });
+    expect(r2[0].password, "salted: same password, different hash").not.toBe(r[0].password);
   });
 
   // case: SWHJ9-C-2480@v1
@@ -210,8 +218,12 @@ test.describe("customer-account-signon: sign-on users", () => {
     const userName = uid("hh");
     await res(request, "user.create", { userName, password: "Plain-pw-7" });
     const r = await rows(request, "sign_on", { user_name: userName });
-    expect(r[0].password).toBeTruthy();
+    expect(isHash(r[0].password, "Plain-pw-7")).toBe(true);
     expect(JSON.stringify(r[0])).not.toContain("Plain-pw-7");
+    const other = uid("hh");
+    await res(request, "user.create", { userName: other, password: "Plain-pw-7" });
+    const r2 = await rows(request, "sign_on", { user_name: other });
+    expect(r2[0].password, "salted: same password, different hash").not.toBe(r[0].password);
   });
 
   // case: SWHJ9-C-2824@v1

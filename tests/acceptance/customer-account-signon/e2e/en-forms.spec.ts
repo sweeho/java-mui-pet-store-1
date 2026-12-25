@@ -59,6 +59,7 @@ test.describe("customer-account-signon: update form", () => {
     await field(page, "given_name_a").fill("Zedediah");
     const [req] = await Promise.all([page.waitForRequest((r) => r.method() === "POST"), update(page).click()]);
     expect(req.postData() ?? "").toContain("Zedediah");
+    expect(`${req.url()} ${req.postData() ?? ""}`).toMatch(/update/i);
   });
 
   // case: SWHJ9-C-2514@v1

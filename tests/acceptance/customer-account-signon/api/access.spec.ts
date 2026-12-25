@@ -79,6 +79,7 @@ test.describe("customer-account-signon: administrator role and encrypted access"
   test("[SWHJ9-C-2772] the data population page is not served to a visitor who has not signed in", async ({ request }) => {
     const r = await res(request, "access.check", { resource: "data-population", signedIn: false, transport: "https" });
     expect(r.served).toBe(false);
+    expect(r.status === 401 || /login|sign/i.test(r.redirectedTo ?? ""), "asked to sign in").toBe(true);
   });
 
   // case: SWHJ9-C-2773@v1

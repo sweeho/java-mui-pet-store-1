@@ -115,3 +115,25 @@ export async function customerOf(page: Page, userId: string) {
   const r = await page.request.post("/api/account/ops/customer.get", { data: { userId } });
   return (await r.json()).result;
 }
+
+/**
+ * The italic state of the content that follows an anchor element. `skipItalicExplanation` treats the
+ * first italic element after the anchor as the explanation that may be italic, and looks only at the
+ * content after it. Returns the texts of following elements that are italic, and how many were checked.
+ */
+export async function italicAfter(anchor: ReturnType<Page["locator"]>, skipItalicExplanation: boolean) {
+  return anchor.first().evaluate((a, skip) => {
+    const root = a.closest('[data-testid="screen"]') ?? document.body;
+    const italic = (el: Element) => getComputedStyle(el).fontStyle !== "normal";
+    const hasOwnText = (el: Element) => Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== "");
+    const following = Array.from(root.querySelectorAll("*")).filter(
+      (el) => !a.contains(el) && !el.contains(a) && (a.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 && (hasOwnText(el) || el.tagName === "INPUT" || el.tagName === "BUTTON"),
+    );
+    let checked = following;
+    if (skip) {
+      const expl = following.find(italic);
+      if (expl) checked = following.filter((el) => !expl.contains(el) && (expl.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+    }
+    return { checked: checked.length, italic: checked.filter(italic).map((el) => (el.textContent ?? "").trim().slice(0, 40)) };
+  }, skipItalicExplanation);
+}

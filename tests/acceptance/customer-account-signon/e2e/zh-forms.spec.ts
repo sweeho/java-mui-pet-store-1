@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeCreate, customerOf, field, isGreen, isRed, open, opts, remember, see, seedAndSignOn, startCreate, submitBtn, submitPosts, typeLimit, uid } from "./more-helpers";
+import { italicAfter, completeCreate, customerOf, field, isGreen, isRed, open, opts, remember, see, seedAndSignOn, startCreate, submitBtn, submitPosts, typeLimit, uid } from "./more-helpers";
 import { screen } from "./helpers";
 
 // Written from the approved cases of customer-account-signon (Chinese customer pages); each test
@@ -113,7 +113,12 @@ test.describe("customer-account-signon: customer page and edit page", () => {
     await seedAndSignOn(page, "zh_CN", { contactInfo: { givenName: "明", familyName: "李", state: "江苏省", postalCode: "210000", city: "南京市", address1: "中山路 1 号", country: "China", telephone: "025-1234567", email: "li@example.com" } });
     await open(page, "zh_CN", "customer");
     await expect(page).toHaveTitle(/顾客信息/);
-    await see(page, "联系信息", "名", "姓", "所在省份", "邮政编码", "所在城市", "详细街道地址", "国家", "电话号码", "E-Mail 地址", "明", "李", "江苏省", "210000", "南京市", "中山路 1 号", "025-1234567", "li@example.com");
+    await see(page, "联系信息");
+    const pairs: [string, string][] = [["名", "明"], ["姓", "李"], ["所在省份", "江苏省"], ["邮政编码", "210000"], ["所在城市", "南京市"], ["详细街道地址", "中山路 1 号"], ["国家", "China"], ["电话号码", "025-1234567"], ["E-Mail 地址", "li@example.com"]];
+    for (const [label, value] of pairs) {
+      const row = page.locator("tr:not(:has(tr))").filter({ has: page.getByText(label, { exact: true }) }).filter({ hasText: value });
+      await expect(row.first(), `${label} is shown with ${value}`).toBeVisible();
+    }
   });
 
   // case: SWHJ9-C-2534@v1
@@ -128,7 +133,11 @@ test.describe("customer-account-signon: customer page and edit page", () => {
     await seedAndSignOn(page, "zh_CN", { contactInfo: { address1: "中山路 1 号", address2: "" } });
     await open(page, "zh_CN", "customer");
     await expect(screen(page)).not.toContainText(/null|undefined/);
-    await expect(screen(page)).not.toContainText("Room 5");
+    const row = page.locator("tr:not(:has(tr))").filter({ has: page.getByText("详细街道地址", { exact: true }) }).first();
+    const text = ((await row.innerText()).replace("详细街道地址", "")).replace(/\s+/g, " ").trim();
+    expect(text, "the street row holds only the first line").toBe("中山路 1 号");
+    const next = row.locator("xpath=following-sibling::tr[1]");
+    if ((await next.count()) > 0) expect((await next.innerText()).trim().length, "no blank extra row").toBeGreaterThan(0);
   });
 
   // case: SWHJ9-C-2536@v1
@@ -178,8 +187,9 @@ test.describe("customer-account-signon: customer page and edit page", () => {
   test("[SWHJ9-C-2544] the text after the Pet Banner label is shown in the normal style", async ({ page }) => {
     await seedAndSignOn(page, "zh_CN");
     await open(page, "zh_CN", "edit");
-    const after = await button(page, "更新").evaluate((el) => getComputedStyle(el).fontStyle);
-    expect(after).toBe("normal");
+    const r = await italicAfter(page.getByText("是的，我希望使用Pet Banner的提示功能。").first(), false);
+    expect(r.checked, "text follows the Pet Banner label").toBeGreaterThan(0);
+    expect(r.italic).toEqual([]);
   });
 
   // case: SWHJ9-C-2673@v1
@@ -285,10 +295,15 @@ test.describe("customer-account-signon: sign-on page", () => {
   test("[SWHJ9-C-2731] the Chinese new-customer form shows the heading, the three labelled fields and the button 新用户登录", async ({ page }) => {
     await open(page, "zh_CN", "signon");
     const form = page.locator('form[action*="createuser"]');
-    await see(page, "首次光临请从这里登录进入", "用户 ID：", "密码：");
+    await see(page, "首次光临请从这里登录进入");
+    await expect(form.getByText("用户 ID：", { exact: true })).toBeVisible();
+    await expect(form.getByText("密码：", { exact: true })).toBeVisible();
+    await expect(form.getByText("密码：（确认〔", { exact: true })).toBeVisible();
     await expect(form.getByRole("button", { name: "新用户登录" })).toBeVisible();
     await expect(form.locator('input[type="password"]')).toHaveCount(2);
-    await expect(form.locator('input[type="text"]').first()).toHaveAttribute("size", "15");
+    for (const input of [form.locator('input[type="text"]').first(), form.locator('input[type="password"]').nth(0), form.locator('input[type="password"]').nth(1)]) {
+      await expect(input).toHaveAttribute("size", "15");
+    }
   });
 
   // case: SWHJ9-C-2732@v1

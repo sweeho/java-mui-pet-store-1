@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { field, isGreen, isRed, open, opts, remember, see, seedAndSignOn, startCreate, submitBtn, submitPosts, typeLimit, uid } from "./more-helpers";
+import { field, italicAfter, isGreen, isRed, open, opts, remember, see, seedAndSignOn, startCreate, submitBtn, submitPosts, typeLimit, uid } from "./more-helpers";
 import { screen } from "./helpers";
 
 // Written from the approved cases of customer-account-signon (Japanese customer pages); each test
@@ -40,7 +40,8 @@ test.describe("customer-account-signon: create form and profile section", () => 
   test("[SWHJ9-C-2520] submitting the create form sends the values by POST as a create request", async ({ page }) => {
     await startCreate(page, "ja_JP", uid("nw"));
     const [req] = await Promise.all([page.waitForRequest((r) => r.method() === "POST"), button(page, "送信").click()]);
-    expect(req.postData() ?? "").toContain("三舞");
+    expect(req.postData() ?? "").toContain(encodeURIComponent("三舞"));
+    expect(`${req.url()} ${req.postData() ?? ""}`).toMatch(/create/i);
   });
 
   // case: SWHJ9-C-2521@v1
@@ -146,6 +147,7 @@ test.describe("customer-account-signon: edit form", () => {
     await field(page, "city_a").fill("横浜市");
     const [req] = await Promise.all([page.waitForRequest((r) => r.method() === "POST"), button(page, "更新").click()]);
     expect(req.postData() ?? "").toContain(encodeURIComponent("横浜市"));
+    expect(`${req.url()} ${req.postData() ?? ""}`).toMatch(/update/i);
   });
 
   // case: SWHJ9-C-2666@v1
@@ -161,8 +163,9 @@ test.describe("customer-account-signon: edit form", () => {
   test("[SWHJ9-C-2667] the content after the banner explanation is not italic", async ({ page }) => {
     await seedAndSignOn(page, "ja_JP");
     await open(page, "ja_JP", "edit");
-    const style = await button(page, "更新").evaluate((el) => getComputedStyle(el).fontStyle);
-    expect(style).toBe("normal");
+    const r = await italicAfter(page.getByText("ペットの情報バナー機能を有効にすることを希望します。").first(), true);
+    expect(r.checked, "content follows the banner explanation").toBeGreaterThan(0);
+    expect(r.italic).toEqual([]);
   });
 });
 
