@@ -38,3 +38,22 @@ Legacy implementation notes for `customer-account-signon`. The visible contract 
 - Spring Security 7.2.1 resource server with JWT; oidc-client-ts 3.5.0 and react-oidc-context 3.3.1 in the browser; OpenID Connect provider, Microsoft Entra ID preset.
 - React Hook Form 7.93.0 with Zod 4.6.7 for the account forms; MUI 9.6.0; Jakarta Bean Validation on request records.
 - Spring Data JPA 4.2.1 on SQL Server 2022.
+
+## Planning findings
+
+Codebase read (Stage 0): the `customer` entities (`Customer`, `Account`, `Profile`, `ContactInfo`, `Address`, `CreditCard`, `SignOnUser`) and `db/schema.sql` exist from SWHJ9-S-0002; `MeController` (`GET /api/me`, `/api/me/admin` with `hasRole('Admin')`), `SecurityConfig` (resource server, roles claim to `ROLE_<role>`), `AuthConfigController`, and the frontend `auth/session.tsx`, `RequireSignIn`, `AccountPage` (shows name and roles) exist. No account endpoint, service, form or i18n exists. CI already runs on pushes and pull requests to `vortex/**` (`.github/workflows/ci.yml`), so no CI phase is planned.
+
+Decisions: D1 one FEATURE owns all seven task groups, backend work first inside it (the stack's one-service-per-ticket guidance gives way to the dispatch's single-FEATURE rule; ownership covers `backend/` and `frontend/` and the agent builds the API before the screens). D2 credentials live at the identity provider, so the application stores no user name or password and the "Open: credentials" point above is settled by the brief; `signon_user` stays as the customer's key row. D3 the 15 minute timeout is the frontend idle timer plus token lifetime; one value for everyone.
+
+Phases: (1) backend account service and API with security tests; (2) frontend sign-in, sign-out, idle timeout and session pages; (3) the account forms and read view in three languages; (4) test harness: JUnit, `@WebMvcTest` with `TestIssuer` tokens per role, Vitest, one Playwright journey; (5) CI: unchanged.
+
+## Spec discrepancies
+
+- D1 The delta spec holds 244 requirements; the platform and `tasks.md` carry 314. 70 task lines name ids not in `spec.md` (for example LDG-L0-22-031, LDG-L0-18-011). They are tagged with the platform requirement ids. The spec file was not edited.
+- D2 Legacy records describe EJB 2 beans, JSP pages, deployment descriptors, IOR security and container form login (for example LDG-L0-49-013, LDG-L0-50-020, LDG-L0-6-010). The brief replaces them with the company sign-in page; implement the observable behaviour only, and record in a test comment which legacy records have no equivalent.
+- D3 Legacy admin and supplier logins prefill `jps_admin`, `supplier` and a default password (LDG-L0-7-001, LDG-L0-54-005, LDG-L0-47-004); the brief removes them. Do not build them.
+- D4 Session timeouts of 54 minutes (admin, supplier) and 30 minutes appear (LDG-L0-6-008, LDG-L0-53-008, LDG-L0-106-006); the brief and CONF-SIGNON-REQ-0001 say one 15 minute timeout for everyone.
+- D5 Credit card expiry years are 2001 to 2005 in the legacy forms (LDG-L0-24-006, 41-006, 43-003); the brief starts at the current year. LDG-L0-26-003 says no year option matches.
+- D6 The duplicate account page offers no link (LDG-L0-42-005, 31-004); the brief gives a link to the existing account. The legacy "Meow Card" value differs (`Meow Club`, `Blue Jay Club`) between forms; use one value.
+- D7 The spec role is `administrator`; the repository's role is `Admin` (`MeController`). Use `Admin` and keep the sign-in record's name.
+- D8 The spec pre-fills form defaults (Duke, BluesPrints, Sunville) and shows the card number unmasked in full (LDG-L0-25-001, 31-001). The update form is filled with saved values, and the new form has no personal defaults. Card number storage and display touches the project's security rules; an open question for a person (see the ticket comment), the implementer builds to the rules unless a locked test fixes the behaviour. `signon_user.password` is 100 characters in the entity against 50 in the spec; no password is stored (D2 above).
