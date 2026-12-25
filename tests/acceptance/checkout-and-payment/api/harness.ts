@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext } from "@playwright/test";
+import { expect, type APIRequestContext, type PlaywrightWorkerArgs } from "@playwright/test";
 
 // The checkout-and-payment interface these specs are written against. The legacy checkout is a
 // chain of WAF screens, EJB 2 entities (credit card, contact info, address), an order event
@@ -25,6 +25,15 @@ import { expect, type APIRequestContext } from "@playwright/test";
 //                                        violation is accepted:false, never a 5xx
 //   GET  /api/checkout/db/rows/{table}   rows as a JSON array
 //   POST /api/checkout/reset             empties the tables
+//
+//   POST /api/checkout/cards             signed in: saves a credit card owned by the caller
+//                                        { cardNumber, cardType, expiryDate } -> { cardId }
+//   GET|PUT /api/checkout/cards/{id}     reads / changes a card ({ expiryDate } or { cardNumber });
+//                                        401 anonymous, 403 neither owner nor staff or administrator
+//   GET /api/checkout/session            { cart } of the signed-in caller
+//   GET|PUT /api/checkout/accounts/{userId}[/status]   an account and its { status } (administrator)
+//   POST /api/checkout/flow/{path}       the form parameters of a step -> { screen }
+// Session `roles` ["staff"] or ["administrator"] give a caller a staff role.
 //
 // Browser pages: /checkout/{locale}/order-information, /checkout/{locale}/order-error,
 // /checkout/{locale}/order-complete?orderId=&email=, and /checkout/order.do?locale= (processes the
@@ -185,5 +194,43 @@ export const contactParams = (
   return out;
 };
 
-/** Transaction attributes that run an operation inside a transaction. */
-export const TXSET = ["Required", "RequiresNew", "Mandatory"];
+export const CARD = { cardNumber: "4111111111111111", cardType: "Duke Express", expiryDate: "12/2030" };
+
+/** A request context signed in as one user, with the given extra session values. */
+export async function actor(
+  playwright: PlaywrightWorkerArgs["playwright"],
+  baseURL: string | undefined,
+  userId: string,
+  extra: Record<string, unknown> = {},
+): Promise<APIRequestContext> {
+  const ctx = await playwright.request.newContext({ baseURL });
+  const r = await ctx.post("/api/checkout/session", {
+    data: { userId, locale: "en_US", contact: CONTACT, cart: CART, ...extra },
+  });
+  expect(r.status(), "the sign-in stand-in answers").toBe(200);
+  return ctx;
+}
+
+/** The hidden inputs of a form as name -> values. */
+export function hiddenValues(html: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const tag of html.match(/<input\b[^>]*>/gi) ?? []) {
+    if (!/type\s*=\s*["']?hidden/i.test(tag)) continue;
+    const name = /name\s*=\s*"([^"]*)"/i.exec(tag)?.[1] ?? "";
+    const value = /value\s*=\s*"([^"]*)"/i.exec(tag)?.[1] ?? "";
+    (out[name] ??= []).push(value);
+  }
+  return out;
+}
+
+const CARD_LABELS = ["Credit Card Expiry Month", "Credit Card Expiry Year", "Credit Card Type", "Credit Card"];
+/** Which of the four card labels an answer reports. */
+export function reportedLabels(body: Body): string[] {
+  let text = `${body.error ?? ""} ${JSON.stringify(body.result ?? "")}`;
+  const found: string[] = [];
+  for (const l of CARD_LABELS) {
+    if (text.includes(l)) found.push(l);
+    text = text.split(l).join("");
+  }
+  return found;
+}
