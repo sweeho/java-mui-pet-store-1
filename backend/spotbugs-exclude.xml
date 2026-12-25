@@ -25,4 +25,25 @@
     <Class name="com.example.app.config.ThrowawayDatabase"/>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
   </Match>
+  <!-- The service is a Spring-injected bean; the controller never exposes or changes it. -->
+  <Match>
+    <Class name="com.example.app.populate.PopulateController"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <!--
+    DataSource and JdbcTemplate are shared singleton beans injected by Spring and never exposed
+    or modified through this class.
+  -->
+  <Match>
+    <Class name="com.example.app.populate.PopulateService"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <!--
+    The schema name is configuration and the table names are literals. No request input reaches
+    these statements.
+  -->
+  <Match>
+    <Class name="com.example.app.populate.PopulateService"/>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+  </Match>
 </FindBugsFilter>

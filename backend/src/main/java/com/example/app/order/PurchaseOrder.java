@@ -15,6 +15,7 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -63,7 +64,7 @@ public class PurchaseOrder {
     this.poValue = poValue;
     this.contact = contact;
     this.card = card;
-    this.lineItems = lineItems;
+    this.lineItems = new ArrayList<>(lineItems);
   }
 
   public String getPoId() {
@@ -99,6 +100,6 @@ public class PurchaseOrder {
   }
 
   public List<PoLineItem> getLineItems() {
-    return lineItems;
+    return Collections.unmodifiableList(lineItems);
   }
 }

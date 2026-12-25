@@ -11,6 +11,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.hibernate.annotations.Check;
 
@@ -44,7 +46,7 @@ public class SupplierOrder {
     this.poDate = poDate;
     this.poStatus = poStatus;
     this.contact = contact;
-    this.lineItems = lineItems;
+    this.lineItems = new ArrayList<>(lineItems);
   }
 
   public String getPoId() {
@@ -64,6 +66,6 @@ public class SupplierOrder {
   }
 
   public List<SupplierLineItem> getLineItems() {
-    return lineItems;
+    return Collections.unmodifiableList(lineItems);
   }
 }
