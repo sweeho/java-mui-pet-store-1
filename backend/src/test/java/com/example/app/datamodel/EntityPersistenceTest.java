@@ -1,6 +1,7 @@
 package com.example.app.datamodel;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.app.TestDatabase;
 import com.example.app.counter.Counter;
@@ -14,6 +15,9 @@ import com.example.app.customer.SignOnUser;
 import com.example.app.order.PoLineItem;
 import com.example.app.order.PoLineItemId;
 import com.example.app.order.PurchaseOrder;
+import com.example.app.supplier.SupplierLineItem;
+import com.example.app.supplier.SupplierLineItemId;
+import com.example.app.supplier.SupplierOrder;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -120,8 +124,10 @@ class EntityPersistenceTest {
     PurchaseOrder order =
         new PurchaseOrder("o-1", "u3", "u3@example.com", 1000L, "en_US", new BigDecimal("33.00"),
             contact("5"), new CreditCard("k-5", "4111", "Visa", "04/30"), new ArrayList<>());
-    order.getLineItems().add(new PoLineItem(new PoLineItemId("o-1", "1"), order, "FISH", "FI-SW-01", "EST-1", 2, new BigDecimal("16.50"), 0));
     em.persist(order);
+    em.persist(new PoLineItem(new PoLineItemId("o-1", "1"), order, "FISH", "FI-SW-01", "EST-1", 2, new BigDecimal("16.50"), 0));
+    em.flush();
+    em.clear();
     PurchaseOrder found = reload(PurchaseOrder.class, "o-1");
     assertThat(found.getPoValue()).isEqualByComparingTo("33.00");
     assertThat(found.getContact().getAddress().getCity()).isEqualTo("Palo Alto");
@@ -140,5 +146,29 @@ class EntityPersistenceTest {
   void counter() {
     em.persist(new Counter("order", 7));
     assertThat(reload(Counter.class, "order").getValue()).isEqualTo(7);
+  }
+
+  @Test
+  @DisplayName("[SWHJ9-C-2157] a purchase order's line list cannot be changed through the getter or the constructor argument")
+  void purchaseOrderLinesAreProtected() {
+    List<PoLineItem> source = new ArrayList<>();
+    PurchaseOrder order =
+        new PurchaseOrder("o-2", "u3", "u3@example.com", 1000L, "en_US", new BigDecimal("1.00"),
+            contact("6"), new CreditCard("k-6", "4111", "Visa", "04/30"), source);
+    source.add(new PoLineItem(new PoLineItemId("o-2", "1"), order, "FISH", "FI-SW-01", "EST-1", 1, new BigDecimal("1.00"), 0));
+    assertThat(order.getLineItems()).isEmpty();
+    PoLineItem line = new PoLineItem(new PoLineItemId("o-2", "2"), order, "FISH", "FI-SW-01", "EST-1", 1, new BigDecimal("1.00"), 0);
+    assertThatThrownBy(() -> order.getLineItems().add(line)).isInstanceOf(UnsupportedOperationException.class);
+  }
+
+  @Test
+  @DisplayName("[SWHJ9-C-2157] a supplier order's line list cannot be changed through the getter or the constructor argument")
+  void supplierOrderLinesAreProtected() {
+    List<SupplierLineItem> source = new ArrayList<>();
+    SupplierOrder order = new SupplierOrder("s-1", 1000L, "PENDING", contact("7"), source);
+    source.add(new SupplierLineItem(new SupplierLineItemId("s-1", "1"), order, "FISH", "FI-SW-01", "EST-1", 1, new BigDecimal("1.00"), 0));
+    assertThat(order.getLineItems()).isEmpty();
+    SupplierLineItem line = new SupplierLineItem(new SupplierLineItemId("s-1", "2"), order, "FISH", "FI-SW-01", "EST-1", 1, new BigDecimal("1.00"), 0);
+    assertThatThrownBy(() -> order.getLineItems().add(line)).isInstanceOf(UnsupportedOperationException.class);
   }
 }
