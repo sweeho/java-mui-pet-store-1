@@ -16,7 +16,10 @@ test.describe("catalog-browsing: remove, set, url, when, encoding actions", () =
 
   // case: SWHJ9-C-3170@v1
   test("[SWHJ9-C-3170] a removal without variable name is refused", async ({ request }) => {
-    await refused(request, [setv("cart", "s", "session"), n("remove", {})]);
+    await ok(request, [setv("cart", "s", "session")]);
+    await refused(request, [n("remove", {})]);
+    const after = await ok(request, [n("out", { var: "cart", scope: "session" })]);
+    expect(after.output).toContain("s");
   });
 
   // case: SWHJ9-C-3171@v1

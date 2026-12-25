@@ -108,7 +108,9 @@ test.describe("catalog-browsing: ordering and lookups", () => {
 
   // case: SWHJ9-C-3310@v1
   test("[SWHJ9-C-3310] an existing product returns id, name and description", async ({ request }) => {
-    expect(await res(request, "catalog.getProduct", { locale: "en_US", productId: "K9-PO-02" })).toMatchObject({ name: "Poodle", descn: "Cute dog from France" });
+    const prod = await res(request, "catalog.getProduct", { locale: "en_US", productId: "K9-PO-02" });
+    expect(prod).toMatchObject({ name: "Poodle", descn: "Cute dog from France" });
+    expect(prod.productid ?? prod.productId).toBe("K9-PO-02");
   });
 
   // case: SWHJ9-C-3311@v1
@@ -186,7 +188,9 @@ test.describe("catalog-browsing: pages", () => {
 
   // case: SWHJ9-C-3323@v1
   test("[SWHJ9-C-3323] an existing product returns id, name and description", async ({ request }) => {
-    expect(await res(request, "catalog.getProduct", { locale: "en_US", productId: "FI-SW-01" })).toMatchObject({ name: "Angelfish", descn: "Salt Water fish from Australia" });
+    const prod = await res(request, "catalog.getProduct", { locale: "en_US", productId: "FI-SW-01" });
+    expect(prod).toMatchObject({ name: "Angelfish", descn: "Salt Water fish from Australia" });
+    expect(prod.productid ?? prod.productId).toBe("FI-SW-01");
   });
 
   // case: SWHJ9-C-3324@v1
@@ -241,6 +245,9 @@ test.describe("catalog-browsing: SQL tool", () => {
     expect(b.exitCode ?? b.result?.exitCode).toBe(0);
     const out = (b.stdout ?? []).join("\n");
     for (const k of ["Chien", "Chat", "Poisson"]) expect(out).toContain(k);
+    // statements for a category, categories, a product, products, an item and items, then three keyword searches
+    for (const t of ["categor", "product", "item"]) expect(out.toLowerCase()).toContain(t);
+    expect(out.split("\n").filter((l) => l.trim() !== "").length).toBeGreaterThanOrEqual(9);
   });
 
   // case: SWHJ9-C-3333@v1
@@ -287,7 +294,9 @@ test.describe("catalog-browsing: SQL tool", () => {
   // case: SWHJ9-C-3358@v1
   test("[SWHJ9-C-3358] a runtime error prints the stack trace and error to the error output and exits 2", async ({ request }) => {
     const b = await tool(request, ["no-such-file.xml", "generic"]);
-    expect((b.stderr ?? []).join("\n").length).toBeGreaterThan(0);
+    const err = (b.stderr ?? []).join("\n");
+    expect(err).toContain("no-such-file.xml");
+    expect(err).toMatch(/^\s*at\s+\S+/m);
     expect(b.exitCode ?? b.result?.exitCode).toBe(2);
   });
 

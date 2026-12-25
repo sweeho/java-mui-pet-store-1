@@ -232,7 +232,7 @@ test.describe("catalog-browsing: a2 statements and screen definitions", () => {
   test("[SWHJ9-C-3002] a parse error is logged with line 7 and reported to the caller", async ({ request }) => {
     const xml = "<screen-flow>\n\n\n\n\n\n<screen name=\"x\"\n</screen-flow>";
     const b = await failure(request, "screenflow.load", { xml });
-    expect(all(b)).toContain("7");
+    expect(all(b)).toMatch(/line\D{0,5}7\b/i);
     expect(b.result ?? null).toBeNull();
   });
   const defs = (extra: Record<string, unknown>) => ({ defaultTemplate: "main.jsp", templates: [{ name: "main", url: "main.jsp" }], ...extra });

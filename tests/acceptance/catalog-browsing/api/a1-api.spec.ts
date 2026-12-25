@@ -266,7 +266,8 @@ test.describe("catalog-browsing: locales, tags and caches", () => {
   test("[SWHJ9-C-2888] a write failure is logged with detail and the page continues", async ({ request }) => {
     const b = await run(request, "tag.cache", { scope: "session", body: "X", duration: 60000, inject: { fail: "io", message: "disk full" } });
     expect(b.error).toBeUndefined();
-    expect((b.stderr ?? []).join("\n").length).toBeGreaterThan(0);
+    expect((b.stderr ?? []).join("\n")).toContain("disk full");
+    expect(String(b.result?.printed)).toContain("X");
   });
 
   // case: SWHJ9-C-2900@v1

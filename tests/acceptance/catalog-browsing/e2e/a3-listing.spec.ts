@@ -1,11 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CAT_EN } from "../api/seed";
 import { itemLinks, openAs, setProfile } from "./a3-util";
-import { region } from "../api/harness";
+import { clearCaches, insert, region } from "../api/harness";
 
 // Category, product, search, sidebar and My List pages of catalog-browsing.
 const hrefOf = (page: Page, name: string | RegExp) => page.getByRole("link", { name }).first().getAttribute("href");
 const q = (href: string | null) => new URL(href ?? "", "http://x").searchParams;
+// each link is on a line of its own: every link is below the one before it
+const onOwnLines = async (links: import("@playwright/test").Locator) => {
+  const ys: number[] = [];
+  for (let i = 0; i < (await links.count()); i++) ys.push((await links.nth(i).boundingBox())!.y);
+  for (let i = 1; i < ys.length; i++) expect(ys[i], `link ${i} is below link ${i - 1}`).toBeGreaterThan(ys[i - 1]);
+};
 const shown = async (page: Page) => (await itemLinks(page).allInnerTexts()).map((t) => t.trim());
 
 test.describe("catalog-browsing: category page", () => {
@@ -86,8 +92,8 @@ test.describe("catalog-browsing: Japanese and Chinese product pages", () => {
 
   // case: SWHJ9-C-3152@v1
   test("[SWHJ9-C-3152] a Chinese product opened without a position starts at 0 with 2 items", async ({ page }) => {
-    await openAs(page, "zh_CN", "product", { product_id: "K9-BD-01" });
-    expect(await itemLinks(page).count()).toBe(2);
+    await openAs(page, "en_US", "product", { product_id: "K9-BD-01" });
+    expect(await shown(page)).toEqual(["Attr EST-6", "Attr EST-7"]);
   });
 });
 
@@ -115,7 +121,7 @@ test.describe("catalog-browsing: Japanese search", () => {
   // case: SWHJ9-C-3147@v1
   test("[SWHJ9-C-3147] a Japanese search without a page size shows at most 2 items from start 0", async ({ page }) => {
     await openAs(page, "ja_JP", "search", { keywords: "bulldog" });
-    expect(await itemLinks(page).count()).toBe(2);
+    expect(await shown(page)).toEqual(["Attr EST-6", "Attr EST-7"]);
   });
 });
 
@@ -128,9 +134,24 @@ test.describe("catalog-browsing: sidebars and My List", () => {
 
   // case: SWHJ9-C-3149@v1
   test("[SWHJ9-C-3149] the Japanese sidebar lists the first 5 categories in ja_JP as links", async ({ page }) => {
+    // seven categories exist: two more after the five of the seed
+    await openAs(page, "ja_JP", "main");
+    for (const [c, ja] of [["SNAKES", "蛇"], ["TURTLES", "亀"]]) {
+      await insert(page.request, "category", { catid: c });
+      for (const l of ["en_US", "ja_JP", "zh_CN"])
+        await insert(page.request, "category_details", { catid: c, locale: l, name: l === "ja_JP" ? ja : c, image: "x.gif", descn: c });
+    }
+    await clearCaches(page.request);
     await openAs(page, "ja_JP", "main");
     const links = region(page, "sidebar").getByRole("link");
-    for (const n of ["鳥", "猫", "犬", "魚", "爬虫類"]) await expect(links.filter({ hasText: n })).toHaveCount(1);
+    const first5 = [["BIRDS", "鳥"], ["CATS", "猫"], ["DOGS", "犬"], ["FISH", "魚"], ["REPTILES", "爬虫類"]];
+    for (const [c, n] of first5) {
+      await expect(links.filter({ hasText: n })).toHaveCount(1);
+      await expect(links.filter({ hasText: n })).toHaveAttribute("href", new RegExp(c));
+    }
+    await expect(links.filter({ hasText: /蛇|亀/ })).toHaveCount(0);
+    await expect(links).toHaveCount(5);
+    await onOwnLines(links);
   });
 
   // case: SWHJ9-C-3157@v1
@@ -139,6 +160,7 @@ test.describe("catalog-browsing: sidebars and My List", () => {
     const s = region(page, "sidebar");
     await expect(s).toContainText("Pets");
     for (const n of Object.values(CAT_EN)) await expect(s.getByRole("link", { name: n })).toBeVisible();
+    await onOwnLines(s.getByRole("link"));
   });
 
   // case: SWHJ9-C-3150@v1

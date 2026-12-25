@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ensure, openAs, setProfile, signOn, itemLinks } from "./a3-util";
-import { region } from "../api/harness";
+import { region, reset } from "../api/harness";
+import { seed } from "../api/seed";
 
 // Addresses, framework pages, banners, footers, error pages and welcome page of catalog-browsing.
 // Pages: /catalog/{locale}/{screen}, /catalog/welcome, /catalog/waf/{page}; regions by data-testid.
@@ -317,12 +318,17 @@ test.describe("catalog-browsing: welcome page", () => {
   // case: SWHJ9-C-3128@v1
   test("[SWHJ9-C-3128] following enter the store opens the store", async ({ page }) => {
     await ensure(page.request);
+    // an empty database
+    await reset(page.request);
+    const empty = await page.request.post("/api/catalog/ops/catalog.getCategories", { data: { locale: "en_US", start: 0, count: 10 } });
+    expect((await empty.json()).result?.list ?? []).toHaveLength(0);
     await page.goto("/catalog/welcome");
     await expect(page.getByText("To start using the demo,")).toBeVisible();
     await page.getByRole("link", { name: "enter the store" }).click();
     await expect(page.getByTestId("screen")).toHaveAttribute("data-screen", "main");
     const r = await page.request.post("/api/catalog/ops/catalog.getCategories", { data: { locale: "en_US", start: 0, count: 10 } });
     expect((await r.json()).result.list.length).toBeGreaterThan(0);
+    await seed(page.request);
   });
 
   // case: SWHJ9-C-3129@v1
@@ -331,9 +337,14 @@ test.describe("catalog-browsing: welcome page", () => {
     await page.goto("/catalog/welcome");
     await expect(page.getByText("You may also forcefully")).toBeVisible();
     await expect(page.getByText("(Be prepared to wait for a while as the database is populated.)")).toBeVisible();
+    // the database is emptied first, so that populating it again can be seen
+    await reset(page.request);
+    const empty = await page.request.post("/api/catalog/ops/catalog.getCategories", { data: { locale: "en_US", start: 0, count: 10 } });
+    expect((await empty.json()).result?.list ?? []).toHaveLength(0);
     await page.getByRole("link", { name: "repopulate the demo's database" }).click();
     const r = await page.request.post("/api/catalog/ops/catalog.getCategories", { data: { locale: "en_US", start: 0, count: 10 } });
     expect((await r.json()).result.list.length).toBeGreaterThan(0);
+    await seed(page.request);
   });
 });
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { clearCaches, go, insert, res, update, type Locale } from "../api/harness";
+import { clearCaches, go, insert, region, res, update, type Locale } from "../api/harness";
 import { seedOnce } from "../api/seed";
 
 // Browser cases 2918-2962 of catalog-browsing. Pages: /catalog/{locale}/{screen}; regions have
@@ -47,6 +47,8 @@ test.describe("catalog-browsing: a2 Japanese pages", () => {
     await expect(f).toContainText("お気に入りのペット");
     await expect(f).toContainText("ここであなたのお気に入りのペットを購入できます。");
     await expect(f.getByRole("link")).toHaveCount(10);
+    await expect(f.getByRole("link", { name: /前一页|后一页|Previous|Next/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /前一页|后一页/ })).toHaveCount(0);
   });
   // case: SWHJ9-C-2921@v1
   test("[SWHJ9-C-2921] no favorites list is shown when the preference is not true", async ({ page }) => {
@@ -99,9 +101,12 @@ test.describe("catalog-browsing: a2 My List", () => {
     await res(page.request, "config.set", { key: "mylist.pageSize", value: 10 });
     await profile(page, { mylist: true, favoriteCategory: "DOGS" });
     await go(page, "en_US", "main");
-    const links = page.getByTestId("mylist").locator("a, button");
-    await expect(page.getByTestId("mylist").getByTestId("mylist-product")).toHaveCount(10);
-    expect(await links.count()).toBeGreaterThan(10);
+    const mylist = page.getByTestId("mylist");
+    await expect(mylist.getByTestId("mylist-product")).toHaveCount(10);
+    // beyond the 10 product links, the panel offers a control that leads to the rest
+    const controls = await mylist.locator("a, button").count();
+    const productControls = await mylist.getByTestId("mylist-product").locator("a, button").count();
+    expect(controls - productControls, "a way to reach the other 15").toBeGreaterThanOrEqual(1);
   });
   // case: SWHJ9-C-2930@v1
   test("[SWHJ9-C-2930] page size 5 shows 5 products", async ({ page }) => {
@@ -135,14 +140,14 @@ test.describe("catalog-browsing: a2 English product page and search", () => {
   test("[SWHJ9-C-2934] empty keywords show the message and no table or paging links", async ({ page }) => {
     await go(page, "en_US", "search", { keywords: "" });
     await expect(page.getByText(NONE)).toBeVisible();
-    await expect(page.getByRole("table")).toHaveCount(0);
+    await expect(region(page, "body").getByRole("table")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /^(Previous|Next)$/ })).toHaveCount(0);
   });
   // case: SWHJ9-C-2935@v1
   test("[SWHJ9-C-2935] keywords matching nothing show the message and no table or paging links", async ({ page }) => {
     await go(page, "en_US", "search", { keywords: "zzzqqq" });
     await expect(page.getByText(NONE)).toBeVisible();
-    await expect(page.getByRole("table")).toHaveCount(0);
+    await expect(region(page, "body").getByRole("table")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /^(Previous|Next)$/ })).toHaveCount(0);
   });
   // case: SWHJ9-C-2936@v1
@@ -235,7 +240,8 @@ test.describe("catalog-browsing: a2 Chinese pages", () => {
     await go(page, "zh_CN", "error", { fail: "stack" });
     expect(await text(page)).not.toMatch(/\bat [\w.$]+\(|Exception/);
     const log = await res(page.request, "log.errors", {});
-    expect(JSON.stringify(log).length).toBeGreaterThan(2);
+    const logged = typeof log === "string" ? log : JSON.stringify(log);
+    expect(logged).toMatch(/Exception|at [\w.$]+\(/);
   });
   // case: SWHJ9-C-2949@v1
   test("[SWHJ9-C-2949] a message containing <b> is escaped on the Chinese error page", async ({ page }) => {
@@ -262,10 +268,19 @@ test.describe("catalog-browsing: a2 Chinese pages", () => {
   });
   // case: SWHJ9-C-2952@v1
   test("[SWHJ9-C-2952] Chinese product listing with start 2 count 3 begins at 2 and shows up to 3 items", async ({ page }) => {
-    await go(page, "zh_CN", "product", { product_id: "K9-BD-01", start: 2, count: 3 });
+    // six items, so that "up to 3" from position 2 can be told from "all the rest"
+    await insert(page.request, "product", { productid: "FL-ZH-01", catid: "CATS" });
+    for (const l of ["en_US", "ja_JP", "zh_CN"])
+      await insert(page.request, "product_details", { productid: "FL-ZH-01", locale: l, name: "Zhcat", image: "x.gif", descn: "zh paging" });
+    for (let i = 1; i <= 6; i++) {
+      await insert(page.request, "item", { itemid: `EST-Z${i}`, productid: "FL-ZH-01" });
+      for (const l of ["en_US", "ja_JP", "zh_CN"])
+        await insert(page.request, "item_details", { itemid: `EST-Z${i}`, locale: l, listprice: 5, unitcost: 5, image: "x.gif", descn: `zitem ${i}`, attr1: `Attr EST-Z${i}` });
+    }
+    await go(page, "zh_CN", "product", { product_id: "FL-ZH-01", start: 2, count: 3 });
     const t = await text(page);
-    expect(t).toContain("EST-8");
-    expect(t).not.toContain("EST-6");
+    for (const i of [3, 4, 5]) expect(t).toContain(`EST-Z${i}`);
+    for (const i of [1, 2, 6]) expect(t).not.toContain(`EST-Z${i}`);
   });
   // case: SWHJ9-C-2953@v1
   test("[SWHJ9-C-2953] Chinese product listing without count starts at 0 with up to 2 items", async ({ page }) => {
@@ -280,9 +295,11 @@ test.describe("catalog-browsing: a2 Chinese pages", () => {
     await go(page, "zh_CN", "product", { product_id: "K9-BD-01", count: 2 });
     const rows = page.getByRole("row").filter({ has: page.getByRole("link", { name: "加入购物筐" }) });
     await expect(rows).toHaveCount(2);
-    await expect(rows.first()).toContainText("Item EST-6 zh_CN");
-    await expect(rows.first()).toContainText(/[¥￥]\s?18/);
-    await expect(rows.first().getByRole("link", { name: "Bulldog" })).toBeVisible();
+    for (const [i, id, price] of [[0, "EST-6", "18"], [1, "EST-7", "38"]] as const) {
+      await expect(rows.nth(i)).toContainText(`Item ${id} zh_CN`);
+      await expect(rows.nth(i)).toContainText(new RegExp(`[¥￥]\\s?${price}`));
+      await expect(rows.nth(i).getByRole("link", { name: "Bulldog" })).toBeVisible();
+    }
   });
   // case: SWHJ9-C-2958@v1
   test("[SWHJ9-C-2958] 前一页 points to the previous page of the same product with count 2", async ({ page }) => {
@@ -307,17 +324,29 @@ test.describe("catalog-browsing: a2 Chinese pages", () => {
   });
   // case: SWHJ9-C-2961@v1
   test("[SWHJ9-C-2961] Chinese search results show the title, bold keywords with 所有匹配的结果：, and a row per item", async ({ page }) => {
+    // a second item of the fish product, so that the search finds two items
+    await insert(page.request, "item", { itemid: "EST-F2", productid: "FI-SW-01" });
+    for (const l of ["en_US", "ja_JP", "zh_CN"])
+      await insert(page.request, "item_details", { itemid: "EST-F2", locale: l, listprice: 7, unitcost: 6, image: "x.gif", descn: `Item EST-F2 ${l}`, attr1: "Attr EST-F2" });
     await go(page, "zh_CN", "search", { keywords: "fish" });
     await expect(page.getByText("搜索的结果：")).toBeVisible();
     await expect(page.getByTestId("screen")).toContainText("所有匹配的结果：");
     await expect(page.locator("b, strong").filter({ hasText: "fish" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "加入购物筐" })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "加入购物筐" })).toHaveCount(2);
   });
   // case: SWHJ9-C-2962@v1
   test("[SWHJ9-C-2962] the Chinese search shows the unit cost as currency and not the list cost", async ({ page }) => {
-    await go(page, "zh_CN", "search", { keywords: "angelfish" });
-    const t = await text(page);
-    expect(t).toMatch(/10(\.00)?/);
-    expect(t).not.toMatch(/16\.5/);
+    // an item whose list cost is 20.00 and unit cost is 18.00
+    await insert(page.request, "product", { productid: "BD-GL-01", catid: "BIRDS" });
+    for (const l of ["en_US", "ja_JP", "zh_CN"])
+      await insert(page.request, "product_details", { productid: "BD-GL-01", locale: l, name: "Goldie", image: "x.gif", descn: "Golden" });
+    await insert(page.request, "item", { itemid: "EST-G1", productid: "BD-GL-01" });
+    for (const l of ["en_US", "ja_JP", "zh_CN"])
+      await insert(page.request, "item_details", { itemid: "EST-G1", locale: l, listprice: 20, unitcost: 18, image: "x.gif", descn: `Item EST-G1 ${l}`, attr1: "Attr EST-G1" });
+    await go(page, "zh_CN", "search", { keywords: "goldie" });
+    const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: "加入购物筐" }) });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(/[¥￥]\s?18\.00/);
+    await expect(row).not.toContainText("20.00");
   });
 });

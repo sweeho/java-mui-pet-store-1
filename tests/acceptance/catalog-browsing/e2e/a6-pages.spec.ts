@@ -40,6 +40,7 @@ test.describe("catalog-browsing: failures and empty product", () => {
     await expect(region(page, "body")).toContainText("Items for this Product");
     await expect(region(page, "body").locator("table")).toHaveCount(1);
     await expect(region(page, "body").locator("tbody tr")).toHaveCount(0);
+    expect(((await region(page, "body").innerText()).replace("Items for this Product", "")).trim()).toBe("");
   });
 
   // case: SWHJ9-C-3377@v1
@@ -397,7 +398,7 @@ test.describe("catalog-browsing: change locale requests", () => {
   // case: SWHJ9-C-3425@v1
   test("[SWHJ9-C-3425] changelocale.do changes the locale and shows the confirmation page", async ({ page }) => {
     await page.goto("/catalog/changelocale.do?locale=ja_JP");
-    await expect(screenOf(page)).toBeVisible();
+    await expect(screenOf(page)).toHaveAttribute("data-screen", /locale.?change.?success/i);
     expect(await sessionLocale(page)).toContain("ja_JP");
   });
 
@@ -405,7 +406,8 @@ test.describe("catalog-browsing: change locale requests", () => {
   test("[SWHJ9-C-3426] changeclientchachelinklocale.do changes the locale and chooses the next page", async ({ page }) => {
     await page.goto("/catalog/waf/client-cache-link");
     await page.getByRole("link", { name: "Change the Locale to Japanese" }).or(page.getByAltText("Change the Locale to Japanese").first()).first().click();
-    await expect(screenOf(page)).toBeVisible();
+    // the next page comes from the state the page carried: the page the user came from
+    await expect(page.getByRole("heading", { name: "Client Cache Link Tag" })).toBeVisible();
     expect(await sessionLocale(page)).toContain("ja_JP");
   });
 });

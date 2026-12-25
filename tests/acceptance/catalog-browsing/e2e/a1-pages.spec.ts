@@ -83,15 +83,21 @@ test.describe("catalog-browsing: framework pages", () => {
   // case: SWHJ9-C-2876@v1
   test("[SWHJ9-C-2876] each state value is sent once and the button has its own name", async ({ page }) => {
     await page.goto("/catalog/waf/client-state");
+    const submit = page.locator('input[type="submit"], button[type="submit"], button').first();
+    const buttonName = await submit.getAttribute("name");
+    const buttonValue = (await submit.getAttribute("value")) ?? "";
+    expect(buttonName, "the button has a name").toBeTruthy();
     const [req] = await Promise.all([
       page.waitForRequest((r) => r.method() === "POST" && !r.url().includes("/api/catalog/")),
-      page.locator('input[type="submit"], button[type="submit"], button').first().click(),
+      submit.click(),
     ]);
     const params = new URLSearchParams(req.postData() ?? "");
     const values = [...params.values()];
     for (const v of ["apple", "orange", "pear"]) expect(values.filter((x) => x === v), v).toHaveLength(1);
     const keys = [...params.keys()];
     expect(new Set(keys).size).toBe(keys.length);
+    expect(params.getAll(buttonName as string)).toEqual([buttonValue]);
+    for (const v of ["apple", "orange", "pear"]) expect(params.get(buttonName as string)).not.toBe(v);
   });
 
   // case: SWHJ9-C-2877@v1
@@ -110,7 +116,23 @@ test.describe("catalog-browsing: framework pages", () => {
     const msg = page.getByText("We have seen the results already 3 times");
     await expect(msg).toBeVisible();
     await expect(msg).toHaveCSS("color", "rgb(255, 0, 0)");
-    expect(await page.locator("br").count()).toBeGreaterThanOrEqual(1);
+    // the list (Entry 0) comes first, then a line break, then the red message
+    const ordered = await page.evaluate(() => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let entry: Node | null = null;
+      let message: Node | null = null;
+      for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+        const text = t.textContent ?? "";
+        if (!entry && text.includes("Entry 0")) entry = t;
+        if (!message && text.includes("We have seen the results already")) message = t;
+      }
+      if (!entry || !message) return false;
+      const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+      return [...document.querySelectorAll("br")].some(
+        (br) => (entry!.compareDocumentPosition(br) & follows) !== 0 && (br.compareDocumentPosition(message!) & follows) !== 0,
+      );
+    });
+    expect(ordered, "Entry 0, then a line break, then the message").toBe(true);
   });
 
   // case: SWHJ9-C-2882@v1
@@ -138,6 +160,7 @@ test.describe("catalog-browsing: framework pages", () => {
     await expect(body).toContainText(/JavaScript/i);
     await expect(body).toContainText(/parent form tag/i);
     await expect(page.locator("pre, code").filter({ hasText: /value/ }).first()).toBeVisible();
+    await expect(page.locator("p, li, td").filter({ hasText: /value/i }).filter({ hasText: /field/i }).first()).toBeVisible();
   });
 });
 
@@ -145,7 +168,7 @@ test.describe("catalog-browsing: roots and footer", () => {
   // case: SWHJ9-C-2874@v1
   test("[SWHJ9-C-2874] the application root shows the welcome page", async ({ page }) => {
     await page.goto("/catalog");
-    await expect(region(page, "title").or(page.getByTestId("screen"))).toBeVisible();
+    await expect(page.getByTestId("screen")).toBeVisible();
     await expect(page.getByTestId("screen")).toHaveAttribute("data-screen", /welcome|main/i);
   });
 
@@ -270,7 +293,10 @@ test.describe("catalog-browsing: English pages", () => {
     await go(page, "ja_JP", "item", { item_id: "EST-1" });
     const body = region(page, "body");
     await expect(body).toContainText("エンゼルフィッシュ");
-    await expect(body).toContainText(/[¥￥]/);
+    await expect(body).toContainText("Attr EST-1");
+    await expect(body).toContainText(/[¥￥]\s?1[67]\b/);
+    await expect(body).toContainText(/[¥￥]\s?10\b/);
+    await expect(body).not.toContainText("$");
   });
 
   // case: SWHJ9-C-2903@v1
@@ -368,6 +394,7 @@ test.describe("catalog-browsing: Japanese pages", () => {
     await expect(page.getByTestId("screen")).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __ran?: number }).__ran)).toBeUndefined();
     expect(await page.content()).not.toContain("<script>window.__ran=1</script>");
+    expect(await page.locator("body").innerText()).toContain("<script>window.__ran=1</script>");
   });
 
   // case: SWHJ9-C-2917@v1

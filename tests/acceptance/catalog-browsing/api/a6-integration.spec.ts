@@ -188,7 +188,9 @@ test.describe("catalog-browsing: statements loading", () => {
   test("[SWHJ9-C-3417] an unreadable file prints stack trace and message and raises a catalog system error", async ({ request }) => {
     const b = await failure(request, "sql.loadFile", { fileName: "does-not-exist.xml", database: "oracle" });
     expect(b.errorType).toBe("CatalogSystemException");
-    expect((b.stderr ?? []).join("\n").length).toBeGreaterThan(0);
+    const err = (b.stderr ?? []).join("\n");
+    expect(err).toContain("does-not-exist.xml");
+    expect(err).toMatch(/^\s*at\s+\S+/m);
   });
 });
 

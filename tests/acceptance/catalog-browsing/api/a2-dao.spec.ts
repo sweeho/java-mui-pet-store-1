@@ -77,8 +77,9 @@ test.describe("catalog-browsing: a2 categories, items, search", () => {
   // case: SWHJ9-C-3024@v1
   test("[SWHJ9-C-3024] when statements cannot be loaded, data access start prints the error and raises a catalog system error with its message", async ({ request }) => {
     const b = await failure(request, "sql.loadFile", { fileName: "/no/such/file.xml", database: "d" });
+    expect(b.errorType).toBe("CatalogSystemException");
     expect(b.error).toBeTruthy();
-    expect(all(b).length).toBeGreaterThan(0);
+    expect(all(b)).toContain(String(b.error));
   });
   // case: SWHJ9-C-3049@v1
   test("[SWHJ9-C-3049] a page of 2 from start 0 returns 2 items and reports a further result", async ({ request }) => {
@@ -269,7 +270,7 @@ test.describe("catalog-browsing: a2 locale change and request handling", () => {
   test("[SWHJ9-C-3047] a render failure rolls back and answers with an error response", async ({ request }) => {
     const b = await run(request, "screen.show", { name: "main", locale: "en_US", inject: { fail: "render" } });
     expect(b.error ?? b.result?.status).toBeTruthy();
-    expect(b.result?.transaction ?? "rolled-back").toBe("rolled-back");
+    expect(b.result?.transaction).toBe("rolled-back");
   });
   // case: SWHJ9-C-3048@v1
   test("[SWHJ9-C-3048] when no transaction can start the failure is logged and an error response is given", async ({ request }) => {
