@@ -7,10 +7,6 @@ test.describe("order-administration: rich-client XML endpoint and admin request 
     await startSession(request);
   });
 
-
-
-
-
   // case: SWHJ9-C-0452@v1
   test("[SWHJ9-C-0452] every reply starts with the reply header followed by Response", async ({
     request,
@@ -62,16 +58,6 @@ test.describe("order-administration: rich-client XML endpoint and admin request 
     expect(r.text).toContain("</Response>");
   });
 
-
-
-
-
-
-
-
-
-
-
   // case: SWHJ9-C-0517@v1
   test("[SWHJ9-C-0517] an ORDERS sales request reads Category when category is null, otherwise Item, keyed by name", async ({
     request,
@@ -83,9 +69,6 @@ test.describe("order-administration: rich-client XML endpoint and admin request 
     expect(some.result.elementName).toBe("Item");
     expect(some.result.keyAttribute).toBe("name");
   });
-
-
-
 
   // case: SWHJ9-C-0482@v1
   test("[SWHJ9-C-0482] update sends APPROVED only if any, then DENIED only if any, then re-fetches orders", async ({
@@ -101,6 +84,4 @@ test.describe("order-administration: rich-client XML endpoint and admin request 
     const onlyDenied = await op(request, "client/run-update", { approved: [], denied: [2] });
     expect(onlyDenied.result.calls).toEqual(["UPDATE:DENIED", "GETORDERS"]);
   });
-
-
 });

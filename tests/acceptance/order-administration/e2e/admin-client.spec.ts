@@ -37,9 +37,6 @@ const pendingSetup = async (request: Parameters<typeof op>[0]) => {
 test.describe("order-administration: admin pages and client window", () => {
   test.beforeEach(async ({ request }) => pendingSetup(request));
 
-
-
-
   // case: SWHJ9-C-0301@v1
   test("[SWHJ9-C-0301] the client window has its title and its File and View menus", async ({
     page,
@@ -53,7 +50,6 @@ test.describe("order-administration: admin pages and client window", () => {
     await expect(page.getByRole("menuitem", { name: "Show Orders Information" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Show Sales Information" })).toBeVisible();
   });
-
 
   // case: SWHJ9-C-0302@v1
   test("[SWHJ9-C-0302] the orders tabs show decided and pending orders with their columns", async ({
@@ -77,15 +73,6 @@ test.describe("order-administration: admin pages and client window", () => {
       await expect(page.getByRole("button", { name: b, exact: true })).toBeVisible();
   });
 
-
-
-
-
-
-
-
-
-
   // case: SWHJ9-C-0468@v1
   test("[SWHJ9-C-0468] status cells are coloured by status", async ({ page, request }) => {
     await seed(request, [o(1, "PENDING"), o(2, "PENDING"), o(3, "PENDING")]);
@@ -108,8 +95,6 @@ test.describe("order-administration: admin pages and client window", () => {
     expect(dr).toBeGreaterThan(Math.max(dg, db)); // red
     expect(Math.min(pr, pg)).toBeGreaterThan(pb); // yellow: red and green high, blue low
   });
-
-
 
   // case: SWHJ9-C-0298@v1
   test("[SWHJ9-C-0298] Refresh with uncommitted decisions warns before refreshing", async ({
@@ -139,15 +124,6 @@ test.describe("order-administration: admin pages and client window", () => {
       }),
     ).toBeVisible();
   });
-
-
-
-
-
-
-
-
-
 });
 
 test.describe("order-administration: sales charts", () => {
@@ -171,8 +147,6 @@ test.describe("order-administration: sales charts", () => {
     );
   });
 
-
-
   // case: SWHJ9-C-0303@v1
   test("[SWHJ9-C-0303] the Sales tab offers pie and bar charts with their descriptions and date inputs", async ({
     page,
@@ -187,11 +161,6 @@ test.describe("order-administration: sales charts", () => {
     await page.getByRole("tab", { name: "Bar Chart" }).click();
     await expect(page.getByText("Showing total # of sales per category")).toBeVisible();
   });
-
-
-
-
-
 });
 
 test.describe("order-administration: client behaviour", () => {
@@ -217,13 +186,4 @@ test.describe("order-administration: client behaviour", () => {
     await page.getByRole("main").hover({ position: { x: 1, y: 1 } });
     await expect(status(page)).toHaveText(/^\s*$/);
   });
-
-
-
-
-
-
-
-
-
 });

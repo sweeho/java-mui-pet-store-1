@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { expect, request as pwRequest, test, type APIRequestContext } from "@playwright/test";
 
 // The order-administration interface these specs are written against. The legacy admin is a Swing
@@ -82,3 +83,9 @@ export const o = (id: number, status: Order["status"], extra: Partial<Order> = {
   status,
   ...extra,
 });
+
+/** The backend's console log, for a spec that checks a log line. */
+export const backendLog = (): string =>
+  process.env.ACCEPTANCE_BACKEND_LOG && existsSync(process.env.ACCEPTANCE_BACKEND_LOG)
+    ? readFileSync(process.env.ACCEPTANCE_BACKEND_LOG, "utf8")
+    : "";

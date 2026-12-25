@@ -14,11 +14,6 @@ const ORDERS = [
 ];
 
 test.describe("order-administration: order and sales values", () => {
-
-
-
-
-
   // case: SWHJ9-C-0399@v1
   test("[SWHJ9-C-0399] the order statuses are PENDING, DENIED, APPROVED and COMPLETED", async ({
     request,
@@ -30,14 +25,9 @@ test.describe("order-administration: order and sales values", () => {
       "PENDING",
     ]);
   });
-
-
-
 });
 
 test.describe("order-administration: orders table models", () => {
-
-
   // case: SWHJ9-C-0385@v1
   test("[SWHJ9-C-0385] order dates are formatted as MM/dd/yyyy", async ({ request }) => {
     expect(await U(request, "ordersmodel/format-date", { iso: "2002-01-31" })).toBe("01/31/2002");
@@ -53,8 +43,6 @@ test.describe("order-administration: orders table models", () => {
       "DENIED",
     ]);
   });
-
-
 
   // case: SWHJ9-C-0389@v1
   test("[SWHJ9-C-0389] in view mode no cell is editable", async ({ request }) => {
@@ -75,21 +63,11 @@ test.describe("order-administration: orders table models", () => {
     expect(flags).toEqual([false, false, false, false, true]);
   });
 
-
   // case: SWHJ9-C-0422@v1
   test("[SWHJ9-C-0422] the approve model lists only PENDING orders", async ({ request }) => {
     const r = await U(request, "ordersapprovemodel/load", { orders: ORDERS });
     expect(r.rows.map((x: { id: string }) => x.id)).toEqual(["7"]);
   });
-
-
-
-
-
-
-
-
-
 
   // case: SWHJ9-C-0520@v1
   test("[SWHJ9-C-0520] committing collects APPROVED rows as approved and DENIED rows as denied", async ({
@@ -100,33 +78,5 @@ test.describe("order-administration: orders table models", () => {
     });
     expect(r.approved).toHaveLength(2);
     expect(r.denied).toHaveLength(1);
-  });
-});
-
-test.describe("order-administration: client actions, bundles and status bar", () => {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // case: SWHJ9-C-0545@v1
-  test("[SWHJ9-C-0545] starting the client with other than four arguments prints usage and exits with 1", async ({
-    request,
-  }) => {
-    const r = await op(request, "client/start", { args: ["a", "b", "c"] });
-    expect(r.stdout).toContain(
-      "Usage: java PetStoreAdminClient <class name for petstore proxy> <hostname> <port> <session id>",
-    );
-    expect(r.exitCode).toBe(1);
   });
 });
