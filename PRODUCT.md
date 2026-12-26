@@ -1,6 +1,6 @@
 # Pet Store Modernisation to Java MUI
 
-_PRD v6 · approved 2026-12-25 · by sweeho@gmail.com. Published from the Design Workbench — edit it there, not here._
+_PRD v10 · approved 2026-12-26 · by sweeho@gmail.com. Published from the Design Workbench — edit it there, not here._
 
 ## Summary
 
@@ -89,7 +89,8 @@ The legacy application is a reference e-commerce system made of a storefront, an
 - Mail switches SendConfirmationMail, SendApprovalMail and SendCompletedOrderMail default to false.
 - Backups are kept 7 days and orders are purged after 180 days.
 - Supported locales are en_US, ja_JP and zh_CN.
-- Passwords and card numbers are held in clear in the legacy schema; protecting them in the rebuild is a decision, not a copied behaviour.
+- Customers and staff sign in with a local account by default. The store keeps only a salted one-way hash of the password. Microsoft Entra ID, through OpenID Connect, is an option a deployment turns on in its settings. Local sign-in stays available as the fallback.
+- Card numbers are encrypted at rest and shown only masked, with the last four digits.
 
 ## Open questions
 
@@ -98,7 +99,6 @@ The legacy application is a reference e-commerce system made of a storefront, an
 - The site-shell proposal lists navigation entries for nine areas and omits order-processing, which has no screens. Should it have an entry?
 - Page size 2 is a repeated default in the catalog; whether it is intended is open. This PRD states it as current behaviour.
 - The code names a status SHIPPED_PART that the order status check does not allow. The PRD states the four-value check as current.
-- Passwords and card numbers: should the rebuild hash or encrypt them? The legacy application does neither.
 - The administration client is a Java Web Start desktop client; whether it becomes a web screen is not decided. The Screens section assumes web pages.
 - The admin XML endpoint has no security constraint in the legacy application; the rebuild is assumed to restrict it to the administrator role.
 - Reducing inventory does not check available quantity in the legacy application; whether to keep that is open.
