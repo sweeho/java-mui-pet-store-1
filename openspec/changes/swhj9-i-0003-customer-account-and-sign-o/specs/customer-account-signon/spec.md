@@ -2083,3 +2083,73 @@ ID: SWHJ9-R-0013.05
 - **GIVEN** a profile without a banner preference
 - **WHEN** it is saved
 - **THEN** the save is refused
+
+### Requirement: Screen: Show the heading ログインエラー, the message 入力された情報で認証できませんでした。 and (LDG-L0-36-007)
+ID: SWHJ9-R-1422
+Recovered from: LDG-L0-36-007
+GIVEN sign-on failed WHEN the failure page is shown THEN the system SHALL show the heading `ログインエラー`, the message `入力された情報で認証できませんでした。` and `ユーザ名とパスワードのご確認をお願いします。`, and a link `ログインページに戻る` to the sign-on page.
+
+#### Scenario: Screen contract
+ID: SWHJ9-R-1422.01
+- **GIVEN** sign-on failed
+- **WHEN** the failure page is shown
+- **THEN** the system SHALL show the heading `ログインエラー`, the message `入力された情報で認証できませんでした。` and `ユーザ名とパスワードのご確認をお願いします。`, and a link `ログインページに戻る` to the sign-on page
+
+### Requirement: Screen: Show a sign-on page titled Sign In that (LDG-L0-39-004)
+ID: SWHJ9-R-1424
+Recovered from: LDG-L0-39-004
+The system SHALL show a sign-on page titled `Sign In` that asks `Are you a returning customer?` and offers an existing-customer form, sent by POST, with `Yes.`, `User Name:`, `Password:` and a `Sign In` submit button.
+
+#### Scenario: Screen contract
+ID: SWHJ9-R-1424.01
+- **GIVEN** the legacy behaviour recorded as LDG-L0-39-004 applies
+- **WHEN** the screen is displayed
+- **THEN** the system SHALL show a sign-on page titled `Sign In` that asks `Are you a returning customer?` and offers an existing-customer form, sent by POST, with `Yes.`, `User Name:`, `Password:` and a `Sign In` submit button.
+
+### Requirement: Screen: Show the title Sign-in Error and the message (LDG-L0-39-007)
+ID: SWHJ9-R-1425
+Recovered from: LDG-L0-39-007
+GIVEN sign-in fails WHEN the error page is shown THEN the system SHALL show the title `Sign-in Error` and the message `There were errors signing you in. The user name and password you entered were not found in our records. Please try again.`
+
+#### Scenario: Screen contract
+ID: SWHJ9-R-1425.01
+- **GIVEN** sign-in fails
+- **WHEN** the error page is shown
+- **THEN** the system SHALL show the title `Sign-in Error` and the message `There were errors signing you in. The user name and password you entered were not found in our records. Please try again.`
+
+### Requirement: Screen: Show the heading 登录错误！, the texts 登录进入时发生错误！ and (LDG-L0-47-005)
+ID: SWHJ9-R-1433
+Recovered from: LDG-L0-47-005
+The system SHALL, WHEN sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen.
+
+#### Scenario: Screen contract
+ID: SWHJ9-R-1433.01
+- **GIVEN** the legacy behaviour recorded as LDG-L0-47-005 applies
+- **WHEN** sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen
+- **THEN** The system SHALL, WHEN sign-on fails, show the heading `登录错误！`, the texts `登录进入时发生错误！` and `您输入的用户名和密码不正确！请再次输入！`, and a link `返回登录页` to the sign-on screen.
+
+### Requirement: Screen: Show the heading Login Error with the messages (LDG-L0-54-001)
+ID: SWHJ9-R-1448
+Recovered from: LDG-L0-54-001
+The system SHALL, WHEN supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point.
+
+#### Scenario: Screen contract
+ID: SWHJ9-R-1448.01
+- **GIVEN** the legacy behaviour recorded as LDG-L0-54-001 applies
+- **WHEN** supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point
+- **THEN** The system SHALL, WHEN supplier login fails authentication, show the heading `Login Error` with the messages `You could not be authenticated with the information provided.` and `Please check your Username and Password.`, and SHALL offer a link `Return to Sign in Page` that returns the user to the supplier sign-in entry point.
+
+### Requirement: Show the Japanese sign-on page [SWHJ9-R-1421]
+ID: SWHJ9-R-1421
+Recovered from: LDG-L0-36-004
+The system SHALL show the Japanese sign-on page with the title `ログイン` and the prompt `お店に入りますか ?`. The page SHALL show an existing-customer form with the text `お店に入る場合はこちらからログインしてください。`, the labels `ユーザ ID:` and `パスワード:`, and a submit button `ログイン`. WHEN the user submits the form, the system SHALL send the entered user id and password by POST to be checked for sign-on.
+
+#### Scenario: Japanese sign-on page content
+- **GIVEN** The user's language is Japanese and sign-on is required
+- **WHEN** The sign-on page is shown
+- **THEN** The title `ログイン`, the prompt `お店に入りますか ?`, the text `お店に入る場合はこちらからログインしてください。`, the labels `ユーザ ID:` and `パスワード:` and the button `ログイン` are visible
+
+#### Scenario: Submit Japanese sign-on form
+- **GIVEN** The Japanese sign-on page is shown
+- **WHEN** The user enters a user id and password and presses `ログイン`
+- **THEN** The entered values are sent by POST and checked for sign-on

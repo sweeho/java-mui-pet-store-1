@@ -127,3 +127,9 @@
 - [ ] 7.69 Implement WAF-SCR-SCREEN-0021: provide the screen DUPLICATE_ACCOUNT with the page title Duplicate Account Error,
 - [ ] 7.71 Implement WAF-SCR-SCREEN-0023: provide the screen SIGN_IN_SUCCESS with the page title Welcome, composed from the
 - [ ] 7.73 Implement WAF-SCR-SCREEN-0025: provide the screen SIGN_OUT with the page title Sign Off, composed from the template
+- [ ] 7.27 Implement LDG-L0-36-004: show the Japanese sign-on page with the title ログイン and the prompt お店に入りますか ?. The
+- [ ] 7.29 Implement LDG-L0-36-007: GIVEN sign-on failed WHEN the failure page is shown THEN the system SHALL show the
+- [ ] 7.31 Implement LDG-L0-39-004: show a sign-on page titled Sign In that asks Are you a returning customer? and offers
+- [ ] 7.33 Implement LDG-L0-39-007: GIVEN sign-in fails WHEN the error page is shown THEN the system SHALL show the title
+- [ ] 7.51 Implement LDG-L0-47-005: WHEN sign-on fails, show the heading 登录错误！, the texts 登录进入时发生错误！ and
+- [ ] 7.52 Implement LDG-L0-54-001: WHEN supplier login fails authentication, show the heading Login Error with the
