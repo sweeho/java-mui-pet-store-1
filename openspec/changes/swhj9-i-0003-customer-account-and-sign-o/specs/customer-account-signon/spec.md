@@ -2145,11 +2145,13 @@ Recovered from: LDG-L0-36-004
 The system SHALL show the Japanese sign-on page with the title `ログイン` and the prompt `お店に入りますか ?`. The page SHALL show an existing-customer form with the text `お店に入る場合はこちらからログインしてください。`, the labels `ユーザ ID:` and `パスワード:`, and a submit button `ログイン`. WHEN the user submits the form, the system SHALL send the entered user id and password by POST to be checked for sign-on.
 
 #### Scenario: Japanese sign-on page content
+ID: SWHJ9-R-1421.02
 - **GIVEN** The user's language is Japanese and sign-on is required
 - **WHEN** The sign-on page is shown
 - **THEN** The title `ログイン`, the prompt `お店に入りますか ?`, the text `お店に入る場合はこちらからログインしてください。`, the labels `ユーザ ID:` and `パスワード:` and the button `ログイン` are visible
 
 #### Scenario: Submit Japanese sign-on form
+ID: SWHJ9-R-1421.03
 - **GIVEN** The Japanese sign-on page is shown
 - **WHEN** The user enters a user id and password and presses `ログイン`
 - **THEN** The entered values are sent by POST and checked for sign-on
