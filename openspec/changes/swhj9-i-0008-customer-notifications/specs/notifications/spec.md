@@ -57,16 +57,19 @@ Recovered from: OPC-NOTIF-REQ-0004
 The system SHALL render the order-completed notice for an order whose locale is `ja_JP` with the title `Java ペット屋さん: 注文完了 <OrderId>`, the column headers `カテゴリ`, `商品#`, `品数`, `単価`, and each unit price written with the symbol ￥ before the amount, a comma as the thousands separator and no decimals (for example ￥1,500). The system SHALL render the order-completed notice for an order whose locale is `zh_CN` with the title `Java 宠物店：订单完成<OrderId>`, the column headers `类别`, `产品#`, `数量`, `单价`, and each unit price written with the currency symbol ¥ (U+00A5) before the amount, a comma as the thousands separator and two decimals (for example ¥1,500.00). No currency conversion SHALL be applied to the amount.
 
 #### Scenario: Japanese completed-order notice
+ID: SWHJ9-R-3030.04
 - **GIVEN** a completed order whose locale is ja_JP, id 1001, with one line item of unit price 1500
 - **WHEN** the order-completed notice is produced
 - **THEN** the title is `Java ペット屋さん: 注文完了 1001`, the headers are `カテゴリ`, `商品#`, `品数`, `単価` and the unit price reads ￥1,500
 
 #### Scenario: Chinese completed-order notice with yen price
+ID: SWHJ9-R-3030.05
 - **GIVEN** a completed order whose locale is zh_CN, id 1001, with one line item of unit price 1500
 - **WHEN** the order-completed notice is produced
 - **THEN** the title is `Java 宠物店：订单完成1001`, the headers are `类别`, `产品#`, `数量`, `单价` and the unit price reads ¥1,500.00
 
 #### Scenario: Chinese price with no thousands
+ID: SWHJ9-R-3030.06
 - **GIVEN** a completed order whose locale is zh_CN with a line item of unit price 25
 - **WHEN** the order-completed notice is produced
 - **THEN** the unit price reads ¥25.00, with the amount unchanged by any conversion
@@ -88,16 +91,19 @@ Recovered from: OPC-NOTIF-REQ-0006
 The system SHALL render the partial-shipment notice for an order whose locale is `ja_JP` with the title `Java ペット屋さん: 発送`, the column headers `カテゴリ`, `商品#`, `匹数`, `単価`, and each unit price written with the symbol ￥ before the amount, a comma as the thousands separator and no decimals (for example ￥1,500). The system SHALL render the partial-shipment notice for an order whose locale is `zh_CN` with the title `Java 宠物店：已发送定单<OrderId>`, the text `定单<OrderId>的部分商品已经运出`, the column headers `类别`, `产品#`, `数量`, `单价`, and each unit price written with the currency symbol ¥ (U+00A5) before the amount, a comma as the thousands separator and two decimals (for example ¥1,500.00). No currency conversion SHALL be applied to the amount.
 
 #### Scenario: Japanese partial-shipment notice
+ID: SWHJ9-R-3031.04
 - **GIVEN** a partial shipment of an order whose locale is ja_JP with one line item of unit price 1500
 - **WHEN** the partial-shipment notice is produced
 - **THEN** the title is `Java ペット屋さん: 発送`, the headers are `カテゴリ`, `商品#`, `匹数`, `単価` and the unit price reads ￥1,500
 
 #### Scenario: Chinese partial-shipment notice with yen price
+ID: SWHJ9-R-3031.05
 - **GIVEN** a partial shipment of order 1001 whose locale is zh_CN with one line item of unit price 1500
 - **WHEN** the partial-shipment notice is produced
 - **THEN** the title is `Java 宠物店：已发送定单1001`, the text `定单1001的部分商品已经运出` is shown, the headers are `类别`, `产品#`, `数量`, `单价` and the unit price reads ¥1,500.00
 
 #### Scenario: Chinese partial-shipment price with small amount
+ID: SWHJ9-R-3031.06
 - **GIVEN** a partial shipment of an order whose locale is zh_CN with a line item of unit price 25
 - **WHEN** the partial-shipment notice is produced
 - **THEN** the unit price reads ¥25.00, with the amount unchanged by any conversion
