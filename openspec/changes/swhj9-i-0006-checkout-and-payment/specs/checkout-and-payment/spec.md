@@ -184,6 +184,7 @@ ID: SWHJ9-R-0068.03
 - **THEN** no card is created and the customer is told the card number is wrong
 
 #### Scenario: Malformed number rejected
+ID: SWHJ9-R-0068.08
 - **GIVEN** a card number 12ab-xx that is not a well formed number
 - **WHEN** the card is created
 - **THEN** no card is created and the customer is told the card number is wrong
@@ -207,6 +208,7 @@ ID: SWHJ9-R-0068.06
 - **THEN** no card is created and the customer is told the expiry date is wrong
 
 #### Scenario: Number never readable after saving
+ID: SWHJ9-R-0068.09
 - **GIVEN** a card created with a valid number
 - **WHEN** the saved card is read back
 - **THEN** only the last four digits are shown and the full number appears nowhere in the stored data
@@ -310,11 +312,13 @@ ID: SWHJ9-R-1388.06
 - **THEN** Country and E-Mail are listed as missing and the customer is not created
 
 #### Scenario: Blank second address line
+ID: SWHJ9-R-1388.07
 - **GIVEN** a form with all required fields filled and a blank second address line
 - **WHEN** the contact fields are checked
 - **THEN** nothing is missing and the second line is stored as empty
 
 #### Scenario: Email trimmed
+ID: SWHJ9-R-1388.08
 - **GIVEN** a form with all required fields filled and an email with surrounding spaces
 - **WHEN** the contact fields are checked
 - **THEN** nothing is missing and the email is stored without the surrounding spaces
@@ -372,6 +376,7 @@ ID: SWHJ9-R-2899.05
 - **THEN** the order holds that card and not a fixed card
 
 #### Scenario: Past expiry card rejected
+ID: SWHJ9-R-2899.06
 - **GIVEN** a customer submits the order form with a card whose expiry date is in the past
 - **WHEN** the form is submitted
 - **THEN** no order is placed and the customer is told the expiry date is wrong
@@ -388,6 +393,7 @@ ID: SWHJ9-R-0378.02
 - **THEN** Last Name is listed as missing
 
 #### Scenario: Each required field listed
+ID: SWHJ9-R-0378.07
 - **GIVEN** a form where given name, street address 1, city, postal code, telephone, state or province, country and email are each empty or only spaces
 - **WHEN** the form is submitted
 - **THEN** First Name, Street Address, City, Postal Code, Telephone Number, State or Province, Country and E-Mail are listed as missing
@@ -399,6 +405,7 @@ ID: SWHJ9-R-0378.03
 - **THEN** the list holds State or Province, optionally saying it is for the receiver, with no suffix such as _b
 
 #### Scenario: Optional street address 2
+ID: SWHJ9-R-0378.08
 - **GIVEN** all required fields filled and street address 2 blank
 - **WHEN** the form is submitted
 - **THEN** street address 2 is not reported as missing and is stored as empty
@@ -439,6 +446,7 @@ ID: SWHJ9-R-0379.05
 - **THEN** the email is reported as missing under Missing Address Data and no order is placed
 
 #### Scenario: Absent country
+ID: SWHJ9-R-0379.06
 - **GIVEN** an order form without a country value
 - **WHEN** the order is submitted
 - **THEN** the country is reported as missing under Missing Address Data and no order is placed
@@ -660,11 +668,13 @@ ID: SWHJ9-R-0371.03
 - **THEN** the telephone input shows 408-111-1111 and the email input shows someone@somecompany.com
 
 #### Scenario: Customer with stored telephone and email
+ID: SWHJ9-R-0371.09
 - **GIVEN** a customer whose stored telephone is 555-1234 and stored email is a@b.example opens the Japanese order form
 - **WHEN** the form is shown
 - **THEN** the telephone input holds 555-1234 and the email input holds a@b.example, not the defaults
 
 #### Scenario: Contact inputs accept 70 characters
+ID: SWHJ9-R-0371.10
 - **GIVEN** the Japanese order form is shown
 - **WHEN** a telephone of 70 characters and an email of 70 characters are typed
 - **THEN** both are accepted in full
@@ -676,6 +686,7 @@ ID: SWHJ9-R-0371.04
 - **THEN** the submitted card type value is Meow Card
 
 #### Scenario: Card type options
+ID: SWHJ9-R-0371.11
 - **GIVEN** the Japanese order form is shown
 - **WHEN** the card type select is opened
 - **THEN** it offers Java(TM) Card, Duke Express and Meow Card
@@ -716,21 +727,25 @@ ID: SWHJ9-R-2890.04
 - **THEN** card types are Java(TM) Card, Duke Express, Meow Card and months are 01 to 12
 
 #### Scenario: Stored card shown masked
+ID: SWHJ9-R-2890.06
 - **GIVEN** a customer has a stored card
 - **WHEN** the edit form is shown
 - **THEN** the card number input shows only the last four digits and the full number is not in the page
 
 #### Scenario: Stored number kept when no new one entered
+ID: SWHJ9-R-2890.07
 - **GIVEN** a customer has a stored card and leaves the card number input unchanged
 - **WHEN** the form is submitted
 - **THEN** the stored number is kept
 
 #### Scenario: Stored number replaced by a new one
+ID: SWHJ9-R-2890.08
 - **GIVEN** a customer has a stored card and enters a new valid number
 - **WHEN** the form is submitted
 - **THEN** the stored number is replaced by the new one
 
 #### Scenario: Blank card number refused
+ID: SWHJ9-R-2890.09
 - **GIVEN** a customer with no stored card leaves the card number blank
 - **WHEN** the form is submitted
 - **THEN** the form is refused and the card number is reported as wrong
@@ -770,11 +785,13 @@ Recovered from: LDG-L0-33-002
 The system SHALL offer a prefecture selector (label `都道府県名`) for billing and shipping with only `東京都`, `大阪府`, `長野県`, preselecting the customer's state. The system SHALL offer a country selector (label `国名`) with `アメリカ`, `カナダ`, `日本` and `中国` in both billing and shipping. GIVEN the page is rendered WHEN the selectors are shown THEN the country selector has no blank option, so a selection is always submitted.
 
 #### Scenario: Prefecture options
+ID: SWHJ9-R-2891.03
 - **GIVEN** the Japanese order information page is shown
 - **WHEN** the billing or shipping prefecture selector is opened
 - **THEN** it offers only 東京都, 大阪府 and 長野県
 
 #### Scenario: Customer's state preselected
+ID: SWHJ9-R-2891.04
 - **GIVEN** a customer whose state is 大阪府
 - **WHEN** the page is shown
 - **THEN** the billing and shipping prefecture selectors have 大阪府 selected
@@ -786,6 +803,7 @@ ID: SWHJ9-R-2891.02
 - **THEN** it offers アメリカ, カナダ, 日本 and 中国, the same as billing
 
 #### Scenario: No blank country option
+ID: SWHJ9-R-2891.05
 - **GIVEN** the Japanese order information page is shown
 - **WHEN** either country selector is opened
 - **THEN** it has no blank option, so a country is always submitted
@@ -1125,6 +1143,7 @@ ID: SWHJ9-R-0003.03
 - **THEN** it is refused and nothing is stored
 
 #### Scenario: Refuse contact without family name, given name or telephone
+ID: SWHJ9-R-0003.06
 - **GIVEN** a contact with an existing address whose family name is missing, or whose given name is missing, or whose telephone is missing
 - **WHEN** it is saved
 - **THEN** it is refused and nothing is stored
@@ -1136,26 +1155,31 @@ ID: SWHJ9-R-0003.04
 - **THEN** it is refused and nothing is stored
 
 #### Scenario: Refuse contact without address
+ID: SWHJ9-R-0003.07
 - **GIVEN** a contact with no address
 - **WHEN** it is saved
 - **THEN** it is refused and nothing is stored
 
 #### Scenario: Telephone of 50 characters accepted
+ID: SWHJ9-R-0003.08
 - **GIVEN** a contact with an existing address and a telephone of 50 characters
 - **WHEN** it is saved
 - **THEN** it is stored with the full telephone
 
 #### Scenario: Telephone longer than 70 characters refused
+ID: SWHJ9-R-0003.09
 - **GIVEN** a contact with an existing address and a telephone of 71 characters
 - **WHEN** it is saved
 - **THEN** it is refused and nothing is stored
 
 #### Scenario: Contact id longer than 40 characters refused
+ID: SWHJ9-R-0003.10
 - **GIVEN** a contact with a contact id of 41 characters
 - **WHEN** it is saved
 - **THEN** it is refused and nothing is stored
 
 #### Scenario: Names and email at their limits
+ID: SWHJ9-R-0003.11
 - **GIVEN** a contact with an existing address, a family name of 80 characters, a given name of 80 characters and an email of 120 characters
 - **WHEN** it is saved
 - **THEN** it is stored with the full values; a family name, given name of 81 characters or an email of 121 characters is refused and nothing is stored
