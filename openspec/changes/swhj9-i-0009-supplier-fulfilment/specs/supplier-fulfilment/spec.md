@@ -186,6 +186,7 @@ ID: SWHJ9-R-2683.02
 - **THEN** its status becomes `COMPLETED`
 
 #### Scenario: Other status is refused
+ID: SWHJ9-R-2683.03
 - **GIVEN** a supplier order with status `PENDING`
 - **WHEN** its status is set to a value other than `PENDING` or `COMPLETED`
 - **THEN** the change is refused and the order keeps status `PENDING`
@@ -453,6 +454,7 @@ ID: SWHJ9-R-0951.05
 - **THEN** the system reports false and the order is not marked COMPLETED
 
 #### Scenario: Over-shipment is not accepted as complete
+ID: SWHJ9-R-0951.06
 - **GIVEN** an order with a line of quantity 10 and quantity shipped 6
 - **WHEN** a shipment of 5 more for that line is recorded
 - **THEN** the line does not end with a shipped quantity of 11 counted as fulfilled and the order is not reported as complete
@@ -707,21 +709,25 @@ ID: SWHJ9-R-3088.02
 - **THEN** the order exists with a contact info made from the shipping info, and two line items with quantity 5 and 3, each with quantity shipped 0
 
 #### Scenario: Order data with an empty line item list
+ID: SWHJ9-R-3088.06
 - **GIVEN** order data with shipping info and an empty list of line items
 - **WHEN** the supplier order is created
 - **THEN** the order is created with its contact info, has no line items, and no error is returned
 
 #### Scenario: Order data without a line item list
+ID: SWHJ9-R-3088.07
 - **GIVEN** order data with shipping info and no line item list at all
 - **WHEN** the supplier order is created
 - **THEN** the order is created with its contact info, has no line items, and no error is returned
 
 #### Scenario: Line item cannot be created
+ID: SWHJ9-R-3088.08
 - **GIVEN** order data with two line items where the second one cannot be created
 - **WHEN** the supplier order is created
 - **THEN** no order, contact info or line item is saved, the error says that the supplier order could not be created, and the cause is in the application log
 
 #### Scenario: Contact info cannot be created
+ID: SWHJ9-R-3088.09
 - **GIVEN** order data whose shipping info cannot be stored as a contact info
 - **WHEN** the supplier order is created
 - **THEN** no order is saved, the error says that the supplier order could not be created, and the cause is in the application log
@@ -738,6 +744,7 @@ ID: SWHJ9-R-2808.02
 - **THEN** a new list with the data of those three line items is returned
 
 #### Scenario: Order without line items
+ID: SWHJ9-R-2808.05
 - **GIVEN** a stored supplier order that has no line items and no line item collection
 - **WHEN** all line items of the order are requested
 - **THEN** an empty list is returned and not a missing value
