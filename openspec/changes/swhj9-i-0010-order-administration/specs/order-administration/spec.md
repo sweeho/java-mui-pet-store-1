@@ -156,40 +156,15 @@ ID: SWHJ9-R-3047.05
 - **WHEN** its cells are drawn
 - **THEN** no status colouring is applied
 
-### Requirement: Compute order quantities and validate chart request type [SWHJ9-R-3052]
+### Requirement: Chart request types and aggregation [SWHJ9-R-3052]
 ID: SWHJ9-R-3052
 Recovered from: LDG-L7-1-009
-The system SHALL accept only the defined chart request types, revenue and quantity; a missing or any other value SHALL be rejected with a clear error. GIVEN the request type is quantity and no category is given, the system SHALL sum quantities as whole numbers per category. GIVEN a category is given, the system SHALL count only line items of that category and sum quantities per item. GIVEN the lookup of purchase orders for the period fails, the system SHALL fail the request with the message `Unable to find PurchaseOrders in given period : ` followed by the message of the lookup failure.
+The system SHALL accept only the defined chart request types, revenue and orders; a missing or any other value SHALL be rejected with a clear error. GIVEN the request type is orders and no category is given, the system SHALL sum quantities as whole numbers per category. GIVEN a category is given, the system SHALL count only line items of that category and sum quantities per item. GIVEN the lookup of purchase orders for the period fails, the system SHALL fail the request with the message `Unable to find PurchaseOrders in given period : ` followed by the message of the lookup failure.
 
-#### Scenario: Quantity per category
-ID: SWHJ9-R-3052.02
-- **GIVEN** orders in the period and no category
-- **WHEN** quantity chart data is requested
-- **THEN** whole-number quantity totals per category are returned
-
-#### Scenario: Quantity per item
-ID: SWHJ9-R-3052.03
-- **GIVEN** a category is given
-- **WHEN** quantity chart data is requested
-- **THEN** only that category's line items are counted, totals per item
-
-#### Scenario: Lookup failure
-ID: SWHJ9-R-3052.04
-- **GIVEN** the purchase order lookup fails with message M
-- **WHEN** chart data is requested
-- **THEN** the request fails with `Unable to find PurchaseOrders in given period : M`
-
-#### Scenario: Missing request type
-ID: SWHJ9-R-3052.05
-- **GIVEN** a chart request without a type
-- **WHEN** it is processed
-- **THEN** it is rejected with a clear error
-
-#### Scenario: Unknown request type
-ID: SWHJ9-R-3052.06
-- **GIVEN** a chart request with an undefined type
-- **WHEN** it is processed
-- **THEN** it is rejected with a clear error
+#### Scenario: Client asks for order counts
+- **GIVEN** The admin client sends a sales request of type ORDERS
+- **WHEN** The chart data is requested
+- **THEN** The request is accepted and quantities are summed per category
 
 ### Requirement: Restrict admin order operations [SWHJ9-R-3035]
 ID: SWHJ9-R-3035
@@ -418,22 +393,15 @@ ID: SWHJ9-R-0768.03
 - **WHEN** the status is checked
 - **THEN** the status is accepted
 
-### Requirement: Hold the details of an order unchanged [SWHJ9-R-0782]
+### Requirement: Order details held as given, status checked [SWHJ9-R-0782]
 ID: SWHJ9-R-0782
 Recovered from: LDG-L0-8-001
-The system SHALL hold an order's id, user id, order date, order value (decimal) and order status exactly as given and SHALL return each of them exactly as supplied. The system SHALL accept any of them, including empty values and any decimal value, without validation.
+The system SHALL hold an order's id, user id, order date, order value (decimal) and order status exactly as given and SHALL return each of them exactly as supplied. The system SHALL accept any id, user id, order date and decimal value, including empty values, without validation. The system SHALL accept an order status only if its text equals one of `PENDING`, `DENIED`, `APPROVED` or `COMPLETED`, and SHALL reject any other status text with an illegal-argument error.
 
-#### Scenario: Values returned as given
-ID: SWHJ9-R-0782.02
-- **GIVEN** an order created with id `7`, user `u1`, date `01/02/2002`, value 9.5 and status `PENDING`
-- **WHEN** each field is read
-- **THEN** each field equals the value supplied
-
-#### Scenario: No validation
-ID: SWHJ9-R-0782.03
-- **GIVEN** an order created with an empty user id and a negative value
-- **WHEN** it is created
-- **THEN** it is accepted
+#### Scenario: Order with an unknown status
+- **GIVEN** an order with id, user id, date and value, and the status text `FOO`
+- **WHEN** the order is created
+- **THEN** the system rejects it with an illegal-argument error and no order is held; with status `PENDING` it is held and returned exactly as given
 
 ### Requirement: Filter the orders table by status [SWHJ9-R-0784]
 ID: SWHJ9-R-0784
@@ -772,22 +740,15 @@ ID: SWHJ9-R-0827.04
 - **WHEN** it is shown
 - **THEN** the Orders tabs are visible and the Sales tabs are not
 
-### Requirement: List the orders of a status with details [SWHJ9-R-0828]
+### Requirement: Order listing by status with fixed date format [SWHJ9-R-0828]
 ID: SWHJ9-R-0828
 Recovered from: LDG-L7-1-006
-WHEN the orders of a given status are requested, the system SHALL return for each order of that status the order id, user id, date, value and the requested status. The order date SHALL be shown in a standard, locale-appropriate date format with consistent zero padding.
+WHEN the orders of a given status are requested, the system SHALL return for each order of that status the order id, user id, date, value and the requested status. The order date SHALL be shown in the format `MM/dd/yyyy` with consistent zero padding.
 
-#### Scenario: Order details
-ID: SWHJ9-R-0828.02
-- **GIVEN** an order with id 7, user 'j2ee', value 12.5 and status PENDING
-- **WHEN** the PENDING orders are requested
-- **THEN** the list holds an entry with id 7, user j2ee, its date, value 12.5 and status PENDING
-
-#### Scenario: Date format
-ID: SWHJ9-R-0828.03
-- **GIVEN** an order placed on 3 February 2002
-- **WHEN** the orders are listed
-- **THEN** the date is shown in the standard format of the locale with zero padding applied consistently
+#### Scenario: Order date format in a non-US locale
+- **GIVEN** the server runs with a German locale and an order dated 27 December 2026 has the requested status
+- **WHEN** the orders of that status are requested
+- **THEN** the order date is returned as 12/27/2026, which the client can parse with MM/dd/yyyy
 
 ### Requirement: Fail when orders of a status cannot be found [SWHJ9-R-0829]
 ID: SWHJ9-R-0829
@@ -902,18 +863,6 @@ ID: SWHJ9-R-2223.04
 - **GIVEN** the bar chart is shown
 - **WHEN** its data changes
 - **THEN** the chart is redrawn with the new data
-
-### Requirement: Behaviour LDG-L0-3-013: format order dates as MM/dd/yyyy
-ID: SWHJ9-R-2233
-Recovered from: LDG-L0-3-013
-
-The system SHALL format order dates as `MM/dd/yyyy`.
-
-#### Scenario: LDG-L0-3-013 behaviour observed
-ID: SWHJ9-R-2233.01
-- **GIVEN** the legacy order administration function described by this requirement
-- **WHEN** that function is exercised
-- **THEN** the outcome stated in the requirement holds: The system SHALL format order dates as `MM/dd/yyyy`.
 
 ### Requirement: Behaviour LDG-L0-3-014: , WHEN the orders model is created, offer
 ID: SWHJ9-R-2234

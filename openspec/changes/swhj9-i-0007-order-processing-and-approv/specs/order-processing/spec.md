@@ -236,16 +236,25 @@ ID: SWHJ9-R-0870.04
 - **WHEN** the message is handled
 - **THEN** the handling fails with a runtime error that does not wrap another
 
-### Requirement: Parse the invoice [LDG-L4-2-005]
+### Requirement: Record shipped items from an invoice [LDG-L4-2-005]
 ID: SWHJ9-R-2499
 Recovered from: LDG-L4-2-005
-The system SHALL parse the invoice, find the purchase order by order id and record the shipped line items, failing with a finder error if the order is not found. WHEN all order items are shipped THEN the system SHALL set the order status to `COMPLETED` and return the order id; otherwise it SHALL set the status to `SHIPPED_PART` and return null.
+The system SHALL parse the invoice, find the purchase order by its order id and record the shipped line items, failing with a clear error if the order is not found. WHEN all order items are shipped THEN the system SHALL set the order status to `COMPLETED` and return the order id. WHEN only some of the items are shipped THEN the system SHALL leave the order status unchanged and return no order id.
 
-#### Scenario: LDG-L4-2-005 holds
-ID: SWHJ9-R-2499.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** all order items are shipped
-- **THEN** the system SHALL set the order status to `COMPLETED` and return the order id; otherwise it SHALL set the status to `SHIPPED_PART` and return null.
+#### Scenario: All items shipped
+- **GIVEN** an order whose items are all covered by the shipped quantities of an invoice
+- **WHEN** the invoice is processed
+- **THEN** the shipped line items are recorded, the order status becomes `COMPLETED` and the order id is returned
+
+#### Scenario: Only some items shipped
+- **GIVEN** an order with a status and an invoice that ships only some of its items
+- **WHEN** the invoice is processed
+- **THEN** the shipped line items are recorded, the order status stays as it was and no order id is returned
+
+#### Scenario: Order not found
+- **GIVEN** an invoice whose order id matches no purchase order
+- **WHEN** the invoice is processed
+- **THEN** processing fails with a clear error saying the order was not found and nothing is recorded
 
 ### Requirement: Start the completed-order transition [LDG-L4-2-006]
 ID: SWHJ9-R-0871
@@ -641,17 +650,6 @@ ID: SWHJ9-R-2495.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL serialise a changed order to an `Order` element containing `OrderId` then `OrderStatus` children; the document form SHALL append it as root.
 
-### Requirement: Auto-approve orders up to a limit of 500 for [CONF-ORDER-PROCESSING-REQ-0001]
-ID: SWHJ9-R-3056
-Recovered from: CONF-ORDER-PROCESSING-REQ-0001
-The system SHALL auto-approve orders up to a limit of `500` for locale `en_US` and `50000` for locale `ja_JP`.
-
-#### Scenario: CONF-ORDER-PROCESSING-REQ-0001 holds
-ID: SWHJ9-R-3056.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL auto-approve orders up to a limit of `500` for locale `en_US` and `50000` for locale `ja_JP`.
-
 ### Requirement: Restrict line item access to authorised roles [LDG-L0-72-015]
 ID: SWHJ9-R-2415
 Recovered from: LDG-L0-72-015
@@ -731,17 +729,6 @@ ID: SWHJ9-R-2428.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL use status `DENIED` for denied orders.
 
-### Requirement: Use status SHIPPED_PART for partly shipped orders [LDG-L0-73-015]
-ID: SWHJ9-R-2429
-Recovered from: LDG-L0-73-015
-The system SHALL use status `SHIPPED_PART` for partly shipped orders.
-
-#### Scenario: LDG-L0-73-015 holds
-ID: SWHJ9-R-2429.01
-- **GIVEN** the order-processing capability is in operation
-- **WHEN** the situation the requirement describes arises
-- **THEN** the behaviour holds: The system SHALL use status `SHIPPED_PART` for partly shipped orders.
-
 ### Requirement: Use status COMPLETED for completed orders [LDG-L0-73-016]
 ID: SWHJ9-R-2430
 Recovered from: LDG-L0-73-016
@@ -786,23 +773,6 @@ ID: SWHJ9-R-3061.04
 - **GIVEN** an authenticated caller holding no appropriate role
 - **WHEN** it removes an order
 - **THEN** the order is not removed, the call is refused and the refusal is logged
-
-### Requirement: Process status operations need no role [LDG-L0-75-007]
-ID: SWHJ9-R-0857
-Recovered from: LDG-L0-75-007
-The system SHALL allow any caller, without requiring a role, to create a process status record for an order, update an order's status, read an order's status, list the orders that have a given status, and remove a process status record.
-
-#### Scenario: Update status without role
-ID: SWHJ9-R-0857.02
-- **GIVEN** a caller who holds no role and an existing order
-- **WHEN** the caller updates the order status
-- **THEN** the system performs the update and does not refuse it for lack of a role
-
-#### Scenario: List orders by status without role
-ID: SWHJ9-R-0857.03
-- **GIVEN** a caller who holds no role
-- **WHEN** the caller lists orders with status PENDING
-- **THEN** the system returns them and does not refuse the request
 
 ### Requirement: SHALL [LDG-L0-101-003]
 ID: SWHJ9-R-2389
@@ -907,40 +877,15 @@ ID: SWHJ9-R-3068.05
 - **WHEN** the order approval is processed
 - **THEN** processing fails and the failure is reported
 
-### Requirement: Apply order status updates [LDG-L7-3-006]
+### Requirement: Order approval status update and supplier purchase order [LDG-L7-3-006]
 ID: SWHJ9-R-0888
 Recovered from: LDG-L7-3-006
-The system SHALL, WHEN an updated order status is `APPROVED`, find the purchase order by order id, build the supplier purchase order XML and add it to the supplier purchase order list. GIVEN the purchase order is not found THEN the update SHALL fail. WHEN the new status is anything other than `APPROVED` (for example `DENIED`) and the current status is `PENDING`, the system SHALL update the status, add the order to the mail list and build no supplier purchase order; it SHALL NOT check that the new status is `APPROVED` or `DENIED`. After all orders, the system SHALL produce the XML of the mail approvals list, even if it is empty, and return it with the supplier purchase order list. A status change SHALL take effect only if its supplier purchase order (for approved orders) and its customer notification are both produced successfully; otherwise the status SHALL stay as it was and the failure SHALL be reported.
+The system SHALL, WHEN an updated order status is `APPROVED`, find the purchase order by order id, build the supplier purchase order XML and add it to the supplier purchase order list. GIVEN the purchase order is not found THEN the update SHALL fail. WHEN the new status is an allowed status other than `APPROVED` (for example `DENIED`) and the current status is `PENDING`, the system SHALL update the status, add the order to the mail list and build no supplier purchase order; it SHALL refuse a new status that is not one of the allowed order statuses. After all orders, the system SHALL produce the XML of the mail approvals list, even if it is empty, and return it with the supplier purchase order list. A status change SHALL take effect only if its supplier purchase order (for approved orders) and its customer notification are both produced successfully; otherwise the status SHALL stay as it was and the failure SHALL be reported.
 
-#### Scenario: Approved order
-ID: SWHJ9-R-0888.02
-- **GIVEN** a PENDING order with a stored purchase order
-- **WHEN** its status is updated to APPROVED
-- **THEN** a supplier purchase order is produced, the order is in the mail list and the status is APPROVED
-
-#### Scenario: Denied order
-ID: SWHJ9-R-0888.03
-- **GIVEN** a PENDING order
-- **WHEN** its status is updated to DENIED
-- **THEN** the status is DENIED, the order is in the mail list and no supplier purchase order is produced
-
-#### Scenario: Purchase order not found
-ID: SWHJ9-R-0888.04
-- **GIVEN** an approval for an order whose purchase order does not exist
-- **WHEN** the status is updated to APPROVED
-- **THEN** the update fails and the status is unchanged
-
-#### Scenario: Notification fails
-ID: SWHJ9-R-0888.05
-- **GIVEN** an approval whose customer notification cannot be produced
-- **WHEN** the status is updated
-- **THEN** the status stays as it was and the failure is reported
-
-#### Scenario: No orders
-ID: SWHJ9-R-0888.06
-- **GIVEN** an update with no orders
-- **WHEN** it is processed
-- **THEN** an empty mail XML and an empty supplier list are returned
+#### Scenario: Unknown new status is refused
+- **GIVEN** an order with current status `PENDING` and a changed order carrying the status `FOO`
+- **WHEN** the order approval is processed
+- **THEN** the status is not updated to `FOO` and the failure is reported
 
 ### Requirement: Handle a purchase order message [LDG-L7-4-002]
 ID: SWHJ9-R-0889
@@ -1085,36 +1030,37 @@ ID: SWHJ9-R-0883.03
 - **WHEN** the purchase order is created
 - **THEN** creation fails with `ServiceLocator Ex while persisting PO CMR :` followed by the cause message
 
-### Requirement: Return the line items of an order [LDG-L6-3-005]
+### Requirement: Line items of an order requested [LDG-L6-3-005]
 ID: SWHJ9-R-2523
 Recovered from: LDG-L6-3-005
-The system SHALL, when the line items of an order are requested, return one line item data object for each line item of the order. WHEN the order has no line item collection at all, the system SHALL return no list.
+The system SHALL, when the line items of an order are requested, return one line item data object for each line item of the order. WHEN the order has no line items, the system SHALL return an empty list and never a missing value.
 
-#### Scenario: Order with line items
-ID: SWHJ9-R-2523.02
-- **GIVEN** an order with three line items
+#### Scenario: Order without line item collection
+- **GIVEN** an order that has no line item collection at all
 - **WHEN** its line items are requested
-- **THEN** a list of three line item data objects is returned, one per line item
+- **THEN** an empty list is returned, not a missing value
 
-#### Scenario: Order without a line item collection
-ID: SWHJ9-R-2523.03
-- **GIVEN** an order that has no line item collection
-- **WHEN** its line items are requested
-- **THEN** no list is returned
-
-### Requirement: Return a purchase order with its own shipping info [LDG-L6-3-006]
+### Requirement: Return a purchase order with its data [LDG-L6-3-006]
 ID: SWHJ9-R-0884
 Recovered from: LDG-L6-3-006
-The system SHALL return a purchase order with its id, user, email, date, locale, total, billing info, its own stored shipping info kept separate from the billing info, its credit card and all its line items as data objects. GIVEN the line items, contact info or credit card are missing WHEN the data is requested THEN the request SHALL fail with an error.
+The system SHALL return a purchase order with its id, user, email, date, locale, total, billing info, its own stored shipping info kept separate from the billing info, its credit card and all its line items as data objects. GIVEN the contact info or credit card are missing WHEN the data is requested THEN the request SHALL fail with an error. GIVEN the order has no line items WHEN the data is requested THEN the system SHALL return an empty list of line items and SHALL NOT fail.
 
-#### Scenario: Different shipping and billing
-ID: SWHJ9-R-0884.02
-- **GIVEN** an order with billing address A and shipping address B
-- **WHEN** the order data is requested
-- **THEN** billing info is A and shipping info is B
+#### Scenario: Order without line items
+- **GIVEN** a stored purchase order that has no line items
+- **WHEN** its data is requested
+- **THEN** the data is returned with an empty list of line items and the request does not fail
 
-#### Scenario: Missing credit card
-ID: SWHJ9-R-0884.03
-- **GIVEN** an order without a credit card
-- **WHEN** the order data is requested
-- **THEN** the request fails with an error
+### Requirement: Return the result of order approval processing [LDG-L7-3-001]
+ID: SWHJ9-R-2524
+Recovered from: LDG-L7-3-001
+The system SHALL, as the result of processing order approvals, provide the XML of the customer mail approvals together with the list of supplier purchase orders built for the approved orders.
+
+#### Scenario: Approvals processed
+- **GIVEN** order approvals in which some orders are approved and some are denied
+- **WHEN** the approvals are processed
+- **THEN** the result holds the XML of the customer mail approvals and the list of supplier purchase orders of the approved orders
+
+#### Scenario: No supplier orders
+- **GIVEN** order approvals in which no order is approved
+- **WHEN** the approvals are processed
+- **THEN** the result holds the XML of the customer mail approvals and an empty list of supplier purchase orders

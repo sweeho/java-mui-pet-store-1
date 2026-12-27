@@ -17,7 +17,6 @@
 - [ ] 2.9 Implement and test the 2 requirement(s) of group LDG-L0-11 (LDG-L0-11-017 to LDG-L0-11-025)
 - [ ] 2.10 Implement and test the 1 requirement(s) of group LDG-L3-2 (LDG-L3-2-007)
 - [ ] 2.11 Implement and test the 1 requirement(s) of group LDG-L3-6 (LDG-L3-6-005)
-- [ ] 2.12 Implement and test the 1 requirement(s) of group CONF-ORDER-PROCESSING-REQ (CONF-ORDER-PROCESSING-REQ-0001)
 - [ ] 2.13 Implement and test the 12 requirement(s) of group LDG-L0-72 (LDG-L0-72-015 to LDG-L0-72-026)
 - [ ] 2.14 Implement and test the 5 requirement(s) of group LDG-L0-73 (LDG-L0-73-012 to LDG-L0-73-016)
 - [ ] 2.16 Implement and test the 15 requirement(s) of group LDG-L0-75 (LDG-L0-75-003 to LDG-L0-75-019)

@@ -339,34 +339,20 @@ ID: SWHJ9-R-2193.03
 - **WHEN** the approval mail content is created
 - **THEN** the content is the Japanese order approval notice
 
-### Requirement: Handle an invoice message when confirmation mail is on [SWHJ9-R-0733]
+### Requirement: Order approval mail message handling [SWHJ9-R-0733]
 ID: SWHJ9-R-0733
 Recovered from: LDG-L5-1-010
-The system SHALL, WHEN a message arrives, read it as text and, only if sending confirmation mail is switched on, build the mail from it and then send it. GIVEN the message is not a text message, THEN handling SHALL fail with the resulting error unchanged. GIVEN an XML, transition, messaging, formatting or lookup error, THEN handling SHALL fail with an error carrying the cause. GIVEN the switch is off, THEN the message SHALL be consumed and silently dropped, with no order updates and no mails.
+The system SHALL, WHEN a message arrives, read it as text and, only if sending approval mail is switched on, build the mail from it and then send it. GIVEN the message is not a text message, THEN handling SHALL fail with the resulting error unchanged. GIVEN an XML, transition, messaging, formatting or lookup error, other than the purchase order of one changed order not being found, THEN handling SHALL fail with an error carrying the cause. GIVEN the purchase order of one changed order cannot be found, THEN that order SHALL be logged and skipped and the mails for the remaining orders SHALL still be sent. GIVEN the switch is off, THEN the message SHALL be consumed and silently dropped, with no order updates and no mails.
 
-#### Scenario: Switch on
-ID: SWHJ9-R-0733.02
-- **GIVEN** sending confirmation mail is on
-- **WHEN** a text message arrives
-- **THEN** the mail is built and then sent
+#### Scenario: Approval mail switch is separate from confirmation mail
+- **GIVEN** Sending confirmation mail is on and sending approval mail is off
+- **WHEN** An order approval message arrives
+- **THEN** The message is consumed and dropped and no approval mail is sent
 
-#### Scenario: Switch off
-ID: SWHJ9-R-0733.03
-- **GIVEN** sending confirmation mail is off
-- **WHEN** a text message arrives
-- **THEN** the message is consumed, no mail is sent and no order is updated
-
-#### Scenario: Not text
-ID: SWHJ9-R-0733.04
-- **GIVEN** a message that is not text
-- **WHEN** it arrives
-- **THEN** handling fails with the resulting error unwrapped
-
-#### Scenario: Formatting error
-ID: SWHJ9-R-0733.05
-- **GIVEN** the style sheet cannot be applied
-- **WHEN** a text message arrives with the switch on
-- **THEN** handling fails with an error carrying the cause
+#### Scenario: Purchase order of one changed order is missing
+- **GIVEN** Sending approval mail is on and an approval document has two changed orders, one without a purchase order
+- **WHEN** The message is handled
+- **THEN** The missing order is logged and skipped, the other order's mail is sent, and handling does not fail
 
 ### Requirement: Mail every customer whose order status changed [SWHJ9-R-0734]
 ID: SWHJ9-R-0734

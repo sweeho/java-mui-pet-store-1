@@ -85,34 +85,6 @@ ID: SWHJ9-R-2634.04
 - **WHEN** handling ends
 - **THEN** none of its changes remain
 
-### Requirement: Inventory open to any caller [SWHJ9-R-0162]
-ID: SWHJ9-R-0162
-Recovered from: LDG-L0-55-020
-The system SHALL let any caller use every inventory operation without holding any role.
-
-#### Scenario: Caller without role reads inventory
-ID: SWHJ9-R-0162.02
-- **GIVEN** a caller that holds no role
-- **WHEN** it requests the inventory
-- **THEN** the inventory is returned and the request is not refused for lack of a role
-
-#### Scenario: Caller without role changes stock
-ID: SWHJ9-R-0162.03
-- **GIVEN** a caller that holds no role
-- **WHEN** it reduces the quantity of an item within the quantity on hand
-- **THEN** the reduction is applied
-
-### Requirement: Order fulfilment open to any caller [SWHJ9-R-0164]
-ID: SWHJ9-R-0164
-Recovered from: LDG-L0-55-022
-The system SHALL let any caller use every order fulfilment operation without holding any role.
-
-#### Scenario: Caller without role fulfils orders
-ID: SWHJ9-R-0164.02
-- **GIVEN** a caller that holds no role
-- **WHEN** it asks for pending purchase orders to be processed
-- **THEN** they are processed and the request is not refused for lack of a role
-
 ### Requirement: Find order ids by status [SWHJ9-R-2653]
 ID: SWHJ9-R-2653
 Recovered from: LDG-L0-56-012
@@ -202,38 +174,15 @@ ID: SWHJ9-R-2680.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: give an approved order the status APPROVED (LDG-L0-83-006)
-ID: SWHJ9-R-2681
-Recovered from: LDG-L0-83-006
-The system SHALL give an approved order the status `APPROVED`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2681.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give a denied order the status DENIED (LDG-L0-83-007)
-ID: SWHJ9-R-2682
-Recovered from: LDG-L0-83-007
-The system SHALL give a denied order the status `DENIED`.
-
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2682.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
-
-### Requirement: give a completed order the status COMPLETED. The order (LDG-L0-83-008)
+### Requirement: Completed supplier order status and lifecycle [SWHJ9-R-2683]
 ID: SWHJ9-R-2683
 Recovered from: LDG-L0-83-008
-The system SHALL give a completed order the status `COMPLETED`. The order lifecycle SHALL be `PENDING` to `APPROVED` to `COMPLETED`, or `PENDING` to `DENIED`.
+The system SHALL give a completed order the status `COMPLETED`. The supplier order lifecycle SHALL be `PENDING` to `COMPLETED`.
 
-#### Scenario: Behaviour as recovered
-ID: SWHJ9-R-2683.01
-- **GIVEN** the condition stated in the requirement holds
-- **WHEN** the described operation or event occurs
-- **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
+#### Scenario: Supplier order is completed
+- **GIVEN** a supplier order with status `PENDING` whose lines are all shipped
+- **WHEN** the order is completed
+- **THEN** its status becomes `COMPLETED`, and no supplier order is stored with a status other than `PENDING` or `COMPLETED`
 
 ### Requirement: Store supplier orders with date and status [SWHJ9-R-0942]
 ID: SWHJ9-R-0942
@@ -462,28 +411,15 @@ ID: SWHJ9-R-0950.04
 - **WHEN** an invoice is processed
 - **THEN** its quantity shipped is unchanged
 
-### Requirement: Report whether an order is fully shipped [SWHJ9-R-0951]
+### Requirement: Order completeness report and no over-shipment [SWHJ9-R-0951]
 ID: SWHJ9-R-0951
 Recovered from: LDG-L1-8-007
-The system SHALL report an order as not complete (false) WHEN any line item has a quantity different from its quantity shipped, and as completely fulfilled (true) WHEN all line items have a quantity equal to their quantity shipped; an order with no line items is reported as true. The system SHALL NOT let the shipped quantity of a line exceed the ordered quantity; an over-shipment is rejected or flagged for review, and an order is complete only when every line is shipped exactly as ordered.
+The system SHALL report an order as not complete (false) WHEN any line item has a quantity different from its quantity shipped, and as completely fulfilled (true) WHEN the order has at least one line item and all line items have a quantity equal to their quantity shipped; an order with no line items is reported as false. The system SHALL NOT let the shipped quantity of a line exceed the ordered quantity; an over-shipment is rejected or flagged for review, and an order is complete only when every line is shipped exactly as ordered.
 
-#### Scenario: Partly shipped order
-ID: SWHJ9-R-0951.02
-- **GIVEN** an order with a line of quantity 10 and quantity shipped 6
-- **WHEN** completeness is reported
-- **THEN** the report is false
-
-#### Scenario: Fully shipped order
-ID: SWHJ9-R-0951.03
-- **GIVEN** an order whose every line has quantity equal to quantity shipped
-- **WHEN** completeness is reported
-- **THEN** the report is true
-
-#### Scenario: Order without lines
-ID: SWHJ9-R-0951.04
-- **GIVEN** an order with no line items
-- **WHEN** completeness is reported
-- **THEN** the report is true
+#### Scenario: Order with no line items
+- **GIVEN** a supplier order that has no line items
+- **WHEN** the completeness of the order is requested
+- **THEN** the system reports false and the order is not marked COMPLETED
 
 ### Requirement: Report failure to retrieve inventory [SWHJ9-R-0952]
 ID: SWHJ9-R-0952
@@ -734,22 +670,15 @@ ID: SWHJ9-R-3088.05
 - **WHEN** the order is created
 - **THEN** that failure is reported unchanged
 
-### Requirement: Return all line items of a supplier order [SWHJ9-R-2808]
+### Requirement: Line items of a supplier order are always returned as a list [SWHJ9-R-2808]
 ID: SWHJ9-R-2808
 Recovered from: LDG-L6-4-004
-The system SHALL, WHEN all line items of a supplier order are requested, return nothing (null) if the order has no line item collection, and otherwise SHALL return a new list holding the data of each line item of the order.
+The system SHALL, WHEN all line items of a supplier order are requested, return a new list holding the data of each line item of the order. WHEN the order has no line items, including when it has no line item collection, the system SHALL return an empty list and never a missing value.
 
-#### Scenario: Order with line items
-ID: SWHJ9-R-2808.02
-- **GIVEN** a stored supplier order with three line items
-- **WHEN** all line items of the order are requested
-- **THEN** a new list with the data of those three line items is returned
-
-#### Scenario: Order without line item collection
-ID: SWHJ9-R-2808.03
-- **GIVEN** a stored supplier order that has no line item collection
-- **WHEN** all line items of the order are requested
-- **THEN** nothing (null) is returned
+#### Scenario: Order without a line item collection
+- **GIVEN** A supplier order exists that has no line item collection
+- **WHEN** All line items of the order are requested
+- **THEN** The system returns an empty list, not a missing value
 
 ### Requirement: Return supplier order data with shipping info and status [SWHJ9-R-0977]
 ID: SWHJ9-R-0977

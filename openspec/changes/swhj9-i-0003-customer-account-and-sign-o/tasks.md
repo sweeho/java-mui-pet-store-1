@@ -42,7 +42,6 @@
 - [ ] 3.66 Implement LDG-L6-2-011: set the account status when an account is created with status, contact info and credit
 - [ ] 3.67 Implement LDG-L6-2-012: on post-create with status only, set the status, create a contact info and a credit card
 - [ ] 3.68 Implement LDG-L6-2-013: link the supplied contact info and credit card to the account on
-- [ ] 3.71 Implement LDG-L6-2-017: accept any account status value, including null, without
 - [ ] 3.72 Implement LDG-L8-1-007: GIVEN the user id is not set WHEN the customer is requested THEN the system SHALL fail
 - [ ] 3.73 Implement LDG-L8-1-008: create a customer with the given user id and remember the user id only after successful
 - [ ] 3.75 Implement LDG-L9-2-001: reject account creation with a duplicate-account error in these cases: GIVEN the sign-on
@@ -51,6 +50,7 @@
 - [ ] 3.78 Implement LDG-L9-3-002: GIVEN looking up the customer profile raises a not-found error WHEN sign-on is handled
 - [ ] 3.80 Implement PS-CUSTOMER-BUSI-0001: GIVEN an account already exists for the sign-on WHEN the failure is raised THEN the
 - [ ] 3.81 Implement PS-CUSTOMER-BUSI-0002: show the sign-on form signon to unauthenticated users and signon_error when sign-on
+- [ ] 3.65 Implement LDG-L5-2-008: WHEN action is create, hold the pending event type in an instance field of the action,
 
 ## 4. Access and transaction rules
 

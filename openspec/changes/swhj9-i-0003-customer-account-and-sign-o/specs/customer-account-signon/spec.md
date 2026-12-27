@@ -11,28 +11,20 @@ ID: SWHJ9-R-1449.02
 - **WHEN** 54 minutes have passed
 - **THEN** the administrator session has ended and further requests need a new sign-in
 
-### Requirement: Administrator pages require encrypted requests [SWHJ9-R-2936]
+### Requirement: Administrator pages only over encrypted connection [SWHJ9-R-2936]
 ID: SWHJ9-R-2936
 Recovered from: LDG-L0-6-009
-The system SHALL accept requests to the administrator pages, including the login form and the administrator request processing page, only over an encrypted connection. A request made over a plain connection SHALL be redirected to the secure address or refused. A user MUST hold the role `administrator` to use the administrator request processing page.
+The system SHALL accept requests to the administrator pages, including the login form and the administrator request processing page, only over an encrypted connection, except the logout page, which any caller may request over any connection. A request to any other administrator page made over a plain connection SHALL be redirected to the secure address or refused. A user MUST hold the role `administrator` to use the administrator request processing page.
 
-#### Scenario: Plain request is redirected or refused
-ID: SWHJ9-R-2936.02
-- **GIVEN** a visitor using an unencrypted connection
-- **WHEN** the visitor requests the administrator login form
+#### Scenario: Logout page over a plain connection
+- **GIVEN** a caller who is not signed in uses a plain connection
+- **WHEN** the caller requests the administrator logout page
+- **THEN** the system ends the session and shows the start page without redirecting or refusing the request
+
+#### Scenario: Other administrator page over a plain connection
+- **GIVEN** a plain connection
+- **WHEN** the caller requests the administrator request processing page
 - **THEN** the request is redirected to the secure address or refused
-
-#### Scenario: Encrypted request by an administrator
-ID: SWHJ9-R-2936.03
-- **GIVEN** an administrator on an encrypted connection
-- **WHEN** the administrator requests the administrator request processing page
-- **THEN** the page is served
-
-#### Scenario: Encrypted request by a non-administrator
-ID: SWHJ9-R-2936.04
-- **GIVEN** a signed-in user without the role administrator on an encrypted connection
-- **WHEN** the user requests the administrator request processing page
-- **THEN** the request is refused
 
 ### Requirement: Administrator role [SWHJ9-R-0083]
 ID: SWHJ9-R-0083
@@ -108,16 +100,15 @@ ID: SWHJ9-R-0401.03
 - **WHEN** the user requests any page that is protected
 - **THEN** the sign-on check is applied to that request
 
-### Requirement: Expire sessions after 15 minutes (LDG-L0-22-020)
+### Requirement: Storefront session expiry [SWHJ9-R-0076]
 ID: SWHJ9-R-0076
 Recovered from: LDG-L0-22-020
-The system SHALL expire sessions after `15` minutes.
+The system SHALL expire storefront sessions after `15` minutes.
 
-#### Scenario: Behaviour as recorded
-ID: SWHJ9-R-0076.01
-- **GIVEN** the legacy behaviour recorded as LDG-L0-22-020 applies
-- **WHEN** the described situation occurs
-- **THEN** the system SHALL expire sessions after `15` minutes.
+#### Scenario: Idle supplier session
+- **GIVEN** a supplier session idle for 20 minutes
+- **WHEN** the next request arrives
+- **THEN** the 15 minute storefront limit does not apply to it
 
 ### Requirement: Show the account information form [SWHJ9-R-1410]
 ID: SWHJ9-R-1410
@@ -332,28 +323,15 @@ ID: SWHJ9-R-0404.04
 - **WHEN** the user submits
 - **THEN** the submission is stopped for the telephone input
 
-### Requirement: Edit card details with current expiry years [SWHJ9-R-2914]
+### Requirement: English edit page credit card section [SWHJ9-R-2914]
 ID: SWHJ9-R-2914
 Recovered from: LDG-L0-26-003
-The system SHALL show a `Credit Card Information` section with `Card Number` (visible width 30, at most 30 characters, validated, prefilled with the existing number) and a `Card Type` dropdown offering `Java(TM) Card`, `Duke Express` and `Meow Card`. It SHALL show `Card Expiry Date` with months `01` to `12` and a year list that starts at the current year and covers the next several years (for example ten), with the current values preselected. A stored expiry year inside that range SHALL be preselected.
+The system SHALL show a `Credit Card Information` section with `Card Number` (visible width 30, at most 30 characters, validated, showing the stored card number masked with only the last four digits visible; the stored number SHALL be replaced only if the user enters a new one) and a `Card Type` dropdown offering `Java(TM) Card`, `Duke Express` and `Meow Card`. It SHALL show `Card Expiry Date` with months `01` to `12` and a year list that starts at the current year and covers the next several years (for example ten), with the current values preselected. A stored expiry year inside that range SHALL be preselected.
 
-#### Scenario: Stored year preselected
-ID: SWHJ9-R-2914.02
-- **GIVEN** the stored expiry year is within the next ten years
-- **WHEN** the page is shown
-- **THEN** that year is preselected
-
-#### Scenario: Year list starts now
-ID: SWHJ9-R-2914.03
-- **GIVEN** any date
-- **WHEN** the page is shown
-- **THEN** the first year option is the current year
-
-#### Scenario: Card types
-ID: SWHJ9-R-2914.04
-- **GIVEN** the page is shown
-- **WHEN** the card type dropdown is opened
-- **THEN** it offers `Java(TM) Card`, `Duke Express` and `Meow Card`
+#### Scenario: Card number is masked on edit
+- **GIVEN** a customer with a stored card number
+- **WHEN** the edit page is shown
+- **THEN** the card number input shows only the last four digits, and the stored number is kept unless a new number is entered
 
 ### Requirement: Screen: Show Profile Information with a language dropdown after (LDG-L0-26-004)
 ID: SWHJ9-R-1414
@@ -366,22 +344,15 @@ ID: SWHJ9-R-1414.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show `Profile Information` with a language dropdown after `I want MyPetStore to be in` offering `en_US` English, `ja_JP` Japanese, `zh_CN` Chinese; a favorite category dropdown after `My favorite category is` offering BIRDS Birds, CATS Cats, DOGS Dogs, FISH Fish, REPTILES Reptiles; a MyList checkbox checked per profile preference with `Yes, I want to enable the MyList feature.` and `MyList makes your favorite items and categories more prominent as you shop.`; and a banner checkbox checked per profile preference with `Yes, I want to enable the pet tips banners.` and `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.`
 
-### Requirement: Escape customer values in the form [SWHJ9-R-2915]
+### Requirement: Prefill escaping and validation alerts [SWHJ9-R-2915]
 ID: SWHJ9-R-2915
 Recovered from: LDG-L0-26-005
-The system SHALL escape customer values so that they are shown as text when it prefills a form. The page SHALL apply no client-side required or format rules beyond the validation of the fields and SHALL show no validation messages.
+The system SHALL escape customer values so that they are shown as text when it prefills a form. The page SHALL apply no client-side required or format rules beyond the validation of the fields, and WHEN a validated field is empty on submit SHALL show the alert `<fieldName> is empty.`
 
-#### Scenario: Markup is shown as text
-ID: SWHJ9-R-2915.02
-- **GIVEN** a customer name contains `<b>x</b>`
-- **WHEN** the form is prefilled
-- **THEN** the characters are shown as text and are not interpreted as markup
-
-#### Scenario: No messages
-ID: SWHJ9-R-2915.03
-- **GIVEN** the form is shown
-- **WHEN** a field is left empty and the form is submitted
-- **THEN** the page shows no validation message
+#### Scenario: Empty validated field on edit
+- **GIVEN** the customer edit form with an empty validated field
+- **WHEN** the form is submitted
+- **THEN** the alert '<fieldName> is empty.' is shown and the submit is blocked
 
 ### Requirement: Show the Japanese customer information form [SWHJ9-R-0405]
 ID: SWHJ9-R-0405
@@ -661,28 +632,15 @@ ID: SWHJ9-R-0409.04
 - **WHEN** the user types 71 characters in the city
 - **THEN** only 70 are accepted
 
-### Requirement: Show the Chinese credit card section with one card name [SWHJ9-R-1426]
+### Requirement: Chinese account form credit card section [SWHJ9-R-1426]
 ID: SWHJ9-R-1426
 Recovered from: LDG-L0-41-006
-The system SHALL show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and `Meow Card`; the third option SHALL show and submit the same name, `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options `2001`, `2002`, `2003`, `2004` and month options `01` to `12`.
+The system SHALL show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and `Meow Card`; the third option SHALL show and submit the same name, `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options starting at the current year and covering the next ten years, and month options `01` to `12`.
 
-#### Scenario: Third card type shows what it submits
-ID: SWHJ9-R-1426.02
-- **GIVEN** the Chinese form is shown
-- **WHEN** the user selects the third card type and submits
-- **THEN** the option was shown as Meow Card and the stored card type is Meow Card
-
-#### Scenario: Card number default
-ID: SWHJ9-R-1426.03
-- **GIVEN** the form is shown
-- **WHEN** the user looks at the card number
-- **THEN** it shows 0100-0001-0001 and accepts at most 30 characters
-
-#### Scenario: Expiry choices
-ID: SWHJ9-R-1426.04
-- **GIVEN** the form is shown
-- **WHEN** the user opens the expiry selects
-- **THEN** years 2001 to 2004 and months 01 to 12 are offered
+#### Scenario: Year list on the Chinese account form
+- **GIVEN** the Chinese account form is shown in 2026
+- **WHEN** the expiry year select is opened
+- **THEN** it offers 2026 to 2036 and no past year
 
 ### Requirement: Screen: Show a summary section 概要信息 with a language (LDG-L0-41-007)
 ID: SWHJ9-R-1427
@@ -946,34 +904,15 @@ ID: SWHJ9-R-1447.02
 - **WHEN** 54 minutes have passed
 - **THEN** the supplier session has ended and further requests need a new sign-in
 
-### Requirement: Administrator pages need an administrator login over an encrypted connection [SWHJ9-R-2932]
+### Requirement: Administrator pages access [SWHJ9-R-2932]
 ID: SWHJ9-R-2932
 Recovered from: LDG-L0-53-010
-The system SHALL serve every administrator page, including the data population page and the administrator request processing page, only to users who have signed in with the role `administrator`, and only over an encrypted connection. A request without an administrator login SHALL be refused or sent to the login form.
+The system SHALL serve every administrator page, including the data population page and the administrator request processing page, only to users who have signed in with the role `administrator`, and only over an encrypted connection. The login form, its error page and the logout page are the exceptions: any caller may request them, the login form and its error page only over an encrypted connection. A request to any other administrator page without an administrator login SHALL be refused or sent to the login form.
 
-#### Scenario: Data population page without login
-ID: SWHJ9-R-2932.02
-- **GIVEN** a visitor who has not signed in
-- **WHEN** the visitor requests the data population page
-- **THEN** the page is not served and the visitor is asked to sign in
-
-#### Scenario: Administrator page by a non-administrator
-ID: SWHJ9-R-2932.03
-- **GIVEN** a signed-in user without the role administrator
-- **WHEN** the user requests an administrator page
-- **THEN** the request is refused
-
-#### Scenario: Administrator page by an administrator over encryption
-ID: SWHJ9-R-2932.04
-- **GIVEN** a user signed in with the role administrator on an encrypted connection
-- **WHEN** the user requests an administrator page
-- **THEN** the page is served
-
-#### Scenario: Administrator page over a plain connection
-ID: SWHJ9-R-2932.05
-- **GIVEN** an administrator
-- **WHEN** the administrator requests an administrator page over an unencrypted connection
-- **THEN** the page is not served over that connection
+#### Scenario: Logout without login
+- **GIVEN** a caller who is not signed in
+- **WHEN** the caller requests the logout page
+- **THEN** the page is served and no login is demanded
 
 ### Requirement: Sign-in form and failure page over an encrypted connection [SWHJ9-R-0080]
 ID: SWHJ9-R-0080
@@ -1038,28 +977,15 @@ ID: SWHJ9-R-0416.04
 - **WHEN** the user follows `Click here to enter Supplier`
 - **THEN** the supplier start page is requested
 
-### Requirement: Restrict contact information and addresses [SWHJ9-R-2937]
+### Requirement: Access to contact information and addresses [SWHJ9-R-2937]
 ID: SWHJ9-R-2937
 Recovered from: LDG-L0-64-015
-The system SHALL let only authenticated users with the proper role view or change contact information and addresses. Every create, change or remove operation on them SHALL complete fully or not at all.
+The system SHALL let only authenticated users view or change contact information and addresses: a signed-on customer, with no particular role, for their own contact information, and only users with the proper role for the contact information of other users. Every create, change or remove operation on them SHALL complete fully or not at all.
 
-#### Scenario: Anonymous read refused
-ID: SWHJ9-R-2937.02
-- **GIVEN** a caller who is not signed in
-- **WHEN** the caller asks for a customer's contact information
-- **THEN** the request is refused and no data is shown
-
-#### Scenario: Authorised change
-ID: SWHJ9-R-2937.03
-- **GIVEN** a signed-in user with the proper role
-- **WHEN** the user changes an address
-- **THEN** the change is saved
-
-#### Scenario: Failed change saves nothing
-ID: SWHJ9-R-2937.04
-- **GIVEN** a signed-in user with the proper role changing contact information and an address together
-- **WHEN** part of the change fails
-- **THEN** neither part is saved
+#### Scenario: Customer without a role views own contact information
+- **GIVEN** A customer is signed on and holds no particular role
+- **WHEN** the customer opens the customer information screen showing their own contact information
+- **THEN** the system shows it, while a request for another user's contact information without the proper role is refused
 
 ### Requirement: Represent the Active account status with the value (LDG-L0-66-021)
 ID: SWHJ9-R-1450
@@ -1196,63 +1122,25 @@ ID: SWHJ9-R-2948.04
 - **WHEN** the customer is looked up
 - **THEN** an error is reported to the caller
 
-### Requirement: Sign off keeps the language of the customer [SWHJ9-R-0427]
+### Requirement: Sign off keeps the language [SWHJ9-R-0427]
 ID: SWHJ9-R-0427
 Recovered from: LDG-L13-1-002
-The system SHALL, on sign off, end the current session and start a new one that keeps the language (locale) the customer had in the old session, start the new session with a fresh working state, and show the sign-off result in that language. GIVEN the old session has no language WHEN signing off THEN the new session SHALL have no language either, and the sign-off SHALL still succeed without any check of that value.
+The system SHALL, on sign off, end the current session and start a new one that keeps the language (locale) the customer had in the old session, start the new session with a fresh working state, and show the sign-off result in that language. GIVEN the old session has no language WHEN signing off THEN the new session SHALL use the default language, and the sign-off SHALL still succeed without any check of that value.
 
-#### Scenario: Language kept
-ID: SWHJ9-R-0427.02
-- **GIVEN** a signed-in customer whose session language is ja_JP
-- **WHEN** the customer signs off
-- **THEN** the old session no longer works and the new session has language ja_JP
+#### Scenario: Sign off without language
+- **GIVEN** a session that has no language
+- **WHEN** the user signs off
+- **THEN** the sign-off succeeds and the new session has the default language
 
-#### Scenario: Fresh state
-ID: SWHJ9-R-0427.03
-- **GIVEN** a signed-in customer with items in the cart
-- **WHEN** the customer signs off
-- **THEN** the new session starts without the earlier state
-
-#### Scenario: No language
-ID: SWHJ9-R-0427.04
-- **GIVEN** a signed-in customer whose session has no language
-- **WHEN** the customer signs off
-- **THEN** sign-off succeeds and the new session has no language
-
-### Requirement: Redirect after user creation [SWHJ9-R-2950]
+### Requirement: User creation redirect [SWHJ9-R-2950]
 ID: SWHJ9-R-2950
 Recovered from: LDG-L3-7-015
-WHEN a user is created successfully, the system SHALL mark the session as signed on and redirect to the originally requested address, or to the application home page when none is stored. WHEN user creation fails, the system SHALL redirect to the user creation error page. The system SHALL NOT write the user name together with the password, or the password, in readable form to any log. WHEN the sign-on service cannot be reached, the request SHALL fail with an error.
+WHEN a user is created successfully, the system SHALL mark the session as signed on and redirect to the originally requested address, or to the application home page when none is stored or when the stored address is the customer page. WHEN user creation fails, the system SHALL redirect to the user creation error page. The system SHALL NOT write the user name together with the password, or the password, in readable form to any log. WHEN the sign-on service cannot be reached, the request SHALL fail with an error.
 
-#### Scenario: Success with stored address
-ID: SWHJ9-R-2950.02
-- **GIVEN** a stored original address
-- **WHEN** user creation succeeds
-- **THEN** the user is signed on and redirected to that address
-
-#### Scenario: Success without stored address
-ID: SWHJ9-R-2950.03
-- **GIVEN** no stored address
-- **WHEN** user creation succeeds
-- **THEN** the user is signed on and redirected to the home page
-
-#### Scenario: Creation fails
-ID: SWHJ9-R-2950.04
-- **GIVEN** a user name already in use
-- **WHEN** user creation is submitted
-- **THEN** the user is redirected to the user creation error page
-
-#### Scenario: No readable password in logs
-ID: SWHJ9-R-2950.05
-- **GIVEN** any user creation request
-- **WHEN** the request is processed
-- **THEN** no log shows the password in readable form
-
-#### Scenario: Sign-on service unreachable
-ID: SWHJ9-R-2950.06
-- **GIVEN** the sign-on service cannot be reached
-- **WHEN** user creation is submitted
-- **THEN** the request fails with an error
+#### Scenario: Customer page was requested
+- **GIVEN** The stored original address is the customer page
+- **WHEN** A user is created successfully
+- **THEN** The user goes to the home (main) screen
 
 ### Requirement: Protect resources behind sign-on [SWHJ9-R-0438]
 ID: SWHJ9-R-0438
@@ -1306,28 +1194,15 @@ ID: SWHJ9-R-0440.04
 - **WHEN** The form is submitted
 - **THEN** The user is redirected to the sign-on error page
 
-### Requirement: Create or update a customer from the submitted form [SWHJ9-R-1526]
+### Requirement: Customer form builds create or update request [SWHJ9-R-1526]
 ID: SWHJ9-R-1526
 Recovered from: LDG-L5-2-002
-WHEN the customer form is submitted with the requested action create, the system SHALL build a create-customer request from the submitted contact information, credit card and profile information. WHEN it is submitted with the requested action update, the system SHALL build an update-customer request from the same information. The system SHALL decide from the current request alone whether the user is signed on, and SHALL keep no state shared between customers. A newly created customer SHALL be signed on. An update SHALL leave the session unchanged.
+WHEN the customer form is submitted with the requested action create, the system SHALL build a create-customer request from the submitted contact information, credit card and profile information. WHEN it is submitted with the requested action update, the system SHALL build an update-customer request from the same information. The system SHALL decide from the current request alone whether the user is signed on, and SHALL keep no state shared between customers. A newly created customer SHALL be signed on. An update SHALL leave the signed-on state of the session unchanged, while the session language is set from the preferred language.
 
-#### Scenario: Create signs the customer on
-ID: SWHJ9-R-1526.02
-- **GIVEN** the customer form is submitted with the requested action create
-- **WHEN** the customer is created
-- **THEN** the new customer is signed on
-
-#### Scenario: Update leaves the session unchanged
-ID: SWHJ9-R-1526.03
-- **GIVEN** the customer form is submitted with the requested action update
-- **WHEN** the customer is updated
-- **THEN** the session is not changed and the sign-on state stays as it was
-
-#### Scenario: Simultaneous requests do not interfere
-ID: SWHJ9-R-1526.04
-- **GIVEN** one customer is creating an account while another is updating
-- **WHEN** both requests run at the same time
-- **THEN** only the creating customer is signed on
+#### Scenario: Update changes language
+- **GIVEN** A signed-on customer
+- **WHEN** The customer is updated with another preferred language
+- **THEN** The user stays signed on and the session language is the new preferred language
 
 ### Requirement: Require language and favorite category [SWHJ9-R-1527]
 ID: SWHJ9-R-1527
@@ -1390,23 +1265,6 @@ ID: SWHJ9-R-1528.02
 - **GIVEN** contact info and a credit card are supplied
 - **WHEN** the account is created
 - **THEN** the account shows exactly that contact info and that credit card
-
-### Requirement: Store the account status as given [SWHJ9-R-2953]
-ID: SWHJ9-R-2953
-Recovered from: LDG-L6-2-017
-The system SHALL store the status of an account as it is given, including no value, without checking its content.
-
-#### Scenario: Any status stored
-ID: SWHJ9-R-2953.02
-- **GIVEN** an account created with the status `X`
-- **WHEN** the account is read
-- **THEN** its status is `X`
-
-#### Scenario: No status given
-ID: SWHJ9-R-2953.03
-- **GIVEN** an account created with no status
-- **WHEN** the account is read
-- **THEN** it has no status
 
 ### Requirement: Create account and profile for a new customer [SWHJ9-R-0094]
 ID: SWHJ9-R-0094
@@ -1528,28 +1386,15 @@ ID: SWHJ9-R-2955.02
 - **WHEN** the session continues
 - **THEN** the shopper of the session is identified by the user id `anna`
 
-### Requirement: Update a customer's details [SWHJ9-R-0446]
+### Requirement: Customer update validation and storage [SWHJ9-R-0446]
 ID: SWHJ9-R-0446
 Recovered from: LDG-L9-2-003
-The system SHALL, WHEN a customer is updated, copy the family name, given name, telephone, email, address fields, credit card number, type and expiry, and the profile preferences onto the customer, and set the session language from the preferred language. The system SHALL NOT validate the supplied contact, credit card or profile data. IF the customer to update cannot be found THEN the system SHALL stop, return a clear 'customer not found' error and change nothing.
+WHEN a customer is updated, the system SHALL check the supplied contact, credit card and profile data by the same rules as when they are first entered, except that a credit card number left unchanged (not newly entered) SHALL be kept as stored and SHALL NOT be checked or replaced. IF any required field is blank or any value is not valid THEN the system SHALL change nothing and SHALL tell the customer which fields are wrong. Otherwise the system SHALL store the family name, given name, telephone, email, address, credit card number (only when a new number was entered), type and expiry, and profile preferences on the customer, and SHALL set the session language from the preferred language. IF the customer to update cannot be found THEN the system SHALL change nothing and SHALL return a clear customer not found error.
 
-#### Scenario: Update stored
-ID: SWHJ9-R-0446.02
-- **GIVEN** An existing customer
-- **WHEN** An update with new contact, card and profile data is made
-- **THEN** All those values are stored and the session language is the preferred language
-
-#### Scenario: Customer not found
-ID: SWHJ9-R-0446.03
-- **GIVEN** The customer does not exist
-- **WHEN** An update is made
-- **THEN** A 'customer not found' error is returned and nothing is changed
-
-#### Scenario: No validation
-ID: SWHJ9-R-0446.04
-- **GIVEN** An existing customer
-- **WHEN** An update with unusual values is made
-- **THEN** The values are stored as given
+#### Scenario: Card number left unchanged
+- **GIVEN** a customer whose stored card number is shown masked on the edit form
+- **WHEN** the customer changes only the address and submits without entering a new card number
+- **THEN** the update succeeds and the stored card number stays as it was
 
 ### Requirement: Remember the user and set locale at sign-on [SWHJ9-R-1537]
 ID: SWHJ9-R-1537
@@ -1953,16 +1798,15 @@ ID: SWHJ9-R-0469.02
 - **WHEN** The screen is shown
 - **THEN** Its page title is `Edit Account`
 
-### Requirement: Show the duplicate account error screen [SWHJ9-R-0470]
+### Requirement: Duplicate-account screen title [SWHJ9-R-0470]
 ID: SWHJ9-R-0470
 Recovered from: WAF-SCR-SCREEN-0021
-The system SHALL provide the duplicate-account screen with the page title `Duplicate Account Error`, composed of banner, top index, body, footer and a developer annotation panel.
+The system SHALL provide the duplicate-account screen with the page title `Duplicate Account`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Title
-ID: SWHJ9-R-0470.02
-- **GIVEN** Account creation was rejected as a duplicate
-- **WHEN** The screen is shown
-- **THEN** Its page title is `Duplicate Account Error`
+#### Scenario: Duplicate account screen shown
+- **GIVEN** an account already exists for the sign-on
+- **WHEN** the duplicate-account screen is shown
+- **THEN** its page title is `Duplicate Account`
 
 ### Requirement: Show the sign in success screen [SWHJ9-R-0472]
 ID: SWHJ9-R-0472
@@ -2055,34 +1899,15 @@ ID: SWHJ9-R-0007.05
 - **WHEN** the user id is 51 characters long
 - **THEN** the save is refused
 
-### Requirement: Store user profiles [SWHJ9-R-0013]
+### Requirement: Profile storage with required language and category [SWHJ9-R-0013]
 ID: SWHJ9-R-0013
 Recovered from: DDL3-PROFILE-0001
-The system SHALL store each user profile under a unique identifier of at most 40 characters, with a preferred language of at most 10 characters, an optional favorite category of at most 10 characters, and a my-list preference and a banner preference, each a numeric flag. Identifier, preferred language and both preferences are required. The favorite category SHALL NOT have to match any other stored value.
+The system SHALL store each user profile under a unique identifier of at most 40 characters, with a preferred language of at most 10 characters, a favorite category of at most 10 characters, and a my-list preference and a banner preference, each a numeric flag. Identifier, preferred language, favorite category and both preferences are required. The favorite category SHALL NOT have to match any other stored value.
 
-#### Scenario: Store a profile without favorite category
-ID: SWHJ9-R-0013.02
-- **GIVEN** no profile with identifier P1
-- **WHEN** a profile P1 is saved with language en_US and both preferences set and no favorite category
-- **THEN** the profile is stored
-
-#### Scenario: Reject duplicate identifier
-ID: SWHJ9-R-0013.03
-- **GIVEN** a stored profile P1
-- **WHEN** another profile P1 is saved
-- **THEN** the save is refused
-
-#### Scenario: Reject missing preferred language
-ID: SWHJ9-R-0013.04
-- **GIVEN** a profile without a preferred language
-- **WHEN** it is saved
-- **THEN** the save is refused
-
-#### Scenario: Reject missing preference flag
-ID: SWHJ9-R-0013.05
-- **GIVEN** a profile without a banner preference
-- **WHEN** it is saved
-- **THEN** the save is refused
+#### Scenario: Missing favorite category
+- **GIVEN** A profile is to be stored
+- **WHEN** The favorite category is missing
+- **THEN** The profile is not stored
 
 ### Requirement: Screen: Show the heading ログインエラー, the message 入力された情報で認証できませんでした。 and (LDG-L0-36-007)
 ID: SWHJ9-R-1422
@@ -2155,3 +1980,23 @@ ID: SWHJ9-R-1421.03
 - **GIVEN** The Japanese sign-on page is shown
 - **WHEN** The user enters a user id and password and presses `ログイン`
 - **THEN** The entered values are sent by POST and checked for sign-on
+
+### Requirement: Keep customer create and update requests independent [SWHJ9-R-2951]
+ID: SWHJ9-R-2951
+Recovered from: LDG-L5-2-008
+The system SHALL handle each customer create request and each customer update request using only the data of that request, so that requests made at the same time by different users never affect each other's outcome. A request SHALL NOT see, change or inherit any pending data of another user's request.
+
+#### Scenario: Two simultaneous creates
+- **GIVEN** two different users submit the customer form with the requested action create at the same moment, each with different contact, credit card and profile data
+- **WHEN** both requests are processed
+- **THEN** each user gets a customer created with exactly the data that user submitted and nothing from the other user's submission
+
+#### Scenario: Simultaneous create and update
+- **GIVEN** one user submits a customer create while another user submits a customer update at the same moment
+- **WHEN** both requests are processed
+- **THEN** the create produces only a new customer for its own user and the update changes only the customer of the user who submitted it
+
+#### Scenario: Two simultaneous updates
+- **GIVEN** two signed-on users submit updates of their own customer information at the same moment with different values
+- **WHEN** both requests are processed
+- **THEN** each customer stores the values its own user submitted and neither customer receives values from the other request
