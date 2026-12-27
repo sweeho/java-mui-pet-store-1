@@ -504,6 +504,7 @@ Recovered from: LDG-L0-34-004
 GIVEN the customer's favorites preference is true WHEN the Japanese page is shown THEN the system SHALL show the favorites list, otherwise nothing. The list SHALL hold the products of the customer's favorite category in locale ja_JP, 10 by default (a configurable page size) with a way to reach the remaining products, under the title `お気に入りのペット` and the subtitle `ここであなたのお気に入りのペットを購入できます。`, each product as a link to its product page labelled with the product name.
 
 #### Scenario: More than ten favorites
+ID: SWHJ9-R-0204.04
 - **GIVEN** the favorite category has 11 products and the preference is true
 - **WHEN** the Japanese list is shown
 - **THEN** 10 products are shown and a way to reach the 11th is offered
@@ -888,6 +889,7 @@ Recovered from: LDG-L0-39-001
 The system SHALL show a sidebar with the header `Pets` and, for each of the first 5 categories in the catalog, one line holding a link to that category's page showing the category name.
 
 #### Scenario: More than five categories
+ID: SWHJ9-R-1055.03
 - **GIVEN** the catalog has 7 categories
 - **WHEN** the sidebar is shown
 - **THEN** it lists the first 5 categories only
@@ -1116,6 +1118,7 @@ Recovered from: LDG-L0-45-004
 The system SHALL show the favorites list only WHEN the customer's list preference is true, and nothing otherwise. The header SHALL show the title `我喜欢的商品列表` and the subtitle `在这里您可以购买您喜欢的商品`. The list SHALL hold the products of the favorite category in locale zh_CN, each as a link to its product page, 10 products by default (a configurable page size), with a way to reach the remaining products.
 
 #### Scenario: More than ten favorites
+ID: SWHJ9-R-0215.04
 - **GIVEN** the favorite category has 11 products and the preference is true
 - **WHEN** the Chinese list is shown
 - **THEN** 10 products are shown and a way to reach the 11th is offered
@@ -1439,6 +1442,7 @@ Recovered from: LDG-L0-106-003
 The set of languages the screen display supports SHALL match the languages offered in the language chooser: `en_US`, `ja_JP` and `zh_CN`. The default language SHALL be the value of the default_locale setting, and `en_US` when that setting is missing or invalid. The system SHALL NOT remember the previous screen's attributes or parameters unless that is switched on, and it is off by default.
 
 #### Scenario: Configured default language
+ID: SWHJ9-R-1001.05
 - **GIVEN** the default_locale setting is zh_CN
 - **WHEN** a session without a chosen language is started
 - **THEN** the default language is zh_CN
@@ -1449,6 +1453,7 @@ Recovered from: LDG-L0-106-013
 The system SHALL show a page titled `Actions` explaining that the action changes the user locale, with a form containing a select labelled `Set Locale to:` and a button `Change Locale`. The select SHALL offer `US English` (en_US), `Japanese` (ja_JP) and `Simplified Chinese` (zh_CN), with `US English` first and no option preselected. WHEN the form is submitted THEN the chosen locale SHALL be sent as a GET request.
 
 #### Scenario: German not offered
+ID: SWHJ9-R-0169.05
 - **GIVEN** the change locale page is shown
 - **WHEN** the user opens the select
 - **THEN** only US English, Japanese and Simplified Chinese are offered
@@ -1699,6 +1704,7 @@ Recovered from: LDG-L2-6-006
 The system SHALL list the items of a product for a given locale and product id, each with category id, name, item id, image, description, attributes 1 to 5, list price and unit cost, ordered by item id ascending.
 
 #### Scenario: Items ordered by item id
+ID: SWHJ9-R-1272.04
 - **GIVEN** a product with several items whose ids do not follow the alphabetical order of their names
 - **WHEN** the items of the product are listed for a locale
 - **THEN** they appear ordered by item id ascending
@@ -2083,6 +2089,7 @@ Recovered from: LDG-L5-4-004
 WHEN the requested page size is missing or not a whole number, the system SHALL use the default page size of 2 and still show the page, without an error. WHEN it is a whole number, the system SHALL use it, and a page size of 0 or less SHALL give an empty page.
 
 #### Scenario: Page size 0 requested
+ID: SWHJ9-R-1307.06
 - **GIVEN** a page with a request that carries a page size of 0
 - **WHEN** the page is requested
 - **THEN** the requested page size 0 is used and the page is empty, without an error
@@ -2099,11 +2106,13 @@ Recovered from: LDG-L5-4-005
 WHEN the requested start position is missing, negative or not a whole number, the system SHALL start from the first result and still show the page, without an error. WHEN it is a whole number of 0 or more and a page size is given in the request, the system SHALL start there. WHEN no page size is given in the request, the system SHALL start at 0.
 
 #### Scenario: Start given without a page size
+ID: SWHJ9-R-1308.06
 - **GIVEN** A request for a catalog page has start 4 and no page size
 - **WHEN** The page is shown
 - **THEN** The page starts at 0 with the default page size 2
 
 #### Scenario: Start given with a page size
+ID: SWHJ9-R-1308.07
 - **GIVEN** A request has start 4 and page size 2
 - **WHEN** The page is shown
 - **THEN** The page starts at 4
@@ -2199,6 +2208,7 @@ Recovered from: LDG-L5-4-013
 The system SHALL accept language codes made of a language, a country and an optional variant separated by underscores. A code `default` (any letter case) SHALL give the system's default locale. WHEN the code is missing or has no underscore, the system SHALL give no locale and SHALL NOT fail. A code with one underscore SHALL give language and country; a code with two underscores SHALL give language, country and variant.
 
 #### Scenario: Code without underscore
+ID: SWHJ9-R-0337.06
 - **GIVEN** a language code `en` with no underscore
 - **WHEN** it is parsed
 - **THEN** no locale is returned and no failure occurs
@@ -2332,6 +2342,7 @@ Recovered from: PS-CATALOGB-SCRE-0001
 The system SHALL provide the main page titled `Welcome to the BluePrints Petstore` in `en_US`, `ようこそ` in `ja_JP` and `欢迎您` in `zh_CN`. It SHALL be composed of a banner, a sidebar, a body, a footer, a my-list area and an advice banner, in the common page layout.
 
 #### Scenario: Main page versus application root welcome page
+ID: SWHJ9-R-0341.05
 - **GIVEN** A user in en_US
 - **WHEN** the user opens the main page and, separately, the application root
 - **THEN** the main page is titled `Welcome to the BluePrints Petstore` and the application root shows the welcome page titled `Java[tm] Pet Store Demo 1.3.2`
@@ -2524,6 +2535,7 @@ Recovered from: WAF-LOC-REQ-0001
 The system SHALL offer the storefront screens in the locales `en_US`, `ja_JP` and `zh_CN`, with the screen texts of each locale kept separate from the other.
 
 #### Scenario: Chinese locale offered
+ID: SWHJ9-R-0349.04
 - **GIVEN** a user whose locale is `zh_CN`
 - **WHEN** the user opens a storefront screen
 - **THEN** the system shows the screen with the `zh_CN` texts, separate from the `en_US` and `ja_JP` texts
@@ -2534,6 +2546,7 @@ Recovered from: CONF-CATALOG-BROWSING-REQ-0001
 The system SHALL offer the catalog in the locales en_US, ja_JP and zh_CN, SHALL use the configured default locale (en_US when none is configured or it is invalid) as the locale of a user session when no locale was chosen, and SHALL show 2 items per catalog page.
 
 #### Scenario: Configured default locale
+ID: SWHJ9-R-0167.05
 - **GIVEN** the default_locale setting is ja_JP and a session has no chosen locale
 - **WHEN** the session is used
 - **THEN** the locale of the session is ja_JP
