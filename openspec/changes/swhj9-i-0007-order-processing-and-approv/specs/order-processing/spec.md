@@ -928,6 +928,7 @@ ID: SWHJ9-R-0888.05
 - **THEN** the status stays as it was and the failure is reported
 
 #### Scenario: Supplier purchase order fails
+ID: SWHJ9-R-0888.08
 - **GIVEN** a PENDING order with a stored purchase order whose supplier purchase order cannot be produced
 - **WHEN** its status is updated to APPROVED
 - **THEN** the status stays PENDING and the failure is reported
@@ -1076,16 +1077,19 @@ Recovered from: LDG-L6-3-004
 The system SHALL, when a purchase order is created, create one line item with quantity shipped `0` for each line item of the order and add it to the purchase order. IF a line item cannot be created, THEN the system SHALL NOT create the purchase order, SHALL save nothing, and SHALL show an error that says the order could not be created. The cause of the failure SHALL be written to the application log and SHALL NOT be shown in the error.
 
 #### Scenario: One line item per order line item
+ID: SWHJ9-R-0883.04
 - **GIVEN** an order with three line items
 - **WHEN** a purchase order is created for it
 - **THEN** the purchase order holds three line items, each with quantity shipped `0`, one for each line item of the order
 
 #### Scenario: Line item cannot be created
+ID: SWHJ9-R-0883.05
 - **GIVEN** an order with two line items of which the second cannot be created
 - **WHEN** a purchase order is created for it
 - **THEN** no purchase order and no line item is saved, the error says that the order could not be created, and the cause is written to the application log
 
 #### Scenario: Order without line items
+ID: SWHJ9-R-0883.06
 - **GIVEN** an order with no line items
 - **WHEN** a purchase order is created for it
 - **THEN** the purchase order is created with no line items
@@ -1102,6 +1106,7 @@ ID: SWHJ9-R-2523.02
 - **THEN** a list of three line item data objects is returned, one per line item
 
 #### Scenario: Order without line items
+ID: SWHJ9-R-2523.05
 - **GIVEN** an order that has no line items at all
 - **WHEN** its line items are requested
 - **THEN** an empty list is returned, not a missing value
@@ -1118,6 +1123,7 @@ ID: SWHJ9-R-0884.02
 - **THEN** billing info is A and shipping info is B
 
 #### Scenario: Same address stored twice
+ID: SWHJ9-R-0884.05
 - **GIVEN** an order whose stored billing info and stored shipping info hold the same address
 - **WHEN** the order data is requested
 - **THEN** both are returned as stored, each as its own info
@@ -1129,6 +1135,7 @@ ID: SWHJ9-R-0884.03
 - **THEN** the request fails with an error
 
 #### Scenario: Missing contact info
+ID: SWHJ9-R-0884.06
 - **GIVEN** an order without contact info
 - **WHEN** the order data is requested
 - **THEN** the request fails with an error
@@ -1140,6 +1147,7 @@ ID: SWHJ9-R-0884.04
 - **THEN** the data is returned with an empty list of line items and the request does not fail
 
 #### Scenario: Complete order data
+ID: SWHJ9-R-0884.07
 - **GIVEN** a stored purchase order with id, user, email, date, locale, total, billing info, shipping info, credit card and two line items
 - **WHEN** its data is requested
 - **THEN** all of these values are returned, with one line item data object per line item
