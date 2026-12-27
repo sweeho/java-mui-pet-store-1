@@ -162,26 +162,31 @@ Recovered from: LDG-L7-1-009
 The system SHALL accept chart requests only of the types revenue and orders, and SHALL reject a missing type or any other value with a clear error. WHEN the type is orders and no category is given, the system SHALL sum the quantities as whole numbers per category. WHEN the type is orders and a category is given, the system SHALL count only the line items of that category and sum the quantities per item. WHEN the orders of the period cannot be read because of a failure, the system SHALL fail the request with an error that says that the chart data could not be read, and the cause SHALL be written to the application log.
 
 #### Scenario: Orders per category without a category
+ID: SWHJ9-R-3052.08
 - **GIVEN** orders in the period hold line items of the categories Cats with quantities 2 and 3, and Dogs with quantity 4
 - **WHEN** the administrator requests chart data of type orders without a category
 - **THEN** the result holds Cats with 5 and Dogs with 4, as whole numbers
 
 #### Scenario: Orders per item with a category
+ID: SWHJ9-R-3052.09
 - **GIVEN** orders in the period hold line items of the category Cats with quantities 2 and 3 for two different items, and a line item of Dogs with quantity 4
 - **WHEN** the administrator requests chart data of type orders for the category Cats
 - **THEN** the result holds one entry per Cats item with its summed quantity, and the Dogs line item is not counted
 
 #### Scenario: Missing type is rejected
+ID: SWHJ9-R-3052.10
 - **GIVEN** a chart request without a type
 - **WHEN** the request is made
 - **THEN** the request is rejected with a clear error and no chart data is returned
 
 #### Scenario: Unknown type is rejected
+ID: SWHJ9-R-3052.11
 - **GIVEN** a chart request of type PROFIT
 - **WHEN** the request is made
 - **THEN** the request is rejected with a clear error and no chart data is returned
 
 #### Scenario: Orders of the period cannot be read
+ID: SWHJ9-R-3052.12
 - **GIVEN** the orders of the period cannot be read because of a failure
 - **WHEN** the administrator requests chart data of type orders
 - **THEN** the request fails with an error saying that the chart data could not be read, and the application log holds the cause
@@ -425,16 +430,19 @@ ID: SWHJ9-R-0782.02
 - **THEN** each field equals the value supplied
 
 #### Scenario: No validation of id, user, date and value
+ID: SWHJ9-R-0782.05
 - **GIVEN** an order created with an empty user id and a negative value
 - **WHEN** it is created
 - **THEN** it is accepted and each field is returned as supplied
 
 #### Scenario: Empty id and date accepted
+ID: SWHJ9-R-0782.06
 - **GIVEN** an order created with an empty id, an empty date, user `u1`, value 0 and status `DENIED`
 - **WHEN** it is created and each field is read
 - **THEN** it is accepted and each field is returned exactly as supplied
 
 #### Scenario: Each known status accepted
+ID: SWHJ9-R-0782.07
 - **GIVEN** orders created with status `PENDING`, `DENIED`, `APPROVED` and `COMPLETED`
 - **WHEN** the orders are created
 - **THEN** each is held and returned with exactly the status text supplied
@@ -794,6 +802,7 @@ ID: SWHJ9-R-0828.02
 - **THEN** the list holds an entry with id 7, user j2ee, its date, value 12.5 and status PENDING
 
 #### Scenario: Date format with zero padding
+ID: SWHJ9-R-0828.05
 - **GIVEN** an order placed on 3 February 2002
 - **WHEN** the orders of its status are requested
 - **THEN** the date is shown as 02/03/2002
@@ -805,6 +814,7 @@ ID: SWHJ9-R-0828.04
 - **THEN** the order date is returned as 12/27/2026, which the client can parse with MM/dd/yyyy
 
 #### Scenario: Only orders of the requested status
+ID: SWHJ9-R-0828.06
 - **GIVEN** one PENDING order and one APPROVED order
 - **WHEN** the PENDING orders are requested
 - **THEN** only the PENDING order is returned, with status PENDING
@@ -815,16 +825,19 @@ Recovered from: LDG-L7-1-007
 WHEN the orders of a status cannot be read because of a failure, the system SHALL fail the request with an error that says that the orders could not be read, and the application log SHALL hold the status asked for and the cause. WHEN the data of a chart cannot be read because of a failure, the system SHALL fail the request with an error that says that the chart data could not be read, and the application log SHALL hold the cause.
 
 #### Scenario: Orders of a status cannot be read
+ID: SWHJ9-R-0829.04
 - **GIVEN** the stored orders cannot be read because of a failure
 - **WHEN** the administrator requests the orders with status PENDING
 - **THEN** the request fails with an error saying that the orders could not be read, and the application log holds the status PENDING and the cause
 
 #### Scenario: Chart data cannot be read
+ID: SWHJ9-R-0829.05
 - **GIVEN** the stored orders cannot be read because of a failure
 - **WHEN** the administrator requests the data of a chart
 - **THEN** the request fails with an error saying that the chart data could not be read, and the application log holds the cause
 
 #### Scenario: No orders of a status is not a failure
+ID: SWHJ9-R-0829.06
 - **GIVEN** reading works and no order has status DENIED
 - **WHEN** the administrator requests the orders with status DENIED
 - **THEN** the request succeeds with no orders and nothing is logged as a failure
