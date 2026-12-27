@@ -180,6 +180,7 @@ Recovered from: LDG-L0-83-008
 The system SHALL give a completed order the status `COMPLETED`. The supplier order lifecycle SHALL be `PENDING` to `COMPLETED`.
 
 #### Scenario: Supplier order is completed
+ID: SWHJ9-R-2683.02
 - **GIVEN** a supplier order with status `PENDING` whose lines are all shipped
 - **WHEN** the order is completed
 - **THEN** its status becomes `COMPLETED`, and no supplier order is stored with a status other than `PENDING` or `COMPLETED`
@@ -417,6 +418,7 @@ Recovered from: LDG-L1-8-007
 The system SHALL report an order as not complete (false) WHEN any line item has a quantity different from its quantity shipped, and as completely fulfilled (true) WHEN the order has at least one line item and all line items have a quantity equal to their quantity shipped; an order with no line items is reported as false. The system SHALL NOT let the shipped quantity of a line exceed the ordered quantity; an over-shipment is rejected or flagged for review, and an order is complete only when every line is shipped exactly as ordered.
 
 #### Scenario: Order with no line items
+ID: SWHJ9-R-0951.05
 - **GIVEN** a supplier order that has no line items
 - **WHEN** the completeness of the order is requested
 - **THEN** the system reports false and the order is not marked COMPLETED
@@ -676,6 +678,7 @@ Recovered from: LDG-L6-4-004
 The system SHALL, WHEN all line items of a supplier order are requested, return a new list holding the data of each line item of the order. WHEN the order has no line items, including when it has no line item collection, the system SHALL return an empty list and never a missing value.
 
 #### Scenario: Order without a line item collection
+ID: SWHJ9-R-2808.04
 - **GIVEN** A supplier order exists that has no line item collection
 - **WHEN** All line items of the order are requested
 - **THEN** The system returns an empty list, not a missing value
