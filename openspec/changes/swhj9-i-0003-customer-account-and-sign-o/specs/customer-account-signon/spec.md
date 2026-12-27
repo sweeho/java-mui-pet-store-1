@@ -132,11 +132,13 @@ ID: SWHJ9-R-0076.02
 - **THEN** the 15 minute storefront limit does not apply to it
 
 #### Scenario: Storefront session past the limit
+ID: SWHJ9-R-0076.03
 - **GIVEN** a storefront session with no request for 16 minutes
 - **WHEN** the next request arrives
 - **THEN** the session has expired
 
 #### Scenario: Storefront session within the limit
+ID: SWHJ9-R-0076.04
 - **GIVEN** a storefront session with no request for 14 minutes
 - **WHEN** the next request arrives
 - **THEN** the session is still valid
@@ -372,6 +374,7 @@ ID: SWHJ9-R-2914.03
 - **THEN** the first year option is the current year
 
 #### Scenario: Month choices
+ID: SWHJ9-R-2914.06
 - **GIVEN** the page is shown
 - **WHEN** the expiry month select is opened
 - **THEN** months 01 to 12 are offered and the stored month is preselected
@@ -389,6 +392,7 @@ ID: SWHJ9-R-2914.05
 - **THEN** the card number input shows only the last four digits, and the stored number is kept unless a new number is entered
 
 #### Scenario: New card number replaces the stored one
+ID: SWHJ9-R-2914.07
 - **GIVEN** a customer with a stored card number
 - **WHEN** the customer enters a new card number and submits
 - **THEN** the new number is stored
@@ -416,11 +420,13 @@ ID: SWHJ9-R-2915.02
 - **THEN** the characters are shown as text and are not interpreted as markup
 
 #### Scenario: Empty validated field on submit
+ID: SWHJ9-R-2915.05
 - **GIVEN** the customer edit form with an empty validated field
 - **WHEN** the form is submitted
 - **THEN** the alert naming that field followed by `is empty.` is shown and the submit is blocked
 
 #### Scenario: Empty field that is not validated
+ID: SWHJ9-R-2915.06
 - **GIVEN** the customer edit form with an empty field that is not validated
 - **WHEN** the form is submitted
 - **THEN** no alert is shown and the form is submitted
@@ -715,6 +721,7 @@ ID: SWHJ9-R-1426.02
 - **THEN** the option was shown as Meow Card and the stored card type is Meow Card
 
 #### Scenario: Card type options
+ID: SWHJ9-R-1426.06
 - **GIVEN** the Chinese form is shown
 - **WHEN** the user opens the card type select
 - **THEN** it offers Java(TM) Card, Duke Express and Meow Card
@@ -726,6 +733,7 @@ ID: SWHJ9-R-1426.03
 - **THEN** it shows 0100-0001-0001 and accepts at most 30 characters
 
 #### Scenario: Month choices
+ID: SWHJ9-R-1426.07
 - **GIVEN** the form is shown
 - **WHEN** the user opens the expiry month select
 - **THEN** months 01 to 12 are offered
@@ -1028,11 +1036,13 @@ ID: SWHJ9-R-2932.05
 - **THEN** the page is not served over that connection
 
 #### Scenario: Login form over a plain connection
+ID: SWHJ9-R-2932.07
 - **GIVEN** a caller on an unencrypted connection
 - **WHEN** the caller requests the administrator login form
 - **THEN** the form is not served
 
 #### Scenario: Login form over an encrypted connection
+ID: SWHJ9-R-2932.08
 - **GIVEN** a caller who is not signed in on an encrypted connection
 - **WHEN** the caller requests the administrator login form
 - **THEN** the form is served
@@ -1324,6 +1334,7 @@ ID: SWHJ9-R-0427.03
 - **THEN** the new session starts without the earlier state
 
 #### Scenario: No language uses the default
+ID: SWHJ9-R-0427.06
 - **GIVEN** a session that has no language
 - **WHEN** the user signs off
 - **THEN** the sign-off succeeds and the new session has the default language
@@ -1427,11 +1438,13 @@ Recovered from: LDG-L5-2-002
 WHEN the customer form is submitted with the requested action create, the system SHALL build a create-customer request from the submitted contact information, credit card and profile information. WHEN it is submitted with the requested action update, the system SHALL build an update-customer request from the same information. The system SHALL decide from the current request alone whether the user is signed on, and SHALL keep no state shared between customers. A newly created customer SHALL be signed on. An update SHALL leave the signed-on state of the session unchanged, while the session language is set from the preferred language.
 
 #### Scenario: Create builds a create request
+ID: SWHJ9-R-1526.06
 - **GIVEN** the customer form is submitted with the requested action create and contact, credit card and profile information
 - **WHEN** the form is processed
 - **THEN** a customer is created from that information
 
 #### Scenario: Update builds an update request
+ID: SWHJ9-R-1526.07
 - **GIVEN** an existing customer and the customer form submitted with the requested action update
 - **WHEN** the form is processed
 - **THEN** the customer is updated from that information
@@ -1443,6 +1456,7 @@ ID: SWHJ9-R-1526.02
 - **THEN** the new customer is signed on
 
 #### Scenario: Update leaves the signed-on state unchanged
+ID: SWHJ9-R-1526.08
 - **GIVEN** the customer form is submitted with the requested action update
 - **WHEN** the customer is updated
 - **THEN** the sign-on state of the session stays as it was
@@ -1499,21 +1513,25 @@ Recovered from: LDG-L6-2-012
 After an account is created with a status only, the system SHALL set the status, create a contact info and a credit card, and link them to the account. IF the contact info or the credit card cannot be created, THEN the system SHALL NOT create the account, SHALL save nothing, and SHALL show an error that says that the account could not be created, except when the account is created as part of creating a customer, in which case the error SHALL say that the customer could not be created. The cause SHALL be written to the application log.
 
 #### Scenario: Contact info and credit card created
+ID: SWHJ9-R-0443.04
 - **GIVEN** an account is being created with a status only
 - **WHEN** the creation succeeds
 - **THEN** the account has the given status and a linked contact info and a linked credit card
 
 #### Scenario: Contact info creation fails
+ID: SWHJ9-R-0443.05
 - **GIVEN** an account is being created with a status only and the contact info cannot be created
 - **WHEN** the creation is attempted
 - **THEN** no account, contact info or credit card is saved, the error says that the account could not be created, and the cause is in the application log
 
 #### Scenario: Credit card creation fails
+ID: SWHJ9-R-0443.06
 - **GIVEN** an account is being created with a status only and the credit card cannot be created
 - **WHEN** the creation is attempted
 - **THEN** no account, contact info or credit card is saved, the error says that the account could not be created, and the cause is in the application log
 
 #### Scenario: Contact info cannot be created while a customer is being created
+ID: SWHJ9-R-0443.07
 - **GIVEN** a customer is being created and its account is created with a status only
 - **WHEN** the contact info of the account cannot be created
 - **THEN** no account and no customer are created, nothing is saved, the error says that the customer could not be created, and the cause is written to the application log
@@ -1535,16 +1553,19 @@ Recovered from: LDG-L7-5-009
 After a customer is created, the system SHALL create an account with the status Active and a profile with the default preferred language, the default favorite category, the default my-list preference and the default banner preference, and SHALL link both to that customer. IF the account or the profile cannot be created, THEN the system SHALL NOT create the customer, SHALL save nothing, and SHALL show an error that says that the customer could not be created. The cause SHALL be written to the application log.
 
 #### Scenario: Account and profile created with the customer
+ID: SWHJ9-R-0094.04
 - **GIVEN** a new customer is being created
 - **WHEN** the customer is created successfully
 - **THEN** the customer has a linked account with the status Active and a linked profile with the default preferred language, favorite category, my-list preference and banner preference
 
 #### Scenario: Profile creation fails
+ID: SWHJ9-R-0094.05
 - **GIVEN** a new customer is being created and the profile cannot be created
 - **WHEN** the customer creation is attempted
 - **THEN** no customer, account or profile is saved, the error says that the customer could not be created, and the cause is in the application log
 
 #### Scenario: Account creation fails
+ID: SWHJ9-R-0094.06
 - **GIVEN** a new customer is being created and the account cannot be created
 - **WHEN** the customer creation is attempted
 - **THEN** no customer, account or profile is saved, the error says that the customer could not be created, and the cause is in the application log
@@ -1572,16 +1593,19 @@ Recovered from: LDG-L8-1-007
 The system SHALL return the customer of the current user, found by user id and remembered for later requests. IF no user id is set, THEN the system SHALL refuse the request with an error that says that nobody is signed in. IF the customer cannot be looked up because of a failure, THEN the system SHALL fail the request with an error that says that the customer could not be read, and the cause SHALL be written to the application log.
 
 #### Scenario: Customer found for the signed-in user
+ID: SWHJ9-R-0444.06
 - **GIVEN** a user id is set and a customer exists for it
 - **WHEN** the customer is requested
 - **THEN** the customer is returned and is remembered for later requests
 
 #### Scenario: Nobody signed in
+ID: SWHJ9-R-0444.07
 - **GIVEN** no user id is set
 - **WHEN** the customer is requested
 - **THEN** the request is refused with an error that says that nobody is signed in
 
 #### Scenario: Lookup fails
+ID: SWHJ9-R-0444.08
 - **GIVEN** a user id is set and the lookup fails because of a failure
 - **WHEN** the customer is requested
 - **THEN** the request fails with an error that says that the customer could not be read, and the cause is in the application log
@@ -1609,16 +1633,19 @@ Recovered from: LDG-L9-2-001
 The system SHALL report a duplicate-account error on account creation only when the account already exists. IF the account cannot be created for any other reason, THEN the system SHALL report a distinct error that says that the account could not be created and that is not a duplicate-account error, SHALL save nothing, and SHALL write the cause to the application log, except when the account is created as part of creating a customer, in which case the error SHALL say that the customer could not be created.
 
 #### Scenario: Account already exists
+ID: SWHJ9-R-1536.05
 - **GIVEN** an account already exists for the sign-on
 - **WHEN** account creation is requested again
 - **THEN** the system reports a duplicate-account error and saves nothing
 
 #### Scenario: Creation fails for another reason
+ID: SWHJ9-R-1536.06
 - **GIVEN** no account exists and the account cannot be created for a reason other than an existing account
 - **WHEN** account creation is requested
 - **THEN** the system reports an error that says that the account could not be created, it is not a duplicate-account error, nothing is saved, and the cause is in the application log
 
 #### Scenario: Account of a new customer cannot be created
+ID: SWHJ9-R-1536.07
 - **GIVEN** a customer is being created and the account of that customer cannot be created for a reason other than an existing account
 - **WHEN** the account creation fails
 - **THEN** nothing is saved, the error says that the customer could not be created and is not a duplicate-account error, and the cause is written to the application log
@@ -1640,21 +1667,25 @@ Recovered from: LDG-L9-2-003
 WHEN a customer is updated, the system SHALL check the supplied contact, credit card and profile data by the same rules as when they are first entered, except that a credit card number left unchanged (not newly entered) SHALL be kept as stored and SHALL NOT be checked or replaced. IF any required field is blank or any value is not valid THEN the system SHALL change nothing and SHALL tell the customer which fields are wrong. Otherwise the system SHALL store the family name, given name, telephone, email, address, credit card number (only when a new number was entered), type and expiry, and profile preferences on the customer, and SHALL set the session language from the preferred language. IF the customer to update cannot be found THEN the system SHALL change nothing and SHALL return a clear customer not found error.
 
 #### Scenario: Valid update is stored
+ID: SWHJ9-R-0446.06
 - **GIVEN** an existing customer and supplied contact, credit card and profile data that are all valid, with a new card number
 - **WHEN** the customer is updated
 - **THEN** the family name, given name, telephone, email, address, card number, card type, expiry and profile preferences are stored on the customer and the session language is the preferred language of the update
 
 #### Scenario: Invalid value is rejected
+ID: SWHJ9-R-0446.07
 - **GIVEN** an existing customer and an update whose email or credit card value is not valid
 - **WHEN** the customer is updated
 - **THEN** nothing is changed on the customer and the customer is told which fields are wrong
 
 #### Scenario: Blank required field is rejected
+ID: SWHJ9-R-0446.08
 - **GIVEN** an existing customer and an update in which a required field such as the family name is blank
 - **WHEN** the customer is updated
 - **THEN** nothing is changed on the customer and the customer is told that the family name is wrong
 
 #### Scenario: Unknown customer
+ID: SWHJ9-R-0446.09
 - **GIVEN** no customer exists for the customer to update
 - **WHEN** the update is submitted
 - **THEN** nothing is changed and a customer not found error is returned
@@ -2073,11 +2104,13 @@ Recovered from: WAF-SCR-SCREEN-0021
 The system SHALL provide the duplicate-account screen with the page title `Duplicate Account`, composed of banner, top index, body, footer and a developer annotation panel.
 
 #### Scenario: Duplicate account screen title
+ID: SWHJ9-R-0470.04
 - **GIVEN** an account already exists for the sign-on
 - **WHEN** the duplicate-account screen is shown
 - **THEN** its page title is `Duplicate Account`
 
 #### Scenario: Duplicate account screen parts
+ID: SWHJ9-R-0470.05
 - **GIVEN** the duplicate-account screen is shown
 - **WHEN** the user looks at it
 - **THEN** it shows a banner, a top index, a body, a footer and a developer annotation panel
@@ -2179,11 +2212,13 @@ Recovered from: DDL3-PROFILE-0001
 The system SHALL store each user profile under a unique identifier of at most 40 characters, with a preferred language of at most 10 characters, a favorite category of at most 10 characters, and a my-list preference and a banner preference, each a numeric flag. Identifier, preferred language, favorite category and both preferences are required. The favorite category SHALL NOT have to match any other stored value.
 
 #### Scenario: Store a complete profile
+ID: SWHJ9-R-0013.07
 - **GIVEN** no profile with identifier P1 exists
 - **WHEN** a profile P1 is saved with preferred language en_US, favorite category BIRDS, my-list preference 1 and banner preference 1
 - **THEN** the profile is stored
 
 #### Scenario: Favorite category matches nothing else
+ID: SWHJ9-R-0013.08
 - **GIVEN** no stored value equals the text ZZZ-NEW
 - **WHEN** a profile is saved with favorite category ZZZ-NEW and all other required values
 - **THEN** the profile is stored
@@ -2195,6 +2230,7 @@ ID: SWHJ9-R-0013.03
 - **THEN** the save is refused
 
 #### Scenario: Reject identifier over 40 characters
+ID: SWHJ9-R-0013.09
 - **GIVEN** a profile whose identifier has 41 characters
 - **WHEN** it is saved
 - **THEN** the save is refused
@@ -2206,6 +2242,7 @@ ID: SWHJ9-R-0013.04
 - **THEN** the save is refused
 
 #### Scenario: Reject preferred language over 10 characters
+ID: SWHJ9-R-0013.10
 - **GIVEN** a profile whose preferred language has 11 characters
 - **WHEN** it is saved
 - **THEN** the save is refused
@@ -2217,11 +2254,13 @@ ID: SWHJ9-R-0013.05
 - **THEN** the save is refused
 
 #### Scenario: Reject missing favorite category
+ID: SWHJ9-R-0013.11
 - **GIVEN** a profile is to be stored
 - **WHEN** the favorite category is missing
 - **THEN** the profile is not stored
 
 #### Scenario: Reject favorite category over 10 characters
+ID: SWHJ9-R-0013.12
 - **GIVEN** a profile whose favorite category has 11 characters
 - **WHEN** it is saved
 - **THEN** the save is refused
