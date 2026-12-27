@@ -519,6 +519,7 @@ Recovered from: LDG-L6-2-007
 The system SHALL set the item quantity to the new quantity when it is greater than `0`. GIVEN the new quantity is `0` WHEN the quantity is updated THEN the system SHALL remove the item from the cart. GIVEN the new quantity is negative WHEN the quantity is updated THEN the system SHALL reject it with a message and SHALL keep the cart's existing quantity for that item.
 
 #### Scenario: Positive quantity on update
+ID: SWHJ9-R-2586.04
 - **GIVEN** The cart holds an item with quantity 3
 - **WHEN** The cart is updated with a quantity of 5 for that item
 - **THEN** The item has quantity 5 in the cart
