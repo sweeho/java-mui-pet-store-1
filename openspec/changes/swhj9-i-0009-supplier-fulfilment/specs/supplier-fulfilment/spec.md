@@ -174,7 +174,7 @@ ID: SWHJ9-R-2680.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: Completed supplier order status and lifecycle [SWHJ9-R-2683]
+### Requirement: Give a completed supplier order the status COMPLETED [SWHJ9-R-2683]
 ID: SWHJ9-R-2683
 Recovered from: LDG-L0-83-008
 The system SHALL give a completed order the status `COMPLETED`. The supplier order lifecycle SHALL be `PENDING` to `COMPLETED`.
@@ -183,7 +183,12 @@ The system SHALL give a completed order the status `COMPLETED`. The supplier ord
 ID: SWHJ9-R-2683.02
 - **GIVEN** a supplier order with status `PENDING` whose lines are all shipped
 - **WHEN** the order is completed
-- **THEN** its status becomes `COMPLETED`, and no supplier order is stored with a status other than `PENDING` or `COMPLETED`
+- **THEN** its status becomes `COMPLETED`
+
+#### Scenario: Other status is refused
+- **GIVEN** a supplier order with status `PENDING`
+- **WHEN** its status is set to a value other than `PENDING` or `COMPLETED`
+- **THEN** the change is refused and the order keeps status `PENDING`
 
 ### Requirement: Store supplier orders with date and status [SWHJ9-R-0942]
 ID: SWHJ9-R-0942
@@ -424,16 +429,33 @@ ID: SWHJ9-R-0950.04
 - **WHEN** an invoice is processed
 - **THEN** its quantity shipped is unchanged
 
-### Requirement: Order completeness report and no over-shipment [SWHJ9-R-0951]
+### Requirement: Report order completeness and refuse over-shipment [SWHJ9-R-0951]
 ID: SWHJ9-R-0951
 Recovered from: LDG-L1-8-007
 The system SHALL report an order as not complete (false) WHEN any line item has a quantity different from its quantity shipped, and as completely fulfilled (true) WHEN the order has at least one line item and all line items have a quantity equal to their quantity shipped; an order with no line items is reported as false. The system SHALL NOT let the shipped quantity of a line exceed the ordered quantity; an over-shipment is rejected or flagged for review, and an order is complete only when every line is shipped exactly as ordered.
+
+#### Scenario: Partly shipped order
+ID: SWHJ9-R-0951.02
+- **GIVEN** an order with a line of quantity 10 and quantity shipped 6
+- **WHEN** completeness is reported
+- **THEN** the report is false
+
+#### Scenario: Fully shipped order
+ID: SWHJ9-R-0951.03
+- **GIVEN** an order whose every line has quantity equal to quantity shipped
+- **WHEN** completeness is reported
+- **THEN** the report is true
 
 #### Scenario: Order with no line items
 ID: SWHJ9-R-0951.05
 - **GIVEN** a supplier order that has no line items
 - **WHEN** the completeness of the order is requested
 - **THEN** the system reports false and the order is not marked COMPLETED
+
+#### Scenario: Over-shipment is not accepted as complete
+- **GIVEN** an order with a line of quantity 10 and quantity shipped 6
+- **WHEN** a shipment of 5 more for that line is recorded
+- **THEN** the line does not end with a shipped quantity of 11 counted as fulfilled and the order is not reported as complete
 
 ### Requirement: Report failure to retrieve inventory [SWHJ9-R-0952]
 ID: SWHJ9-R-0952
@@ -673,45 +695,52 @@ ID: SWHJ9-R-2807.01
 - **WHEN** the described operation or event occurs
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: Store contact and line items when a supplier order is created [SWHJ9-R-3088]
+### Requirement: Create a supplier order with its contact info and line items [SWHJ9-R-3088]
 ID: SWHJ9-R-3088
 Recovered from: LDG-L6-4-003
-The system SHALL, WHEN a supplier order is created, create a contact info from the shipping info and link it to the order, then create a line item for each line item of the order data with quantity shipped `0` and add it to the order. WHEN the order data has no line items (missing or empty), the system SHALL create the order with no line items and SHALL NOT fail with an unexpected error. IF a required service cannot be reached during creation, THEN the system SHALL fail the creation with a create error whose message is `ServiceLocator Ex while persisting PO CMR : ` followed by the message of the cause. IF any other failure occurs, such as creating the contact info or a line item, THEN the system SHALL report that failure to the caller unchanged.
+WHEN a supplier order is created, the system SHALL create a contact info from the shipping info of the order data and link it to the order, and SHALL then create a line item with quantity shipped `0` for each line item of the order data and add it to the order. WHEN the order data has no line items (missing or empty), the system SHALL create the order with no line items and without an error. IF the contact info or any line item cannot be created, THEN the system SHALL NOT create the order, SHALL save nothing, and SHALL return an error saying that the supplier order could not be created; the cause SHALL be written to the application log.
 
 #### Scenario: Order with line items
 ID: SWHJ9-R-3088.02
-- **GIVEN** order data with shipping info and two line items
-- **WHEN** the order is created
-- **THEN** a linked contact info exists and two line items with quantity shipped 0 are added
+- **GIVEN** order data with shipping info and two line items, one with quantity 5 and one with quantity 3
+- **WHEN** the supplier order is created
+- **THEN** the order exists with a contact info made from the shipping info, and two line items with quantity 5 and 3, each with quantity shipped 0
 
-#### Scenario: No line items
-ID: SWHJ9-R-3088.03
-- **GIVEN** order data with a missing or empty line item collection
-- **WHEN** the order is created
-- **THEN** the order is created with no line items and no unexpected error
+#### Scenario: Order data with an empty line item list
+- **GIVEN** order data with shipping info and an empty list of line items
+- **WHEN** the supplier order is created
+- **THEN** the order is created with its contact info, has no line items, and no error is returned
 
-#### Scenario: Service unreachable
-ID: SWHJ9-R-3088.04
-- **GIVEN** a required service cannot be reached
-- **WHEN** the order is created
-- **THEN** creation fails with a create error whose message starts with `ServiceLocator Ex while persisting PO CMR : ` followed by the cause message
+#### Scenario: Order data without a line item list
+- **GIVEN** order data with shipping info and no line item list at all
+- **WHEN** the supplier order is created
+- **THEN** the order is created with its contact info, has no line items, and no error is returned
 
-#### Scenario: Line item creation fails
-ID: SWHJ9-R-3088.05
-- **GIVEN** creating a line item fails
-- **WHEN** the order is created
-- **THEN** that failure is reported unchanged
+#### Scenario: Line item cannot be created
+- **GIVEN** order data with two line items where the second one cannot be created
+- **WHEN** the supplier order is created
+- **THEN** no order, contact info or line item is saved, the error says that the supplier order could not be created, and the cause is in the application log
 
-### Requirement: Line items of a supplier order are always returned as a list [SWHJ9-R-2808]
+#### Scenario: Contact info cannot be created
+- **GIVEN** order data whose shipping info cannot be stored as a contact info
+- **WHEN** the supplier order is created
+- **THEN** no order is saved, the error says that the supplier order could not be created, and the cause is in the application log
+
+### Requirement: Return all line items of a supplier order [SWHJ9-R-2808]
 ID: SWHJ9-R-2808
 Recovered from: LDG-L6-4-004
 The system SHALL, WHEN all line items of a supplier order are requested, return a new list holding the data of each line item of the order. WHEN the order has no line items, including when it has no line item collection, the system SHALL return an empty list and never a missing value.
 
-#### Scenario: Order without a line item collection
-ID: SWHJ9-R-2808.04
-- **GIVEN** A supplier order exists that has no line item collection
-- **WHEN** All line items of the order are requested
-- **THEN** The system returns an empty list, not a missing value
+#### Scenario: Order with line items
+ID: SWHJ9-R-2808.02
+- **GIVEN** a stored supplier order with three line items
+- **WHEN** all line items of the order are requested
+- **THEN** a new list with the data of those three line items is returned
+
+#### Scenario: Order without line items
+- **GIVEN** a stored supplier order that has no line items and no line item collection
+- **WHEN** all line items of the order are requested
+- **THEN** an empty list is returned and not a missing value
 
 ### Requirement: Return supplier order data with shipping info and status [SWHJ9-R-0977]
 ID: SWHJ9-R-0977

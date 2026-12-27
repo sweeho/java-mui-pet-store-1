@@ -898,10 +898,45 @@ ID: SWHJ9-R-3068.05
 - **WHEN** the order approval is processed
 - **THEN** processing fails and the failure is reported
 
-### Requirement: Order approval status update and supplier purchase order [LDG-L7-3-006]
+### Requirement: Apply order status updates with supplier purchase order and notification [LDG-L7-3-006]
 ID: SWHJ9-R-0888
 Recovered from: LDG-L7-3-006
 The system SHALL, WHEN an updated order status is `APPROVED`, find the purchase order by order id, build the supplier purchase order XML and add it to the supplier purchase order list. GIVEN the purchase order is not found THEN the update SHALL fail. WHEN the new status is an allowed status other than `APPROVED` (for example `DENIED`) and the current status is `PENDING`, the system SHALL update the status, add the order to the mail list and build no supplier purchase order; it SHALL refuse a new status that is not one of the allowed order statuses. After all orders, the system SHALL produce the XML of the mail approvals list, even if it is empty, and return it with the supplier purchase order list. A status change SHALL take effect only if its supplier purchase order (for approved orders) and its customer notification are both produced successfully; otherwise the status SHALL stay as it was and the failure SHALL be reported.
+
+#### Scenario: Approved order
+ID: SWHJ9-R-0888.02
+- **GIVEN** a PENDING order with a stored purchase order
+- **WHEN** its status is updated to APPROVED
+- **THEN** a supplier purchase order is produced, the order is in the mail list and the status is APPROVED
+
+#### Scenario: Denied order
+ID: SWHJ9-R-0888.03
+- **GIVEN** a PENDING order
+- **WHEN** its status is updated to DENIED
+- **THEN** the status is DENIED, the order is in the mail list and no supplier purchase order is produced
+
+#### Scenario: Purchase order not found
+ID: SWHJ9-R-0888.04
+- **GIVEN** an approval for an order whose purchase order does not exist
+- **WHEN** the status is updated to APPROVED
+- **THEN** the update fails and the status is unchanged
+
+#### Scenario: Notification fails
+ID: SWHJ9-R-0888.05
+- **GIVEN** an approval whose customer notification cannot be produced
+- **WHEN** the status is updated
+- **THEN** the status stays as it was and the failure is reported
+
+#### Scenario: Supplier purchase order fails
+- **GIVEN** a PENDING order with a stored purchase order whose supplier purchase order cannot be produced
+- **WHEN** its status is updated to APPROVED
+- **THEN** the status stays PENDING and the failure is reported
+
+#### Scenario: No orders
+ID: SWHJ9-R-0888.06
+- **GIVEN** an update with no orders
+- **WHEN** it is processed
+- **THEN** an empty mail XML and an empty supplier list are returned
 
 #### Scenario: Unknown new status is refused
 ID: SWHJ9-R-0888.07
@@ -1035,44 +1070,79 @@ ID: SWHJ9-R-3067.03
 - **WHEN** the purchase order is created and then read
 - **THEN** the credit card of the order is returned
 
-### Requirement: Add line items when an order is created [LDG-L6-3-004]
+### Requirement: Create shipped line items when a purchase order is created [LDG-L6-3-004]
 ID: SWHJ9-R-0883
 Recovered from: LDG-L6-3-004
-The system SHALL, when a purchase order is created, create one line item with quantity shipped `0` for each line item of the order and add it to the order. GIVEN the lookup of the line item service fails during this step THEN creation SHALL fail with the message `ServiceLocator Ex while persisting PO CMR :` followed by the message of the cause. Other failures SHALL be reported unchanged.
+The system SHALL, when a purchase order is created, create one line item with quantity shipped `0` for each line item of the order and add it to the purchase order. IF a line item cannot be created, THEN the system SHALL NOT create the purchase order, SHALL save nothing, and SHALL show an error that says the order could not be created. The cause of the failure SHALL be written to the application log and SHALL NOT be shown in the error.
 
-#### Scenario: Line items added
-ID: SWHJ9-R-0883.02
-- **GIVEN** an order with two line items
-- **WHEN** the purchase order is created
-- **THEN** the order holds two line items each with quantity shipped 0
+#### Scenario: One line item per order line item
+- **GIVEN** an order with three line items
+- **WHEN** a purchase order is created for it
+- **THEN** the purchase order holds three line items, each with quantity shipped `0`, one for each line item of the order
 
-#### Scenario: Service lookup fails
-ID: SWHJ9-R-0883.03
-- **GIVEN** an order whose line item service cannot be found
-- **WHEN** the purchase order is created
-- **THEN** creation fails with `ServiceLocator Ex while persisting PO CMR :` followed by the cause message
+#### Scenario: Line item cannot be created
+- **GIVEN** an order with two line items of which the second cannot be created
+- **WHEN** a purchase order is created for it
+- **THEN** no purchase order and no line item is saved, the error says that the order could not be created, and the cause is written to the application log
 
-### Requirement: Line items of an order requested [LDG-L6-3-005]
+#### Scenario: Order without line items
+- **GIVEN** an order with no line items
+- **WHEN** a purchase order is created for it
+- **THEN** the purchase order is created with no line items
+
+### Requirement: Return one line item per order line item [LDG-L6-3-005]
 ID: SWHJ9-R-2523
 Recovered from: LDG-L6-3-005
 The system SHALL, when the line items of an order are requested, return one line item data object for each line item of the order. WHEN the order has no line items, the system SHALL return an empty list and never a missing value.
 
-#### Scenario: Order without line item collection
-ID: SWHJ9-R-2523.04
-- **GIVEN** an order that has no line item collection at all
+#### Scenario: Order with line items
+ID: SWHJ9-R-2523.02
+- **GIVEN** an order with three line items
+- **WHEN** its line items are requested
+- **THEN** a list of three line item data objects is returned, one per line item
+
+#### Scenario: Order without line items
+- **GIVEN** an order that has no line items at all
 - **WHEN** its line items are requested
 - **THEN** an empty list is returned, not a missing value
 
-### Requirement: Return a purchase order with its data [LDG-L6-3-006]
+### Requirement: Return a purchase order with separate shipping and billing info [LDG-L6-3-006]
 ID: SWHJ9-R-0884
 Recovered from: LDG-L6-3-006
 The system SHALL return a purchase order with its id, user, email, date, locale, total, billing info, its own stored shipping info kept separate from the billing info, its credit card and all its line items as data objects. GIVEN the contact info or credit card are missing WHEN the data is requested THEN the request SHALL fail with an error. GIVEN the order has no line items WHEN the data is requested THEN the system SHALL return an empty list of line items and SHALL NOT fail.
+
+#### Scenario: Different shipping and billing
+ID: SWHJ9-R-0884.02
+- **GIVEN** an order with billing address A and shipping address B
+- **WHEN** the order data is requested
+- **THEN** billing info is A and shipping info is B
+
+#### Scenario: Same address stored twice
+- **GIVEN** an order whose stored billing info and stored shipping info hold the same address
+- **WHEN** the order data is requested
+- **THEN** both are returned as stored, each as its own info
+
+#### Scenario: Missing credit card
+ID: SWHJ9-R-0884.03
+- **GIVEN** an order without a credit card
+- **WHEN** the order data is requested
+- **THEN** the request fails with an error
+
+#### Scenario: Missing contact info
+- **GIVEN** an order without contact info
+- **WHEN** the order data is requested
+- **THEN** the request fails with an error
 
 #### Scenario: Order without line items
 ID: SWHJ9-R-0884.04
 - **GIVEN** a stored purchase order that has no line items
 - **WHEN** its data is requested
 - **THEN** the data is returned with an empty list of line items and the request does not fail
+
+#### Scenario: Complete order data
+- **GIVEN** a stored purchase order with id, user, email, date, locale, total, billing info, shipping info, credit card and two line items
+- **WHEN** its data is requested
+- **THEN** all of these values are returned, with one line item data object per line item
 
 ### Requirement: Return the result of order approval processing [LDG-L7-3-001]
 ID: SWHJ9-R-2524

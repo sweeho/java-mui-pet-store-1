@@ -513,22 +513,27 @@ ID: SWHJ9-R-2585.01
 - **WHEN** the behaviour described by LDG-L6-2-006 is exercised
 - **THEN** the system satisfies: The system SHALL remove an item from the cart when it is deleted.
 
-### Requirement: Update item quantity: set above 0, remove at 0, reject negative [SWHJ9-R-2586]
+### Requirement: Update the quantity of a cart item [SWHJ9-R-2586]
 ID: SWHJ9-R-2586
 Recovered from: LDG-L6-2-007
 The system SHALL set the item quantity to the new quantity when it is greater than `0`. GIVEN the new quantity is `0` WHEN the quantity is updated THEN the system SHALL remove the item from the cart. GIVEN the new quantity is negative WHEN the quantity is updated THEN the system SHALL reject it with a message and SHALL keep the cart's existing quantity for that item.
 
-#### Scenario: Negative quantity on update
-ID: SWHJ9-R-2586.02
+#### Scenario: Positive quantity on update
 - **GIVEN** The cart holds an item with quantity 3
-- **WHEN** The cart is updated with a quantity of -1 for that item
-- **THEN** The update is rejected with a message and the item keeps quantity 3
+- **WHEN** The cart is updated with a quantity of 5 for that item
+- **THEN** The item has quantity 5 in the cart
 
 #### Scenario: Zero quantity on update
 ID: SWHJ9-R-2586.03
 - **GIVEN** The cart holds an item with quantity 3
 - **WHEN** The cart is updated with a quantity of 0 for that item
 - **THEN** The item is removed from the cart
+
+#### Scenario: Negative quantity on update
+ID: SWHJ9-R-2586.02
+- **GIVEN** The cart holds an item with quantity 3
+- **WHEN** The cart is updated with a quantity of -1 for that item
+- **THEN** The update is rejected with a message and the item keeps quantity 3
 
 ### Requirement: Report the cart count as the number of
 ID: SWHJ9-R-2587

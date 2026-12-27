@@ -11,10 +11,28 @@ ID: SWHJ9-R-1449.02
 - **WHEN** 54 minutes have passed
 - **THEN** the administrator session has ended and further requests need a new sign-in
 
-### Requirement: Administrator pages only over encrypted connection [SWHJ9-R-2936]
+### Requirement: Accept administrator page requests only over encryption [SWHJ9-R-2936]
 ID: SWHJ9-R-2936
 Recovered from: LDG-L0-6-009
 The system SHALL accept requests to the administrator pages, including the login form and the administrator request processing page, only over an encrypted connection, except the logout page, which any caller may request over any connection. A request to any other administrator page made over a plain connection SHALL be redirected to the secure address or refused. A user MUST hold the role `administrator` to use the administrator request processing page.
+
+#### Scenario: Plain request is redirected or refused
+ID: SWHJ9-R-2936.02
+- **GIVEN** a visitor using an unencrypted connection
+- **WHEN** the visitor requests the administrator login form
+- **THEN** the request is redirected to the secure address or refused
+
+#### Scenario: Encrypted request by an administrator
+ID: SWHJ9-R-2936.03
+- **GIVEN** an administrator on an encrypted connection
+- **WHEN** the administrator requests the administrator request processing page
+- **THEN** the page is served
+
+#### Scenario: Encrypted request by a non-administrator
+ID: SWHJ9-R-2936.04
+- **GIVEN** a signed-in user without the role administrator on an encrypted connection
+- **WHEN** the user requests the administrator request processing page
+- **THEN** the request is refused
 
 #### Scenario: Logout page over a plain connection
 ID: SWHJ9-R-2936.05
@@ -102,7 +120,7 @@ ID: SWHJ9-R-0401.03
 - **WHEN** the user requests any page that is protected
 - **THEN** the sign-on check is applied to that request
 
-### Requirement: Storefront session expiry [SWHJ9-R-0076]
+### Requirement: Expire storefront sessions after 15 minutes [SWHJ9-R-0076]
 ID: SWHJ9-R-0076
 Recovered from: LDG-L0-22-020
 The system SHALL expire storefront sessions after `15` minutes.
@@ -112,6 +130,16 @@ ID: SWHJ9-R-0076.02
 - **GIVEN** a supplier session idle for 20 minutes
 - **WHEN** the next request arrives
 - **THEN** the 15 minute storefront limit does not apply to it
+
+#### Scenario: Storefront session past the limit
+- **GIVEN** a storefront session with no request for 16 minutes
+- **WHEN** the next request arrives
+- **THEN** the session has expired
+
+#### Scenario: Storefront session within the limit
+- **GIVEN** a storefront session with no request for 14 minutes
+- **WHEN** the next request arrives
+- **THEN** the session is still valid
 
 ### Requirement: Show the account information form [SWHJ9-R-1410]
 ID: SWHJ9-R-1410
@@ -326,16 +354,44 @@ ID: SWHJ9-R-0404.04
 - **WHEN** the user submits
 - **THEN** the submission is stopped for the telephone input
 
-### Requirement: English edit page credit card section [SWHJ9-R-2914]
+### Requirement: Show the credit card section on the customer edit page [SWHJ9-R-2914]
 ID: SWHJ9-R-2914
 Recovered from: LDG-L0-26-003
 The system SHALL show a `Credit Card Information` section with `Card Number` (visible width 30, at most 30 characters, validated, showing the stored card number masked with only the last four digits visible; the stored number SHALL be replaced only if the user enters a new one) and a `Card Type` dropdown offering `Java(TM) Card`, `Duke Express` and `Meow Card`. It SHALL show `Card Expiry Date` with months `01` to `12` and a year list that starts at the current year and covers the next several years (for example ten), with the current values preselected. A stored expiry year inside that range SHALL be preselected.
+
+#### Scenario: Stored year preselected
+ID: SWHJ9-R-2914.02
+- **GIVEN** the stored expiry year is within the next ten years
+- **WHEN** the page is shown
+- **THEN** that year is preselected
+
+#### Scenario: Year list starts now
+ID: SWHJ9-R-2914.03
+- **GIVEN** any date
+- **WHEN** the page is shown
+- **THEN** the first year option is the current year
+
+#### Scenario: Month choices
+- **GIVEN** the page is shown
+- **WHEN** the expiry month select is opened
+- **THEN** months 01 to 12 are offered and the stored month is preselected
+
+#### Scenario: Card types
+ID: SWHJ9-R-2914.04
+- **GIVEN** the page is shown
+- **WHEN** the card type dropdown is opened
+- **THEN** it offers Java(TM) Card, Duke Express and Meow Card
 
 #### Scenario: Card number is masked on edit
 ID: SWHJ9-R-2914.05
 - **GIVEN** a customer with a stored card number
 - **WHEN** the edit page is shown
 - **THEN** the card number input shows only the last four digits, and the stored number is kept unless a new number is entered
+
+#### Scenario: New card number replaces the stored one
+- **GIVEN** a customer with a stored card number
+- **WHEN** the customer enters a new card number and submits
+- **THEN** the new number is stored
 
 ### Requirement: Screen: Show Profile Information with a language dropdown after (LDG-L0-26-004)
 ID: SWHJ9-R-1414
@@ -348,16 +404,26 @@ ID: SWHJ9-R-1414.01
 - **WHEN** the screen is displayed
 - **THEN** the system SHALL show `Profile Information` with a language dropdown after `I want MyPetStore to be in` offering `en_US` English, `ja_JP` Japanese, `zh_CN` Chinese; a favorite category dropdown after `My favorite category is` offering BIRDS Birds, CATS Cats, DOGS Dogs, FISH Fish, REPTILES Reptiles; a MyList checkbox checked per profile preference with `Yes, I want to enable the MyList feature.` and `MyList makes your favorite items and categories more prominent as you shop.`; and a banner checkbox checked per profile preference with `Yes, I want to enable the pet tips banners.` and `Java Pet Store will display pet tips as you shop, which are based on your favorite items and categories.`
 
-### Requirement: Prefill escaping and validation alerts [SWHJ9-R-2915]
+### Requirement: Show customer values as text and alert on empty fields [SWHJ9-R-2915]
 ID: SWHJ9-R-2915
 Recovered from: LDG-L0-26-005
 The system SHALL escape customer values so that they are shown as text when it prefills a form. The page SHALL apply no client-side required or format rules beyond the validation of the fields, and WHEN a validated field is empty on submit SHALL show the alert `<fieldName> is empty.`
 
-#### Scenario: Empty validated field on edit
-ID: SWHJ9-R-2915.04
+#### Scenario: Markup is shown as text
+ID: SWHJ9-R-2915.02
+- **GIVEN** a customer name contains `<b>x</b>`
+- **WHEN** the form is prefilled
+- **THEN** the characters are shown as text and are not interpreted as markup
+
+#### Scenario: Empty validated field on submit
 - **GIVEN** the customer edit form with an empty validated field
 - **WHEN** the form is submitted
-- **THEN** the alert '<fieldName> is empty.' is shown and the submit is blocked
+- **THEN** the alert naming that field followed by `is empty.` is shown and the submit is blocked
+
+#### Scenario: Empty field that is not validated
+- **GIVEN** the customer edit form with an empty field that is not validated
+- **WHEN** the form is submitted
+- **THEN** no alert is shown and the form is submitted
 
 ### Requirement: Show the Japanese customer information form [SWHJ9-R-0405]
 ID: SWHJ9-R-0405
@@ -637,10 +703,32 @@ ID: SWHJ9-R-0409.04
 - **WHEN** the user types 71 characters in the city
 - **THEN** only 70 are accepted
 
-### Requirement: Chinese account form credit card section [SWHJ9-R-1426]
+### Requirement: Show the Chinese credit card section [SWHJ9-R-1426]
 ID: SWHJ9-R-1426
 Recovered from: LDG-L0-41-006
 The system SHALL show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and `Meow Card`; the third option SHALL show and submit the same name, `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options starting at the current year and covering the next ten years, and month options `01` to `12`.
+
+#### Scenario: Third card type shows what it submits
+ID: SWHJ9-R-1426.02
+- **GIVEN** the Chinese form is shown
+- **WHEN** the user selects the third card type and submits
+- **THEN** the option was shown as Meow Card and the stored card type is Meow Card
+
+#### Scenario: Card type options
+- **GIVEN** the Chinese form is shown
+- **WHEN** the user opens the card type select
+- **THEN** it offers Java(TM) Card, Duke Express and Meow Card
+
+#### Scenario: Card number default
+ID: SWHJ9-R-1426.03
+- **GIVEN** the form is shown
+- **WHEN** the user looks at the card number
+- **THEN** it shows 0100-0001-0001 and accepts at most 30 characters
+
+#### Scenario: Month choices
+- **GIVEN** the form is shown
+- **WHEN** the user opens the expiry month select
+- **THEN** months 01 to 12 are offered
 
 #### Scenario: Year list on the Chinese account form
 ID: SWHJ9-R-1426.05
@@ -910,10 +998,44 @@ ID: SWHJ9-R-1447.02
 - **WHEN** 54 minutes have passed
 - **THEN** the supplier session has ended and further requests need a new sign-in
 
-### Requirement: Administrator pages access [SWHJ9-R-2932]
+### Requirement: Restrict administrator pages to administrators over encryption [SWHJ9-R-2932]
 ID: SWHJ9-R-2932
 Recovered from: LDG-L0-53-010
 The system SHALL serve every administrator page, including the data population page and the administrator request processing page, only to users who have signed in with the role `administrator`, and only over an encrypted connection. The login form, its error page and the logout page are the exceptions: any caller may request them, the login form and its error page only over an encrypted connection. A request to any other administrator page without an administrator login SHALL be refused or sent to the login form.
+
+#### Scenario: Data population page without login
+ID: SWHJ9-R-2932.02
+- **GIVEN** a visitor who has not signed in
+- **WHEN** the visitor requests the data population page
+- **THEN** the page is not served and the visitor is asked to sign in
+
+#### Scenario: Administrator page by a non-administrator
+ID: SWHJ9-R-2932.03
+- **GIVEN** a signed-in user without the role administrator
+- **WHEN** the user requests an administrator page
+- **THEN** the request is refused
+
+#### Scenario: Administrator page by an administrator over encryption
+ID: SWHJ9-R-2932.04
+- **GIVEN** a user signed in with the role administrator on an encrypted connection
+- **WHEN** the user requests an administrator page
+- **THEN** the page is served
+
+#### Scenario: Administrator page over a plain connection
+ID: SWHJ9-R-2932.05
+- **GIVEN** an administrator
+- **WHEN** the administrator requests an administrator page over an unencrypted connection
+- **THEN** the page is not served over that connection
+
+#### Scenario: Login form over a plain connection
+- **GIVEN** a caller on an unencrypted connection
+- **WHEN** the caller requests the administrator login form
+- **THEN** the form is not served
+
+#### Scenario: Login form over an encrypted connection
+- **GIVEN** a caller who is not signed in on an encrypted connection
+- **WHEN** the caller requests the administrator login form
+- **THEN** the form is served
 
 #### Scenario: Logout without login
 ID: SWHJ9-R-2932.06
@@ -1184,27 +1306,68 @@ ID: SWHJ9-R-2948.04
 - **WHEN** the customer is looked up
 - **THEN** an error is reported to the caller
 
-### Requirement: Sign off keeps the language [SWHJ9-R-0427]
+### Requirement: Start a fresh session on sign off keeping the language [SWHJ9-R-0427]
 ID: SWHJ9-R-0427
 Recovered from: LDG-L13-1-002
 The system SHALL, on sign off, end the current session and start a new one that keeps the language (locale) the customer had in the old session, start the new session with a fresh working state, and show the sign-off result in that language. GIVEN the old session has no language WHEN signing off THEN the new session SHALL use the default language, and the sign-off SHALL still succeed without any check of that value.
 
-#### Scenario: Sign off without language
-ID: SWHJ9-R-0427.05
+#### Scenario: Language kept
+ID: SWHJ9-R-0427.02
+- **GIVEN** a signed-in customer whose session language is ja_JP
+- **WHEN** the customer signs off
+- **THEN** the old session no longer works, the new session has language ja_JP and the sign-off result is shown in ja_JP
+
+#### Scenario: Fresh state
+ID: SWHJ9-R-0427.03
+- **GIVEN** a signed-in customer with items in the cart
+- **WHEN** the customer signs off
+- **THEN** the new session starts without the earlier state
+
+#### Scenario: No language uses the default
 - **GIVEN** a session that has no language
 - **WHEN** the user signs off
 - **THEN** the sign-off succeeds and the new session has the default language
 
-### Requirement: User creation redirect [SWHJ9-R-2950]
+### Requirement: Sign on and redirect after user creation [SWHJ9-R-2950]
 ID: SWHJ9-R-2950
 Recovered from: LDG-L3-7-015
 WHEN a user is created successfully, the system SHALL mark the session as signed on and redirect to the originally requested address, or to the application home page when none is stored or when the stored address is the customer page. WHEN user creation fails, the system SHALL redirect to the user creation error page. The system SHALL NOT write the user name together with the password, or the password, in readable form to any log. WHEN the sign-on service cannot be reached, the request SHALL fail with an error.
 
+#### Scenario: Success with stored address
+ID: SWHJ9-R-2950.02
+- **GIVEN** a stored original address that is not the customer page
+- **WHEN** user creation succeeds
+- **THEN** the user is signed on and redirected to that address
+
+#### Scenario: Success without stored address
+ID: SWHJ9-R-2950.03
+- **GIVEN** no stored address
+- **WHEN** user creation succeeds
+- **THEN** the user is signed on and redirected to the home page
+
 #### Scenario: Customer page was requested
 ID: SWHJ9-R-2950.07
-- **GIVEN** The stored original address is the customer page
-- **WHEN** A user is created successfully
-- **THEN** The user goes to the home (main) screen
+- **GIVEN** the stored original address is the customer page
+- **WHEN** a user is created successfully
+- **THEN** the user is signed on and goes to the home page
+
+#### Scenario: Creation fails
+ID: SWHJ9-R-2950.04
+- **GIVEN** a user name already in use
+- **WHEN** user creation is submitted
+- **THEN** the user is redirected to the user creation error page
+
+#### Scenario: No readable password in logs
+ID: SWHJ9-R-2950.05
+- **GIVEN** any user creation request
+- **WHEN** the request is processed
+- **THEN** no log shows the password, or the user name together with the password, in readable form
+
+#### Scenario: Sign-on service unreachable
+ID: SWHJ9-R-2950.06
+- **GIVEN** the sign-on service cannot be reached
+- **WHEN** user creation is submitted
+- **THEN** the request fails with an error
 
 ### Requirement: Protect resources behind sign-on [SWHJ9-R-0438]
 ID: SWHJ9-R-0438
@@ -1258,16 +1421,43 @@ ID: SWHJ9-R-0440.04
 - **WHEN** The form is submitted
 - **THEN** The user is redirected to the sign-on error page
 
-### Requirement: Customer form builds create or update request [SWHJ9-R-1526]
+### Requirement: Create or update a customer from the customer form [SWHJ9-R-1526]
 ID: SWHJ9-R-1526
 Recovered from: LDG-L5-2-002
 WHEN the customer form is submitted with the requested action create, the system SHALL build a create-customer request from the submitted contact information, credit card and profile information. WHEN it is submitted with the requested action update, the system SHALL build an update-customer request from the same information. The system SHALL decide from the current request alone whether the user is signed on, and SHALL keep no state shared between customers. A newly created customer SHALL be signed on. An update SHALL leave the signed-on state of the session unchanged, while the session language is set from the preferred language.
 
+#### Scenario: Create builds a create request
+- **GIVEN** the customer form is submitted with the requested action create and contact, credit card and profile information
+- **WHEN** the form is processed
+- **THEN** a customer is created from that information
+
+#### Scenario: Update builds an update request
+- **GIVEN** an existing customer and the customer form submitted with the requested action update
+- **WHEN** the form is processed
+- **THEN** the customer is updated from that information
+
+#### Scenario: Create signs the customer on
+ID: SWHJ9-R-1526.02
+- **GIVEN** the customer form is submitted with the requested action create
+- **WHEN** the customer is created
+- **THEN** the new customer is signed on
+
+#### Scenario: Update leaves the signed-on state unchanged
+- **GIVEN** the customer form is submitted with the requested action update
+- **WHEN** the customer is updated
+- **THEN** the sign-on state of the session stays as it was
+
+#### Scenario: Simultaneous requests do not interfere
+ID: SWHJ9-R-1526.04
+- **GIVEN** one customer is creating an account while another is updating
+- **WHEN** both requests run at the same time
+- **THEN** only the creating customer is signed on
+
 #### Scenario: Update changes language
 ID: SWHJ9-R-1526.05
-- **GIVEN** A signed-on customer
-- **WHEN** The customer is updated with another preferred language
-- **THEN** The user stays signed on and the session language is the new preferred language
+- **GIVEN** a signed-on customer
+- **WHEN** the customer is updated with another preferred language
+- **THEN** the user stays signed on and the session language is the new preferred language
 
 ### Requirement: Require language and favorite category [SWHJ9-R-1527]
 ID: SWHJ9-R-1527
@@ -1303,22 +1493,30 @@ ID: SWHJ9-R-2952.02
 - **WHEN** an account is created
 - **THEN** the account holds the status and is linked to that contact info and credit card
 
-### Requirement: Create contact info and credit card for a new account [SWHJ9-R-0443]
+### Requirement: Create contact info and credit card with a new account [SWHJ9-R-0443]
 ID: SWHJ9-R-0443
 Recovered from: LDG-L6-2-012
-The system SHALL, after an account is created with a status only, set the status, create a contact info and a credit card and link them to the account. IF the contact info or the credit card cannot be created THEN the system SHALL fail the account creation with the error `ContactInfoEJB error: naming exception looking up contact info or credit card`.
+After an account is created with a status only, the system SHALL set the status, create a contact info and a credit card, and link them to the account. IF the contact info or the credit card cannot be created, THEN the system SHALL NOT create the account, SHALL save nothing, and SHALL show an error that says that the account could not be created, except when the account is created as part of creating a customer, in which case the error SHALL say that the customer could not be created. The cause SHALL be written to the application log.
 
-#### Scenario: Account completed
-ID: SWHJ9-R-0443.02
-- **GIVEN** An account is created with a status
-- **WHEN** Creation completes
-- **THEN** The account has the status, a contact info and a credit card
+#### Scenario: Contact info and credit card created
+- **GIVEN** an account is being created with a status only
+- **WHEN** the creation succeeds
+- **THEN** the account has the given status and a linked contact info and a linked credit card
 
-#### Scenario: Contact info or card unavailable
-ID: SWHJ9-R-0443.03
-- **GIVEN** The contact info or the credit card cannot be created
-- **WHEN** The account is created
-- **THEN** Creation fails with the error `ContactInfoEJB error: naming exception looking up contact info or credit card`
+#### Scenario: Contact info creation fails
+- **GIVEN** an account is being created with a status only and the contact info cannot be created
+- **WHEN** the creation is attempted
+- **THEN** no account, contact info or credit card is saved, the error says that the account could not be created, and the cause is in the application log
+
+#### Scenario: Credit card creation fails
+- **GIVEN** an account is being created with a status only and the credit card cannot be created
+- **WHEN** the creation is attempted
+- **THEN** no account, contact info or credit card is saved, the error says that the account could not be created, and the cause is in the application log
+
+#### Scenario: Contact info cannot be created while a customer is being created
+- **GIVEN** a customer is being created and its account is created with a status only
+- **WHEN** the contact info of the account cannot be created
+- **THEN** no account and no customer are created, nothing is saved, the error says that the customer could not be created, and the cause is written to the application log
 
 ### Requirement: Attach contact info and credit card to a new account [SWHJ9-R-1528]
 ID: SWHJ9-R-1528
@@ -1331,22 +1529,25 @@ ID: SWHJ9-R-1528.02
 - **WHEN** the account is created
 - **THEN** the account shows exactly that contact info and that credit card
 
-### Requirement: Create account and profile for a new customer [SWHJ9-R-0094]
+### Requirement: Create account and profile with a new customer [SWHJ9-R-0094]
 ID: SWHJ9-R-0094
 Recovered from: LDG-L7-5-009
-The system SHALL, after a customer is created, create an account with the status Active and a profile with the default preferred language, the default favorite category, and the default my-list preference and banner preference, and SHALL link both to that customer. GIVEN the account or the profile cannot be created or reached WHEN the customer is created THEN the system SHALL fail the creation with an error whose message is `could not lookup ejb. Exception is ` followed by the cause.
+After a customer is created, the system SHALL create an account with the status Active and a profile with the default preferred language, the default favorite category, the default my-list preference and the default banner preference, and SHALL link both to that customer. IF the account or the profile cannot be created, THEN the system SHALL NOT create the customer, SHALL save nothing, and SHALL show an error that says that the customer could not be created. The cause SHALL be written to the application log.
 
-#### Scenario: Account and profile created
-ID: SWHJ9-R-0094.02
-- **GIVEN** a new customer is created
-- **WHEN** creation completes
-- **THEN** the customer has an account with status Active and a profile with the default preferences, both linked to the customer
+#### Scenario: Account and profile created with the customer
+- **GIVEN** a new customer is being created
+- **WHEN** the customer is created successfully
+- **THEN** the customer has a linked account with the status Active and a linked profile with the default preferred language, favorite category, my-list preference and banner preference
 
-#### Scenario: Creation fails when account or profile cannot be reached
-ID: SWHJ9-R-0094.03
-- **GIVEN** the account or profile cannot be created or reached
-- **WHEN** a customer is created
-- **THEN** creation fails with an error whose message starts with `could not lookup ejb. Exception is ` followed by the cause
+#### Scenario: Profile creation fails
+- **GIVEN** a new customer is being created and the profile cannot be created
+- **WHEN** the customer creation is attempted
+- **THEN** no customer, account or profile is saved, the error says that the customer could not be created, and the cause is in the application log
+
+#### Scenario: Account creation fails
+- **GIVEN** a new customer is being created and the account cannot be created
+- **WHEN** the customer creation is attempted
+- **THEN** no customer, account or profile is saved, the error says that the customer could not be created, and the cause is in the application log
 
 ### Requirement: Removing a customer leaves account and profile [SWHJ9-R-0095]
 ID: SWHJ9-R-0095
@@ -1365,80 +1566,62 @@ ID: SWHJ9-R-0095.03
 - **WHEN** the customer is removed
 - **THEN** the account and the profile still exist
 
-### Requirement: Return the current customer [SWHJ9-R-0444]
+### Requirement: Return the customer of the current user [SWHJ9-R-0444]
 ID: SWHJ9-R-0444
 Recovered from: LDG-L8-1-007
-The system SHALL return the customer of the current user, found by user id and remembered for later requests. IF the user id is not set THEN it SHALL fail with `ShoppingClientFacade: failed to look up name of customer: userId is not set`. IF a required service cannot be reached THEN it SHALL fail with `ShoppingClientFacade: failed to look up name of customer: caught ` followed by the cause. IF the customer search fails THEN that failure SHALL be passed on unchanged.
+The system SHALL return the customer of the current user, found by user id and remembered for later requests. IF no user id is set, THEN the system SHALL refuse the request with an error that says that nobody is signed in. IF the customer cannot be looked up because of a failure, THEN the system SHALL fail the request with an error that says that the customer could not be read, and the cause SHALL be written to the application log.
 
-#### Scenario: Customer found
-ID: SWHJ9-R-0444.02
-- **GIVEN** A user id is set and the customer exists
-- **WHEN** The customer is requested
-- **THEN** The customer is returned
+#### Scenario: Customer found for the signed-in user
+- **GIVEN** a user id is set and a customer exists for it
+- **WHEN** the customer is requested
+- **THEN** the customer is returned and is remembered for later requests
 
-#### Scenario: No user id
-ID: SWHJ9-R-0444.03
-- **GIVEN** No user id is set
-- **WHEN** The customer is requested
-- **THEN** It fails with `ShoppingClientFacade: failed to look up name of customer: userId is not set`
+#### Scenario: Nobody signed in
+- **GIVEN** no user id is set
+- **WHEN** the customer is requested
+- **THEN** the request is refused with an error that says that nobody is signed in
 
-#### Scenario: Service unreachable
-ID: SWHJ9-R-0444.04
-- **GIVEN** A required service cannot be reached
-- **WHEN** The customer is requested
-- **THEN** It fails with the message prefix `ShoppingClientFacade: failed to look up name of customer: caught ` plus the cause
+#### Scenario: Lookup fails
+- **GIVEN** a user id is set and the lookup fails because of a failure
+- **WHEN** the customer is requested
+- **THEN** the request fails with an error that says that the customer could not be read, and the cause is in the application log
 
-#### Scenario: Search failure
-ID: SWHJ9-R-0444.05
-- **GIVEN** The customer search fails
-- **WHEN** The customer is requested
-- **THEN** The same failure is returned to the caller
-
-### Requirement: Create a customer for a user id [SWHJ9-R-0445]
+### Requirement: Create a customer and remember the user id [SWHJ9-R-0445]
 ID: SWHJ9-R-0445
 Recovered from: LDG-L8-1-008
-The system SHALL create a customer with the given user id and remember that user id only after the creation succeeded. IF creation fails THEN it SHALL fail with `ShoppingClientFacade: failed to create customer: caught ` followed by the cause. IF a required service cannot be reached THEN it SHALL fail with `ShoppingClientFacade: failed to look up name of customer: caught ` followed by the cause.
+The system SHALL create a customer with the given user id and SHALL remember that user id only after the creation succeeded. IF the creation fails for any reason, THEN the system SHALL save no customer, SHALL NOT remember the user id, and SHALL show an error that says that the customer could not be created. The cause SHALL be written to the application log.
 
 #### Scenario: Customer created
 ID: SWHJ9-R-0445.02
-- **GIVEN** A user id
-- **WHEN** A customer is created
-- **THEN** The customer exists and the user id is remembered
+- **GIVEN** a user id is given
+- **WHEN** the customer is created successfully
+- **THEN** the customer is saved with that user id and the user id is remembered
 
 #### Scenario: Creation fails
 ID: SWHJ9-R-0445.03
-- **GIVEN** Creation of the customer fails
-- **WHEN** A customer is created
-- **THEN** It fails with `ShoppingClientFacade: failed to create customer: caught ` plus the cause and the user id is not remembered
+- **GIVEN** a user id is given and the creation fails for any reason
+- **WHEN** the customer creation is attempted
+- **THEN** no customer is saved, the user id is not remembered, the error says that the customer could not be created, and the cause is in the application log
 
-#### Scenario: Service unreachable
-ID: SWHJ9-R-0445.04
-- **GIVEN** A required service cannot be reached
-- **WHEN** A customer is created
-- **THEN** It fails with `ShoppingClientFacade: failed to look up name of customer: caught ` plus the cause
-
-### Requirement: Report account creation failures distinctly [SWHJ9-R-1536]
+### Requirement: Report duplicate account only when it exists [SWHJ9-R-1536]
 ID: SWHJ9-R-1536
 Recovered from: LDG-L9-2-001
-The system SHALL report a duplicate-account error only when the account already exists. IF the sign-on service cannot be found or cannot be set up, or the user cannot be created, the system SHALL report a distinct service-failure error that carries the underlying cause. For a lookup failure or a creation failure of the sign-on service, the cause text SHALL begin `Failed to Create SignOn EJB: caught `.
+The system SHALL report a duplicate-account error on account creation only when the account already exists. IF the account cannot be created for any other reason, THEN the system SHALL report a distinct error that says that the account could not be created and that is not a duplicate-account error, SHALL save nothing, and SHALL write the cause to the application log, except when the account is created as part of creating a customer, in which case the error SHALL say that the customer could not be created.
 
-#### Scenario: Account exists
-ID: SWHJ9-R-1536.02
-- **GIVEN** an account already exists for the user name
-- **WHEN** account creation is requested
-- **THEN** a duplicate-account error is reported
+#### Scenario: Account already exists
+- **GIVEN** an account already exists for the sign-on
+- **WHEN** account creation is requested again
+- **THEN** the system reports a duplicate-account error and saves nothing
 
-#### Scenario: Sign-on service not reachable
-ID: SWHJ9-R-1536.03
-- **GIVEN** the sign-on service cannot be found
+#### Scenario: Creation fails for another reason
+- **GIVEN** no account exists and the account cannot be created for a reason other than an existing account
 - **WHEN** account creation is requested
-- **THEN** a service-failure error is reported carrying the cause, beginning `Failed to Create SignOn EJB: caught `, and it is not a duplicate-account error
+- **THEN** the system reports an error that says that the account could not be created, it is not a duplicate-account error, nothing is saved, and the cause is in the application log
 
-#### Scenario: User not created
-ID: SWHJ9-R-1536.04
-- **GIVEN** the user cannot be created for a reason other than a duplicate
-- **WHEN** account creation is requested
-- **THEN** a service-failure error with the underlying cause is reported and it is not a duplicate-account error
+#### Scenario: Account of a new customer cannot be created
+- **GIVEN** a customer is being created and the account of that customer cannot be created for a reason other than an existing account
+- **WHEN** the account creation fails
+- **THEN** nothing is saved, the error says that the customer could not be created and is not a duplicate-account error, and the cause is written to the application log
 
 ### Requirement: Identify the shopper by the new user name [SWHJ9-R-2955]
 ID: SWHJ9-R-2955
@@ -1451,16 +1634,36 @@ ID: SWHJ9-R-2955.02
 - **WHEN** the session continues
 - **THEN** the shopper of the session is identified by the user id `anna`
 
-### Requirement: Customer update validation and storage [SWHJ9-R-0446]
+### Requirement: Update a customer with validated data [SWHJ9-R-0446]
 ID: SWHJ9-R-0446
 Recovered from: LDG-L9-2-003
 WHEN a customer is updated, the system SHALL check the supplied contact, credit card and profile data by the same rules as when they are first entered, except that a credit card number left unchanged (not newly entered) SHALL be kept as stored and SHALL NOT be checked or replaced. IF any required field is blank or any value is not valid THEN the system SHALL change nothing and SHALL tell the customer which fields are wrong. Otherwise the system SHALL store the family name, given name, telephone, email, address, credit card number (only when a new number was entered), type and expiry, and profile preferences on the customer, and SHALL set the session language from the preferred language. IF the customer to update cannot be found THEN the system SHALL change nothing and SHALL return a clear customer not found error.
+
+#### Scenario: Valid update is stored
+- **GIVEN** an existing customer and supplied contact, credit card and profile data that are all valid, with a new card number
+- **WHEN** the customer is updated
+- **THEN** the family name, given name, telephone, email, address, card number, card type, expiry and profile preferences are stored on the customer and the session language is the preferred language of the update
+
+#### Scenario: Invalid value is rejected
+- **GIVEN** an existing customer and an update whose email or credit card value is not valid
+- **WHEN** the customer is updated
+- **THEN** nothing is changed on the customer and the customer is told which fields are wrong
+
+#### Scenario: Blank required field is rejected
+- **GIVEN** an existing customer and an update in which a required field such as the family name is blank
+- **WHEN** the customer is updated
+- **THEN** nothing is changed on the customer and the customer is told that the family name is wrong
+
+#### Scenario: Unknown customer
+- **GIVEN** no customer exists for the customer to update
+- **WHEN** the update is submitted
+- **THEN** nothing is changed and a customer not found error is returned
 
 #### Scenario: Card number left unchanged
 ID: SWHJ9-R-0446.05
 - **GIVEN** a customer whose stored card number is shown masked on the edit form
 - **WHEN** the customer changes only the address and submits without entering a new card number
-- **THEN** the update succeeds and the stored card number stays as it was
+- **THEN** the update succeeds, the card number is not checked and the stored card number stays as it was
 
 ### Requirement: Remember the user and set locale at sign-on [SWHJ9-R-1537]
 ID: SWHJ9-R-1537
@@ -1864,16 +2067,20 @@ ID: SWHJ9-R-0469.02
 - **WHEN** The screen is shown
 - **THEN** Its page title is `Edit Account`
 
-### Requirement: Duplicate-account screen title [SWHJ9-R-0470]
+### Requirement: Provide the duplicate-account screen [SWHJ9-R-0470]
 ID: SWHJ9-R-0470
 Recovered from: WAF-SCR-SCREEN-0021
 The system SHALL provide the duplicate-account screen with the page title `Duplicate Account`, composed of banner, top index, body, footer and a developer annotation panel.
 
-#### Scenario: Duplicate account screen shown
-ID: SWHJ9-R-0470.03
+#### Scenario: Duplicate account screen title
 - **GIVEN** an account already exists for the sign-on
 - **WHEN** the duplicate-account screen is shown
 - **THEN** its page title is `Duplicate Account`
+
+#### Scenario: Duplicate account screen parts
+- **GIVEN** the duplicate-account screen is shown
+- **WHEN** the user looks at it
+- **THEN** it shows a banner, a top index, a body, a footer and a developer annotation panel
 
 ### Requirement: Show the sign in success screen [SWHJ9-R-0472]
 ID: SWHJ9-R-0472
@@ -1966,16 +2173,58 @@ ID: SWHJ9-R-0007.05
 - **WHEN** the user id is 51 characters long
 - **THEN** the save is refused
 
-### Requirement: Profile storage with required language and category [SWHJ9-R-0013]
+### Requirement: Store user profiles [SWHJ9-R-0013]
 ID: SWHJ9-R-0013
 Recovered from: DDL3-PROFILE-0001
 The system SHALL store each user profile under a unique identifier of at most 40 characters, with a preferred language of at most 10 characters, a favorite category of at most 10 characters, and a my-list preference and a banner preference, each a numeric flag. Identifier, preferred language, favorite category and both preferences are required. The favorite category SHALL NOT have to match any other stored value.
 
-#### Scenario: Missing favorite category
-ID: SWHJ9-R-0013.06
-- **GIVEN** A profile is to be stored
-- **WHEN** The favorite category is missing
-- **THEN** The profile is not stored
+#### Scenario: Store a complete profile
+- **GIVEN** no profile with identifier P1 exists
+- **WHEN** a profile P1 is saved with preferred language en_US, favorite category BIRDS, my-list preference 1 and banner preference 1
+- **THEN** the profile is stored
+
+#### Scenario: Favorite category matches nothing else
+- **GIVEN** no stored value equals the text ZZZ-NEW
+- **WHEN** a profile is saved with favorite category ZZZ-NEW and all other required values
+- **THEN** the profile is stored
+
+#### Scenario: Reject duplicate identifier
+ID: SWHJ9-R-0013.03
+- **GIVEN** a stored profile P1
+- **WHEN** another profile P1 is saved
+- **THEN** the save is refused
+
+#### Scenario: Reject identifier over 40 characters
+- **GIVEN** a profile whose identifier has 41 characters
+- **WHEN** it is saved
+- **THEN** the save is refused
+
+#### Scenario: Reject missing preferred language
+ID: SWHJ9-R-0013.04
+- **GIVEN** a profile without a preferred language
+- **WHEN** it is saved
+- **THEN** the save is refused
+
+#### Scenario: Reject preferred language over 10 characters
+- **GIVEN** a profile whose preferred language has 11 characters
+- **WHEN** it is saved
+- **THEN** the save is refused
+
+#### Scenario: Reject missing preference flag
+ID: SWHJ9-R-0013.05
+- **GIVEN** a profile without a banner preference
+- **WHEN** it is saved
+- **THEN** the save is refused
+
+#### Scenario: Reject missing favorite category
+- **GIVEN** a profile is to be stored
+- **WHEN** the favorite category is missing
+- **THEN** the profile is not stored
+
+#### Scenario: Reject favorite category over 10 characters
+- **GIVEN** a profile whose favorite category has 11 characters
+- **WHEN** it is saved
+- **THEN** the save is refused
 
 ### Requirement: Screen: Show the heading ログインエラー, the message 入力された情報で認証できませんでした。 and (LDG-L0-36-007)
 ID: SWHJ9-R-1422

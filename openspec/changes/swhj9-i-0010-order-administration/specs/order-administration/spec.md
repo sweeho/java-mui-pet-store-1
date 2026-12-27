@@ -156,16 +156,35 @@ ID: SWHJ9-R-3047.05
 - **WHEN** its cells are drawn
 - **THEN** no status colouring is applied
 
-### Requirement: Chart request types and aggregation [SWHJ9-R-3052]
+### Requirement: Aggregate order quantities for chart requests [SWHJ9-R-3052]
 ID: SWHJ9-R-3052
 Recovered from: LDG-L7-1-009
-The system SHALL accept only the defined chart request types, revenue and orders; a missing or any other value SHALL be rejected with a clear error. GIVEN the request type is orders and no category is given, the system SHALL sum quantities as whole numbers per category. GIVEN a category is given, the system SHALL count only line items of that category and sum quantities per item. GIVEN the lookup of purchase orders for the period fails, the system SHALL fail the request with the message `Unable to find PurchaseOrders in given period : ` followed by the message of the lookup failure.
+The system SHALL accept chart requests only of the types revenue and orders, and SHALL reject a missing type or any other value with a clear error. WHEN the type is orders and no category is given, the system SHALL sum the quantities as whole numbers per category. WHEN the type is orders and a category is given, the system SHALL count only the line items of that category and sum the quantities per item. WHEN the orders of the period cannot be read because of a failure, the system SHALL fail the request with an error that says that the chart data could not be read, and the cause SHALL be written to the application log.
 
-#### Scenario: Client asks for order counts
-ID: SWHJ9-R-3052.07
-- **GIVEN** The admin client sends a sales request of type ORDERS
-- **WHEN** The chart data is requested
-- **THEN** The request is accepted and quantities are summed per category
+#### Scenario: Orders per category without a category
+- **GIVEN** orders in the period hold line items of the categories Cats with quantities 2 and 3, and Dogs with quantity 4
+- **WHEN** the administrator requests chart data of type orders without a category
+- **THEN** the result holds Cats with 5 and Dogs with 4, as whole numbers
+
+#### Scenario: Orders per item with a category
+- **GIVEN** orders in the period hold line items of the category Cats with quantities 2 and 3 for two different items, and a line item of Dogs with quantity 4
+- **WHEN** the administrator requests chart data of type orders for the category Cats
+- **THEN** the result holds one entry per Cats item with its summed quantity, and the Dogs line item is not counted
+
+#### Scenario: Missing type is rejected
+- **GIVEN** a chart request without a type
+- **WHEN** the request is made
+- **THEN** the request is rejected with a clear error and no chart data is returned
+
+#### Scenario: Unknown type is rejected
+- **GIVEN** a chart request of type PROFIT
+- **WHEN** the request is made
+- **THEN** the request is rejected with a clear error and no chart data is returned
+
+#### Scenario: Orders of the period cannot be read
+- **GIVEN** the orders of the period cannot be read because of a failure
+- **WHEN** the administrator requests chart data of type orders
+- **THEN** the request fails with an error saying that the chart data could not be read, and the application log holds the cause
 
 ### Requirement: Restrict admin order operations [SWHJ9-R-3035]
 ID: SWHJ9-R-3035
@@ -394,16 +413,37 @@ ID: SWHJ9-R-0768.03
 - **WHEN** the status is checked
 - **THEN** the status is accepted
 
-### Requirement: Order details held as given, status checked [SWHJ9-R-0782]
+### Requirement: Hold an order exactly as given and accept only known statuses [SWHJ9-R-0782]
 ID: SWHJ9-R-0782
 Recovered from: LDG-L0-8-001
 The system SHALL hold an order's id, user id, order date, order value (decimal) and order status exactly as given and SHALL return each of them exactly as supplied. The system SHALL accept any id, user id, order date and decimal value, including empty values, without validation. The system SHALL accept an order status only if its text equals one of `PENDING`, `DENIED`, `APPROVED` or `COMPLETED`, and SHALL reject any other status text with an illegal-argument error.
+
+#### Scenario: Values returned as given
+ID: SWHJ9-R-0782.02
+- **GIVEN** an order created with id `7`, user `u1`, date `01/02/2002`, value 9.5 and status `PENDING`
+- **WHEN** each field is read
+- **THEN** each field equals the value supplied
+
+#### Scenario: No validation of id, user, date and value
+- **GIVEN** an order created with an empty user id and a negative value
+- **WHEN** it is created
+- **THEN** it is accepted and each field is returned as supplied
+
+#### Scenario: Empty id and date accepted
+- **GIVEN** an order created with an empty id, an empty date, user `u1`, value 0 and status `DENIED`
+- **WHEN** it is created and each field is read
+- **THEN** it is accepted and each field is returned exactly as supplied
+
+#### Scenario: Each known status accepted
+- **GIVEN** orders created with status `PENDING`, `DENIED`, `APPROVED` and `COMPLETED`
+- **WHEN** the orders are created
+- **THEN** each is held and returned with exactly the status text supplied
 
 #### Scenario: Order with an unknown status
 ID: SWHJ9-R-0782.04
 - **GIVEN** an order with id, user id, date and value, and the status text `FOO`
 - **WHEN** the order is created
-- **THEN** the system rejects it with an illegal-argument error and no order is held; with status `PENDING` it is held and returned exactly as given
+- **THEN** the system rejects it with an illegal-argument error and no order is held
 
 ### Requirement: Filter the orders table by status [SWHJ9-R-0784]
 ID: SWHJ9-R-0784
@@ -742,10 +782,21 @@ ID: SWHJ9-R-0827.04
 - **WHEN** it is shown
 - **THEN** the Orders tabs are visible and the Sales tabs are not
 
-### Requirement: Order listing by status with fixed date format [SWHJ9-R-0828]
+### Requirement: Return the orders of a requested status with formatted dates [SWHJ9-R-0828]
 ID: SWHJ9-R-0828
 Recovered from: LDG-L7-1-006
 WHEN the orders of a given status are requested, the system SHALL return for each order of that status the order id, user id, date, value and the requested status. The order date SHALL be shown in the format `MM/dd/yyyy` with consistent zero padding.
+
+#### Scenario: Order details
+ID: SWHJ9-R-0828.02
+- **GIVEN** an order with id 7, user 'j2ee', value 12.5 and status PENDING
+- **WHEN** the PENDING orders are requested
+- **THEN** the list holds an entry with id 7, user j2ee, its date, value 12.5 and status PENDING
+
+#### Scenario: Date format with zero padding
+- **GIVEN** an order placed on 3 February 2002
+- **WHEN** the orders of its status are requested
+- **THEN** the date is shown as 02/03/2002
 
 #### Scenario: Order date format in a non-US locale
 ID: SWHJ9-R-0828.04
@@ -753,22 +804,30 @@ ID: SWHJ9-R-0828.04
 - **WHEN** the orders of that status are requested
 - **THEN** the order date is returned as 12/27/2026, which the client can parse with MM/dd/yyyy
 
-### Requirement: Fail when orders of a status cannot be found [SWHJ9-R-0829]
+#### Scenario: Only orders of the requested status
+- **GIVEN** one PENDING order and one APPROVED order
+- **WHEN** the PENDING orders are requested
+- **THEN** only the PENDING order is returned, with status PENDING
+
+### Requirement: Fail clearly when orders or chart data cannot be read [SWHJ9-R-0829]
 ID: SWHJ9-R-0829
 Recovered from: LDG-L7-1-007
-WHEN a purchase order or the orders of a status cannot be found, the system SHALL fail with the message `Unable to find PurchaseOrders of given status : ` followed by the message of the lookup failure, and SHALL also write the lookup message to the error log as `finder Ex while getOrdByStat :` followed by the message. For a chart request the log line SHALL start with `finder Ex while getChart :`.
+WHEN the orders of a status cannot be read because of a failure, the system SHALL fail the request with an error that says that the orders could not be read, and the application log SHALL hold the status asked for and the cause. WHEN the data of a chart cannot be read because of a failure, the system SHALL fail the request with an error that says that the chart data could not be read, and the application log SHALL hold the cause.
 
-#### Scenario: Orders not found
-ID: SWHJ9-R-0829.02
-- **GIVEN** the lookup of orders of a status fails with message 'x'
-- **WHEN** the orders are requested
-- **THEN** the request fails with 'Unable to find PurchaseOrders of given status : x' and the log holds 'finder Ex while getOrdByStat :' followed by x
+#### Scenario: Orders of a status cannot be read
+- **GIVEN** the stored orders cannot be read because of a failure
+- **WHEN** the administrator requests the orders with status PENDING
+- **THEN** the request fails with an error saying that the orders could not be read, and the application log holds the status PENDING and the cause
 
-#### Scenario: Chart lookup fails
-ID: SWHJ9-R-0829.03
-- **GIVEN** the lookup for a chart fails with message 'y'
-- **WHEN** chart data is requested
-- **THEN** the log holds 'finder Ex while getChart :' followed by y
+#### Scenario: Chart data cannot be read
+- **GIVEN** the stored orders cannot be read because of a failure
+- **WHEN** the administrator requests the data of a chart
+- **THEN** the request fails with an error saying that the chart data could not be read, and the application log holds the cause
+
+#### Scenario: No orders of a status is not a failure
+- **GIVEN** reading works and no order has status DENIED
+- **WHEN** the administrator requests the orders with status DENIED
+- **THEN** the request succeeds with no orders and nothing is logged as a failure
 
 ### Requirement: Return chart data to the caller [SWHJ9-R-0831]
 ID: SWHJ9-R-0831

@@ -41,16 +41,27 @@ ID: SWHJ9-R-0655.01
 - **WHEN** `PS_DB_BACKUP` runs
 - **THEN** `FAILED: backup` is logged and the exit code is `8`
 
-### Requirement: Online database backup [SWHJ9-R-0683]
+### Requirement: Back up the database while in use into a dated folder [SWHJ9-R-0683]
 ID: SWHJ9-R-0683
 Recovered from: DBB-NBO-REQ-0008
 The system SHALL back up the pet store database while it remains in use, into the configured backup directory (by default `/var/petstore/backup`), and SHALL then place the backup in the dated backup folder of the run.
+
+#### Scenario: Backup while in use
+ID: SWHJ9-R-0683.02
+- **GIVEN** the store database is in use and no backup directory has been configured
+- **WHEN** the backup job runs
+- **THEN** a complete backup is placed in a dated folder under the default backup directory and the database stays available
 
 #### Scenario: Backup directory changed
 ID: SWHJ9-R-0683.03
 - **GIVEN** the operator configured another backup directory
 - **WHEN** the backup runs
-- **THEN** the backup is written under the configured directory, not under /var/petstore/backup
+- **THEN** the backup is written under the configured directory and not under the default backup directory
+
+#### Scenario: Backup placed in the dated folder of the run
+- **GIVEN** the backup job runs on a given day
+- **WHEN** the backup has been written
+- **THEN** the backup is found in the dated backup folder of that run and not directly in the backup directory
 
 ### Requirement: Backup failure mail
 ID: SWHJ9-R-2114
@@ -350,7 +361,7 @@ ID: SWHJ9-R-0704.04
 - **WHEN** the job ends
 - **THEN** no mail is sent
 
-### Requirement: Weekly order purge keeps shared records and contact-less orders [SWHJ9-R-3005]
+### Requirement: Purge old completed and denied orders weekly [SWHJ9-R-3005]
 ID: SWHJ9-R-3005
 Recovered from: BATCH-NIGHTLY-BATCH-OPERATIONS-BUSINESS-RULE-0005
 The system SHALL purge weekly on Sunday at 02:00, after the order extract, COMPLETED and DENIED orders older than `180` days that have contact information (the configured retention days, cutoff at midnight that many days ago) together with their lines and supplier orders, and SHALL delete their contact information, addresses and payment cards only when no order outside the purged set still references them, appending output to the order purge log. WHEN the purge fails THEN it logs `FAILED` and ends with code `8`; otherwise it logs `end OK` and ends with code `0`.
@@ -360,6 +371,26 @@ ID: SWHJ9-R-3005.02
 - **GIVEN** an old COMPLETED order whose contact information is also used by an order that is not purged
 - **WHEN** the weekly purge runs
 - **THEN** the order is deleted, the shared contact, address and card stay, and the purge completes
+
+#### Scenario: Unshared contact data is deleted
+- **GIVEN** a DENIED order older than 180 days whose contact information, address and payment card are used by no other order
+- **WHEN** the weekly purge runs
+- **THEN** the order with its lines and supplier orders is deleted, and so are its contact information, address and payment card
+
+#### Scenario: Order inside the retention period is kept
+- **GIVEN** a COMPLETED order 179 days old
+- **WHEN** the weekly purge runs
+- **THEN** the order is not deleted
+
+#### Scenario: Purge succeeds
+- **GIVEN** the weekly purge finishes without error
+- **WHEN** it ends
+- **THEN** it logs `end OK`, ends with code `0`, and its output is appended to the order purge log
+
+#### Scenario: Purge fails
+- **GIVEN** the purge cannot complete
+- **WHEN** it ends
+- **THEN** it logs `FAILED` and ends with code `8`
 
 ### Requirement: Report the outcome of the order purge job [SWHJ9-R-0659]
 ID: SWHJ9-R-0659
@@ -384,7 +415,7 @@ ID: SWHJ9-R-0659.04
 - **WHEN** the order purge job runs again
 - **THEN** the earlier content is still present and the new output follows it
 
-### Requirement: Order purge selects old finished orders with contact information [SWHJ9-R-3012]
+### Requirement: Select old completed and denied orders for purge [SWHJ9-R-3012]
 ID: SWHJ9-R-3012
 Recovered from: DBB-NBO-BR-0016
 The system SHALL delete orders whose status is `COMPLETED` or `DENIED`, that have contact information, and whose `po_date` is before `:CUTOFF_MS` (retention limit, 180 days per the comment), and SHALL run this only after the order extract.
@@ -394,6 +425,21 @@ ID: SWHJ9-R-3012.02
 - **GIVEN** a COMPLETED order older than the cutoff that has no contact information
 - **WHEN** the order purge runs
 - **THEN** the order is not selected and not deleted
+
+#### Scenario: Old denied order with contact information
+- **GIVEN** a DENIED order older than the cutoff that has contact information
+- **WHEN** the order purge runs
+- **THEN** the order is deleted
+
+#### Scenario: Old pending order
+- **GIVEN** a PENDING order older than the cutoff that has contact information
+- **WHEN** the order purge runs
+- **THEN** the order is not deleted
+
+#### Scenario: Purge waits for the extract
+- **GIVEN** the order extract of the day has not yet completed
+- **WHEN** the purge time arrives
+- **THEN** the purge does not run until the order extract has completed
 
 ### Requirement: Do not purge orders without contact information [SWHJ9-R-3013]
 ID: SWHJ9-R-3013
@@ -740,7 +786,7 @@ ID: SWHJ9-R-2112.01
 - **WHEN** the aging report computes its cutoff
 - **THEN** `24` hours is used
 
-### Requirement: Low stock is below the threshold [SWHJ9-R-2113]
+### Requirement: Treat stock below 500 as low [SWHJ9-R-2113]
 ID: SWHJ9-R-2113
 Recovered from: CONF-NIGHTLY-BATCH-REQ-0004
 The system SHALL treat inventory as low when quantity is below the threshold `500` (`PS_LOW_STOCK_QTY=500`, `batch.inventory.lowStockQty=500`).
@@ -750,6 +796,11 @@ ID: SWHJ9-R-2113.02
 - **GIVEN** an item with stock quantity 500
 - **WHEN** the inventory report runs
 - **THEN** the item is not listed as low
+
+#### Scenario: Stock just below the threshold
+- **GIVEN** an item with stock quantity 499
+- **WHEN** the inventory report runs
+- **THEN** the item is listed as low
 
 ### Requirement: Default locations for batch files [SWHJ9-R-0668]
 ID: SWHJ9-R-0668

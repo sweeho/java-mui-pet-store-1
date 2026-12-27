@@ -166,16 +166,50 @@ ID: SWHJ9-R-1347.02
 - **WHEN** the customer places an order
 - **THEN** the heading, message and note are shown, and the note spells the word `confirmation`
 
-### Requirement: Credit card creation validation with protected number storage [LDG-L4-5-001]
+### Requirement: Validate and protect a new credit card [LDG-L4-5-001]
 ID: SWHJ9-R-0068
 Recovered from: LDG-L4-5-001
 WHEN a credit card is created with a number, type and expiry date, the system SHALL reject a card whose number is blank or malformed, whose type is not an offered card type, or whose expiry date is in the past or not in month/year form, and SHALL tell the customer which field is wrong; otherwise it SHALL store the type and expiry date as given and SHALL store the number only in protected form (a protected token and the last four digits), never in readable form.
 
-#### Scenario: Valid card is stored with a protected number
-ID: SWHJ9-R-0068.07
-- **GIVEN** a customer creates a credit card with a well-formed number, an offered card type and a future expiry date in month/year form
-- **WHEN** the card is saved
-- **THEN** the type and expiry date are stored as given, and the number is stored only as a protected token and the last four digits, never in readable form
+#### Scenario: Create a valid card
+ID: SWHJ9-R-0068.02
+- **GIVEN** a well formed number 4111111111111111, the offered card type Duke Express and the future expiry date 12/2030 in month/year form
+- **WHEN** the card is created
+- **THEN** the card is stored with that type and expiry date, and the number is stored only as a protected token and the last four digits 1111, never in readable form
+
+#### Scenario: Blank number rejected
+ID: SWHJ9-R-0068.03
+- **GIVEN** a blank card number
+- **WHEN** the card is created
+- **THEN** no card is created and the customer is told the card number is wrong
+
+#### Scenario: Malformed number rejected
+- **GIVEN** a card number 12ab-xx that is not a well formed number
+- **WHEN** the card is created
+- **THEN** no card is created and the customer is told the card number is wrong
+
+#### Scenario: Unknown card type rejected
+ID: SWHJ9-R-0068.04
+- **GIVEN** a card type that is not offered
+- **WHEN** the card is created
+- **THEN** no card is created and the customer is told the card type is wrong
+
+#### Scenario: Past expiry date rejected
+ID: SWHJ9-R-0068.05
+- **GIVEN** an expiry date in the past
+- **WHEN** the card is created
+- **THEN** no card is created and the customer is told the expiry date is wrong
+
+#### Scenario: Expiry date not month/year rejected
+ID: SWHJ9-R-0068.06
+- **GIVEN** an expiry date that is not in month/year form
+- **WHEN** the card is created
+- **THEN** no card is created and the customer is told the expiry date is wrong
+
+#### Scenario: Number never readable after saving
+- **GIVEN** a card created with a valid number
+- **WHEN** the saved card is read back
+- **THEN** only the last four digits are shown and the full number appears nowhere in the stored data
 
 ### Requirement: Return the expiry month of a card [LDG-L4-5-004]
 ID: SWHJ9-R-2884
@@ -252,16 +286,38 @@ ID: SWHJ9-R-0071.05
 - **WHEN** the card is submitted
 - **THEN** Credit Card, Credit Card Type, Credit Card Expiry Month and Credit Card Expiry Year are all reported
 
-### Requirement: Customer form required contact fields [LDG-L5-2-005]
+### Requirement: List blank contact fields by label [LDG-L5-2-005]
 ID: SWHJ9-R-1388
 Recovered from: LDG-L5-2-005
 WHEN family name, given name, street address, city, state or province, postal code, telephone, country or email is blank after trimming spaces, the system SHALL add its label to the list of missing fields: `Last Name`, `First Name`, `Street Address`, `City`, `State or Province`, `Postal Code`, `Telephone Number`, `Country`, `E-Mail`. The label for the state or province SHALL read exactly `State or Province` with no suffix. The system SHALL store the second address line as empty WHEN it is blank. The system SHALL trim the email.
 
+#### Scenario: Blank state or province
+ID: SWHJ9-R-1388.02
+- **GIVEN** a form where the state or province is blank
+- **WHEN** the contact fields are checked
+- **THEN** the list of missing fields contains exactly State or Province
+
+#### Scenario: Blank required fields
+ID: SWHJ9-R-1388.03
+- **GIVEN** a form where family name, given name, street address, city, postal code and telephone are all blank
+- **WHEN** the contact fields are checked
+- **THEN** the list holds Last Name, First Name, Street Address, City, Postal Code, Telephone Number
+
 #### Scenario: Blank country and email
 ID: SWHJ9-R-1388.06
-- **GIVEN** a customer form with every other required field filled
+- **GIVEN** a form with every other required field filled
 - **WHEN** country and email are blank
-- **THEN** `Country` and `E-Mail` are listed as missing and the customer is not created
+- **THEN** Country and E-Mail are listed as missing and the customer is not created
+
+#### Scenario: Blank second address line
+- **GIVEN** a form with all required fields filled and a blank second address line
+- **WHEN** the contact fields are checked
+- **THEN** nothing is missing and the second line is stored as empty
+
+#### Scenario: Email trimmed
+- **GIVEN** a form with all required fields filled and an email with surrounding spaces
+- **WHEN** the contact fields are checked
+- **THEN** nothing is missing and the email is stored without the surrounding spaces
 
 ### Requirement: Refuse incomplete contact data at sign-up [LDG-L5-2-006]
 ID: SWHJ9-R-0377
@@ -286,38 +342,112 @@ ID: SWHJ9-R-0377.04
 - **WHEN** it is submitted
 - **THEN** contact info with its address is built
 
-### Requirement: Order form reads contacts and uses the customer's validated card [LDG-L5-3-001]
+### Requirement: Build the order from billing, shipping and the customer's card [LDG-L5-3-001]
 ID: SWHJ9-R-2899
 Recovered from: LDG-L5-3-001
 WHEN the order form is submitted, the system SHALL read the shipper contact info from the billing section fields and the receiver contact info from the shipping section fields. The system SHALL use the credit card supplied by the customer, validated like any credit card. WHEN all required contact fields are present, the system SHALL build an order holding shipper, receiver and card. WHEN the shipper or receiver contact info is incomplete, the system SHALL NOT place the order and SHALL report the missing fields of both the shipper and the receiver together. Absent form values SHALL be treated as missing.
+
+#### Scenario: Complete form
+ID: SWHJ9-R-2899.02
+- **GIVEN** a form with complete billing and shipping fields and the customer's card 4111111111111111, Duke Express, 12/2030
+- **WHEN** it is submitted
+- **THEN** an order is built with the billing contact as shipper, the shipping contact as receiver and that card
+
+#### Scenario: Both incomplete
+ID: SWHJ9-R-2899.03
+- **GIVEN** a form missing the city in billing and the telephone in shipping
+- **WHEN** it is submitted
+- **THEN** no order is placed and both missing fields are reported together
+
+#### Scenario: Absent values
+ID: SWHJ9-R-2899.04
+- **GIVEN** a form with no shipping values at all
+- **WHEN** it is submitted
+- **THEN** no order is placed and the shipping fields are reported as missing without a crash
 
 #### Scenario: Card used for the order
 ID: SWHJ9-R-2899.05
 - **GIVEN** a customer submits the order form with a valid card that expires in the future
 - **WHEN** the order is built
-- **THEN** the order holds that card and not a fixed card; a card with a past expiry is rejected
+- **THEN** the order holds that card and not a fixed card
 
-### Requirement: Order form required contact fields [LDG-L5-3-002]
+#### Scenario: Past expiry card rejected
+- **GIVEN** a customer submits the order form with a card whose expiry date is in the past
+- **WHEN** the form is submitted
+- **THEN** no order is placed and the customer is told the expiry date is wrong
+
+### Requirement: Required contact fields on order forms [LDG-L5-3-002]
 ID: SWHJ9-R-0378
 Recovered from: LDG-L5-3-002
 The system SHALL treat family name, given name, street address 1, city, postal code, telephone, state or province, country and email as required after trimming spaces, and SHALL list when empty respectively `Last Name`, `First Name`, `Street Address`, `City`, `Postal Code`, `Telephone Number`, `State or Province`, `Country` and `E-Mail`. The state or province message SHALL read `State or Province`, optionally saying in plain words whether it is for the shipper or the receiver, and SHALL NOT carry an internal suffix. The system SHALL treat street address 2 as optional and store it as empty when blank, and SHALL trim the email.
+
+#### Scenario: Missing last name
+ID: SWHJ9-R-0378.02
+- **GIVEN** a family name of only spaces
+- **WHEN** the form is submitted
+- **THEN** Last Name is listed as missing
+
+#### Scenario: Each required field listed
+- **GIVEN** a form where given name, street address 1, city, postal code, telephone, state or province, country and email are each empty or only spaces
+- **WHEN** the form is submitted
+- **THEN** First Name, Street Address, City, Postal Code, Telephone Number, State or Province, Country and E-Mail are listed as missing
+
+#### Scenario: State message without suffix
+ID: SWHJ9-R-0378.03
+- **GIVEN** an empty state for the shipping section
+- **WHEN** the form is submitted
+- **THEN** the list holds State or Province, optionally saying it is for the receiver, with no suffix such as _b
+
+#### Scenario: Optional street address 2
+- **GIVEN** all required fields filled and street address 2 blank
+- **WHEN** the form is submitted
+- **THEN** street address 2 is not reported as missing and is stored as empty
+
+#### Scenario: Email trimmed
+ID: SWHJ9-R-0378.05
+- **GIVEN** an email with surrounding spaces
+- **WHEN** the form is submitted
+- **THEN** the stored email has no surrounding spaces
 
 #### Scenario: Blank country and email on the order form
 ID: SWHJ9-R-0378.06
 - **GIVEN** an order form with every other required field filled
 - **WHEN** country and email are blank
-- **THEN** `Country` and `E-Mail` are listed as missing and the order is not placed
+- **THEN** Country and E-Mail are listed as missing and the order is not placed
 
-### Requirement: Incomplete order contact info [LDG-L5-3-003]
+### Requirement: Refuse an order with incomplete contact info [LDG-L5-3-003]
 ID: SWHJ9-R-0379
 Recovered from: LDG-L5-3-003
 WHEN the shipper or receiver contact info is incomplete, the system SHALL NOT place the order and SHALL report the missing fields for both the shipper and the receiver together under the message `Missing Address Data`; absent form values SHALL be treated as missing, email and country included, and SHALL NOT cause a crash. WHEN all required fields are present, the system SHALL build an address and contact info with family name, given name, address, email and telephone.
+
+#### Scenario: Both incomplete
+ID: SWHJ9-R-0379.02
+- **GIVEN** shipper city and receiver postal code missing
+- **WHEN** the order is submitted
+- **THEN** no order is placed and both missing fields are reported together under Missing Address Data
+
+#### Scenario: Absent value
+ID: SWHJ9-R-0379.03
+- **GIVEN** a submission without the receiver telephone value at all
+- **WHEN** it is submitted
+- **THEN** the telephone is reported as missing and no crash occurs
 
 #### Scenario: Absent email
 ID: SWHJ9-R-0379.05
 - **GIVEN** an order form without an email value
 - **WHEN** the order is submitted
-- **THEN** the email is reported as missing under `Missing Address Data` and no order is placed
+- **THEN** the email is reported as missing under Missing Address Data and no order is placed
+
+#### Scenario: Absent country
+- **GIVEN** an order form without a country value
+- **WHEN** the order is submitted
+- **THEN** the country is reported as missing under Missing Address Data and no order is placed
+
+#### Scenario: Complete data
+ID: SWHJ9-R-0379.04
+- **GIVEN** all required shipper and receiver fields present
+- **WHEN** the order is submitted
+- **THEN** contact info is built with family name, given name, address, email and telephone, and the order proceeds
 
 ### Requirement: Show the order result on the order completion page [LDG-L5-3-004]
 ID: SWHJ9-R-1389
@@ -517,22 +647,93 @@ ID: SWHJ9-R-0371
 Recovered from: LDG-L0-30-002
 The system SHALL offer on the Japanese order form a country select labelled `国名` with the options `アメリカ`, `カナダ`, `日本` and `中国`; a telephone input labelled `電話番号` with default `408-111-1111`, used only when the customer has no stored telephone, and an email input labelled `E-Mail アドレス` with default `someone@somecompany.com`, used only when the customer has no stored email, both wide enough to show a typical full value and accepting up to 70 characters; and a credit card section titled `クレジットカード情報` with a card type select labelled `クレジットカード種別` offering `Java(TM) Card`, `Duke Express` and a third option displayed as `Meow Card` that submits the value `Meow Card`, a card number input labelled `カード番号` of visible width 30, accepting up to 30 characters, with default `0100-0001-0001`, and an expiry `有効期限` with a month select `01` to `12` and a year select starting at the current year and covering the next ten years.
 
-#### Scenario: Customer with stored telephone
-ID: SWHJ9-R-0371.08
-- **GIVEN** a customer whose stored telephone is 555-1234 opens the Japanese order form
-- **WHEN** the form is shown
-- **THEN** the telephone input holds 555-1234 and not 408-111-1111; a customer with no stored telephone sees 408-111-1111
+#### Scenario: Country options
+ID: SWHJ9-R-0371.02
+- **GIVEN** the Japanese order form is shown
+- **WHEN** the country select is opened
+- **THEN** it offers アメリカ, カナダ, 日本 and 中国
 
-### Requirement: Card form shows the stored number masked [LDG-L0-32-005]
+#### Scenario: Defaults of contact inputs
+ID: SWHJ9-R-0371.03
+- **GIVEN** a customer with no stored telephone and no stored email opens the Japanese order form
+- **WHEN** it is displayed
+- **THEN** the telephone input shows 408-111-1111 and the email input shows someone@somecompany.com
+
+#### Scenario: Customer with stored telephone and email
+- **GIVEN** a customer whose stored telephone is 555-1234 and stored email is a@b.example opens the Japanese order form
+- **WHEN** the form is shown
+- **THEN** the telephone input holds 555-1234 and the email input holds a@b.example, not the defaults
+
+#### Scenario: Contact inputs accept 70 characters
+- **GIVEN** the Japanese order form is shown
+- **WHEN** a telephone of 70 characters and an email of 70 characters are typed
+- **THEN** both are accepted in full
+
+#### Scenario: Meow Card submits its own name
+ID: SWHJ9-R-0371.04
+- **GIVEN** the third card type, displayed as Meow Card, is chosen
+- **WHEN** the form is submitted
+- **THEN** the submitted card type value is Meow Card
+
+#### Scenario: Card type options
+- **GIVEN** the Japanese order form is shown
+- **WHEN** the card type select is opened
+- **THEN** it offers Java(TM) Card, Duke Express and Meow Card
+
+#### Scenario: Card number default
+ID: SWHJ9-R-0371.05
+- **GIVEN** the Japanese order form is shown
+- **WHEN** it is displayed
+- **THEN** the card number input shows 0100-0001-0001, is 30 characters wide and accepts at most 30 characters
+
+#### Scenario: Expiry choices
+ID: SWHJ9-R-0371.06
+- **GIVEN** the current year is 2026 and the Japanese order form is shown
+- **WHEN** the expiry selects are opened
+- **THEN** months 01 to 12 are offered and the years start at 2026 and cover the following ten years up to 2036
+
+### Requirement: Japanese credit card inputs on the order form [LDG-L0-32-005]
 ID: SWHJ9-R-2890
 Recovered from: LDG-L0-32-005
 The system SHALL offer a card type select (label `クレジットカード種別`) with `Java(TM) Card`, `Duke Express` and `Meow Card`. The system SHALL offer a validated card number input (label `カード番号`) of size `30` accepting up to `30` characters, showing the stored card number masked with only the last four digits visible; the stored number SHALL be replaced only if the user enters a new one. The system SHALL offer an expiry (label `有効期限`) with a month select (label `月:`) of `01` to `12` and a year select (label `年:`) whose choices start at the current year and cover the next ten years. The stored expiry year SHALL always be selectable.
 
-#### Scenario: Stored card shown
-ID: SWHJ9-R-2890.05
+#### Scenario: Year choices
+ID: SWHJ9-R-2890.02
+- **GIVEN** the current year is 2026
+- **WHEN** the year select is opened
+- **THEN** it starts at 2026 and covers the following ten years up to 2036
+
+#### Scenario: Stored year outside the range
+ID: SWHJ9-R-2890.03
+- **GIVEN** a stored card with an expiry year before the current year
+- **WHEN** the form is shown
+- **THEN** that year is selectable and preselected
+
+#### Scenario: Card type and month choices
+ID: SWHJ9-R-2890.04
+- **GIVEN** the order form is shown
+- **WHEN** the selects are opened
+- **THEN** card types are Java(TM) Card, Duke Express, Meow Card and months are 01 to 12
+
+#### Scenario: Stored card shown masked
 - **GIVEN** a customer has a stored card
 - **WHEN** the edit form is shown
 - **THEN** the card number input shows only the last four digits and the full number is not in the page
+
+#### Scenario: Stored number kept when no new one entered
+- **GIVEN** a customer has a stored card and leaves the card number input unchanged
+- **WHEN** the form is submitted
+- **THEN** the stored number is kept
+
+#### Scenario: Stored number replaced by a new one
+- **GIVEN** a customer has a stored card and enters a new valid number
+- **WHEN** the form is submitted
+- **THEN** the stored number is replaced by the new one
+
+#### Scenario: Blank card number refused
+- **GIVEN** a customer with no stored card leaves the card number blank
+- **WHEN** the form is submitted
+- **THEN** the form is refused and the card number is reported as wrong
 
 ### Requirement: Show the Japanese order information form [LDG-L0-33-001]
 ID: SWHJ9-R-0372
@@ -563,16 +764,31 @@ ID: SWHJ9-R-0372.05
 - **WHEN** the user types it
 - **THEN** only 30 characters are accepted
 
-### Requirement: Japanese billing and shipping prefecture and country selectors [LDG-L0-33-002]
+### Requirement: Prefecture and country selectors on the Japanese order page [LDG-L0-33-002]
 ID: SWHJ9-R-2891
 Recovered from: LDG-L0-33-002
 The system SHALL offer a prefecture selector (label `都道府県名`) for billing and shipping with only `東京都`, `大阪府`, `長野県`, preselecting the customer's state. The system SHALL offer a country selector (label `国名`) with `アメリカ`, `カナダ`, `日本` and `中国` in both billing and shipping. GIVEN the page is rendered WHEN the selectors are shown THEN the country selector has no blank option, so a selection is always submitted.
+
+#### Scenario: Prefecture options
+- **GIVEN** the Japanese order information page is shown
+- **WHEN** the billing or shipping prefecture selector is opened
+- **THEN** it offers only 東京都, 大阪府 and 長野県
+
+#### Scenario: Customer's state preselected
+- **GIVEN** a customer whose state is 大阪府
+- **WHEN** the page is shown
+- **THEN** the billing and shipping prefecture selectors have 大阪府 selected
 
 #### Scenario: Shipping country offers China
 ID: SWHJ9-R-2891.02
 - **GIVEN** the Japanese order information page is shown
 - **WHEN** the shipping country selector is opened
 - **THEN** it offers アメリカ, カナダ, 日本 and 中国, the same as billing
+
+#### Scenario: No blank country option
+- **GIVEN** the Japanese order information page is shown
+- **WHEN** either country selector is opened
+- **THEN** it has no blank option, so a country is always submitted
 
 ### Requirement: Show address and contact inputs on the Japanese order form [LDG-L0-33-003]
 ID: SWHJ9-R-0373
@@ -891,16 +1107,58 @@ ID: SWHJ9-R-0002.05
 - **WHEN** it is saved
 - **THEN** it is refused and nothing is stored
 
-### Requirement: Contact information record [DDL-DM-ENT-0004]
+### Requirement: Store contact information with a valid address [DDL-DM-ENT-0004]
 ID: SWHJ9-R-0003
 Recovered from: DDL-DM-ENT-0004
 The system SHALL store contact information identified by a unique contact id of at most 40 characters, with family name (at most 80 characters), given name (at most 80), telephone (at most 70), email (at most 120) and an address all required, where the address MUST be an address that exists.
 
-#### Scenario: Telephone longer than 40 characters
-ID: SWHJ9-R-0003.05
-- **GIVEN** an order or account form accepts a telephone of 50 characters
-- **WHEN** the contact info is saved
-- **THEN** the contact info is stored with the full telephone
+#### Scenario: Save complete contact information
+ID: SWHJ9-R-0003.02
+- **GIVEN** a contact with family name, given name, telephone, email and an existing address
+- **WHEN** it is saved
+- **THEN** it is stored and can be read back with the same values
+
+#### Scenario: Refuse contact without email
+ID: SWHJ9-R-0003.03
+- **GIVEN** a contact with no email
+- **WHEN** it is saved
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Refuse contact without family name, given name or telephone
+- **GIVEN** a contact with an existing address whose family name is missing, or whose given name is missing, or whose telephone is missing
+- **WHEN** it is saved
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Refuse contact with unknown address
+ID: SWHJ9-R-0003.04
+- **GIVEN** a contact that points to an address that does not exist
+- **WHEN** it is saved
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Refuse contact without address
+- **GIVEN** a contact with no address
+- **WHEN** it is saved
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Telephone of 50 characters accepted
+- **GIVEN** a contact with an existing address and a telephone of 50 characters
+- **WHEN** it is saved
+- **THEN** it is stored with the full telephone
+
+#### Scenario: Telephone longer than 70 characters refused
+- **GIVEN** a contact with an existing address and a telephone of 71 characters
+- **WHEN** it is saved
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Contact id longer than 40 characters refused
+- **GIVEN** a contact with a contact id of 41 characters
+- **WHEN** it is saved
+- **THEN** it is refused and nothing is stored
+
+#### Scenario: Names and email at their limits
+- **GIVEN** a contact with an existing address, a family name of 80 characters, a given name of 80 characters and an email of 120 characters
+- **WHEN** it is saved
+- **THEN** it is stored with the full values; a family name, given name of 81 characters or an email of 121 characters is refused and nothing is stored
 
 ### Requirement: Validate and protect stored credit cards [DDL-DM-ENT-0005]
 ID: SWHJ9-R-0004
