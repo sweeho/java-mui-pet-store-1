@@ -59,6 +59,7 @@ ID: SWHJ9-R-0683.03
 - **THEN** the backup is written under the configured directory and not under the default backup directory
 
 #### Scenario: Backup placed in the dated folder of the run
+ID: SWHJ9-R-0683.04
 - **GIVEN** the backup job runs on a given day
 - **WHEN** the backup has been written
 - **THEN** the backup is found in the dated backup folder of that run and not directly in the backup directory
@@ -373,21 +374,25 @@ ID: SWHJ9-R-3005.02
 - **THEN** the order is deleted, the shared contact, address and card stay, and the purge completes
 
 #### Scenario: Unshared contact data is deleted
+ID: SWHJ9-R-3005.03
 - **GIVEN** a DENIED order older than 180 days whose contact information, address and payment card are used by no other order
 - **WHEN** the weekly purge runs
 - **THEN** the order with its lines and supplier orders is deleted, and so are its contact information, address and payment card
 
 #### Scenario: Order inside the retention period is kept
+ID: SWHJ9-R-3005.04
 - **GIVEN** a COMPLETED order 179 days old
 - **WHEN** the weekly purge runs
 - **THEN** the order is not deleted
 
 #### Scenario: Purge succeeds
+ID: SWHJ9-R-3005.05
 - **GIVEN** the weekly purge finishes without error
 - **WHEN** it ends
 - **THEN** it logs `end OK`, ends with code `0`, and its output is appended to the order purge log
 
 #### Scenario: Purge fails
+ID: SWHJ9-R-3005.06
 - **GIVEN** the purge cannot complete
 - **WHEN** it ends
 - **THEN** it logs `FAILED` and ends with code `8`
@@ -427,16 +432,19 @@ ID: SWHJ9-R-3012.02
 - **THEN** the order is not selected and not deleted
 
 #### Scenario: Old denied order with contact information
+ID: SWHJ9-R-3012.03
 - **GIVEN** a DENIED order older than the cutoff that has contact information
 - **WHEN** the order purge runs
 - **THEN** the order is deleted
 
 #### Scenario: Old pending order
+ID: SWHJ9-R-3012.04
 - **GIVEN** a PENDING order older than the cutoff that has contact information
 - **WHEN** the order purge runs
 - **THEN** the order is not deleted
 
 #### Scenario: Purge waits for the extract
+ID: SWHJ9-R-3012.05
 - **GIVEN** the order extract of the day has not yet completed
 - **WHEN** the purge time arrives
 - **THEN** the purge does not run until the order extract has completed
@@ -798,6 +806,7 @@ ID: SWHJ9-R-2113.02
 - **THEN** the item is not listed as low
 
 #### Scenario: Stock just below the threshold
+ID: SWHJ9-R-2113.03
 - **GIVEN** an item with stock quantity 499
 - **WHEN** the inventory report runs
 - **THEN** the item is listed as low
