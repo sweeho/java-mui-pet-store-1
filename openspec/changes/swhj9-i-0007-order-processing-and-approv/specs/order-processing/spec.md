@@ -242,16 +242,19 @@ Recovered from: LDG-L4-2-005
 The system SHALL parse the invoice, find the purchase order by its order id and record the shipped line items, failing with a clear error if the order is not found. WHEN all order items are shipped THEN the system SHALL set the order status to `COMPLETED` and return the order id. WHEN only some of the items are shipped THEN the system SHALL leave the order status unchanged and return no order id.
 
 #### Scenario: All items shipped
+ID: SWHJ9-R-2499.02
 - **GIVEN** an order whose items are all covered by the shipped quantities of an invoice
 - **WHEN** the invoice is processed
 - **THEN** the shipped line items are recorded, the order status becomes `COMPLETED` and the order id is returned
 
 #### Scenario: Only some items shipped
+ID: SWHJ9-R-2499.03
 - **GIVEN** an order with a status and an invoice that ships only some of its items
 - **WHEN** the invoice is processed
 - **THEN** the shipped line items are recorded, the order status stays as it was and no order id is returned
 
 #### Scenario: Order not found
+ID: SWHJ9-R-2499.04
 - **GIVEN** an invoice whose order id matches no purchase order
 - **WHEN** the invoice is processed
 - **THEN** processing fails with a clear error saying the order was not found and nothing is recorded
@@ -883,6 +886,7 @@ Recovered from: LDG-L7-3-006
 The system SHALL, WHEN an updated order status is `APPROVED`, find the purchase order by order id, build the supplier purchase order XML and add it to the supplier purchase order list. GIVEN the purchase order is not found THEN the update SHALL fail. WHEN the new status is an allowed status other than `APPROVED` (for example `DENIED`) and the current status is `PENDING`, the system SHALL update the status, add the order to the mail list and build no supplier purchase order; it SHALL refuse a new status that is not one of the allowed order statuses. After all orders, the system SHALL produce the XML of the mail approvals list, even if it is empty, and return it with the supplier purchase order list. A status change SHALL take effect only if its supplier purchase order (for approved orders) and its customer notification are both produced successfully; otherwise the status SHALL stay as it was and the failure SHALL be reported.
 
 #### Scenario: Unknown new status is refused
+ID: SWHJ9-R-0888.07
 - **GIVEN** an order with current status `PENDING` and a changed order carrying the status `FOO`
 - **WHEN** the order approval is processed
 - **THEN** the status is not updated to `FOO` and the failure is reported
@@ -1036,6 +1040,7 @@ Recovered from: LDG-L6-3-005
 The system SHALL, when the line items of an order are requested, return one line item data object for each line item of the order. WHEN the order has no line items, the system SHALL return an empty list and never a missing value.
 
 #### Scenario: Order without line item collection
+ID: SWHJ9-R-2523.04
 - **GIVEN** an order that has no line item collection at all
 - **WHEN** its line items are requested
 - **THEN** an empty list is returned, not a missing value
@@ -1046,6 +1051,7 @@ Recovered from: LDG-L6-3-006
 The system SHALL return a purchase order with its id, user, email, date, locale, total, billing info, its own stored shipping info kept separate from the billing info, its credit card and all its line items as data objects. GIVEN the contact info or credit card are missing WHEN the data is requested THEN the request SHALL fail with an error. GIVEN the order has no line items WHEN the data is requested THEN the system SHALL return an empty list of line items and SHALL NOT fail.
 
 #### Scenario: Order without line items
+ID: SWHJ9-R-0884.04
 - **GIVEN** a stored purchase order that has no line items
 - **WHEN** its data is requested
 - **THEN** the data is returned with an empty list of line items and the request does not fail
@@ -1056,11 +1062,13 @@ Recovered from: LDG-L7-3-001
 The system SHALL, as the result of processing order approvals, provide the XML of the customer mail approvals together with the list of supplier purchase orders built for the approved orders.
 
 #### Scenario: Approvals processed
+ID: SWHJ9-R-2524.02
 - **GIVEN** order approvals in which some orders are approved and some are denied
 - **WHEN** the approvals are processed
 - **THEN** the result holds the XML of the customer mail approvals and the list of supplier purchase orders of the approved orders
 
 #### Scenario: No supplier orders
+ID: SWHJ9-R-2524.03
 - **GIVEN** order approvals in which no order is approved
 - **WHEN** the approvals are processed
 - **THEN** the result holds the XML of the customer mail approvals and an empty list of supplier purchase orders
