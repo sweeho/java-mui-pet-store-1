@@ -298,21 +298,25 @@ Recovered from: LDG-L0-84-010
 The system SHALL allow access to supplier order, contact info, address and line item data only to a signed-in user with the role `administrator`. The system SHALL refuse every other caller, including a caller who is not signed in and a signed-in user without that role, and SHALL NOT read or change any of that data for a refused caller.
 
 #### Scenario: Administrator reads supplier order data
+ID: SWHJ9-R-0165.04
 - **GIVEN** a user is signed in with the role `administrator` and a supplier order exists
 - **WHEN** the user requests the supplier order with its contact info, address and line items
 - **THEN** the system returns the supplier order data
 
 #### Scenario: Administrator changes supplier order data
+ID: SWHJ9-R-0165.05
 - **GIVEN** a user is signed in with the role `administrator` and a supplier order exists
 - **WHEN** the user changes the contact info of that order
 - **THEN** the system stores the change
 
 #### Scenario: Signed-in user without the role is refused
+ID: SWHJ9-R-0165.06
 - **GIVEN** a user is signed in without the role `administrator`
 - **WHEN** the user requests supplier order, contact info, address or line item data
 - **THEN** the system refuses the request and returns no data
 
 #### Scenario: Caller who is not signed in is refused
+ID: SWHJ9-R-0165.07
 - **GIVEN** a caller is not signed in
 - **WHEN** the caller tries to change supplier order, contact info, address or line item data
 - **THEN** the system refuses the request and the stored data stays unchanged
@@ -483,21 +487,25 @@ Recovered from: LDG-L2-7-004
 WHEN a status update is requested for a supplier order id, the system SHALL set the status of that supplier order to the given status, which MUST be PENDING or COMPLETED. The system SHALL refuse any other status and the order SHALL keep its status. IF no supplier order with that id exists, THEN the system SHALL report the not-found error to the caller.
 
 #### Scenario: Set status to COMPLETED
+ID: SWHJ9-R-2763.04
 - **GIVEN** a supplier order exists with status PENDING
 - **WHEN** a status update to COMPLETED is requested for its order id
 - **THEN** the status of that supplier order is COMPLETED
 
 #### Scenario: Set status to PENDING
+ID: SWHJ9-R-2763.05
 - **GIVEN** a supplier order exists with status COMPLETED
 - **WHEN** a status update to PENDING is requested for its order id
 - **THEN** the status of that supplier order is PENDING
 
 #### Scenario: Refuse an unknown status
+ID: SWHJ9-R-2763.06
 - **GIVEN** a supplier order exists with status PENDING
 - **WHEN** a status update to SHIPPED is requested for its order id
 - **THEN** the request is refused and the order keeps the status PENDING
 
 #### Scenario: Order not found on update
+ID: SWHJ9-R-2763.07
 - **GIVEN** no supplier order exists with the given order id
 - **WHEN** a status update is requested for that order id
 - **THEN** the caller receives the not-found error and no order is changed
@@ -508,16 +516,19 @@ Recovered from: LDG-L2-7-005
 WHEN the status of a supplier order is requested by order id, the system SHALL return the status stored for that order, which is PENDING or COMPLETED. IF no supplier order with that id exists, THEN the system SHALL report the not-found error to the caller.
 
 #### Scenario: Status of a pending order
+ID: SWHJ9-R-2764.04
 - **GIVEN** a supplier order exists with status PENDING
 - **WHEN** its status is requested by order id
 - **THEN** the system returns PENDING
 
 #### Scenario: Status of a completed order
+ID: SWHJ9-R-2764.05
 - **GIVEN** a supplier order exists with status COMPLETED
 - **WHEN** its status is requested by order id
 - **THEN** the system returns COMPLETED
 
 #### Scenario: Order not found on status request
+ID: SWHJ9-R-2764.06
 - **GIVEN** no supplier order exists with the given order id
 - **WHEN** the status is requested for that order id
 - **THEN** the caller receives the not-found error
