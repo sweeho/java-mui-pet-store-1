@@ -659,21 +659,25 @@ Recovered from: LDG-L0-72-015
 The system SHALL allow only authenticated users with the role administrator to read or change the line items of an order through the system's interface. The system SHALL refuse any other caller, including a caller that is not authenticated or has another role, and SHALL record the refused attempt.
 
 #### Scenario: Administrator reads line items
+ID: SWHJ9-R-2415.05
 - **GIVEN** a user is authenticated with the role administrator and an order has line items
 - **WHEN** the user requests the line items of that order
 - **THEN** the system returns the line items of the order
 
 #### Scenario: Administrator changes a line item
+ID: SWHJ9-R-2415.06
 - **GIVEN** a user is authenticated with the role administrator and an order has a line item
 - **WHEN** the user changes that line item
 - **THEN** the system stores the change
 
 #### Scenario: Authenticated user without the role is refused
+ID: SWHJ9-R-2415.07
 - **GIVEN** a user is authenticated with a role other than administrator
 - **WHEN** the user requests or changes the line items of an order
 - **THEN** the system refuses the request, changes nothing and records the attempt
 
 #### Scenario: Unauthenticated caller is refused
+ID: SWHJ9-R-2415.08
 - **GIVEN** a caller is not authenticated
 - **WHEN** the caller requests or changes the line items of an order
 - **THEN** the system refuses the request, changes nothing and records the attempt
@@ -762,26 +766,31 @@ Recovered from: LDG-L0-75-006
 The system SHALL allow only an authenticated user with the role administrator, or the system's own order processing, to read or change the status of an order or to remove an order. The system SHALL refuse a call from anyone else and SHALL log the refused call.
 
 #### Scenario: Administrator changes an order status
+ID: SWHJ9-R-3061.05
 - **GIVEN** a user is authenticated with the role administrator and an order is PENDING
 - **WHEN** the user sets the status of the order to a permitted status
 - **THEN** the system stores the new status
 
 #### Scenario: Administrator reads an order status
+ID: SWHJ9-R-3061.06
 - **GIVEN** a user is authenticated with the role administrator and an order exists
 - **WHEN** the user requests the status of the order
 - **THEN** the system returns the status stored for that order
 
 #### Scenario: Administrator removes an order
+ID: SWHJ9-R-3061.07
 - **GIVEN** a user is authenticated with the role administrator and an order exists
 - **WHEN** the user removes the order
 - **THEN** the system deletes that order's status record and leaves the records of other orders unchanged
 
 #### Scenario: Order processing changes a status
+ID: SWHJ9-R-3061.08
 - **GIVEN** the system's own order processing handles an incoming order message
 - **WHEN** it reads or changes the status of an order
 - **THEN** the system performs the operation without requiring a user
 
 #### Scenario: Other caller is refused and logged
+ID: SWHJ9-R-3061.09
 - **GIVEN** a caller is not an administrator and is not the system's own order processing
 - **WHEN** the caller reads or changes the status of an order or removes an order
 - **THEN** the system refuses the call, changes nothing and logs the refused call
