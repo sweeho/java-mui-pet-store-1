@@ -47,6 +47,7 @@ Recovered from: DBB-NBO-REQ-0008
 The system SHALL back up the pet store database while it remains in use, into the configured backup directory (by default `/var/petstore/backup`), and SHALL then place the backup in the dated backup folder of the run.
 
 #### Scenario: Backup directory changed
+ID: SWHJ9-R-0683.03
 - **GIVEN** the operator configured another backup directory
 - **WHEN** the backup runs
 - **THEN** the backup is written under the configured directory, not under /var/petstore/backup
@@ -355,6 +356,7 @@ Recovered from: BATCH-NIGHTLY-BATCH-OPERATIONS-BUSINESS-RULE-0005
 The system SHALL purge weekly on Sunday at 02:00, after the order extract, COMPLETED and DENIED orders older than `180` days that have contact information (the configured retention days, cutoff at midnight that many days ago) together with their lines and supplier orders, and SHALL delete their contact information, addresses and payment cards only when no order outside the purged set still references them, appending output to the order purge log. WHEN the purge fails THEN it logs `FAILED` and ends with code `8`; otherwise it logs `end OK` and ends with code `0`.
 
 #### Scenario: Purged order shares a contact with a live order
+ID: SWHJ9-R-3005.02
 - **GIVEN** an old COMPLETED order whose contact information is also used by an order that is not purged
 - **WHEN** the weekly purge runs
 - **THEN** the order is deleted, the shared contact, address and card stay, and the purge completes
@@ -388,6 +390,7 @@ Recovered from: DBB-NBO-BR-0016
 The system SHALL delete orders whose status is `COMPLETED` or `DENIED`, that have contact information, and whose `po_date` is before `:CUTOFF_MS` (retention limit, 180 days per the comment), and SHALL run this only after the order extract.
 
 #### Scenario: Old completed order without contact information
+ID: SWHJ9-R-3012.02
 - **GIVEN** a COMPLETED order older than the cutoff that has no contact information
 - **WHEN** the order purge runs
 - **THEN** the order is not selected and not deleted
@@ -743,6 +746,7 @@ Recovered from: CONF-NIGHTLY-BATCH-REQ-0004
 The system SHALL treat inventory as low when quantity is below the threshold `500` (`PS_LOW_STOCK_QTY=500`, `batch.inventory.lowStockQty=500`).
 
 #### Scenario: Stock exactly at the threshold
+ID: SWHJ9-R-2113.02
 - **GIVEN** an item with stock quantity 500
 - **WHEN** the inventory report runs
 - **THEN** the item is not listed as low
