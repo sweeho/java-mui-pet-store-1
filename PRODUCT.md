@@ -1,6 +1,6 @@
 # Pet Store Modernisation to Java MUI
 
-_PRD v14 · approved 2026-12-27 · by sweeho@gmail.com. Published from the Design Workbench — edit it there, not here._
+_PRD v17 · approved 2026-12-27 · by sweeho@gmail.com. Published from the Design Workbench — edit it there, not here._
 
 ## Summary
 
@@ -36,7 +36,7 @@ The legacy application is a reference e-commerce system made of a storefront, an
 - Shopper: browses, searches, fills a cart, may be anonymous until checkout.
 - Customer: a signed-in shopper with an account, profile, language and favourite category, who places orders and receives mail.
 - Administrator: reviews, approves and denies orders, views sales charts, and holds the role needed for the admin and supplier tools.
-- Supplier administrator: views and updates inventory in the supplier application.
+- Supplier administrator: a user with the same administrator role, who views and updates inventory in the supplier application. The product has no other staff role.
 - Operator: runs and monitors the nightly jobs, switches mail types on or off, loads seed data.
 - Finance: receives the nightly order extract.
 
@@ -99,9 +99,9 @@ The legacy application is a reference e-commerce system made of a storefront, an
 - The site-shell proposal lists navigation entries for nine areas and omits order-processing, which has no screens. Should it have an entry?
 - Page size 2 is a repeated default in the catalog; whether it is intended is open. This PRD states it as current behaviour.
 - Decided: there is no SHIPPED_PART status. A partly shipped order keeps its status, and its shipped lines are recorded.
-- The administration client is a Java Web Start desktop client; whether it becomes a web screen is not decided. The Screens section assumes web pages.
+- Decided: the administration client becomes web pages, as in the approved screens.
 - The admin XML endpoint has no security constraint in the legacy application; the rebuild is assumed to restrict it to the administrator role.
-- Reducing inventory does not check available quantity in the legacy application; whether to keep that is open.
+- Decided: a reduction larger than the quantity on hand is refused and the stock stays unchanged.
 - No documents were provided, so no divergence between documents and specification was found.
 
 ## Sources
