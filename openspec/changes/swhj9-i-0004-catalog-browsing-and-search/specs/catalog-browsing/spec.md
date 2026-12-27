@@ -522,11 +522,13 @@ ID: SWHJ9-R-0204.04
 - **THEN** 10 products are shown and a way to reach the 11th is offered
 
 #### Scenario: Product link label
+ID: SWHJ9-R-0204.05
 - **GIVEN** preference true and a favorite category
 - **WHEN** the list is shown
 - **THEN** each product is a link to its product page labelled with the product name
 
 #### Scenario: Configured page size
+ID: SWHJ9-R-0204.06
 - **GIVEN** the favorites page size is configured as 4 and the favorite category has 6 products
 - **WHEN** the list is shown
 - **THEN** 4 products are shown and a way to reach the others is offered
@@ -1164,6 +1166,7 @@ ID: SWHJ9-R-0215.04
 - **THEN** 10 products are shown and a way to reach the 11th is offered
 
 #### Scenario: Configured page size
+ID: SWHJ9-R-0215.05
 - **GIVEN** the favorites page size is configured as 4 and the favorite category has 6 products
 - **WHEN** the list is shown
 - **THEN** 4 products are shown and a way to reach the others is offered
@@ -1505,6 +1508,7 @@ ID: SWHJ9-R-1001.05
 - **THEN** the default language is zh_CN
 
 #### Scenario: Invalid default language
+ID: SWHJ9-R-1001.06
 - **GIVEN** the default_locale setting is invalid
 - **WHEN** a session without a chosen language is started
 - **THEN** the default language is en_US
@@ -1516,6 +1520,7 @@ ID: SWHJ9-R-1001.04
 - **THEN** the previous screen's attributes and parameters are not stored
 
 #### Scenario: Remembering switched on
+ID: SWHJ9-R-1001.07
 - **GIVEN** remembering of the previous screen is switched on
 - **WHEN** a user views a screen
 - **THEN** the previous screen's attributes and parameters are stored
@@ -1772,16 +1777,19 @@ Recovered from: LDG-L16-1-005
 WHEN any failure occurs while a request is processed or a page is shown, the system SHALL show the error page mapped for that failure and SHALL make the failure available to that page. The system SHALL NEVER show a stack trace to the user. WHEN no error page is mapped for the failure, the system SHALL write the stack trace to the application log and SHALL show a general error page that says that the request could not be completed, without the name of any internal part of the system. WHEN showing the error page itself fails, the system SHALL report that failure and SHALL NOT hide it.
 
 #### Scenario: Mapped error page is shown
+ID: SWHJ9-R-2863.05
 - **GIVEN** a failure type for which an error page is mapped
 - **WHEN** that failure occurs while a page is shown
 - **THEN** the user sees the mapped error page, the failure is available to that page, and no stack trace is shown
 
 #### Scenario: No mapped error page
+ID: SWHJ9-R-2863.06
 - **GIVEN** a failure type for which no error page is mapped
 - **WHEN** that failure occurs while a request is processed
 - **THEN** the stack trace is written to the application log and the user sees a general error page saying that the request could not be completed, with no stack trace and no internal part name
 
 #### Scenario: Error page itself fails
+ID: SWHJ9-R-2863.07
 - **GIVEN** an error page that cannot be shown
 - **WHEN** a failure occurs and the system tries to show that page
 - **THEN** the failure of showing the error page is reported and not hidden
@@ -1798,6 +1806,7 @@ ID: SWHJ9-R-1272.04
 - **THEN** they appear ordered by item id ascending
 
 #### Scenario: Items carry their details
+ID: SWHJ9-R-1272.05
 - **GIVEN** a product with items in locale en_US
 - **WHEN** its items are listed
 - **THEN** each item shows category id, name, item id, image, description, attributes 1 to 5, list price and unit cost
@@ -1958,11 +1967,13 @@ ID: SWHJ9-R-0316.02
 - **THEN** a session exists for the user, the locale ja_JP is remembered for it, and the change is confirmed
 
 #### Scenario: Invalid locale is refused
+ID: SWHJ9-R-0316.04
 - **GIVEN** a user whose session locale is en_US
 - **WHEN** the user asks to change the language to `japanese`, which has no underscore and so is no locale
 - **THEN** the request is refused with the message `Unable to change language to japanese` and the session locale is still en_US
 
 #### Scenario: Valid locale replaces the earlier one
+ID: SWHJ9-R-0316.05
 - **GIVEN** a user whose session locale is en_US
 - **WHEN** the user asks to change the language to `zh_CN`
 - **THEN** the session locale is zh_CN and the change is confirmed
@@ -2204,11 +2215,13 @@ ID: SWHJ9-R-1307.05
 - **THEN** the page holds up to 4 entries
 
 #### Scenario: Page size zero
+ID: SWHJ9-R-1307.07
 - **GIVEN** a catalog page request with the page size 0
 - **WHEN** the page is requested
 - **THEN** the page is empty and no error is shown
 
 #### Scenario: Page size negative
+ID: SWHJ9-R-1307.08
 - **GIVEN** a catalog page request with the page size -3
 - **WHEN** the page is requested
 - **THEN** the page is empty and no error is shown
@@ -2357,6 +2370,7 @@ ID: SWHJ9-R-0337.03
 - **THEN** language `en`, country `US` and variant `POSIX` are used and nothing fails
 
 #### Scenario: Default code
+ID: SWHJ9-R-0337.07
 - **GIVEN** the code `Default`
 - **WHEN** it is turned into a locale
 - **THEN** the default locale of the system is given
@@ -2725,6 +2739,7 @@ ID: SWHJ9-R-0349.03
 - **THEN** its texts are the Japanese ones
 
 #### Scenario: Chinese storefront
+ID: SWHJ9-R-0349.05
 - **GIVEN** a user whose locale is `zh_CN`
 - **WHEN** the user opens a storefront screen
 - **THEN** its texts are the Chinese ones, with none of the English or Japanese texts
@@ -2759,6 +2774,7 @@ ID: SWHJ9-R-0167.05
 - **THEN** the locale of the session is ja_JP
 
 #### Scenario: Invalid configured default locale
+ID: SWHJ9-R-0167.06
 - **GIVEN** the default_locale setting is not a valid locale and a session has no chosen locale
 - **WHEN** the session is used
 - **THEN** the locale of the session is en_US
@@ -2896,16 +2912,19 @@ Recovered from: LDG-L2-9-001
 The system SHALL keep the language that a customer has selected in effect for that customer's whole visit, so that every later page the same customer opens during the visit is shown in the selected language, until the customer selects another language. The selected language SHALL NOT apply to any other customer.
 
 #### Scenario: Chosen language persists across pages
+ID: SWHJ9-R-1279.02
 - **GIVEN** A customer has selected Japanese (ja_JP) as the language
 - **WHEN** The customer opens the category page and then the search page
 - **THEN** Both pages are shown in Japanese (ja_JP)
 
 #### Scenario: Chosen language does not affect another customer
+ID: SWHJ9-R-1279.03
 - **GIVEN** One customer has selected Japanese (ja_JP) and a second customer has not selected any language
 - **WHEN** The second customer opens the main page
 - **THEN** The second customer's page is shown in the default language and the first customer's pages stay in Japanese
 
 #### Scenario: Newer choice replaces the older one
+ID: SWHJ9-R-1279.04
 - **GIVEN** A customer has selected Japanese (ja_JP) and then selects Simplified Chinese (zh_CN)
 - **WHEN** The customer opens the product page
 - **THEN** The page is shown in Simplified Chinese (zh_CN)
