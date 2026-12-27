@@ -1,6 +1,6 @@
 # Pet Store Modernisation to Java MUI
 
-_PRD v10 · approved 2026-12-26 · by sweeho@gmail.com. Published from the Design Workbench — edit it there, not here._
+_PRD v14 · approved 2026-12-27 · by sweeho@gmail.com. Published from the Design Workbench — edit it there, not here._
 
 ## Summary
 
@@ -13,8 +13,8 @@ The legacy application is a reference e-commerce system made of a storefront, an
 ## Goals
 
 - Reproduce the storefront journey: browse categories, products and items, search by keyword, view pages in the shopper's locale, fill a cart and place an order.
-- Reproduce account handling: create an account, sign on and off, update account and profile, with a 15 minute inactivity timeout and an administrator role for the admin and supplier tools.
-- Reproduce order handling: auto-approval by locale and total (up to 500 for en_US, up to 50000 for ja_JP), order status of PENDING, APPROVED, DENIED or COMPLETED, forwarding to the supplier, and completion on invoice.
+- Reproduce account handling: create an account, sign on and off, update account and profile, with a 15 minute inactivity timeout for storefront sessions and an administrator role for the admin and supplier tools.
+- Reproduce order handling: auto-approval by locale and total (below 500 for en_US, below 50000 for ja_JP), order status of PENDING, APPROVED, DENIED or COMPLETED, forwarding to the supplier, and completion on invoice.
 - Reproduce supplier fulfilment: record received orders, ship against inventory, publish an invoice, and let an administrator update stock.
 - Reproduce customer mail for confirmation, approval, partial shipment and completion, each switchable off.
 - Reproduce order administration: list orders, approve or deny pending ones, show sales pie and bar charts.
@@ -82,15 +82,15 @@ The legacy application is a reference e-commerce system made of a storefront, an
 
 ## Constraints and assumptions
 
-- Sessions expire after 15 minutes without activity.
+- Storefront sessions expire after 15 minutes without activity, and administrator and supplier sessions after 54 minutes.
 - Storefront lists show 2 entries per page by default, with a zero-based start.
 - Sidebar and category pages are cached for 300000 ms.
 - Inventory quantity may not go below 0, and quantity shipped may not exceed quantity.
 - Mail switches SendConfirmationMail, SendApprovalMail and SendCompletedOrderMail default to false.
-- Backups are kept 7 days and orders are purged after 180 days.
+- Backups are kept 7 days and completed or denied orders that have contact information are purged after 180 days.
 - Supported locales are en_US, ja_JP and zh_CN.
 - Customers and staff sign in with a local account by default. The store keeps only a salted one-way hash of the password. Microsoft Entra ID, through OpenID Connect, is an option a deployment turns on in its settings. Local sign-in stays available as the fallback.
-- Card numbers are encrypted at rest and shown only masked, with the last four digits.
+- Card numbers are kept only as a protected token and the last four digits, and are shown only masked.
 
 ## Open questions
 
@@ -98,7 +98,7 @@ The legacy application is a reference e-commerce system made of a storefront, an
 - The manifest names change directories `openspec/changes/sx-*`; they do not exist on this branch. The specifications used here are under `openspec/changes/swhj9-i-*`.
 - The site-shell proposal lists navigation entries for nine areas and omits order-processing, which has no screens. Should it have an entry?
 - Page size 2 is a repeated default in the catalog; whether it is intended is open. This PRD states it as current behaviour.
-- The code names a status SHIPPED_PART that the order status check does not allow. The PRD states the four-value check as current.
+- Decided: there is no SHIPPED_PART status. A partly shipped order keeps its status, and its shipped lines are recorded.
 - The administration client is a Java Web Start desktop client; whether it becomes a web screen is not decided. The Screens section assumes web pages.
 - The admin XML endpoint has no security constraint in the legacy application; the rebuild is assumed to restrict it to the administrator role.
 - Reducing inventory does not check available quantity in the legacy application; whether to keep that is open.
