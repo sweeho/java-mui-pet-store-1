@@ -357,26 +357,31 @@ Recovered from: LDG-L5-1-010
 The system SHALL, WHEN a message arrives, read it as text and, only if sending approval mail is switched on, build the mail from it and then send it. GIVEN the message is not a text message, THEN handling SHALL fail with the resulting error unchanged. GIVEN an XML, transition, messaging, formatting or lookup error, other than the purchase order of one changed order not being found, THEN handling SHALL fail with an error carrying the cause. GIVEN the purchase order of one changed order cannot be found, THEN that order SHALL be logged and skipped and the mails for the remaining orders SHALL still be sent. GIVEN the switch is off, THEN the message SHALL be consumed and silently dropped, with no order updates and no mails.
 
 #### Scenario: Approval mail switch on
+ID: SWHJ9-R-0733.08
 - **GIVEN** Sending approval mail is switched on
 - **WHEN** A text message with an order approval document arrives
 - **THEN** The mail is built from the message and then sent
 
 #### Scenario: Approval mail switch off
+ID: SWHJ9-R-0733.09
 - **GIVEN** Sending approval mail is switched off
 - **WHEN** A text message with an order approval document arrives
 - **THEN** The message is consumed and silently dropped, no mail is sent and no order is updated
 
 #### Scenario: Approval switch is separate from confirmation mail
+ID: SWHJ9-R-0733.10
 - **GIVEN** Sending confirmation mail is on and sending approval mail is off
 - **WHEN** An order approval message arrives
 - **THEN** The message is consumed and dropped and no approval mail is sent
 
 #### Scenario: Message is not text
+ID: SWHJ9-R-0733.11
 - **GIVEN** Sending approval mail is on and a message that is not a text message
 - **WHEN** It arrives
 - **THEN** Handling fails with the resulting error unchanged
 
 #### Scenario: Mail cannot be formatted
+ID: SWHJ9-R-0733.12
 - **GIVEN** Sending approval mail is on and the mail content cannot be formatted
 - **WHEN** A text message arrives
 - **THEN** Handling fails with an error carrying the cause
