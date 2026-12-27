@@ -653,28 +653,30 @@ ID: SWHJ9-R-2495.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL serialise a changed order to an `Order` element containing `OrderId` then `OrderStatus` children; the document form SHALL append it as root.
 
-### Requirement: Restrict line item access to authorised roles [LDG-L0-72-015]
+### Requirement: Restrict line item access to administrators [LDG-L0-72-015]
 ID: SWHJ9-R-2415
 Recovered from: LDG-L0-72-015
-The system SHALL allow only authenticated users holding an authorised role (for example order staff) to read or change line items. The system SHALL refuse any other caller and SHALL record the attempt.
+The system SHALL allow only authenticated users with the role administrator to read or change the line items of an order through the system's interface. The system SHALL refuse any other caller, including a caller that is not authenticated or has another role, and SHALL record the refused attempt.
 
-#### Scenario: Authorised user
-ID: SWHJ9-R-2415.02
-- **GIVEN** an authenticated user with the order staff role
-- **WHEN** the user reads or changes a line item
-- **THEN** the request is carried out
+#### Scenario: Administrator reads line items
+- **GIVEN** a user is authenticated with the role administrator and an order has line items
+- **WHEN** the user requests the line items of that order
+- **THEN** the system returns the line items of the order
 
-#### Scenario: Unauthenticated caller
-ID: SWHJ9-R-2415.03
-- **GIVEN** a caller who is not authenticated
-- **WHEN** the caller reads a line item
-- **THEN** the request is refused and the attempt is recorded
+#### Scenario: Administrator changes a line item
+- **GIVEN** a user is authenticated with the role administrator and an order has a line item
+- **WHEN** the user changes that line item
+- **THEN** the system stores the change
 
-#### Scenario: Authenticated user without role
-ID: SWHJ9-R-2415.04
-- **GIVEN** an authenticated user with no authorised role
-- **WHEN** the user changes a line item
-- **THEN** the request is refused, the line item is unchanged and the attempt is recorded
+#### Scenario: Authenticated user without the role is refused
+- **GIVEN** a user is authenticated with a role other than administrator
+- **WHEN** the user requests or changes the line items of an order
+- **THEN** the system refuses the request, changes nothing and records the attempt
+
+#### Scenario: Unauthenticated caller is refused
+- **GIVEN** a caller is not authenticated
+- **WHEN** the caller requests or changes the line items of an order
+- **THEN** the system refuses the request, changes nothing and records the attempt
 
 ### Requirement: Order operations are all-or-nothing [LDG-L0-72-016]
 ID: SWHJ9-R-2416
@@ -754,28 +756,35 @@ ID: SWHJ9-R-2441.01
 - **WHEN** the situation the requirement describes arises
 - **THEN** the behaviour holds: The system SHALL, when finding orders by status with a status string, return the distinct Manager records whose status equals the supplied string.
 
-### Requirement: Restrict order status operations to authorised callers [LDG-L0-75-006]
+### Requirement: Restrict order status and removal to administrators and order processing [LDG-L0-75-006]
 ID: SWHJ9-R-3061
 Recovered from: LDG-L0-75-006
-The system SHALL allow only authenticated callers holding an appropriate role, for example order administrator or the order processing service, to read or change the status of an order or to remove an order. The system SHALL refuse a call from anyone else and SHALL log the refused call.
+The system SHALL allow only an authenticated user with the role administrator, or the system's own order processing, to read or change the status of an order or to remove an order. The system SHALL refuse a call from anyone else and SHALL log the refused call.
 
-#### Scenario: Authorised caller
-ID: SWHJ9-R-3061.02
-- **GIVEN** an authenticated caller with the order administrator role
-- **WHEN** it changes the status of an order
-- **THEN** the status is changed
+#### Scenario: Administrator changes an order status
+- **GIVEN** a user is authenticated with the role administrator and an order is PENDING
+- **WHEN** the user sets the status of the order to a permitted status
+- **THEN** the system stores the new status
 
-#### Scenario: Unauthenticated caller
-ID: SWHJ9-R-3061.03
-- **GIVEN** a caller that is not authenticated
-- **WHEN** it reads the status of an order
-- **THEN** the call is refused and the refusal is logged
+#### Scenario: Administrator reads an order status
+- **GIVEN** a user is authenticated with the role administrator and an order exists
+- **WHEN** the user requests the status of the order
+- **THEN** the system returns the status stored for that order
 
-#### Scenario: Authenticated caller without role
-ID: SWHJ9-R-3061.04
-- **GIVEN** an authenticated caller holding no appropriate role
-- **WHEN** it removes an order
-- **THEN** the order is not removed, the call is refused and the refusal is logged
+#### Scenario: Administrator removes an order
+- **GIVEN** a user is authenticated with the role administrator and an order exists
+- **WHEN** the user removes the order
+- **THEN** the system deletes that order's status record and leaves the records of other orders unchanged
+
+#### Scenario: Order processing changes a status
+- **GIVEN** the system's own order processing handles an incoming order message
+- **WHEN** it reads or changes the status of an order
+- **THEN** the system performs the operation without requiring a user
+
+#### Scenario: Other caller is refused and logged
+- **GIVEN** a caller is not an administrator and is not the system's own order processing
+- **WHEN** the caller reads or changes the status of an order or removes an order
+- **THEN** the system refuses the call, changes nothing and logs the refused call
 
 ### Requirement: SHALL [LDG-L0-101-003]
 ID: SWHJ9-R-2389

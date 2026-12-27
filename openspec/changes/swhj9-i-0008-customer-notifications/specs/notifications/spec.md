@@ -51,22 +51,25 @@ ID: SWHJ9-R-0743.01
 - **WHEN** the notice is rendered for its locale
 - **THEN** the behaviour stated above holds exactly, including every value, name and message it quotes
 
-### Requirement: Show the order-completed notice in Japanese and Chinese [SWHJ9-R-3030]
+### Requirement: Show the completed-order notice in Japanese and Chinese [SWHJ9-R-3030]
 ID: SWHJ9-R-3030
 Recovered from: OPC-NOTIF-REQ-0004
-The system SHALL render the order-completed notice for `ja_JP` with the title `Java ペット屋さん: 注文完了 <OrderId>`, the headers `カテゴリ`, `商品#`, `品数` and `単価`, and the unit price formatted `￥#,##0`. For `zh_CN` it SHALL render the title `Java 宠物店：订单完成<OrderId>` and the headers `类别`, `产品#`, `数量` and `单价`, and SHALL format the unit price with the currency symbol agreed for the Chinese market and two decimals.
+The system SHALL render the order-completed notice for an order whose locale is `ja_JP` with the title `Java ペット屋さん: 注文完了 <OrderId>`, the column headers `カテゴリ`, `商品#`, `品数`, `単価`, and each unit price written with the symbol ￥ before the amount, a comma as the thousands separator and no decimals (for example ￥1,500). The system SHALL render the order-completed notice for an order whose locale is `zh_CN` with the title `Java 宠物店：订单完成<OrderId>`, the column headers `类别`, `产品#`, `数量`, `单价`, and each unit price written with the currency symbol ¥ (U+00A5) before the amount, a comma as the thousands separator and two decimals (for example ¥1,500.00). No currency conversion SHALL be applied to the amount.
 
-#### Scenario: Japanese completed notice
-ID: SWHJ9-R-3030.02
-- **GIVEN** a completed order whose locale is `ja_JP` and a unit price of 1500
-- **WHEN** the notice is rendered
-- **THEN** the title and headers are the Japanese ones and the price is shown as `￥1,500`
+#### Scenario: Japanese completed-order notice
+- **GIVEN** a completed order whose locale is ja_JP, id 1001, with one line item of unit price 1500
+- **WHEN** the order-completed notice is produced
+- **THEN** the title is `Java ペット屋さん: 注文完了 1001`, the headers are `カテゴリ`, `商品#`, `品数`, `単価` and the unit price reads ￥1,500
 
-#### Scenario: Chinese completed notice
-ID: SWHJ9-R-3030.03
-- **GIVEN** a completed order whose locale is `zh_CN` and a unit price of 1500
-- **WHEN** the notice is rendered
-- **THEN** the title and headers are the Chinese ones and the price shows the agreed currency symbol for the Chinese market with two decimals, 1,500.00
+#### Scenario: Chinese completed-order notice with yen price
+- **GIVEN** a completed order whose locale is zh_CN, id 1001, with one line item of unit price 1500
+- **WHEN** the order-completed notice is produced
+- **THEN** the title is `Java 宠物店：订单完成1001`, the headers are `类别`, `产品#`, `数量`, `单价` and the unit price reads ¥1,500.00
+
+#### Scenario: Chinese price with no thousands
+- **GIVEN** a completed order whose locale is zh_CN with a line item of unit price 25
+- **WHEN** the order-completed notice is produced
+- **THEN** the unit price reads ¥25.00, with the amount unchanged by any conversion
 
 ### Requirement: render the partial-shipment notice as an HTML (OPC-NOTIF-REQ-0005)
 ID: SWHJ9-R-0744
@@ -82,19 +85,22 @@ ID: SWHJ9-R-0744.01
 ### Requirement: Show the partial-shipment notice in Japanese and Chinese [SWHJ9-R-3031]
 ID: SWHJ9-R-3031
 Recovered from: OPC-NOTIF-REQ-0006
-The system SHALL render the partial-shipment notice for `ja_JP` with the title `Java ペット屋さん: 発送`, the headers `カテゴリ`, `商品#`, `匹数` and `単価`, and the unit price formatted `￥#,##0`. For `zh_CN` it SHALL render the title `Java 宠物店：已发送定单<OrderId>`, the sentence "定单<OrderId>的部分商品已经运出" and the headers `类别`, `产品#`, `数量` and `单价`, and SHALL format the unit price with the currency symbol agreed for the Chinese market and two decimals.
+The system SHALL render the partial-shipment notice for an order whose locale is `ja_JP` with the title `Java ペット屋さん: 発送`, the column headers `カテゴリ`, `商品#`, `匹数`, `単価`, and each unit price written with the symbol ￥ before the amount, a comma as the thousands separator and no decimals (for example ￥1,500). The system SHALL render the partial-shipment notice for an order whose locale is `zh_CN` with the title `Java 宠物店：已发送定单<OrderId>`, the text `定单<OrderId>的部分商品已经运出`, the column headers `类别`, `产品#`, `数量`, `单价`, and each unit price written with the currency symbol ¥ (U+00A5) before the amount, a comma as the thousands separator and two decimals (for example ¥1,500.00). No currency conversion SHALL be applied to the amount.
 
-#### Scenario: Japanese partial shipment notice
-ID: SWHJ9-R-3031.02
-- **GIVEN** a partial shipment whose locale is `ja_JP` and a unit price of 1500
-- **WHEN** the notice is rendered
-- **THEN** the title and headers are the Japanese ones and the price is shown as `￥1,500`
+#### Scenario: Japanese partial-shipment notice
+- **GIVEN** a partial shipment of an order whose locale is ja_JP with one line item of unit price 1500
+- **WHEN** the partial-shipment notice is produced
+- **THEN** the title is `Java ペット屋さん: 発送`, the headers are `カテゴリ`, `商品#`, `匹数`, `単価` and the unit price reads ￥1,500
 
-#### Scenario: Chinese partial shipment notice
-ID: SWHJ9-R-3031.03
-- **GIVEN** a partial shipment whose locale is `zh_CN` and a unit price of 1500
-- **WHEN** the notice is rendered
-- **THEN** the title, sentence and headers are the Chinese ones and the price shows the agreed currency symbol for the Chinese market with two decimals, 1,500.00
+#### Scenario: Chinese partial-shipment notice with yen price
+- **GIVEN** a partial shipment of order 1001 whose locale is zh_CN with one line item of unit price 1500
+- **WHEN** the partial-shipment notice is produced
+- **THEN** the title is `Java 宠物店：已发送定单1001`, the text `定单1001的部分商品已经运出` is shown, the headers are `类别`, `产品#`, `数量`, `单价` and the unit price reads ¥1,500.00
+
+#### Scenario: Chinese partial-shipment price with small amount
+- **GIVEN** a partial shipment of an order whose locale is zh_CN with a line item of unit price 25
+- **WHEN** the partial-shipment notice is produced
+- **THEN** the unit price reads ¥25.00, with the amount unchanged by any conversion
 
 ### Requirement: send confirmation, approval or completed-order mail by (CONF-NOTIFICATIONS-REQ-0001)
 ID: SWHJ9-R-0707
