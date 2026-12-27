@@ -17,11 +17,13 @@ Recovered from: LDG-L0-6-009
 The system SHALL accept requests to the administrator pages, including the login form and the administrator request processing page, only over an encrypted connection, except the logout page, which any caller may request over any connection. A request to any other administrator page made over a plain connection SHALL be redirected to the secure address or refused. A user MUST hold the role `administrator` to use the administrator request processing page.
 
 #### Scenario: Logout page over a plain connection
+ID: SWHJ9-R-2936.05
 - **GIVEN** a caller who is not signed in uses a plain connection
 - **WHEN** the caller requests the administrator logout page
 - **THEN** the system ends the session and shows the start page without redirecting or refusing the request
 
 #### Scenario: Other administrator page over a plain connection
+ID: SWHJ9-R-2936.06
 - **GIVEN** a plain connection
 - **WHEN** the caller requests the administrator request processing page
 - **THEN** the request is redirected to the secure address or refused
@@ -106,6 +108,7 @@ Recovered from: LDG-L0-22-020
 The system SHALL expire storefront sessions after `15` minutes.
 
 #### Scenario: Idle supplier session
+ID: SWHJ9-R-0076.02
 - **GIVEN** a supplier session idle for 20 minutes
 - **WHEN** the next request arrives
 - **THEN** the 15 minute storefront limit does not apply to it
@@ -329,6 +332,7 @@ Recovered from: LDG-L0-26-003
 The system SHALL show a `Credit Card Information` section with `Card Number` (visible width 30, at most 30 characters, validated, showing the stored card number masked with only the last four digits visible; the stored number SHALL be replaced only if the user enters a new one) and a `Card Type` dropdown offering `Java(TM) Card`, `Duke Express` and `Meow Card`. It SHALL show `Card Expiry Date` with months `01` to `12` and a year list that starts at the current year and covers the next several years (for example ten), with the current values preselected. A stored expiry year inside that range SHALL be preselected.
 
 #### Scenario: Card number is masked on edit
+ID: SWHJ9-R-2914.05
 - **GIVEN** a customer with a stored card number
 - **WHEN** the edit page is shown
 - **THEN** the card number input shows only the last four digits, and the stored number is kept unless a new number is entered
@@ -350,6 +354,7 @@ Recovered from: LDG-L0-26-005
 The system SHALL escape customer values so that they are shown as text when it prefills a form. The page SHALL apply no client-side required or format rules beyond the validation of the fields, and WHEN a validated field is empty on submit SHALL show the alert `<fieldName> is empty.`
 
 #### Scenario: Empty validated field on edit
+ID: SWHJ9-R-2915.04
 - **GIVEN** the customer edit form with an empty validated field
 - **WHEN** the form is submitted
 - **THEN** the alert '<fieldName> is empty.' is shown and the submit is blocked
@@ -638,6 +643,7 @@ Recovered from: LDG-L0-41-006
 The system SHALL show a credit card section `信用卡信息` with a type select with options `Java(TM) Card`, `Duke Express` and `Meow Card`; the third option SHALL show and submit the same name, `Meow Card`. The system SHALL show card number `卡号` (max 30, default `0100-0001-0001`). The system SHALL show expiry `有效期限` with year options starting at the current year and covering the next ten years, and month options `01` to `12`.
 
 #### Scenario: Year list on the Chinese account form
+ID: SWHJ9-R-1426.05
 - **GIVEN** the Chinese account form is shown in 2026
 - **WHEN** the expiry year select is opened
 - **THEN** it offers 2026 to 2036 and no past year
@@ -910,6 +916,7 @@ Recovered from: LDG-L0-53-010
 The system SHALL serve every administrator page, including the data population page and the administrator request processing page, only to users who have signed in with the role `administrator`, and only over an encrypted connection. The login form, its error page and the logout page are the exceptions: any caller may request them, the login form and its error page only over an encrypted connection. A request to any other administrator page without an administrator login SHALL be refused or sent to the login form.
 
 #### Scenario: Logout without login
+ID: SWHJ9-R-2932.06
 - **GIVEN** a caller who is not signed in
 - **WHEN** the caller requests the logout page
 - **THEN** the page is served and no login is demanded
@@ -983,6 +990,7 @@ Recovered from: LDG-L0-64-015
 The system SHALL let only authenticated users view or change contact information and addresses: a signed-on customer, with no particular role, for their own contact information, and only users with the proper role for the contact information of other users. Every create, change or remove operation on them SHALL complete fully or not at all.
 
 #### Scenario: Customer without a role views own contact information
+ID: SWHJ9-R-2937.05
 - **GIVEN** A customer is signed on and holds no particular role
 - **WHEN** the customer opens the customer information screen showing their own contact information
 - **THEN** the system shows it, while a request for another user's contact information without the proper role is refused
@@ -1128,6 +1136,7 @@ Recovered from: LDG-L13-1-002
 The system SHALL, on sign off, end the current session and start a new one that keeps the language (locale) the customer had in the old session, start the new session with a fresh working state, and show the sign-off result in that language. GIVEN the old session has no language WHEN signing off THEN the new session SHALL use the default language, and the sign-off SHALL still succeed without any check of that value.
 
 #### Scenario: Sign off without language
+ID: SWHJ9-R-0427.05
 - **GIVEN** a session that has no language
 - **WHEN** the user signs off
 - **THEN** the sign-off succeeds and the new session has the default language
@@ -1138,6 +1147,7 @@ Recovered from: LDG-L3-7-015
 WHEN a user is created successfully, the system SHALL mark the session as signed on and redirect to the originally requested address, or to the application home page when none is stored or when the stored address is the customer page. WHEN user creation fails, the system SHALL redirect to the user creation error page. The system SHALL NOT write the user name together with the password, or the password, in readable form to any log. WHEN the sign-on service cannot be reached, the request SHALL fail with an error.
 
 #### Scenario: Customer page was requested
+ID: SWHJ9-R-2950.07
 - **GIVEN** The stored original address is the customer page
 - **WHEN** A user is created successfully
 - **THEN** The user goes to the home (main) screen
@@ -1200,6 +1210,7 @@ Recovered from: LDG-L5-2-002
 WHEN the customer form is submitted with the requested action create, the system SHALL build a create-customer request from the submitted contact information, credit card and profile information. WHEN it is submitted with the requested action update, the system SHALL build an update-customer request from the same information. The system SHALL decide from the current request alone whether the user is signed on, and SHALL keep no state shared between customers. A newly created customer SHALL be signed on. An update SHALL leave the signed-on state of the session unchanged, while the session language is set from the preferred language.
 
 #### Scenario: Update changes language
+ID: SWHJ9-R-1526.05
 - **GIVEN** A signed-on customer
 - **WHEN** The customer is updated with another preferred language
 - **THEN** The user stays signed on and the session language is the new preferred language
@@ -1392,6 +1403,7 @@ Recovered from: LDG-L9-2-003
 WHEN a customer is updated, the system SHALL check the supplied contact, credit card and profile data by the same rules as when they are first entered, except that a credit card number left unchanged (not newly entered) SHALL be kept as stored and SHALL NOT be checked or replaced. IF any required field is blank or any value is not valid THEN the system SHALL change nothing and SHALL tell the customer which fields are wrong. Otherwise the system SHALL store the family name, given name, telephone, email, address, credit card number (only when a new number was entered), type and expiry, and profile preferences on the customer, and SHALL set the session language from the preferred language. IF the customer to update cannot be found THEN the system SHALL change nothing and SHALL return a clear customer not found error.
 
 #### Scenario: Card number left unchanged
+ID: SWHJ9-R-0446.05
 - **GIVEN** a customer whose stored card number is shown masked on the edit form
 - **WHEN** the customer changes only the address and submits without entering a new card number
 - **THEN** the update succeeds and the stored card number stays as it was
@@ -1804,6 +1816,7 @@ Recovered from: WAF-SCR-SCREEN-0021
 The system SHALL provide the duplicate-account screen with the page title `Duplicate Account`, composed of banner, top index, body, footer and a developer annotation panel.
 
 #### Scenario: Duplicate account screen shown
+ID: SWHJ9-R-0470.03
 - **GIVEN** an account already exists for the sign-on
 - **WHEN** the duplicate-account screen is shown
 - **THEN** its page title is `Duplicate Account`
@@ -1905,6 +1918,7 @@ Recovered from: DDL3-PROFILE-0001
 The system SHALL store each user profile under a unique identifier of at most 40 characters, with a preferred language of at most 10 characters, a favorite category of at most 10 characters, and a my-list preference and a banner preference, each a numeric flag. Identifier, preferred language, favorite category and both preferences are required. The favorite category SHALL NOT have to match any other stored value.
 
 #### Scenario: Missing favorite category
+ID: SWHJ9-R-0013.06
 - **GIVEN** A profile is to be stored
 - **WHEN** The favorite category is missing
 - **THEN** The profile is not stored
@@ -1987,16 +2001,19 @@ Recovered from: LDG-L5-2-008
 The system SHALL handle each customer create request and each customer update request using only the data of that request, so that requests made at the same time by different users never affect each other's outcome. A request SHALL NOT see, change or inherit any pending data of another user's request.
 
 #### Scenario: Two simultaneous creates
+ID: SWHJ9-R-2951.02
 - **GIVEN** two different users submit the customer form with the requested action create at the same moment, each with different contact, credit card and profile data
 - **WHEN** both requests are processed
 - **THEN** each user gets a customer created with exactly the data that user submitted and nothing from the other user's submission
 
 #### Scenario: Simultaneous create and update
+ID: SWHJ9-R-2951.03
 - **GIVEN** one user submits a customer create while another user submits a customer update at the same moment
 - **WHEN** both requests are processed
 - **THEN** the create produces only a new customer for its own user and the update changes only the customer of the user who submitted it
 
 #### Scenario: Two simultaneous updates
+ID: SWHJ9-R-2951.04
 - **GIVEN** two signed-on users submit updates of their own customer information at the same moment with different values
 - **WHEN** both requests are processed
 - **THEN** each customer stores the values its own user submitted and neither customer receives values from the other request
