@@ -518,6 +518,7 @@ Recovered from: LDG-L0-30-002
 The system SHALL offer on the Japanese order form a country select labelled `国名` with the options `アメリカ`, `カナダ`, `日本` and `中国`; a telephone input labelled `電話番号` with default `408-111-1111`, used only when the customer has no stored telephone, and an email input labelled `E-Mail アドレス` with default `someone@somecompany.com`, used only when the customer has no stored email, both wide enough to show a typical full value and accepting up to 70 characters; and a credit card section titled `クレジットカード情報` with a card type select labelled `クレジットカード種別` offering `Java(TM) Card`, `Duke Express` and a third option displayed as `Meow Card` that submits the value `Meow Card`, a card number input labelled `カード番号` of visible width 30, accepting up to 30 characters, with default `0100-0001-0001`, and an expiry `有効期限` with a month select `01` to `12` and a year select starting at the current year and covering the next ten years.
 
 #### Scenario: Customer with stored telephone
+ID: SWHJ9-R-0371.08
 - **GIVEN** a customer whose stored telephone is 555-1234 opens the Japanese order form
 - **WHEN** the form is shown
 - **THEN** the telephone input holds 555-1234 and not 408-111-1111; a customer with no stored telephone sees 408-111-1111
@@ -568,6 +569,7 @@ Recovered from: LDG-L0-33-002
 The system SHALL offer a prefecture selector (label `都道府県名`) for billing and shipping with only `東京都`, `大阪府`, `長野県`, preselecting the customer's state. The system SHALL offer a country selector (label `国名`) with `アメリカ`, `カナダ`, `日本` and `中国` in both billing and shipping. GIVEN the page is rendered WHEN the selectors are shown THEN the country selector has no blank option, so a selection is always submitted.
 
 #### Scenario: Shipping country offers China
+ID: SWHJ9-R-2891.02
 - **GIVEN** the Japanese order information page is shown
 - **WHEN** the shipping country selector is opened
 - **THEN** it offers アメリカ, カナダ, 日本 and 中国, the same as billing
@@ -618,36 +620,43 @@ Recovered from: LDG-L0-66-001
 The system SHALL store the card number, card type and expiry date of a credit card. The system SHALL keep the card number only in protected form, a protected token and the last four digits, and SHALL show it only masked. The system SHALL make existing credit card data reachable only by internal components of the system and, through its own interface, by the signed-in owning customer and a user with the role administrator, and by nobody else. A visitor who is not signed in SHALL be allowed to create the first credit card while registering a new account. The system SHALL validate the expiry date and the card type before a credit card is saved and SHALL refuse a card that fails.
 
 #### Scenario: Saved card keeps its details
+ID: SWHJ9-R-2883.07
 - **GIVEN** a valid card number, an offered card type and a future expiry date
 - **WHEN** the credit card is saved and read back by its owner
 - **THEN** the card type and expiry date are as saved and the number is shown masked with only the last four digits visible
 
 #### Scenario: Full number never readable
+ID: SWHJ9-R-2883.08
 - **GIVEN** a saved credit card
 - **WHEN** the stored data or any response is inspected
 - **THEN** the full card number does not appear in readable form; only a protected token and the last four digits are kept
 
 #### Scenario: Owner and administrator reach the card
+ID: SWHJ9-R-2883.09
 - **GIVEN** a saved credit card
 - **WHEN** the signed-in owning customer or a user with the role administrator requests it through the system's interface
 - **THEN** the system returns the masked card data
 
 #### Scenario: Other callers refused
+ID: SWHJ9-R-2883.10
 - **GIVEN** a saved credit card
 - **WHEN** a different signed-in customer or a visitor who is not signed in requests it through the system's interface
 - **THEN** the system refuses the request
 
 #### Scenario: Visitor creates first card at registration
+ID: SWHJ9-R-2883.11
 - **GIVEN** a visitor who is not signed in registering a new account
 - **WHEN** the visitor submits a valid credit card with the registration
 - **THEN** the credit card is created
 
 #### Scenario: Invalid expiry date refused
+ID: SWHJ9-R-2883.12
 - **GIVEN** a credit card whose expiry date is in the past or not in month/year form
 - **WHEN** the card is saved
 - **THEN** the system refuses it and saves nothing
 
 #### Scenario: Invalid card type refused
+ID: SWHJ9-R-2883.13
 - **GIVEN** a credit card whose type is not an offered card type
 - **WHEN** the card is saved
 - **THEN** the system refuses it and saves nothing
@@ -691,26 +700,31 @@ Recovered from: LDG-L0-66-005
 The system SHALL allow reading or changing existing credit card data only to a signed-in customer for their own card, or to a user with the role administrator, and SHALL refuse every other caller. A visitor who is not signed in SHALL be allowed to create the first credit card while registering a new account.
 
 #### Scenario: Customer reads own card
+ID: SWHJ9-R-0035.06
 - **GIVEN** a signed-in customer who owns a credit card
 - **WHEN** the customer requests that card
 - **THEN** the system returns the card data
 
 #### Scenario: Customer refused another customer's card
+ID: SWHJ9-R-0035.07
 - **GIVEN** a signed-in customer and a credit card owned by a different customer
 - **WHEN** the customer requests or changes that card
 - **THEN** the system refuses the request and the card is unchanged
 
 #### Scenario: Administrator changes a card
+ID: SWHJ9-R-0035.08
 - **GIVEN** a user with the role administrator and an existing credit card
 - **WHEN** the administrator changes the card
 - **THEN** the system accepts the change
 
 #### Scenario: Visitor refused access to existing card
+ID: SWHJ9-R-0035.09
 - **GIVEN** a visitor who is not signed in
 - **WHEN** the visitor requests or changes an existing credit card
 - **THEN** the system refuses the request
 
 #### Scenario: Visitor creates first card at registration
+ID: SWHJ9-R-0035.10
 - **GIVEN** a visitor who is not signed in and is registering a new account
 - **WHEN** the visitor submits valid card details with the registration
 - **THEN** the system creates the first credit card for the new account
@@ -744,26 +758,31 @@ Recovered from: LDG-L0-69-002
 The system SHALL allow reading, changing or removing an existing credit card or customer account, especially changing a card number, an expiry date or an account status, only to the owning customer or a user with the role administrator, and SHALL refuse every other caller. The system SHALL NOT have any other staff role. The system SHALL keep registering a new account, together with its first credit card, open to a visitor who is not signed in.
 
 #### Scenario: Owner changes own card
+ID: SWHJ9-R-0036.06
 - **GIVEN** a signed-in customer who owns a saved credit card
 - **WHEN** the customer changes the expiry date of that card
 - **THEN** the change is accepted and saved
 
 #### Scenario: Administrator changes an account status
+ID: SWHJ9-R-0036.07
 - **GIVEN** a signed-in user with the role administrator and a customer account of another person
 - **WHEN** the administrator changes the status of that account
 - **THEN** the change is accepted and saved
 
 #### Scenario: Other customer is refused
+ID: SWHJ9-R-0036.08
 - **GIVEN** a signed-in customer who is not the owner of a saved credit card and is not an administrator
 - **WHEN** the customer reads, changes or removes that card
 - **THEN** the request is refused and nothing is read, changed or removed
 
 #### Scenario: Visitor who is not signed in is refused
+ID: SWHJ9-R-0036.09
 - **GIVEN** a visitor who is not signed in
 - **WHEN** the visitor tries to read, change or remove an existing credit card or customer account
 - **THEN** the request is refused and nothing is read, changed or removed
 
 #### Scenario: Visitor registers a new account
+ID: SWHJ9-R-0036.10
 - **GIVEN** a visitor who is not signed in and valid account data with a first credit card
 - **WHEN** the visitor registers a new account
 - **THEN** the account and its first card are created
