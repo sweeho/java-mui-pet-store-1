@@ -162,6 +162,7 @@ Recovered from: LDG-L7-1-009
 The system SHALL accept only the defined chart request types, revenue and orders; a missing or any other value SHALL be rejected with a clear error. GIVEN the request type is orders and no category is given, the system SHALL sum quantities as whole numbers per category. GIVEN a category is given, the system SHALL count only line items of that category and sum quantities per item. GIVEN the lookup of purchase orders for the period fails, the system SHALL fail the request with the message `Unable to find PurchaseOrders in given period : ` followed by the message of the lookup failure.
 
 #### Scenario: Client asks for order counts
+ID: SWHJ9-R-3052.07
 - **GIVEN** The admin client sends a sales request of type ORDERS
 - **WHEN** The chart data is requested
 - **THEN** The request is accepted and quantities are summed per category
@@ -399,6 +400,7 @@ Recovered from: LDG-L0-8-001
 The system SHALL hold an order's id, user id, order date, order value (decimal) and order status exactly as given and SHALL return each of them exactly as supplied. The system SHALL accept any id, user id, order date and decimal value, including empty values, without validation. The system SHALL accept an order status only if its text equals one of `PENDING`, `DENIED`, `APPROVED` or `COMPLETED`, and SHALL reject any other status text with an illegal-argument error.
 
 #### Scenario: Order with an unknown status
+ID: SWHJ9-R-0782.04
 - **GIVEN** an order with id, user id, date and value, and the status text `FOO`
 - **WHEN** the order is created
 - **THEN** the system rejects it with an illegal-argument error and no order is held; with status `PENDING` it is held and returned exactly as given
@@ -746,6 +748,7 @@ Recovered from: LDG-L7-1-006
 WHEN the orders of a given status are requested, the system SHALL return for each order of that status the order id, user id, date, value and the requested status. The order date SHALL be shown in the format `MM/dd/yyyy` with consistent zero padding.
 
 #### Scenario: Order date format in a non-US locale
+ID: SWHJ9-R-0828.04
 - **GIVEN** the server runs with a German locale and an order dated 27 December 2026 has the requested status
 - **WHEN** the orders of that status are requested
 - **THEN** the order date is returned as 12/27/2026, which the client can parse with MM/dd/yyyy
