@@ -990,36 +990,43 @@ Recovered from: LDG-L0-64-015
 The system SHALL allow only signed-in users to view or change existing contact information and addresses: a customer SHALL be able to view and change their own, with no particular role needed, and a user with the role administrator SHALL be able to view and change those of any customer. The system SHALL refuse every other request to view or change them. The system SHALL allow a visitor who is not signed in to register a new account together with its contact information. Every operation that creates, changes or removes contact information or an address SHALL complete fully or have no effect at all.
 
 #### Scenario: Customer views own contact information
+ID: SWHJ9-R-2937.06
 - **GIVEN** a signed-in customer without any particular role
 - **WHEN** the customer views their own contact information and address
 - **THEN** the system shows them
 
 #### Scenario: Customer changes own address
+ID: SWHJ9-R-2937.07
 - **GIVEN** a signed-in customer without any particular role
 - **WHEN** the customer changes their own address
 - **THEN** the system stores the new address
 
 #### Scenario: Customer refused for another customer
+ID: SWHJ9-R-2937.08
 - **GIVEN** a signed-in customer who is not an administrator
 - **WHEN** the customer tries to view or change the contact information of another customer
 - **THEN** the system refuses the request and nothing is shown or changed
 
 #### Scenario: Administrator accesses any customer
+ID: SWHJ9-R-2937.09
 - **GIVEN** a user signed in with the role administrator
 - **WHEN** the user views or changes the contact information and address of any customer
 - **THEN** the system shows or stores them
 
 #### Scenario: Visitor refused for existing data
+ID: SWHJ9-R-2937.10
 - **GIVEN** a visitor who is not signed in
 - **WHEN** the visitor tries to view or change existing contact information or an address
 - **THEN** the system refuses the request
 
 #### Scenario: Visitor registers a new account
+ID: SWHJ9-R-2937.11
 - **GIVEN** a visitor who is not signed in
 - **WHEN** the visitor registers a new account with contact information
 - **THEN** the system accepts the registration and stores the contact information
 
 #### Scenario: Failed change leaves nothing behind
+ID: SWHJ9-R-2937.12
 - **GIVEN** a signed-in customer changing their contact information and address together
 - **WHEN** part of the change fails
 - **THEN** nothing of the change is saved
@@ -1096,31 +1103,37 @@ Recovered from: LDG-L0-68-014
 The system SHALL allow existing customer, account, profile, address, contact information and credit card data to be read or changed only by the customer it belongs to or by a user with the role administrator. The system SHALL refuse every other caller, who can neither read nor change that data. The system SHALL allow a visitor who is not signed in to register a new account.
 
 #### Scenario: Owner reads own data
+ID: SWHJ9-R-2938.05
 - **GIVEN** a signed-in customer
 - **WHEN** the customer reads their own account, profile, address, contact information or credit card data
 - **THEN** the system shows the data
 
 #### Scenario: Owner changes own data
+ID: SWHJ9-R-2938.06
 - **GIVEN** a signed-in customer
 - **WHEN** the customer changes their own profile or credit card data
 - **THEN** the system stores the change
 
 #### Scenario: Administrator reads and changes any data
+ID: SWHJ9-R-2938.07
 - **GIVEN** a user signed in with the role administrator
 - **WHEN** the user reads or changes the data of any customer
 - **THEN** the system shows or stores it
 
 #### Scenario: Other customer refused
+ID: SWHJ9-R-2938.08
 - **GIVEN** a signed-in customer who is not an administrator
 - **WHEN** the customer tries to read or change the data of another customer
 - **THEN** the system refuses the request and nothing is shown or changed
 
 #### Scenario: Visitor refused
+ID: SWHJ9-R-2938.09
 - **GIVEN** a visitor who is not signed in
 - **WHEN** the visitor tries to read or change existing customer, account, profile, address, contact information or credit card data
 - **THEN** the system refuses the request
 
 #### Scenario: Visitor registers a new account
+ID: SWHJ9-R-2938.10
 - **GIVEN** a visitor who is not signed in
 - **WHEN** the visitor registers a new account
 - **THEN** the system accepts the registration
